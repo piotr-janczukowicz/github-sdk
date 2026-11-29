@@ -14,7 +14,7 @@ import io.github.piotr_janczukowicz.github.api.GitHub;
 import io.github.piotr_janczukowicz.github.api.apps.GitHubAppApi;
 import io.github.piotr_janczukowicz.github.api.apps.GitHubCreateInstallationAccessTokenPayload;
 import io.github.piotr_janczukowicz.github.api.apps.GitHubInstallationToken;
-import io.github.piotr_janczukowicz.github.api.organizations.GitHubInstallation;
+import io.github.piotr_janczukowicz.github.api.common.GitHubInstallation;
 import io.github.piotr_janczukowicz.github.sdk.GitHubSdk;
 import io.github.piotr_janczukowicz.github.sdk.fixtures.AppFixtures;
 import io.github.piotr_janczukowicz.testsupport.UnitTest;

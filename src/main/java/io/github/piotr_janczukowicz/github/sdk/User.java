@@ -3,12 +3,12 @@ package io.github.piotr_janczukowicz.github.sdk;
 import static io.github.piotr_janczukowicz.util.ValidationUtils.requireNonNull;
 
 import io.github.piotr_janczukowicz.github.api.activity.GitHubEvent;
-import io.github.piotr_janczukowicz.github.api.organizations.GitHubOrganizationSimple;
+import io.github.piotr_janczukowicz.github.api.common.GitHubOrganizationSimple;
+import io.github.piotr_janczukowicz.github.api.common.GitHubSimpleUser;
 import io.github.piotr_janczukowicz.github.api.packages.GitHubPackageType;
 import io.github.piotr_janczukowicz.github.api.users.GitHubAuthenticatedUser;
 import io.github.piotr_janczukowicz.github.api.users.GitHubGpgKey;
 import io.github.piotr_janczukowicz.github.api.users.GitHubKeySimple;
-import io.github.piotr_janczukowicz.github.api.users.GitHubSimpleUser;
 import io.github.piotr_janczukowicz.github.api.users.GitHubSocialAccount;
 import io.github.piotr_janczukowicz.github.api.users.GitHubSshSigningKey;
 import io.github.piotr_janczukowicz.github.api.users.GitHubUser;
@@ -80,7 +80,7 @@ public final class User {
      * @throws IOException if the first page cannot be loaded
      */
     public Stream<GitHubSimpleUser> followers() throws IOException {
-        return sdk.github().users().followers().listFollowers(login(), GitHubPageRequest.byPage()).stream();
+        return sdk.github().users().followers().listFollowersForUser(login(), GitHubPageRequest.byPage()).stream();
     }
 
     /**
@@ -92,7 +92,7 @@ public final class User {
      * @throws IOException if the first page cannot be loaded
      */
     public Stream<GitHubSimpleUser> following() throws IOException {
-        return sdk.github().users().followers().listFollowing(login(), GitHubPageRequest.byPage()).stream();
+        return sdk.github().users().followers().listFollowingForUser(login(), GitHubPageRequest.byPage()).stream();
     }
 
     /**
@@ -104,7 +104,7 @@ public final class User {
      * @throws IOException if the first page cannot be loaded
      */
     public Stream<GitHubKeySimple> sshKeys() throws IOException {
-        return sdk.github().users().keys().listPublicKeys(login(), GitHubPageRequest.byPage()).stream();
+        return sdk.github().users().keys().listPublicKeysForUser(login(), GitHubPageRequest.byPage()).stream();
     }
 
     /**
@@ -116,7 +116,7 @@ public final class User {
      * @throws IOException if the first page cannot be loaded
      */
     public Stream<GitHubGpgKey> gpgKeys() throws IOException {
-        return sdk.github().users().gpgKeys().listGpgKeys(login(), GitHubPageRequest.byPage()).stream();
+        return sdk.github().users().gpgKeys().listGpgKeysForUser(login(), GitHubPageRequest.byPage()).stream();
     }
 
     /**
@@ -128,7 +128,12 @@ public final class User {
      * @throws IOException if the first page cannot be loaded
      */
     public Stream<GitHubSshSigningKey> signingKeys() throws IOException {
-        return sdk.github().users().sshSigningKeys().listSshSigningKeys(login(), GitHubPageRequest.byPage()).stream();
+        return sdk
+                .github()
+                .users()
+                .sshSigningKeys()
+                .listSshSigningKeysForUser(login(), GitHubPageRequest.byPage())
+                .stream();
     }
 
     /**
@@ -140,7 +145,12 @@ public final class User {
      * @throws IOException if the first page cannot be loaded
      */
     public Stream<GitHubSocialAccount> socialAccounts() throws IOException {
-        return sdk.github().users().socialAccounts().listSocialAccounts(login(), GitHubPageRequest.byPage()).stream();
+        return sdk
+                .github()
+                .users()
+                .socialAccounts()
+                .listSocialAccountsForUser(login(), GitHubPageRequest.byPage())
+                .stream();
     }
 
     /**
@@ -153,7 +163,7 @@ public final class User {
      * @throws IOException if the first page cannot be loaded
      */
     public Stream<Gist> gists() throws IOException {
-        return sdk.github().gists().gist().listGistsForUser(login(), GitHubPageRequest.byPage()).stream()
+        return sdk.github().gists().gist().listForUser(login(), GitHubPageRequest.byPage()).stream()
                 .flatMap(listed -> sdk.load(listed).stream());
     }
 

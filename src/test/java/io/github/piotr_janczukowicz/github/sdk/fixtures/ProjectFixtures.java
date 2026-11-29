@@ -3,6 +3,7 @@ package io.github.piotr_janczukowicz.github.sdk.fixtures;
 import static org.mockito.Mockito.lenient;
 import static org.mockito.Mockito.mock;
 
+import io.github.piotr_janczukowicz.github.api.common.GitHubSimpleUser;
 import io.github.piotr_janczukowicz.github.api.projects.GitHubProject;
 import io.github.piotr_janczukowicz.github.api.projects.GitHubProjectField;
 import io.github.piotr_janczukowicz.github.api.projects.GitHubProjectFieldDataType;
@@ -12,7 +13,6 @@ import io.github.piotr_janczukowicz.github.api.projects.GitHubProjectItemSimple;
 import io.github.piotr_janczukowicz.github.api.projects.GitHubProjectState;
 import io.github.piotr_janczukowicz.github.api.projects.GitHubProjectView;
 import io.github.piotr_janczukowicz.github.api.projects.GitHubProjectViewLayout;
-import io.github.piotr_janczukowicz.github.api.users.GitHubSimpleUser;
 import java.util.Map;
 
 public final class ProjectFixtures {

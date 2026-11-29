@@ -6,6 +6,7 @@ import io.github.piotr_janczukowicz.github.client.GitHubClient;
 import io.github.piotr_janczukowicz.github.client.GitHubClientConfiguration;
 import io.github.piotr_janczukowicz.github.client.GitHubClients;
 import io.github.piotr_janczukowicz.http.client.authentication.AuthenticationProviders;
+import io.github.piotr_janczukowicz.http.transport.ConditionalCacheConfiguration;
 import io.github.piotr_janczukowicz.http.transport.RetryConfiguration;
 import io.github.piotr_janczukowicz.pagination.PaginationConfiguration;
 import io.github.piotr_janczukowicz.testsupport.UnitTest;
@@ -23,7 +24,8 @@ class ConfiguredClientTest {
                         .maxBackoff(Duration.ofSeconds(30))
                         .totalDeadline(Duration.ofMinutes(5))
                         .build())
-                .conditionalCacheMaxEntries(500)
+                .conditionalCache(
+                        ConditionalCacheConfiguration.builder().maxEntries(500).build())
                 .rateLimitListener(snapshot -> {})
                 .pagination(PaginationConfiguration.builder()
                         .perPage(100)

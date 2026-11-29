@@ -2,9 +2,9 @@ package io.github.piotr_janczukowicz.github.sdk.issues;
 
 import static io.github.piotr_janczukowicz.util.ValidationUtils.requireNonNull;
 
+import io.github.piotr_janczukowicz.github.api.common.GitHubMilestone;
+import io.github.piotr_janczukowicz.github.api.common.GitHubMilestoneState;
 import io.github.piotr_janczukowicz.github.api.issues.GitHubUpdateMilestonePayload;
-import io.github.piotr_janczukowicz.github.api.search.GitHubMilestone;
-import io.github.piotr_janczukowicz.github.api.search.GitHubMilestoneState;
 import io.github.piotr_janczukowicz.github.sdk.Repository;
 import io.github.piotr_janczukowicz.github.sdk.internal.Internals;
 import java.io.IOException;

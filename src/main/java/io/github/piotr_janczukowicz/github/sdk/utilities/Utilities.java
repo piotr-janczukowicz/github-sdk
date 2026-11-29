@@ -43,7 +43,7 @@ public final class Utilities {
      * @throws IOException if the transport fails
      */
     public String zen() throws IOException {
-        return github().meta().zen();
+        return github().meta().getZen();
     }
 
     /**
@@ -106,7 +106,7 @@ public final class Utilities {
      * @throws IOException if the transport fails
      */
     public List<String> gitignoreTemplates() throws IOException {
-        return github().gitignore().templates();
+        return github().gitignore().getAllTemplates();
     }
 
     /**
@@ -119,7 +119,7 @@ public final class Utilities {
      * @throws IOException if the transport fails
      */
     public Optional<GitHubGitignoreTemplate> gitignoreTemplate(final String name) throws IOException {
-        return github().gitignore().get(requireNotBlank(name, "name"));
+        return github().gitignore().getTemplate(requireNotBlank(name, "name"));
     }
 
     private GitHub github() {

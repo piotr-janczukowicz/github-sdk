@@ -46,7 +46,7 @@ class RepositoryActionsCacheTest {
     @Test
     void caches_shouldWrapTheCaches_whenTheyExist() throws IOException {
         final GitHubActionsCache listed = cache(7L);
-        when(api.listActionsCaches(OWNER, NAME).stream()).thenReturn(Stream.of(listed));
+        when(api.getActionsCacheList(OWNER, NAME).stream()).thenReturn(Stream.of(listed));
 
         final List<ActionsCache> caches = sut.caches().toList();
 
@@ -64,7 +64,7 @@ class RepositoryActionsCacheTest {
     void caches_shouldPassTheFilter_whenOneIsGiven() throws IOException {
         final GitHubGetActionsCacheListFilter filter = mock(GitHubGetActionsCacheListFilter.class);
         final GitHubActionsCache listed = cache(9L);
-        when(api.listActionsCaches(eq(OWNER), eq(NAME), eq(filter), any(GitHubPageRequest.class)).stream())
+        when(api.getActionsCacheList(eq(OWNER), eq(NAME), eq(filter), any(GitHubPageRequest.class)).stream())
                 .thenReturn(Stream.of(listed));
 
         final List<ActionsCache> caches = sut.caches(filter).toList();
@@ -82,7 +82,7 @@ class RepositoryActionsCacheTest {
     @Test
     void delete_shouldDeleteTheCache_whenCalled() throws IOException {
         final GitHubActionsCache listed = cache(7L);
-        when(api.listActionsCaches(OWNER, NAME).stream()).thenReturn(Stream.of(listed));
+        when(api.getActionsCacheList(OWNER, NAME).stream()).thenReturn(Stream.of(listed));
         final ActionsCache cache = sut.caches().findFirst().orElseThrow();
 
         cache.delete();
@@ -126,7 +126,7 @@ class RepositoryActionsCacheTest {
     @Test
     void usage_shouldReturnTheUsage_whenCalled() throws IOException {
         final GitHubActionsCacheUsageByRepository usage = mock(GitHubActionsCacheUsageByRepository.class);
-        when(api.getRepoCacheUsage(OWNER, NAME)).thenReturn(usage);
+        when(api.getActionsCacheUsage(OWNER, NAME)).thenReturn(usage);
 
         final GitHubActionsCacheUsageByRepository result = sut.usage();
 
@@ -138,7 +138,7 @@ class RepositoryActionsCacheTest {
         final GitHubActionsCacheRetentionLimitForRepository limit =
                 mock(GitHubActionsCacheRetentionLimitForRepository.class);
         when(limit.maxCacheRetentionDays()).thenReturn(14);
-        when(api.getRepoCacheRetentionLimit(OWNER, NAME)).thenReturn(limit);
+        when(api.getActionsCacheRetentionLimitForRepository(OWNER, NAME)).thenReturn(limit);
 
         final OptionalInt days = sut.retentionDays();
 
@@ -150,7 +150,7 @@ class RepositoryActionsCacheTest {
         final GitHubActionsCacheRetentionLimitForRepository limit =
                 mock(GitHubActionsCacheRetentionLimitForRepository.class);
         when(limit.maxCacheRetentionDays()).thenReturn(null);
-        when(api.getRepoCacheRetentionLimit(OWNER, NAME)).thenReturn(limit);
+        when(api.getActionsCacheRetentionLimitForRepository(OWNER, NAME)).thenReturn(limit);
 
         final OptionalInt days = sut.retentionDays();
 
@@ -164,7 +164,7 @@ class RepositoryActionsCacheTest {
 
         sut.setRetentionDays(10);
 
-        verify(api).setRepoCacheRetentionLimit(eq(OWNER), eq(NAME), limit.capture());
+        verify(api).setActionsCacheRetentionLimitForRepository(eq(OWNER), eq(NAME), limit.capture());
         assertThat(limit.getValue().maxCacheRetentionDays()).isEqualTo(10);
     }
 
@@ -180,7 +180,7 @@ class RepositoryActionsCacheTest {
         final GitHubActionsCacheStorageLimitForRepository limit =
                 mock(GitHubActionsCacheStorageLimitForRepository.class);
         when(limit.maxCacheSizeGb()).thenReturn(5);
-        when(api.getRepoCacheStorageLimit(OWNER, NAME)).thenReturn(limit);
+        when(api.getActionsCacheStorageLimitForRepository(OWNER, NAME)).thenReturn(limit);
 
         final OptionalInt gigabytes = sut.storageGigabytes();
 
@@ -192,7 +192,7 @@ class RepositoryActionsCacheTest {
         final GitHubActionsCacheStorageLimitForRepository limit =
                 mock(GitHubActionsCacheStorageLimitForRepository.class);
         when(limit.maxCacheSizeGb()).thenReturn(null);
-        when(api.getRepoCacheStorageLimit(OWNER, NAME)).thenReturn(limit);
+        when(api.getActionsCacheStorageLimitForRepository(OWNER, NAME)).thenReturn(limit);
 
         final OptionalInt gigabytes = sut.storageGigabytes();
 
@@ -206,7 +206,7 @@ class RepositoryActionsCacheTest {
 
         sut.setStorageGigabytes(3);
 
-        verify(api).setRepoCacheStorageLimit(eq(OWNER), eq(NAME), limit.capture());
+        verify(api).setActionsCacheStorageLimitForRepository(eq(OWNER), eq(NAME), limit.capture());
         assertThat(limit.getValue().maxCacheSizeGb()).isEqualTo(3);
     }
 

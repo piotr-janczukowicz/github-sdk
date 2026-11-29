@@ -4,11 +4,11 @@ import static io.github.piotr_janczukowicz.util.ValidationUtils.requireNonNull;
 import static io.github.piotr_janczukowicz.util.ValidationUtils.requireNotBlank;
 
 import io.github.piotr_janczukowicz.github.api.GitHub;
+import io.github.piotr_janczukowicz.github.api.common.GitHubSimpleUser;
 import io.github.piotr_janczukowicz.github.api.gists.GitHubCreateCommentPayload;
 import io.github.piotr_janczukowicz.github.api.gists.GitHubGistCommit;
 import io.github.piotr_janczukowicz.github.api.gists.GitHubGistSimple;
 import io.github.piotr_janczukowicz.github.api.gists.GitHubGistSimpleFile;
-import io.github.piotr_janczukowicz.github.api.users.GitHubSimpleUser;
 import io.github.piotr_janczukowicz.github.pagination.GitHubPageRequest;
 import io.github.piotr_janczukowicz.github.sdk.GitHubSdk;
 import io.github.piotr_janczukowicz.github.sdk.internal.Internals;
@@ -140,7 +140,7 @@ public final class Gist {
      * @throws IOException if the transport fails
      */
     public void delete() throws IOException {
-        github().gists().gist().deleteGist(id());
+        github().gists().gist().delete(id());
     }
 
     /**
@@ -149,7 +149,7 @@ public final class Gist {
      * @throws IOException if the transport fails
      */
     public void star() throws IOException {
-        github().gists().gist().starGist(id());
+        github().gists().gist().star(id());
     }
 
     /**
@@ -158,7 +158,7 @@ public final class Gist {
      * @throws IOException if the transport fails
      */
     public void unstar() throws IOException {
-        github().gists().gist().unstarGist(id());
+        github().gists().gist().unstar(id());
     }
 
     /**
@@ -168,7 +168,7 @@ public final class Gist {
      * @throws IOException if the transport fails
      */
     public boolean isStarred() throws IOException {
-        return github().gists().gist().isGistStarred(id());
+        return github().gists().gist().checkIsStarred(id());
     }
 
     /**
@@ -180,7 +180,7 @@ public final class Gist {
      * @throws IllegalStateException if GitHub does not have the fork it just created
      */
     public Gist fork() throws IOException {
-        final String forkId = github().gists().gist().forkGist(id()).id();
+        final String forkId = github().gists().gist().fork(id()).id();
         return sdk.gist(forkId).orElseThrow(() -> new IllegalStateException("Gist " + forkId + " is gone"));
     }
 
@@ -192,7 +192,7 @@ public final class Gist {
      * @throws IOException if the first page cannot be loaded
      */
     public Stream<Gist> forks() throws IOException {
-        return github().gists().gist().listGistForks(id(), GitHubPageRequest.byPage()).stream()
+        return github().gists().gist().listForks(id(), GitHubPageRequest.byPage()).stream()
                 .map(listed -> new Gist(sdk, listed));
     }
 
@@ -204,7 +204,7 @@ public final class Gist {
      * @throws IOException if the first page cannot be loaded
      */
     public Stream<GitHubGistCommit> commits() throws IOException {
-        return github().gists().gist().listGistCommits(id(), GitHubPageRequest.byPage()).stream();
+        return github().gists().gist().listCommits(id(), GitHubPageRequest.byPage()).stream();
     }
 
     /**
@@ -219,7 +219,7 @@ public final class Gist {
     public Optional<Gist> revision(final String sha) throws IOException {
         return github().gists()
                 .gist()
-                .getGistRevision(id(), requireNotBlank(sha, SHA))
+                .getRevision(id(), requireNotBlank(sha, SHA))
                 .map(found -> new Gist(sdk, found));
     }
 

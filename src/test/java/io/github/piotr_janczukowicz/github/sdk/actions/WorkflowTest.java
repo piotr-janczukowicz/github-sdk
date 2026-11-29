@@ -19,7 +19,6 @@ import io.github.piotr_janczukowicz.github.api.actions.GitHubListWorkflowRunsFil
 import io.github.piotr_janczukowicz.github.api.actions.GitHubWorkflow;
 import io.github.piotr_janczukowicz.github.api.actions.GitHubWorkflowDispatchResponse;
 import io.github.piotr_janczukowicz.github.api.actions.GitHubWorkflowRun;
-import io.github.piotr_janczukowicz.github.api.actions.GitHubWorkflowRunId;
 import io.github.piotr_janczukowicz.github.api.actions.GitHubWorkflowState;
 import io.github.piotr_janczukowicz.github.sdk.GitHubSdk;
 import io.github.piotr_janczukowicz.github.sdk.Repository;
@@ -134,7 +133,7 @@ class WorkflowTest {
     void dispatch_shouldSendRefAndInputsAndReturnTheRun_whenInputsAreGiven() throws IOException {
         final GitHubActionsWorkflowsApi workflows = github.actions().workflows();
         final GitHubWorkflowDispatchResponse dispatched = mock(GitHubWorkflowDispatchResponse.class);
-        when(dispatched.workflowRunId()).thenReturn(new GitHubWorkflowRunId(ActionsFixtures.RUN_ID));
+        when(dispatched.workflowRunId()).thenReturn(ActionsFixtures.RUN_ID);
         doReturn(dispatched).when(workflows).createWorkflowDispatch(eq(OWNER), eq(NAME), eq(KEY), any());
         final GitHubWorkflowRun started = ActionsFixtures.workflowRun();
         final GitHubActionsWorkflowRunsApi runs = github.actions().workflowRuns();
@@ -156,7 +155,7 @@ class WorkflowTest {
     void dispatch_shouldSendNoInputs_whenOnlyTheRefIsGiven() throws IOException {
         final GitHubActionsWorkflowsApi workflows = github.actions().workflows();
         final GitHubWorkflowDispatchResponse dispatched = mock(GitHubWorkflowDispatchResponse.class);
-        when(dispatched.workflowRunId()).thenReturn(new GitHubWorkflowRunId(ActionsFixtures.RUN_ID));
+        when(dispatched.workflowRunId()).thenReturn(ActionsFixtures.RUN_ID);
         doReturn(dispatched).when(workflows).createWorkflowDispatch(eq(OWNER), eq(NAME), eq(KEY), any());
         final GitHubActionsWorkflowRunsApi runs = github.actions().workflowRuns();
         doReturn(Optional.of(ActionsFixtures.workflowRun()))
@@ -178,7 +177,7 @@ class WorkflowTest {
     void dispatch_shouldThrowIllegalStateException_whenTheStartedRunIsGone() throws IOException {
         final GitHubActionsWorkflowsApi workflows = github.actions().workflows();
         final GitHubWorkflowDispatchResponse dispatched = mock(GitHubWorkflowDispatchResponse.class);
-        when(dispatched.workflowRunId()).thenReturn(new GitHubWorkflowRunId(ActionsFixtures.RUN_ID));
+        when(dispatched.workflowRunId()).thenReturn(ActionsFixtures.RUN_ID);
         doReturn(dispatched).when(workflows).createWorkflowDispatch(eq(OWNER), eq(NAME), eq(KEY), any());
         final GitHubActionsWorkflowRunsApi runs = github.actions().workflowRuns();
         doReturn(Optional.empty()).when(runs).getWorkflowRun(OWNER, NAME, ActionsFixtures.RUN_ID);

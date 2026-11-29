@@ -13,19 +13,19 @@ import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 import io.github.piotr_janczukowicz.github.api.GitHub;
+import io.github.piotr_janczukowicz.github.api.common.GitHubFullRepository;
+import io.github.piotr_janczukowicz.github.api.common.GitHubMinimalRepository;
+import io.github.piotr_janczukowicz.github.api.common.GitHubSimpleUser;
 import io.github.piotr_janczukowicz.github.api.deployments.GitHubEnvironment;
 import io.github.piotr_janczukowicz.github.api.repositories.GitHubContributor;
 import io.github.piotr_janczukowicz.github.api.repositories.GitHubCreateDispatchEventPayload;
 import io.github.piotr_janczukowicz.github.api.repositories.GitHubCreateUsingTemplatePayload;
-import io.github.piotr_janczukowicz.github.api.repositories.GitHubFullRepository;
-import io.github.piotr_janczukowicz.github.api.repositories.GitHubMinimalRepository;
 import io.github.piotr_janczukowicz.github.api.repositories.GitHubReplaceAllTopicsPayload;
 import io.github.piotr_janczukowicz.github.api.repositories.GitHubRepositoryApi;
-import io.github.piotr_janczukowicz.github.api.repositories.GitHubRepositoryLanguages;
 import io.github.piotr_janczukowicz.github.api.repositories.GitHubRepositoryTopics;
 import io.github.piotr_janczukowicz.github.api.repositories.GitHubTransferPayload;
 import io.github.piotr_janczukowicz.github.api.repositories.GitHubUpdatePayload;
-import io.github.piotr_janczukowicz.github.api.users.GitHubSimpleUser;
+import io.github.piotr_janczukowicz.github.pagination.GitHubPageRequest;
 import io.github.piotr_janczukowicz.github.sdk.deployments.Environment;
 import io.github.piotr_janczukowicz.testsupport.UnitTest;
 import java.io.IOException;
@@ -189,7 +189,7 @@ class RepositoryManagementTest {
     @Test
     void languages_shouldReturnTheBytesPerLanguage() throws IOException {
         final GitHubRepositoryApi api = github.repositories().repository();
-        doReturn(new GitHubRepositoryLanguages(Map.of("Java", 1200))).when(api).listLanguages(OWNER, NAME);
+        doReturn(Map.of("Java", 1200)).when(api).listLanguages(OWNER, NAME);
 
         final Map<String, Integer> languages = sut.languages();
 
@@ -199,7 +199,11 @@ class RepositoryManagementTest {
     @Test
     void contributors_shouldStreamTheContributors_whenTheyExist() throws IOException {
         final GitHubContributor contributor = mock(GitHubContributor.class);
-        when(github.repositories().repository().listContributors(eq(OWNER), eq(NAME), any()).stream())
+        when(github
+                        .repositories()
+                        .repository()
+                        .listContributors(eq(OWNER), eq(NAME), any(GitHubPageRequest.class))
+                        .stream())
                 .thenReturn(Stream.of(contributor));
 
         final List<GitHubContributor> contributors = sut.contributors().toList();

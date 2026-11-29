@@ -3,9 +3,10 @@ package io.github.piotr_janczukowicz.github.sdk.fixtures;
 import static org.mockito.Mockito.lenient;
 import static org.mockito.Mockito.mock;
 
-import io.github.piotr_janczukowicz.github.api.deployments.GitHubDeployment;
-import io.github.piotr_janczukowicz.github.api.deployments.GitHubDeploymentBuilder;
-import io.github.piotr_janczukowicz.github.api.deployments.GitHubDeploymentPayloadValue;
+import io.github.piotr_janczukowicz.github.api.common.GitHubDeployment;
+import io.github.piotr_janczukowicz.github.api.common.GitHubDeploymentBuilder;
+import io.github.piotr_janczukowicz.github.api.common.GitHubDeploymentPayloadValue;
+import io.github.piotr_janczukowicz.github.api.common.GitHubSimpleUser;
 import io.github.piotr_janczukowicz.github.api.deployments.GitHubDeploymentStatus;
 import io.github.piotr_janczukowicz.github.api.deployments.GitHubDeploymentStatusBuilder;
 import io.github.piotr_janczukowicz.github.api.deployments.GitHubDeploymentStatusState;
@@ -16,7 +17,6 @@ import io.github.piotr_janczukowicz.github.api.pages.GitHubPagesBuildType;
 import io.github.piotr_janczukowicz.github.api.pages.GitHubPagesSite;
 import io.github.piotr_janczukowicz.github.api.pages.GitHubPagesSiteBuilder;
 import io.github.piotr_janczukowicz.github.api.pages.GitHubPagesSiteStatus;
-import io.github.piotr_janczukowicz.github.api.users.GitHubSimpleUser;
 import java.time.Instant;
 import java.util.List;
 
@@ -40,7 +40,7 @@ public final class DeploymentFixtures {
                 .sha(SHA)
                 .ref("main")
                 .task("deploy")
-                .payload(GitHubDeploymentPayloadValue.ofText(""))
+                .payload(GitHubDeploymentPayloadValue.of(""))
                 .environment("staging")
                 .originalEnvironment("staging")
                 .description("Release")

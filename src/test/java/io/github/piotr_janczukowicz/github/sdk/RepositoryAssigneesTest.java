@@ -8,9 +8,9 @@ import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
 import io.github.piotr_janczukowicz.github.api.GitHub;
-import io.github.piotr_janczukowicz.github.api.issues.GitHubIssue;
-import io.github.piotr_janczukowicz.github.api.issues.GitHubIssueBuilder;
-import io.github.piotr_janczukowicz.github.api.users.GitHubSimpleUser;
+import io.github.piotr_janczukowicz.github.api.common.GitHubIssue;
+import io.github.piotr_janczukowicz.github.api.common.GitHubIssueBuilder;
+import io.github.piotr_janczukowicz.github.api.common.GitHubSimpleUser;
 import io.github.piotr_janczukowicz.github.sdk.fixtures.IssuesFixtures;
 import io.github.piotr_janczukowicz.github.sdk.issues.Issue;
 import io.github.piotr_janczukowicz.testsupport.UnitTest;

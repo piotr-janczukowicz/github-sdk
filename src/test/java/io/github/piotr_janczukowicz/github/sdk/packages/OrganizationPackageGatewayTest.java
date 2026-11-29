@@ -33,7 +33,7 @@ class OrganizationPackageGatewayTest {
     @Test
     void packages_shouldStreamThePackages_whenTheyExist() throws IOException {
         final GitHubPackage listed = PackageFixtures.registryPackage();
-        when(github.packages().listPackagesForOrg(LOGIN, GitHubListPackagesFilter.of(TYPE)).stream())
+        when(github.packages().listPackagesForOrganization(LOGIN, GitHubListPackagesFilter.of(TYPE)).stream())
                 .thenReturn(Stream.of(listed));
 
         final List<GitHubPackage> packages = sut.packages(TYPE).toList();
@@ -44,7 +44,7 @@ class OrganizationPackageGatewayTest {
     @Test
     void registryPackage_shouldReturnThePackage_whenItExists() throws IOException {
         final GitHubPackage loaded = PackageFixtures.registryPackage();
-        when(github.packages().getPackageForOrg(LOGIN, TYPE, NAME)).thenReturn(Optional.of(loaded));
+        when(github.packages().getPackageForOrganization(LOGIN, TYPE, NAME)).thenReturn(Optional.of(loaded));
 
         final Optional<GitHubPackage> found = sut.registryPackage(TYPE, NAME);
 
@@ -68,7 +68,7 @@ class OrganizationPackageGatewayTest {
     @Test
     void versions_shouldStreamTheVersions_whenTheyExist() throws IOException {
         final GitHubPackageVersion version = PackageFixtures.version();
-        when(github.packages().listPackageVersionsForOrg(LOGIN, TYPE, NAME).stream())
+        when(github.packages().getAllPackageVersionsForPackageOwnedByOrg(LOGIN, TYPE, NAME).stream())
                 .thenReturn(Stream.of(version));
 
         final List<GitHubPackageVersion> versions = sut.versions(TYPE, NAME).toList();
@@ -79,7 +79,8 @@ class OrganizationPackageGatewayTest {
     @Test
     void version_shouldReturnTheVersion_whenItExists() throws IOException {
         final GitHubPackageVersion loaded = PackageFixtures.version();
-        when(github.packages().getPackageVersionForOrg(LOGIN, TYPE, NAME, ID)).thenReturn(Optional.of(loaded));
+        when(github.packages().getPackageVersionForOrganization(LOGIN, TYPE, NAME, ID))
+                .thenReturn(Optional.of(loaded));
 
         final Optional<GitHubPackageVersion> found = sut.version(TYPE, NAME, ID);
 

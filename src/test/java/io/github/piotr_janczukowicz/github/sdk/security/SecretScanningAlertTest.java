@@ -22,6 +22,7 @@ import io.github.piotr_janczukowicz.github.pagination.GitHubPageRequest;
 import io.github.piotr_janczukowicz.github.sdk.GitHubSdk;
 import io.github.piotr_janczukowicz.github.sdk.Repository;
 import io.github.piotr_janczukowicz.github.sdk.fixtures.SecurityFixtures;
+import io.github.piotr_janczukowicz.json.OptionalNull;
 import io.github.piotr_janczukowicz.testsupport.UnitTest;
 import java.io.IOException;
 import java.util.List;
@@ -35,7 +36,7 @@ class SecretScanningAlertTest {
 
     private static final String OWNER = "octocat";
     private static final String NAME = "hello-world";
-    private static final int NUMBER = SecurityFixtures.SECRET_NUMBER;
+    private static final long NUMBER = SecurityFixtures.SECRET_NUMBER;
 
     private final GitHub github = mock(GitHub.class, RETURNS_DEEP_STUBS);
     private final Repository repository = GitHubSdk.of(github).repository(OWNER, NAME);
@@ -100,7 +101,7 @@ class SecretScanningAlertTest {
         when(github
                         .secretScanning()
                         .alerts()
-                        .listAlertLocations(eq(OWNER), eq(NAME), eq(NUMBER), any(GitHubPageRequest.class))
+                        .listLocationsForAlert(eq(OWNER), eq(NAME), eq(NUMBER), any(GitHubPageRequest.class))
                         .stream())
                 .thenReturn(Stream.of(location));
 
@@ -125,7 +126,8 @@ class SecretScanningAlertTest {
         verify(api).updateAlert(eq(OWNER), eq(NAME), eq(NUMBER), payload.capture());
         assertSoftly(softly -> {
             softly.assertThat(payload.getValue().state()).isEqualTo(GitHubSecretScanningAlertState.RESOLVED);
-            softly.assertThat(payload.getValue().resolution()).isEqualTo(GitHubSecretScanningAlertResolution.REVOKED);
+            softly.assertThat(payload.getValue().resolution())
+                    .isEqualTo(OptionalNull.of(GitHubSecretScanningAlertResolution.REVOKED));
             softly.assertThat(payload.getValue().resolutionComment()).isNull();
             softly.assertThat(result.response()).isSameAs(resolved);
         });

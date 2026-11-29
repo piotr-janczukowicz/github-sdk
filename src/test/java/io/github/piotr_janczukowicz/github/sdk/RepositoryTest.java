@@ -11,9 +11,13 @@ import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 import io.github.piotr_janczukowicz.github.api.GitHub;
+import io.github.piotr_janczukowicz.github.api.common.GitHubFullRepository;
+import io.github.piotr_janczukowicz.github.api.common.GitHubIssue;
+import io.github.piotr_janczukowicz.github.api.common.GitHubPullRequestSimple;
+import io.github.piotr_janczukowicz.github.api.common.GitHubSimpleUser;
+import io.github.piotr_janczukowicz.github.api.issues.GitHubCreateIssueTitle;
 import io.github.piotr_janczukowicz.github.api.issues.GitHubCreatePayload;
 import io.github.piotr_janczukowicz.github.api.issues.GitHubCreatePayloadBuilder;
-import io.github.piotr_janczukowicz.github.api.issues.GitHubIssue;
 import io.github.piotr_janczukowicz.github.api.issues.GitHubListForRepoFilter;
 import io.github.piotr_janczukowicz.github.api.issues.GitHubListForRepoFilterBuilder;
 import io.github.piotr_janczukowicz.github.api.pullrequests.GitHubCreatePullRequestPayload;
@@ -21,9 +25,6 @@ import io.github.piotr_janczukowicz.github.api.pullrequests.GitHubCreatePullRequ
 import io.github.piotr_janczukowicz.github.api.pullrequests.GitHubListPullRequestsFilter;
 import io.github.piotr_janczukowicz.github.api.pullrequests.GitHubListPullRequestsFilterBuilder;
 import io.github.piotr_janczukowicz.github.api.pullrequests.GitHubPullRequest;
-import io.github.piotr_janczukowicz.github.api.repositories.GitHubFullRepository;
-import io.github.piotr_janczukowicz.github.api.repositories.GitHubPullRequestSimple;
-import io.github.piotr_janczukowicz.github.api.users.GitHubSimpleUser;
 import io.github.piotr_janczukowicz.github.pagination.GitHubPageRequest;
 import io.github.piotr_janczukowicz.github.sdk.fixtures.IssuesFixtures;
 import io.github.piotr_janczukowicz.github.sdk.fixtures.PullRequestsFixtures;
@@ -160,7 +161,7 @@ class RepositoryTest {
 
         verify(github.issues().issue()).create(eq(OWNER), eq(NAME), payload.capture());
         assertSoftly(softly -> {
-            softly.assertThat(payload.getValue().title()).isEqualTo("Found a bug");
+            softly.assertThat(payload.getValue().title()).isEqualTo(GitHubCreateIssueTitle.of("Found a bug"));
             softly.assertThat(issue.response()).isSameAs(response);
             softly.assertThat(issue.repository()).isSameAs(sut);
         });
@@ -170,7 +171,7 @@ class RepositoryTest {
     void createIssue_shouldSendThePayload_whenCalledWithAPayload() throws IOException {
         final GitHubIssue response = IssuesFixtures.issue();
         final GitHubCreatePayload payload = GitHubCreatePayloadBuilder.builder()
-                .title("Found a bug")
+                .title(GitHubCreateIssueTitle.of("Found a bug"))
                 .body("Details")
                 .build();
         when(github.issues().issue().create(OWNER, NAME, payload)).thenReturn(response);

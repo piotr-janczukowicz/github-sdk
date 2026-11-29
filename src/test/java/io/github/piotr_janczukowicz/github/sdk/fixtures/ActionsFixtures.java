@@ -13,9 +13,9 @@ import io.github.piotr_janczukowicz.github.api.actions.GitHubWorkflowBuilder;
 import io.github.piotr_janczukowicz.github.api.actions.GitHubWorkflowRun;
 import io.github.piotr_janczukowicz.github.api.actions.GitHubWorkflowRunBuilder;
 import io.github.piotr_janczukowicz.github.api.actions.GitHubWorkflowState;
-import io.github.piotr_janczukowicz.github.api.agents.GitHubActionsVariable;
-import io.github.piotr_janczukowicz.github.api.agents.GitHubActionsVariableBuilder;
-import io.github.piotr_janczukowicz.github.api.repositories.GitHubMinimalRepository;
+import io.github.piotr_janczukowicz.github.api.common.GitHubActionsVariable;
+import io.github.piotr_janczukowicz.github.api.common.GitHubActionsVariableBuilder;
+import io.github.piotr_janczukowicz.github.api.common.GitHubMinimalRepository;
 import java.time.Instant;
 
 public final class ActionsFixtures {

@@ -47,7 +47,7 @@ public final class RepositoryActionsCache {
      * @throws IOException if the first page cannot be loaded
      */
     public Stream<ActionsCache> caches() throws IOException {
-        return github().actions().cache().listActionsCaches(repository.owner(), repository.name()).stream()
+        return github().actions().cache().getActionsCacheList(repository.owner(), repository.name()).stream()
                 .map(listed -> new ActionsCache(this, listed));
     }
 
@@ -63,7 +63,7 @@ public final class RepositoryActionsCache {
         return github()
                 .actions()
                 .cache()
-                .listActionsCaches(
+                .getActionsCacheList(
                         repository.owner(),
                         repository.name(),
                         requireNonNull(filter, "filter"),
@@ -102,7 +102,7 @@ public final class RepositoryActionsCache {
      * @throws IOException if the transport fails
      */
     public GitHubActionsCacheUsageByRepository usage() throws IOException {
-        return github().actions().cache().getRepoCacheUsage(repository.owner(), repository.name());
+        return github().actions().cache().getActionsCacheUsage(repository.owner(), repository.name());
     }
 
     /**
@@ -115,7 +115,7 @@ public final class RepositoryActionsCache {
     public OptionalInt retentionDays() throws IOException {
         final Integer days = github().actions()
                 .cache()
-                .getRepoCacheRetentionLimit(repository.owner(), repository.name())
+                .getActionsCacheRetentionLimitForRepository(repository.owner(), repository.name())
                 .maxCacheRetentionDays();
         return days == null ? OptionalInt.empty() : OptionalInt.of(days);
     }
@@ -132,7 +132,7 @@ public final class RepositoryActionsCache {
         requireAtLeast(days, MINIMUM_LIMIT, "days");
         github().actions()
                 .cache()
-                .setRepoCacheRetentionLimit(
+                .setActionsCacheRetentionLimitForRepository(
                         repository.owner(), repository.name(), new GitHubActionsCacheRetentionLimitForRepository(days));
     }
 
@@ -146,7 +146,7 @@ public final class RepositoryActionsCache {
     public OptionalInt storageGigabytes() throws IOException {
         final Integer gigabytes = github().actions()
                 .cache()
-                .getRepoCacheStorageLimit(repository.owner(), repository.name())
+                .getActionsCacheStorageLimitForRepository(repository.owner(), repository.name())
                 .maxCacheSizeGb();
         return gigabytes == null ? OptionalInt.empty() : OptionalInt.of(gigabytes);
     }
@@ -163,7 +163,7 @@ public final class RepositoryActionsCache {
         requireAtLeast(gigabytes, MINIMUM_LIMIT, "gigabytes");
         github().actions()
                 .cache()
-                .setRepoCacheStorageLimit(
+                .setActionsCacheStorageLimitForRepository(
                         repository.owner(),
                         repository.name(),
                         new GitHubActionsCacheStorageLimitForRepository(gigabytes));

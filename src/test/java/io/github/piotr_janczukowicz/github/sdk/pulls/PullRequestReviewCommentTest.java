@@ -12,17 +12,16 @@ import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 import io.github.piotr_janczukowicz.github.api.GitHub;
+import io.github.piotr_janczukowicz.github.api.common.GitHubPullRequestReviewComment;
+import io.github.piotr_janczukowicz.github.api.common.GitHubPullRequestReviewCommentBuilder;
+import io.github.piotr_janczukowicz.github.api.common.GitHubSimpleUser;
 import io.github.piotr_janczukowicz.github.api.pullrequests.GitHubCreateReviewCommentReplyPayload;
-import io.github.piotr_janczukowicz.github.api.pullrequests.GitHubPullRequestReviewComment;
-import io.github.piotr_janczukowicz.github.api.pullrequests.GitHubPullRequestReviewCommentBuilder;
 import io.github.piotr_janczukowicz.github.api.pullrequests.GitHubPullsCommentsApi;
 import io.github.piotr_janczukowicz.github.api.pullrequests.GitHubUpdateReviewCommentPayload;
-import io.github.piotr_janczukowicz.github.api.users.GitHubSimpleUser;
 import io.github.piotr_janczukowicz.github.sdk.GitHubSdk;
 import io.github.piotr_janczukowicz.github.sdk.Repository;
 import io.github.piotr_janczukowicz.github.sdk.fixtures.PullRequestsFixtures;
 import io.github.piotr_janczukowicz.github.sdk.fixtures.ReviewsFixtures;
-import io.github.piotr_janczukowicz.json.OptionalNull;
 import io.github.piotr_janczukowicz.testsupport.UnitTest;
 import java.io.IOException;
 import java.util.Optional;
@@ -35,7 +34,7 @@ class PullRequestReviewCommentTest {
 
     private static final String OWNER = "octocat";
     private static final String NAME = "hello-world";
-    private static final int NUMBER = 7;
+    private static final long NUMBER = 7;
     private static final long ID = ReviewsFixtures.COMMENT_ID;
 
     private final GitHub github = mock(GitHub.class, RETURNS_DEEP_STUBS);
@@ -52,7 +51,7 @@ class PullRequestReviewCommentTest {
             softly.assertThat(sut.body()).isEqualTo("Rename this");
             softly.assertThat(sut.path()).isEqualTo("src/Main.java");
             softly.assertThat(sut.line()).hasValue(12);
-            softly.assertThat(sut.author()).containsSame(response.user().value());
+            softly.assertThat(sut.author()).containsSame(response.user());
             softly.assertThat(sut.response()).isSameAs(response);
         });
     }
@@ -72,7 +71,7 @@ class PullRequestReviewCommentTest {
     @Test
     void author_shouldBeEmpty_whenTheUserIsExplicitlyNull() {
         final GitHubPullRequestReviewComment withNullUser = GitHubPullRequestReviewCommentBuilder.builder(response)
-                .user(OptionalNull.ofNull())
+                .user(null)
                 .build();
         final PullRequestReviewComment comment = new PullRequestReviewComment(pullRequest, withNullUser);
 
@@ -98,14 +97,14 @@ class PullRequestReviewCommentTest {
         final GitHubPullRequestReviewComment updated = GitHubPullRequestReviewCommentBuilder.builder(response)
                 .body("Fixed")
                 .build();
-        when(github.pullRequests().comments().update(eq(OWNER), eq(NAME), eq(ID), any()))
+        when(github.pullRequests().comments().updateReviewComment(eq(OWNER), eq(NAME), eq(ID), any()))
                 .thenReturn(updated);
         final ArgumentCaptor<GitHubUpdateReviewCommentPayload> payload =
                 ArgumentCaptor.forClass(GitHubUpdateReviewCommentPayload.class);
 
         final PullRequestReviewComment result = sut.edit("Fixed");
 
-        verify(github.pullRequests().comments()).update(eq(OWNER), eq(NAME), eq(ID), payload.capture());
+        verify(github.pullRequests().comments()).updateReviewComment(eq(OWNER), eq(NAME), eq(ID), payload.capture());
         assertSoftly(softly -> {
             softly.assertThat(payload.getValue().body()).isEqualTo("Fixed");
             softly.assertThat(result.response()).isSameAs(updated);
@@ -126,7 +125,9 @@ class PullRequestReviewCommentTest {
                 .id(92L)
                 .body("Done")
                 .build();
-        when(github.pullRequests().comments().createReply(eq(OWNER), eq(NAME), eq(NUMBER), eq(ID), any()))
+        when(github.pullRequests()
+                        .comments()
+                        .createReplyForReviewComment(eq(OWNER), eq(NAME), eq(NUMBER), eq(ID), any()))
                 .thenReturn(reply);
         final ArgumentCaptor<GitHubCreateReviewCommentReplyPayload> payload =
                 ArgumentCaptor.forClass(GitHubCreateReviewCommentReplyPayload.class);
@@ -134,7 +135,7 @@ class PullRequestReviewCommentTest {
         final PullRequestReviewComment result = sut.reply("Done");
 
         verify(github.pullRequests().comments())
-                .createReply(eq(OWNER), eq(NAME), eq(NUMBER), eq(ID), payload.capture());
+                .createReplyForReviewComment(eq(OWNER), eq(NAME), eq(NUMBER), eq(ID), payload.capture());
         assertSoftly(softly -> {
             softly.assertThat(payload.getValue().body()).isEqualTo("Done");
             softly.assertThat(result.response()).isSameAs(reply);
@@ -153,7 +154,7 @@ class PullRequestReviewCommentTest {
     void delete_shouldDeleteTheComment() throws IOException {
         sut.delete();
 
-        verify(github.pullRequests().comments()).delete(OWNER, NAME, ID);
+        verify(github.pullRequests().comments()).deleteReviewComment(OWNER, NAME, ID);
     }
 
     @Test
@@ -162,7 +163,7 @@ class PullRequestReviewCommentTest {
                 .body("Edited elsewhere")
                 .build();
         final GitHubPullsCommentsApi comments = github.pullRequests().comments();
-        doReturn(Optional.of(reloaded)).when(comments).get(OWNER, NAME, ID);
+        doReturn(Optional.of(reloaded)).when(comments).getReviewComment(OWNER, NAME, ID);
 
         final PullRequestReviewComment result = sut.refresh();
 
@@ -176,7 +177,7 @@ class PullRequestReviewCommentTest {
     @Test
     void refresh_shouldThrowIllegalStateException_whenTheCommentIsGone() throws IOException {
         final GitHubPullsCommentsApi comments = github.pullRequests().comments();
-        doReturn(Optional.empty()).when(comments).get(OWNER, NAME, ID);
+        doReturn(Optional.empty()).when(comments).getReviewComment(OWNER, NAME, ID);
 
         final Throwable thrown = catchThrowable(sut::refresh);
 

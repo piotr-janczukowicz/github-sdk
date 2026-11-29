@@ -31,7 +31,7 @@ class RegistryPackagesTest {
     @Test
     void all_shouldWrapThePackagesOfTheOrganization_whenTheyExist() throws IOException {
         final GitHubPackage listed = PackageFixtures.registryPackage();
-        when(github.packages().listPackagesForOrg("acme", GitHubListPackagesFilter.of(TYPE)).stream())
+        when(github.packages().listPackagesForOrganization("acme", GitHubListPackagesFilter.of(TYPE)).stream())
                 .thenReturn(Stream.of(listed));
 
         final List<RegistryPackage> packages =
@@ -65,7 +65,7 @@ class RegistryPackagesTest {
 
     @Test
     void find_shouldBeEmpty_whenTheOrganizationHasNoSuchPackage() throws IOException {
-        when(github.packages().getPackageForOrg("acme", TYPE, NAME)).thenReturn(Optional.empty());
+        when(github.packages().getPackageForOrganization("acme", TYPE, NAME)).thenReturn(Optional.empty());
 
         final Optional<RegistryPackage> found =
                 RegistryPackages.forOrganization(sdk, "acme").find(TYPE, NAME);

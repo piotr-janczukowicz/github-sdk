@@ -12,10 +12,10 @@ import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 import io.github.piotr_janczukowicz.github.api.GitHub;
+import io.github.piotr_janczukowicz.github.api.common.GitHubDeployment;
+import io.github.piotr_janczukowicz.github.api.common.GitHubDeploymentBuilder;
 import io.github.piotr_janczukowicz.github.api.deployments.GitHubCreateDeploymentStatusPayload;
-import io.github.piotr_janczukowicz.github.api.deployments.GitHubDeployment;
 import io.github.piotr_janczukowicz.github.api.deployments.GitHubDeploymentApi;
-import io.github.piotr_janczukowicz.github.api.deployments.GitHubDeploymentBuilder;
 import io.github.piotr_janczukowicz.github.api.deployments.GitHubDeploymentStatus;
 import io.github.piotr_janczukowicz.github.api.deployments.GitHubDeploymentStatusBuilder;
 import io.github.piotr_janczukowicz.github.api.deployments.GitHubDeploymentStatusState;

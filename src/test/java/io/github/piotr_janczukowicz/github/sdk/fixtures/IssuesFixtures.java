@@ -1,9 +1,9 @@
 package io.github.piotr_janczukowicz.github.sdk.fixtures;
 
-import io.github.piotr_janczukowicz.github.api.issues.GitHubIssue;
-import io.github.piotr_janczukowicz.github.api.issues.GitHubIssueBuilder;
-import io.github.piotr_janczukowicz.github.api.search.GitHubIssueComment;
-import io.github.piotr_janczukowicz.github.api.search.GitHubIssueCommentBuilder;
+import io.github.piotr_janczukowicz.github.api.common.GitHubIssue;
+import io.github.piotr_janczukowicz.github.api.common.GitHubIssueBuilder;
+import io.github.piotr_janczukowicz.github.api.common.GitHubIssueComment;
+import io.github.piotr_janczukowicz.github.api.common.GitHubIssueCommentBuilder;
 import java.time.Instant;
 import java.util.List;
 

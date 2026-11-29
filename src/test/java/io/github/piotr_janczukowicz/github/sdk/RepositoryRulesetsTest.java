@@ -10,13 +10,13 @@ import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
 
 import io.github.piotr_janczukowicz.github.api.GitHub;
+import io.github.piotr_janczukowicz.github.api.common.GitHubRepositoryRuleEnforcement;
+import io.github.piotr_janczukowicz.github.api.common.GitHubRepositoryRuleset;
+import io.github.piotr_janczukowicz.github.api.common.GitHubRuleSuite;
+import io.github.piotr_janczukowicz.github.api.common.GitHubRuleSuiteListItem;
 import io.github.piotr_janczukowicz.github.api.repositories.GitHubRepositoriesRuleSuitesApi;
 import io.github.piotr_janczukowicz.github.api.repositories.GitHubRepositoriesRulesApi;
-import io.github.piotr_janczukowicz.github.api.repositories.GitHubRepositoryRuleEnforcement;
-import io.github.piotr_janczukowicz.github.api.repositories.GitHubRepositoryRuleset;
 import io.github.piotr_janczukowicz.github.api.repositories.GitHubRepositoryRulesetPayloadTarget;
-import io.github.piotr_janczukowicz.github.api.repositories.GitHubRuleSuite;
-import io.github.piotr_janczukowicz.github.api.repositories.GitHubRuleSuiteListItem;
 import io.github.piotr_janczukowicz.github.sdk.fixtures.RulesetFixtures;
 import io.github.piotr_janczukowicz.github.sdk.rulesets.Ruleset;
 import io.github.piotr_janczukowicz.github.sdk.rulesets.RulesetDraft;

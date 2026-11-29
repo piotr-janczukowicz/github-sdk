@@ -109,7 +109,7 @@ class RepositoryRunnerGatewayTest {
     @Test
     void replaceLabels_shouldReturnTheLabels_whenCalled() throws IOException {
         final GitHubRunnerLabels labels = mock(GitHubRunnerLabels.class);
-        when(api.replaceCustomLabelsForSelfHostedRunnerForRepo(
+        when(api.setCustomLabelsForSelfHostedRunnerForRepo(
                         eq(OWNER),
                         eq(NAME),
                         eq(ID),

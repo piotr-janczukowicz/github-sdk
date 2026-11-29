@@ -6,9 +6,9 @@ import static org.mockito.Mockito.mock;
 import io.github.piotr_janczukowicz.github.api.checks.GitHubCheckSuite;
 import io.github.piotr_janczukowicz.github.api.checks.GitHubCheckSuiteConclusion;
 import io.github.piotr_janczukowicz.github.api.checks.GitHubCheckSuiteStatus;
-import io.github.piotr_janczukowicz.github.api.commits.GitHubCommitComment;
+import io.github.piotr_janczukowicz.github.api.common.GitHubCommitComment;
+import io.github.piotr_janczukowicz.github.api.common.GitHubSimpleUser;
 import io.github.piotr_janczukowicz.github.api.repositories.GitHubAutolink;
-import io.github.piotr_janczukowicz.github.api.users.GitHubSimpleUser;
 import java.time.Instant;
 
 public final class ExtrasFixtures {

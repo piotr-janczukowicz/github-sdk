@@ -14,7 +14,7 @@ import io.github.piotr_janczukowicz.github.api.branches.GitHubBranchWithProtecti
 import io.github.piotr_janczukowicz.github.api.branches.GitHubListBranchesFilter;
 import io.github.piotr_janczukowicz.github.api.branches.GitHubShortBranch;
 import io.github.piotr_janczukowicz.github.api.commits.GitHubListCommitsFilter;
-import io.github.piotr_janczukowicz.github.api.repositories.GitHubCommit;
+import io.github.piotr_janczukowicz.github.api.common.GitHubCommit;
 import io.github.piotr_janczukowicz.github.pagination.GitHubPageRequest;
 import io.github.piotr_janczukowicz.github.sdk.content.Branch;
 import io.github.piotr_janczukowicz.github.sdk.content.Commit;

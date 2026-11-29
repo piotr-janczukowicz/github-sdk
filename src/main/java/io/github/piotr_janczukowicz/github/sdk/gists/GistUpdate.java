@@ -6,6 +6,7 @@ import static io.github.piotr_janczukowicz.util.ValidationUtils.requireNotBlank;
 import io.github.piotr_janczukowicz.github.api.gists.GitHubUpdateGistFile;
 import io.github.piotr_janczukowicz.github.api.gists.GitHubUpdatePayload;
 import io.github.piotr_janczukowicz.github.sdk.internal.UpdateState;
+import io.github.piotr_janczukowicz.json.OptionalNull;
 import java.io.IOException;
 import java.util.LinkedHashMap;
 import java.util.Map;
@@ -62,7 +63,9 @@ public final class GistUpdate {
      * @throws IllegalArgumentException if {@code name} or {@code newName} is blank
      */
     public GistUpdate rename(final String name, final String newName) {
-        files.put(requireNotBlank(name, "name"), new GitHubUpdateGistFile(null, requireNotBlank(newName, "newName")));
+        files.put(
+                requireNotBlank(name, "name"),
+                new GitHubUpdateGistFile(null, OptionalNull.of(requireNotBlank(newName, "newName"))));
         return changed();
     }
 
@@ -91,7 +94,7 @@ public final class GistUpdate {
         final Map<String, @Nullable GitHubUpdateGistFile> sentFiles = files.isEmpty() ? null : files;
         return new Gist(
                 gist.sdk(),
-                gist.github().gists().gist().updateGist(gist.id(), new GitHubUpdatePayload(description, sentFiles)));
+                gist.github().gists().gist().update(gist.id(), new GitHubUpdatePayload(description, sentFiles)));
     }
 
     private GistUpdate changed() {

@@ -4,6 +4,9 @@ import static io.github.piotr_janczukowicz.util.ValidationUtils.requireNonNull;
 import static io.github.piotr_janczukowicz.util.ValidationUtils.requireNotBlank;
 
 import io.github.piotr_janczukowicz.github.api.GitHub;
+import io.github.piotr_janczukowicz.github.api.common.GitHubIssue;
+import io.github.piotr_janczukowicz.github.api.common.GitHubIssueLabel;
+import io.github.piotr_janczukowicz.github.api.common.GitHubSimpleUser;
 import io.github.piotr_janczukowicz.github.api.issues.GitHubAddAssigneesAssignee;
 import io.github.piotr_janczukowicz.github.api.issues.GitHubAddAssigneesPayload;
 import io.github.piotr_janczukowicz.github.api.issues.GitHubAddBlockedByDependencyPayload;
@@ -11,9 +14,7 @@ import io.github.piotr_janczukowicz.github.api.issues.GitHubAddLabelsLabel;
 import io.github.piotr_janczukowicz.github.api.issues.GitHubAddLabelsPayload;
 import io.github.piotr_janczukowicz.github.api.issues.GitHubAddSubIssuePayload;
 import io.github.piotr_janczukowicz.github.api.issues.GitHubCreateCommentPayload;
-import io.github.piotr_janczukowicz.github.api.issues.GitHubIssue;
-import io.github.piotr_janczukowicz.github.api.issues.GitHubIssueEvent;
-import io.github.piotr_janczukowicz.github.api.issues.GitHubIssueLabel;
+import io.github.piotr_janczukowicz.github.api.issues.GitHubIssueEventForIssue;
 import io.github.piotr_janczukowicz.github.api.issues.GitHubIssueUpdateState;
 import io.github.piotr_janczukowicz.github.api.issues.GitHubRemoveAssigneesPayload;
 import io.github.piotr_janczukowicz.github.api.issues.GitHubRemoveSubIssuePayload;
@@ -26,7 +27,6 @@ import io.github.piotr_janczukowicz.github.api.issues.GitHubUpdatePayloadBuilder
 import io.github.piotr_janczukowicz.github.api.reactions.GitHubCreateForCommitCommentPayload;
 import io.github.piotr_janczukowicz.github.api.reactions.GitHubReaction;
 import io.github.piotr_janczukowicz.github.api.reactions.GitHubReactionContent;
-import io.github.piotr_janczukowicz.github.api.users.GitHubSimpleUser;
 import io.github.piotr_janczukowicz.github.sdk.Repository;
 import io.github.piotr_janczukowicz.github.sdk.internal.Arguments;
 import io.github.piotr_janczukowicz.github.sdk.internal.Internals;
@@ -136,7 +136,7 @@ public final class Issue {
      */
     public Issue addLabels(final String... names) throws IOException {
         final List<GitHubAddLabelsLabel> labels = Arguments.requireNotBlankValues(names, "names").stream()
-                .map(GitHubAddLabelsLabel::ofName)
+                .map(GitHubAddLabelsLabel::of)
                 .toList();
         github().issues()
                 .labels()
@@ -157,7 +157,7 @@ public final class Issue {
      */
     public Issue setLabels(final List<String> names) throws IOException {
         final List<GitHubSetLabelsLabel> labels = ValidationUtils.requireNotBlankElements(names, "names").stream()
-                .map(GitHubSetLabelsLabel::ofName)
+                .map(GitHubSetLabelsLabel::of)
                 .toList();
         github().issues()
                 .labels()
@@ -194,7 +194,7 @@ public final class Issue {
      */
     public Issue assign(final String... logins) throws IOException {
         final List<GitHubAddAssigneesAssignee> assignees = Arguments.requireNotBlankValues(logins, "logins").stream()
-                .map(GitHubAddAssigneesAssignee::ofLogin)
+                .map(GitHubAddAssigneesAssignee::of)
                 .toList();
         return new Issue(
                 repository,
@@ -376,7 +376,7 @@ public final class Issue {
      * @return the events, oldest first
      * @throws IOException if the first page cannot be loaded
      */
-    public Stream<GitHubIssueEvent> events() throws IOException {
+    public Stream<GitHubIssueEventForIssue> events() throws IOException {
         return github().issues().events().listEvents(repository.owner(), repository.name(), number()).stream();
     }
 

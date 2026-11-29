@@ -3,8 +3,8 @@ package io.github.piotr_janczukowicz.github.sdk.fixtures;
 import static org.mockito.Mockito.lenient;
 import static org.mockito.Mockito.mock;
 
-import io.github.piotr_janczukowicz.github.api.apps.GitHubIntegration;
-import io.github.piotr_janczukowicz.github.api.organizations.GitHubInstallation;
+import io.github.piotr_janczukowicz.github.api.common.GitHubInstallation;
+import io.github.piotr_janczukowicz.github.api.common.GitHubIntegration;
 import java.time.Instant;
 
 public final class AppFixtures {

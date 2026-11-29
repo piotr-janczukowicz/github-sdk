@@ -4,12 +4,12 @@ import static io.github.piotr_janczukowicz.util.ValidationUtils.requireNonNull;
 import static io.github.piotr_janczukowicz.util.ValidationUtils.requireNotBlank;
 
 import io.github.piotr_janczukowicz.github.api.GitHub;
-import io.github.piotr_janczukowicz.github.api.apps.GitHubIntegration;
 import io.github.piotr_janczukowicz.github.api.apps.GitHubIntegrationInstallationRequest;
-import io.github.piotr_janczukowicz.github.api.organizations.GitHubInstallation;
-import io.github.piotr_janczukowicz.github.api.repositories.GitHubHookDelivery;
-import io.github.piotr_janczukowicz.github.api.repositories.GitHubHookDeliveryItem;
-import io.github.piotr_janczukowicz.github.api.repositories.GitHubWebhookConfig;
+import io.github.piotr_janczukowicz.github.api.common.GitHubHookDelivery;
+import io.github.piotr_janczukowicz.github.api.common.GitHubHookDeliveryItem;
+import io.github.piotr_janczukowicz.github.api.common.GitHubInstallation;
+import io.github.piotr_janczukowicz.github.api.common.GitHubIntegration;
+import io.github.piotr_janczukowicz.github.api.common.GitHubWebhookConfig;
 import io.github.piotr_janczukowicz.github.client.exception.GitHubNotFoundException;
 import io.github.piotr_janczukowicz.github.sdk.GitHubSdk;
 import io.github.piotr_janczukowicz.github.sdk.Repository;
@@ -154,7 +154,7 @@ public final class App {
      * @throws IOException if the first page cannot be loaded
      */
     public Stream<GitHubIntegrationInstallationRequest> installationRequests() throws IOException {
-        return github().apps().app().listInstallationRequests().stream();
+        return github().apps().app().listInstallationRequestsForAuthenticatedApp().stream();
     }
 
     /**

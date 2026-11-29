@@ -11,7 +11,7 @@ import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 import io.github.piotr_janczukowicz.github.api.GitHub;
-import io.github.piotr_janczukowicz.github.api.issues.GitHubIssueEvent;
+import io.github.piotr_janczukowicz.github.api.issues.GitHubIssueEventForIssue;
 import io.github.piotr_janczukowicz.github.api.issues.GitHubTimelineEvent;
 import io.github.piotr_janczukowicz.github.api.reactions.GitHubCreateForCommitCommentPayload;
 import io.github.piotr_janczukowicz.github.api.reactions.GitHubReaction;
@@ -33,7 +33,7 @@ class IssueReactionsTest {
 
     private static final String OWNER = "octocat";
     private static final String NAME = "hello-world";
-    private static final int NUMBER = 42;
+    private static final long NUMBER = 42;
 
     private final GitHub github = mock(GitHub.class, RETURNS_DEEP_STUBS);
     private final Repository repository = GitHubSdk.of(github).repository(OWNER, NAME);
@@ -88,10 +88,10 @@ class IssueReactionsTest {
 
     @Test
     void events_shouldStreamTheEvents_whenTheyExist() throws IOException {
-        final GitHubIssueEvent event = mock(GitHubIssueEvent.class);
+        final GitHubIssueEventForIssue event = mock(GitHubIssueEventForIssue.class);
         when(github.issues().events().listEvents(OWNER, NAME, NUMBER).stream()).thenReturn(Stream.of(event));
 
-        final List<GitHubIssueEvent> events = sut.events().toList();
+        final List<GitHubIssueEventForIssue> events = sut.events().toList();
 
         assertThat(events).containsExactly(event);
     }

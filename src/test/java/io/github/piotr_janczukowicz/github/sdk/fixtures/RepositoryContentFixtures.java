@@ -7,16 +7,21 @@ import io.github.piotr_janczukowicz.github.api.branches.GitHubBranchProtection;
 import io.github.piotr_janczukowicz.github.api.branches.GitHubBranchWithProtection;
 import io.github.piotr_janczukowicz.github.api.branches.GitHubBranchWithProtectionBuilder;
 import io.github.piotr_janczukowicz.github.api.branches.GitHubBranchWithProtectionLinks;
-import io.github.piotr_janczukowicz.github.api.issues.GitHubLabel;
-import io.github.piotr_janczukowicz.github.api.issues.GitHubLabelBuilder;
-import io.github.piotr_janczukowicz.github.api.releases.GitHubRelease;
-import io.github.piotr_janczukowicz.github.api.releases.GitHubReleaseAsset;
-import io.github.piotr_janczukowicz.github.api.releases.GitHubReleaseAssetBuilder;
-import io.github.piotr_janczukowicz.github.api.releases.GitHubReleaseAssetState;
-import io.github.piotr_janczukowicz.github.api.releases.GitHubReleaseBuilder;
-import io.github.piotr_janczukowicz.github.api.repositories.GitHubCommit;
-import io.github.piotr_janczukowicz.github.api.repositories.GitHubCommitBuilder;
-import io.github.piotr_janczukowicz.github.api.repositories.GitHubCommitDetail;
+import io.github.piotr_janczukowicz.github.api.common.GitHubCommit;
+import io.github.piotr_janczukowicz.github.api.common.GitHubCommitBuilder;
+import io.github.piotr_janczukowicz.github.api.common.GitHubCommitDetail;
+import io.github.piotr_janczukowicz.github.api.common.GitHubLabel;
+import io.github.piotr_janczukowicz.github.api.common.GitHubLabelBuilder;
+import io.github.piotr_janczukowicz.github.api.common.GitHubMilestone;
+import io.github.piotr_janczukowicz.github.api.common.GitHubMilestoneBuilder;
+import io.github.piotr_janczukowicz.github.api.common.GitHubMilestoneState;
+import io.github.piotr_janczukowicz.github.api.common.GitHubRelease;
+import io.github.piotr_janczukowicz.github.api.common.GitHubReleaseAsset;
+import io.github.piotr_janczukowicz.github.api.common.GitHubReleaseAssetBuilder;
+import io.github.piotr_janczukowicz.github.api.common.GitHubReleaseAssetState;
+import io.github.piotr_janczukowicz.github.api.common.GitHubReleaseBuilder;
+import io.github.piotr_janczukowicz.github.api.common.GitHubSimpleUser;
+import io.github.piotr_janczukowicz.github.api.common.GitHubWebhookConfig;
 import io.github.piotr_janczukowicz.github.api.repositories.GitHubContentFile;
 import io.github.piotr_janczukowicz.github.api.repositories.GitHubContentFileBuilder;
 import io.github.piotr_janczukowicz.github.api.repositories.GitHubContentFileType;
@@ -24,11 +29,6 @@ import io.github.piotr_janczukowicz.github.api.repositories.GitHubContentLinks;
 import io.github.piotr_janczukowicz.github.api.repositories.GitHubHook;
 import io.github.piotr_janczukowicz.github.api.repositories.GitHubHookBuilder;
 import io.github.piotr_janczukowicz.github.api.repositories.GitHubHookResponse;
-import io.github.piotr_janczukowicz.github.api.repositories.GitHubWebhookConfig;
-import io.github.piotr_janczukowicz.github.api.search.GitHubMilestone;
-import io.github.piotr_janczukowicz.github.api.search.GitHubMilestoneBuilder;
-import io.github.piotr_janczukowicz.github.api.search.GitHubMilestoneState;
-import io.github.piotr_janczukowicz.github.api.users.GitHubSimpleUser;
 import java.time.Instant;
 import java.util.List;
 
@@ -125,7 +125,7 @@ public final class RepositoryContentFixtures {
                 .state(GitHubReleaseAssetState.UPLOADED)
                 .contentType("application/zip")
                 .size(1024L)
-                .downloadCount(3L)
+                .downloadCount(3)
                 .createdAt(Instant.parse("2026-03-04T05:06:07Z"))
                 .updatedAt(Instant.parse("2026-03-04T05:06:07Z"))
                 .build();

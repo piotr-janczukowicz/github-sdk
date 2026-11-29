@@ -103,7 +103,7 @@ class RepositoryAlertsTest {
         when(github
                         .secretScanning()
                         .alerts()
-                        .listRepoAlerts(eq(OWNER), eq(NAME), any(GitHubListSecretScanningAlertsFilter.class))
+                        .listAlertsForRepo(eq(OWNER), eq(NAME), any(GitHubListSecretScanningAlertsFilter.class))
                         .stream())
                 .thenReturn(Stream.of(listed));
         final GitHubSecretScanningAlertsApi api = github.secretScanning().alerts();
@@ -123,7 +123,7 @@ class RepositoryAlertsTest {
         when(github
                         .secretScanning()
                         .alerts()
-                        .listRepoAlerts(eq(OWNER), eq(NAME), any(GitHubListSecretScanningAlertsFilter.class))
+                        .listAlertsForRepo(eq(OWNER), eq(NAME), any(GitHubListSecretScanningAlertsFilter.class))
                         .stream())
                 .thenReturn(Stream.of(listed));
         final GitHubSecretScanningAlertsApi api = github.secretScanning().alerts();

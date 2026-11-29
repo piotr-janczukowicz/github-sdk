@@ -21,6 +21,7 @@ import io.github.piotr_janczukowicz.github.api.actions.GitHubReRunWorkflowFailed
 import io.github.piotr_janczukowicz.github.api.actions.GitHubReRunWorkflowPayload;
 import io.github.piotr_janczukowicz.github.api.actions.GitHubWorkflowRun;
 import io.github.piotr_janczukowicz.github.api.actions.GitHubWorkflowRunBuilder;
+import io.github.piotr_janczukowicz.github.pagination.GitHubPageRequest;
 import io.github.piotr_janczukowicz.github.sdk.GitHubSdk;
 import io.github.piotr_janczukowicz.github.sdk.Repository;
 import io.github.piotr_janczukowicz.github.sdk.fixtures.ActionsFixtures;
@@ -333,7 +334,11 @@ class WorkflowRunTest {
     @Test
     void artifacts_shouldStreamTheArtifacts_whenTheyExist() throws IOException {
         final GitHubArtifact listed = ActionsFixtures.artifact();
-        when(github.actions().artifacts().listWorkflowRunArtifacts(eq(OWNER), eq(NAME), eq(ID), any()).stream())
+        when(github
+                        .actions()
+                        .artifacts()
+                        .listWorkflowRunArtifacts(eq(OWNER), eq(NAME), eq(ID), any(GitHubPageRequest.class))
+                        .stream())
                 .thenReturn(Stream.of(listed));
 
         final List<Artifact> artifacts = sut.artifacts().toList();

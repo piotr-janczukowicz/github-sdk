@@ -22,12 +22,12 @@ final class OrganizationPackageGateway implements PackageGateway {
 
     @Override
     public Stream<GitHubPackage> packages(final GitHubPackageType type) throws IOException {
-        return github.packages().listPackagesForOrg(login, GitHubListPackagesFilter.of(type)).stream();
+        return github.packages().listPackagesForOrganization(login, GitHubListPackagesFilter.of(type)).stream();
     }
 
     @Override
     public Optional<GitHubPackage> registryPackage(final GitHubPackageType type, final String name) throws IOException {
-        return github.packages().getPackageForOrg(login, type, name);
+        return github.packages().getPackageForOrganization(login, type, name);
     }
 
     @Override
@@ -42,13 +42,13 @@ final class OrganizationPackageGateway implements PackageGateway {
 
     @Override
     public Stream<GitHubPackageVersion> versions(final GitHubPackageType type, final String name) throws IOException {
-        return github.packages().listPackageVersionsForOrg(login, type, name).stream();
+        return github.packages().getAllPackageVersionsForPackageOwnedByOrg(login, type, name).stream();
     }
 
     @Override
     public Optional<GitHubPackageVersion> version(final GitHubPackageType type, final String name, final long id)
             throws IOException {
-        return github.packages().getPackageVersionForOrg(login, type, name, id);
+        return github.packages().getPackageVersionForOrganization(login, type, name, id);
     }
 
     @Override

@@ -12,9 +12,9 @@ import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
 
 import io.github.piotr_janczukowicz.github.api.GitHub;
+import io.github.piotr_janczukowicz.github.api.common.GitHubMilestone;
+import io.github.piotr_janczukowicz.github.api.common.GitHubMilestoneBuilder;
 import io.github.piotr_janczukowicz.github.api.issues.GitHubUpdateMilestonePayload;
-import io.github.piotr_janczukowicz.github.api.search.GitHubMilestone;
-import io.github.piotr_janczukowicz.github.api.search.GitHubMilestoneBuilder;
 import io.github.piotr_janczukowicz.github.sdk.GitHubSdk;
 import io.github.piotr_janczukowicz.github.sdk.fixtures.RepositoryContentFixtures;
 import io.github.piotr_janczukowicz.testsupport.UnitTest;
@@ -28,7 +28,7 @@ class MilestoneUpdateTest {
 
     private static final String OWNER = "octocat";
     private static final String NAME = "hello-world";
-    private static final int NUMBER = 3;
+    private static final long NUMBER = 3;
 
     private final GitHub github = mock(GitHub.class, RETURNS_DEEP_STUBS);
     private final GitHubMilestone response = RepositoryContentFixtures.milestone();

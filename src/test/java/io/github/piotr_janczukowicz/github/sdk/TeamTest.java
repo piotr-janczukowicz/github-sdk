@@ -7,11 +7,11 @@ import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
 import io.github.piotr_janczukowicz.github.api.GitHub;
+import io.github.piotr_janczukowicz.github.api.common.GitHubMinimalRepository;
+import io.github.piotr_janczukowicz.github.api.common.GitHubSimpleUser;
 import io.github.piotr_janczukowicz.github.api.organizations.GitHubOrganizationFull;
-import io.github.piotr_janczukowicz.github.api.repositories.GitHubMinimalRepository;
 import io.github.piotr_janczukowicz.github.api.teams.GitHubTeamFull;
 import io.github.piotr_janczukowicz.github.api.teams.GitHubTeamMember;
-import io.github.piotr_janczukowicz.github.api.users.GitHubSimpleUser;
 import io.github.piotr_janczukowicz.testsupport.UnitTest;
 import java.io.IOException;
 import java.util.List;
@@ -49,7 +49,7 @@ class TeamTest {
         when(organizationResponse.login()).thenReturn(ORG);
         when(response.slug()).thenReturn(SLUG);
         final GitHubTeamMember member = mock(GitHubTeamMember.class);
-        when(github.teams().members().listMembers(ORG, SLUG).stream()).thenReturn(Stream.of(member));
+        when(github.teams().members().listMembersInOrg(ORG, SLUG).stream()).thenReturn(Stream.of(member));
 
         final List<GitHubTeamMember> members = sut.members().toList();
 
@@ -65,7 +65,7 @@ class TeamTest {
         final GitHubMinimalRepository listed = mock(GitHubMinimalRepository.class);
         when(listed.owner()).thenReturn(owner);
         when(listed.name()).thenReturn("hello-world");
-        when(github.teams().team().listRepositories(ORG, SLUG).stream()).thenReturn(Stream.of(listed));
+        when(github.teams().team().listReposInOrg(ORG, SLUG).stream()).thenReturn(Stream.of(listed));
 
         final List<Repository> repositories = sut.repositories().toList();
 

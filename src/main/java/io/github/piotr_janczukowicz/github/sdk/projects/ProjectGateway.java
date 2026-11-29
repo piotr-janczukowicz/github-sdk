@@ -1,6 +1,7 @@
 package io.github.piotr_janczukowicz.github.sdk.projects;
 
-import io.github.piotr_janczukowicz.github.api.projects.GitHubAddProjectFieldPayload;
+import io.github.piotr_janczukowicz.github.api.projects.GitHubAddProjectFieldBasic;
+import io.github.piotr_janczukowicz.github.api.projects.GitHubAddProjectFieldSingleSelect;
 import io.github.piotr_janczukowicz.github.api.projects.GitHubAddProjectItemPayload;
 import io.github.piotr_janczukowicz.github.api.projects.GitHubCreateDraftItemPayload;
 import io.github.piotr_janczukowicz.github.api.projects.GitHubCreateProjectViewPayload;
@@ -43,10 +44,9 @@ interface ProjectGateway {
 
     Optional<GitHubProjectField> field(long project, long id) throws IOException;
 
-    GitHubProjectField addBasicField(long project, GitHubAddProjectFieldPayload.Basic payload) throws IOException;
+    GitHubProjectField addBasicField(long project, GitHubAddProjectFieldBasic payload) throws IOException;
 
-    GitHubProjectField addSingleSelectField(long project, GitHubAddProjectFieldPayload.SingleSelect payload)
-            throws IOException;
+    GitHubProjectField addSingleSelectField(long project, GitHubAddProjectFieldSingleSelect payload) throws IOException;
 
     GitHubProjectView createView(long project, GitHubCreateProjectViewPayload payload) throws IOException;
 }

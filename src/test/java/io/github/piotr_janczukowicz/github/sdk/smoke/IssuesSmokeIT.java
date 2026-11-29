@@ -3,8 +3,8 @@ package io.github.piotr_janczukowicz.github.sdk.smoke;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.SoftAssertions.assertSoftly;
 
+import io.github.piotr_janczukowicz.github.api.common.GitHubIssueLabel;
 import io.github.piotr_janczukowicz.github.api.issues.GitHubCreateLabelPayload;
-import io.github.piotr_janczukowicz.github.api.issues.GitHubIssueLabel;
 import io.github.piotr_janczukowicz.github.api.issues.GitHubListForRepoFilter;
 import io.github.piotr_janczukowicz.github.api.issues.GitHubListForRepoFilterBuilder;
 import io.github.piotr_janczukowicz.github.api.issues.GitHubListIssuesState;

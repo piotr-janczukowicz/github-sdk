@@ -10,6 +10,7 @@ import static org.mockito.Mockito.mock;
 
 import io.github.piotr_janczukowicz.github.api.GitHub;
 import io.github.piotr_janczukowicz.github.api.gists.GitHubCreatePayload;
+import io.github.piotr_janczukowicz.github.api.gists.GitHubCreatePublic;
 import io.github.piotr_janczukowicz.github.api.gists.GitHubGistApi;
 import io.github.piotr_janczukowicz.github.api.gists.GitHubGistSimple;
 import io.github.piotr_janczukowicz.github.sdk.GitHubSdk;
@@ -35,7 +36,7 @@ class GistDraftTest {
                     return created;
                 })
                 .when(api)
-                .createGist(any(GitHubCreatePayload.class));
+                .create(any(GitHubCreatePayload.class));
 
         final Gist gist =
                 sdk.createGist().file("a.txt", "one").file("b.txt", "two").send();
@@ -43,7 +44,7 @@ class GistDraftTest {
         assertSoftly(softly -> {
             softly.assertThat(payload.get().files()).containsOnlyKeys("a.txt", "b.txt");
             softly.assertThat(payload.get().files().get("a.txt").content()).isEqualTo("one");
-            softly.assertThat(payload.get().isPublic()).isFalse();
+            softly.assertThat(payload.get().isPublic()).isEqualTo(GitHubCreatePublic.of(false));
             softly.assertThat(payload.get().description()).isNull();
             softly.assertThat(gist.response()).isSameAs(created);
         });
@@ -58,13 +59,13 @@ class GistDraftTest {
                     return GistFixtures.gist();
                 })
                 .when(api)
-                .createGist(any(GitHubCreatePayload.class));
+                .create(any(GitHubCreatePayload.class));
 
         sdk.createGist().description("Notes").listed(true).file("a.txt", "one").send();
 
         assertSoftly(softly -> {
             softly.assertThat(payload.get().description()).isEqualTo("Notes");
-            softly.assertThat(payload.get().isPublic()).isTrue();
+            softly.assertThat(payload.get().isPublic()).isEqualTo(GitHubCreatePublic.of(true));
         });
     }
 

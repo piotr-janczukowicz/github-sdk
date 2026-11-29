@@ -8,9 +8,9 @@ import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
 import io.github.piotr_janczukowicz.github.api.GitHub;
+import io.github.piotr_janczukowicz.github.api.common.GitHubSimpleUser;
 import io.github.piotr_janczukowicz.github.api.users.GitHubGpgKey;
 import io.github.piotr_janczukowicz.github.api.users.GitHubKeySimple;
-import io.github.piotr_janczukowicz.github.api.users.GitHubSimpleUser;
 import io.github.piotr_janczukowicz.github.api.users.GitHubSocialAccount;
 import io.github.piotr_janczukowicz.github.api.users.GitHubSshSigningKey;
 import io.github.piotr_janczukowicz.github.api.users.GitHubUser;
@@ -32,7 +32,7 @@ class UserAccountsTest {
     @Test
     void followers_shouldStreamTheFollowers_whenTheyExist() throws IOException {
         final GitHubSimpleUser follower = mock(GitHubSimpleUser.class);
-        when(github.users().followers().listFollowers(eq("octocat"), any(GitHubPageRequest.class)).stream())
+        when(github.users().followers().listFollowersForUser(eq("octocat"), any(GitHubPageRequest.class)).stream())
                 .thenReturn(Stream.of(follower));
 
         final List<GitHubSimpleUser> followers = sut.followers().toList();
@@ -43,7 +43,7 @@ class UserAccountsTest {
     @Test
     void following_shouldStreamTheFollowedAccounts_whenTheyExist() throws IOException {
         final GitHubSimpleUser followed = mock(GitHubSimpleUser.class);
-        when(github.users().followers().listFollowing(eq("octocat"), any(GitHubPageRequest.class)).stream())
+        when(github.users().followers().listFollowingForUser(eq("octocat"), any(GitHubPageRequest.class)).stream())
                 .thenReturn(Stream.of(followed));
 
         final List<GitHubSimpleUser> following = sut.following().toList();
@@ -54,7 +54,7 @@ class UserAccountsTest {
     @Test
     void sshKeys_shouldStreamThePublicKeys_whenTheyExist() throws IOException {
         final GitHubKeySimple key = mock(GitHubKeySimple.class);
-        when(github.users().keys().listPublicKeys(eq("octocat"), any(GitHubPageRequest.class)).stream())
+        when(github.users().keys().listPublicKeysForUser(eq("octocat"), any(GitHubPageRequest.class)).stream())
                 .thenReturn(Stream.of(key));
 
         final List<GitHubKeySimple> keys = sut.sshKeys().toList();
@@ -65,7 +65,7 @@ class UserAccountsTest {
     @Test
     void gpgKeys_shouldStreamThePublicKeys_whenTheyExist() throws IOException {
         final GitHubGpgKey key = AccountsFixtures.gpgKey();
-        when(github.users().gpgKeys().listGpgKeys(eq("octocat"), any(GitHubPageRequest.class)).stream())
+        when(github.users().gpgKeys().listGpgKeysForUser(eq("octocat"), any(GitHubPageRequest.class)).stream())
                 .thenReturn(Stream.of(key));
 
         final List<GitHubGpgKey> keys = sut.gpgKeys().toList();
@@ -76,7 +76,11 @@ class UserAccountsTest {
     @Test
     void signingKeys_shouldStreamTheSigningKeys_whenTheyExist() throws IOException {
         final GitHubSshSigningKey key = AccountsFixtures.signingKey();
-        when(github.users().sshSigningKeys().listSshSigningKeys(eq("octocat"), any(GitHubPageRequest.class)).stream())
+        when(github
+                        .users()
+                        .sshSigningKeys()
+                        .listSshSigningKeysForUser(eq("octocat"), any(GitHubPageRequest.class))
+                        .stream())
                 .thenReturn(Stream.of(key));
 
         final List<GitHubSshSigningKey> keys = sut.signingKeys().toList();
@@ -87,7 +91,11 @@ class UserAccountsTest {
     @Test
     void socialAccounts_shouldStreamTheAccounts_whenTheyExist() throws IOException {
         final GitHubSocialAccount account = AccountsFixtures.socialAccount();
-        when(github.users().socialAccounts().listSocialAccounts(eq("octocat"), any(GitHubPageRequest.class)).stream())
+        when(github
+                        .users()
+                        .socialAccounts()
+                        .listSocialAccountsForUser(eq("octocat"), any(GitHubPageRequest.class))
+                        .stream())
                 .thenReturn(Stream.of(account));
 
         final List<GitHubSocialAccount> accounts = sut.socialAccounts().toList();

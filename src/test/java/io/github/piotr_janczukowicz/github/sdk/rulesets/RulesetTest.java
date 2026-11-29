@@ -12,11 +12,11 @@ import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 import io.github.piotr_janczukowicz.github.api.GitHub;
+import io.github.piotr_janczukowicz.github.api.common.GitHubRepositoryRuleEnforcement;
+import io.github.piotr_janczukowicz.github.api.common.GitHubRepositoryRuleset;
+import io.github.piotr_janczukowicz.github.api.common.GitHubRepositoryRulesetTarget;
+import io.github.piotr_janczukowicz.github.api.common.GitHubRulesetVersion;
 import io.github.piotr_janczukowicz.github.api.repositories.GitHubRepositoriesRulesApi;
-import io.github.piotr_janczukowicz.github.api.repositories.GitHubRepositoryRuleEnforcement;
-import io.github.piotr_janczukowicz.github.api.repositories.GitHubRepositoryRuleset;
-import io.github.piotr_janczukowicz.github.api.repositories.GitHubRepositoryRulesetTarget;
-import io.github.piotr_janczukowicz.github.api.repositories.GitHubRulesetVersion;
 import io.github.piotr_janczukowicz.github.sdk.GitHubSdk;
 import io.github.piotr_janczukowicz.github.sdk.Repository;
 import io.github.piotr_janczukowicz.github.sdk.fixtures.RulesetFixtures;

@@ -6,6 +6,7 @@ import static io.github.piotr_janczukowicz.util.ValidationUtils.requireNotBlank;
 import io.github.piotr_janczukowicz.github.api.issues.GitHubIssueMilestoneReference;
 import io.github.piotr_janczukowicz.github.api.issues.GitHubUpdateIssueAssignee;
 import io.github.piotr_janczukowicz.github.api.issues.GitHubUpdateIssueLabel;
+import io.github.piotr_janczukowicz.github.api.issues.GitHubUpdateIssueTitle;
 import io.github.piotr_janczukowicz.github.api.issues.GitHubUpdatePayloadBuilder;
 import io.github.piotr_janczukowicz.github.sdk.internal.UpdateState;
 import io.github.piotr_janczukowicz.json.OptionalNull;
@@ -43,7 +44,7 @@ public final class IssueUpdate {
      * @throws IllegalArgumentException if {@code title} is blank
      */
     public IssueUpdate title(final String title) {
-        payload.title(OptionalNull.of(requireNotBlank(title, "title")));
+        payload.title(OptionalNull.of(GitHubUpdateIssueTitle.of(requireNotBlank(title, "title"))));
         return changed();
     }
 
@@ -76,7 +77,7 @@ public final class IssueUpdate {
      * @return this update
      */
     public IssueUpdate milestone(final int number) {
-        payload.milestone(OptionalNull.of(GitHubIssueMilestoneReference.ofNumber(number)));
+        payload.milestone(OptionalNull.of(GitHubIssueMilestoneReference.of(number)));
         return changed();
     }
 
@@ -100,7 +101,7 @@ public final class IssueUpdate {
      */
     public IssueUpdate labels(final List<String> names) {
         payload.labels(ValidationUtils.requireNotBlankElements(names, "names").stream()
-                .map(GitHubUpdateIssueLabel::ofName)
+                .map(GitHubUpdateIssueLabel::of)
                 .toList());
         return changed();
     }
@@ -115,7 +116,7 @@ public final class IssueUpdate {
      */
     public IssueUpdate assignees(final List<String> logins) {
         payload.assignees(ValidationUtils.requireNotBlankElements(logins, "logins").stream()
-                .map(GitHubUpdateIssueAssignee::ofLogin)
+                .map(GitHubUpdateIssueAssignee::of)
                 .toList());
         return changed();
     }

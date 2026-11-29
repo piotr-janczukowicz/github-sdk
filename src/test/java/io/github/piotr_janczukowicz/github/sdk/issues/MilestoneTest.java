@@ -11,10 +11,10 @@ import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 import io.github.piotr_janczukowicz.github.api.GitHub;
+import io.github.piotr_janczukowicz.github.api.common.GitHubMilestone;
+import io.github.piotr_janczukowicz.github.api.common.GitHubMilestoneBuilder;
+import io.github.piotr_janczukowicz.github.api.common.GitHubMilestoneState;
 import io.github.piotr_janczukowicz.github.api.issues.GitHubUpdateMilestonePayload;
-import io.github.piotr_janczukowicz.github.api.search.GitHubMilestone;
-import io.github.piotr_janczukowicz.github.api.search.GitHubMilestoneBuilder;
-import io.github.piotr_janczukowicz.github.api.search.GitHubMilestoneState;
 import io.github.piotr_janczukowicz.github.sdk.GitHubSdk;
 import io.github.piotr_janczukowicz.github.sdk.Repository;
 import io.github.piotr_janczukowicz.github.sdk.fixtures.RepositoryContentFixtures;
@@ -64,7 +64,7 @@ class MilestoneTest {
         when(github.issues()
                         .milestones()
                         .updateMilestone(
-                                eq("octocat"), eq("hello-world"), eq(3), any(GitHubUpdateMilestonePayload.class)))
+                                eq("octocat"), eq("hello-world"), eq(3L), any(GitHubUpdateMilestonePayload.class)))
                 .thenReturn(closed);
         final ArgumentCaptor<GitHubUpdateMilestonePayload> payload =
                 ArgumentCaptor.forClass(GitHubUpdateMilestonePayload.class);
@@ -72,7 +72,7 @@ class MilestoneTest {
         final Milestone result = sut.close();
 
         verify(github.issues().milestones())
-                .updateMilestone(eq("octocat"), eq("hello-world"), eq(3), payload.capture());
+                .updateMilestone(eq("octocat"), eq("hello-world"), eq(3L), payload.capture());
         assertSoftly(softly -> {
             softly.assertThat(payload.getValue().state()).isEqualTo(GitHubMilestoneState.CLOSED);
             softly.assertThat(result.response()).isSameAs(closed);
@@ -85,7 +85,7 @@ class MilestoneTest {
         when(github.issues()
                         .milestones()
                         .updateMilestone(
-                                eq("octocat"), eq("hello-world"), eq(3), any(GitHubUpdateMilestonePayload.class)))
+                                eq("octocat"), eq("hello-world"), eq(3L), any(GitHubUpdateMilestonePayload.class)))
                 .thenReturn(response);
         final ArgumentCaptor<GitHubUpdateMilestonePayload> payload =
                 ArgumentCaptor.forClass(GitHubUpdateMilestonePayload.class);
@@ -93,7 +93,7 @@ class MilestoneTest {
         final Milestone result = sut.reopen();
 
         verify(github.issues().milestones())
-                .updateMilestone(eq("octocat"), eq("hello-world"), eq(3), payload.capture());
+                .updateMilestone(eq("octocat"), eq("hello-world"), eq(3L), payload.capture());
         assertSoftly(softly -> {
             softly.assertThat(payload.getValue().state()).isEqualTo(GitHubMilestoneState.OPEN);
             softly.assertThat(result.response()).isSameAs(response);

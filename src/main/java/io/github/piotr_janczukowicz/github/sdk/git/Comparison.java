@@ -6,7 +6,7 @@ import static io.github.piotr_janczukowicz.util.ValidationUtils.requireNotBlank;
 import io.github.piotr_janczukowicz.github.api.GitHub;
 import io.github.piotr_janczukowicz.github.api.commits.GitHubCommitComparison;
 import io.github.piotr_janczukowicz.github.api.commits.GitHubCommitComparisonStatus;
-import io.github.piotr_janczukowicz.github.api.repositories.GitHubDiffEntry;
+import io.github.piotr_janczukowicz.github.api.common.GitHubDiffEntry;
 import io.github.piotr_janczukowicz.github.sdk.Repository;
 import io.github.piotr_janczukowicz.github.sdk.content.Commit;
 import io.github.piotr_janczukowicz.github.sdk.internal.Internals;

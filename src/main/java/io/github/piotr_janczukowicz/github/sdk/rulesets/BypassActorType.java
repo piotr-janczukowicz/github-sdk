@@ -1,6 +1,6 @@
 package io.github.piotr_janczukowicz.github.sdk.rulesets;
 
-import io.github.piotr_janczukowicz.github.api.repositories.GitHubRepositoryRulesetBypassActorType;
+import io.github.piotr_janczukowicz.github.api.common.GitHubRepositoryRulesetBypassActorType;
 
 /** The kind of actor that may bypass a ruleset. */
 public enum BypassActorType {

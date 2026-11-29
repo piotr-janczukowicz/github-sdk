@@ -11,6 +11,7 @@ import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 import io.github.piotr_janczukowicz.github.api.GitHub;
+import io.github.piotr_janczukowicz.github.api.common.GitHubSimpleUser;
 import io.github.piotr_janczukowicz.github.api.packages.GitHubPackageType;
 import io.github.piotr_janczukowicz.github.api.users.GitHubCreateGpgKeyPayload;
 import io.github.piotr_janczukowicz.github.api.users.GitHubCreatePublicSshKeyPayload;
@@ -20,7 +21,6 @@ import io.github.piotr_janczukowicz.github.api.users.GitHubEmailVisibility;
 import io.github.piotr_janczukowicz.github.api.users.GitHubGpgKey;
 import io.github.piotr_janczukowicz.github.api.users.GitHubKey;
 import io.github.piotr_janczukowicz.github.api.users.GitHubSetPrimaryEmailVisibilityPayload;
-import io.github.piotr_janczukowicz.github.api.users.GitHubSimpleUser;
 import io.github.piotr_janczukowicz.github.api.users.GitHubSocialAccount;
 import io.github.piotr_janczukowicz.github.api.users.GitHubSshSigningKey;
 import io.github.piotr_janczukowicz.github.api.users.GitHubUpdateEmailsPayload;
@@ -61,7 +61,7 @@ class MeTest {
     void profile_shouldReturnTheAuthenticatedUser_whenCalled() throws IOException {
         final GitHubUserView view = mock(GitHubUser.class);
         final GitHubUserApi api = github.users().user();
-        doReturn(view).when(api).getAuthenticatedUser();
+        doReturn(view).when(api).getAuthenticated();
 
         final User profile = sut.profile();
 
@@ -71,7 +71,7 @@ class MeTest {
     @Test
     void emails_shouldStreamTheEmails_whenTheyExist() throws IOException {
         final GitHubEmail email = AccountsFixtures.email();
-        when(github.users().emails().listEmails(any(GitHubPageRequest.class)).stream())
+        when(github.users().emails().listEmailsForAuthenticatedUser(any(GitHubPageRequest.class)).stream())
                 .thenReturn(Stream.of(email));
 
         final List<GitHubEmail> emails = sut.emails().toList();
@@ -83,13 +83,13 @@ class MeTest {
     void addEmail_shouldSendTheAddress_whenCalled() throws IOException {
         final GitHubUsersEmailsApi api = github.users().emails();
         final GitHubEmail returned = AccountsFixtures.email();
-        doReturn(List.of(returned)).when(api).addEmails(any(GitHubUpdateEmailsPayload.class));
+        doReturn(List.of(returned)).when(api).addEmailForAuthenticatedUser(any(GitHubUpdateEmailsPayload.class));
         final ArgumentCaptor<GitHubUpdateEmailsPayload> payload =
                 ArgumentCaptor.forClass(GitHubUpdateEmailsPayload.class);
 
         final List<GitHubEmail> emails = sut.addEmail("new@example.com");
 
-        verify(api).addEmails(payload.capture());
+        verify(api).addEmailForAuthenticatedUser(payload.capture());
         assertSoftly(softly -> {
             softly.assertThat(payload.getValue().emails()).containsExactly("new@example.com");
             softly.assertThat(emails).containsExactly(returned);
@@ -109,7 +109,7 @@ class MeTest {
 
         sut.removeEmail("old@example.com");
 
-        verify(api).deleteEmails(new GitHubUpdateEmailsPayload(List.of("old@example.com")));
+        verify(api).deleteEmailForAuthenticatedUser(new GitHubUpdateEmailsPayload(List.of("old@example.com")));
     }
 
     @Test
@@ -124,13 +124,13 @@ class MeTest {
         final GitHubUsersEmailsApi api = github.users().emails();
         doReturn(List.of(AccountsFixtures.email()))
                 .when(api)
-                .setPrimaryEmailVisibility(any(GitHubSetPrimaryEmailVisibilityPayload.class));
+                .setPrimaryEmailVisibilityForAuthenticatedUser(any(GitHubSetPrimaryEmailVisibilityPayload.class));
         final ArgumentCaptor<GitHubSetPrimaryEmailVisibilityPayload> payload =
                 ArgumentCaptor.forClass(GitHubSetPrimaryEmailVisibilityPayload.class);
 
         final List<GitHubEmail> emails = sut.changeEmailVisibility(GitHubEmailVisibility.PUBLIC);
 
-        verify(api).setPrimaryEmailVisibility(payload.capture());
+        verify(api).setPrimaryEmailVisibilityForAuthenticatedUser(payload.capture());
         assertSoftly(softly -> {
             softly.assertThat(payload.getValue().visibility()).isEqualTo(GitHubEmailVisibility.PUBLIC);
             softly.assertThat(emails).hasSize(1);
@@ -146,7 +146,7 @@ class MeTest {
 
     @Test
     void sshKeys_shouldStreamTheKeys_whenTheyExist() throws IOException {
-        when(github.users().keys().listPublicKeys(any(GitHubPageRequest.class)).stream())
+        when(github.users().keys().listPublicSshKeysForAuthenticatedUser(any(GitHubPageRequest.class)).stream())
                 .thenReturn(Stream.of(AccountsFixtures.sshKey()));
 
         final List<SshKey> keys = sut.sshKeys().toList();
@@ -158,7 +158,7 @@ class MeTest {
     void sshKey_shouldReturnTheKey_whenGitHubHasIt() throws IOException {
         final GitHubUsersKeysApi api = github.users().keys();
         final GitHubKey loaded = AccountsFixtures.sshKey();
-        doReturn(Optional.of(loaded)).when(api).getPublicKey(ID);
+        doReturn(Optional.of(loaded)).when(api).getPublicSshKeyForAuthenticatedUser(ID);
 
         final Optional<SshKey> found = sut.sshKey(ID);
 
@@ -168,7 +168,7 @@ class MeTest {
     @Test
     void sshKey_shouldBeEmpty_whenGitHubDoesNotHaveIt() throws IOException {
         final GitHubUsersKeysApi api = github.users().keys();
-        doReturn(Optional.empty()).when(api).getPublicKey(1L);
+        doReturn(Optional.empty()).when(api).getPublicSshKeyForAuthenticatedUser(1L);
 
         final Optional<SshKey> found = sut.sshKey(1L);
 
@@ -180,7 +180,8 @@ class MeTest {
         final GitHubUsersKeysApi api = github.users().keys();
         doReturn(AccountsFixtures.sshKey())
                 .when(api)
-                .createPublicSshKey(new GitHubCreatePublicSshKeyPayload("laptop", "ssh-ed25519 AAAA"));
+                .createPublicSshKeyForAuthenticatedUser(
+                        new GitHubCreatePublicSshKeyPayload("laptop", "ssh-ed25519 AAAA"));
 
         final SshKey key = sut.addSshKey("laptop", "ssh-ed25519 AAAA");
 
@@ -204,7 +205,7 @@ class MeTest {
     @Test
     void gpgKeys_shouldStreamTheKeys_whenTheyExist() throws IOException {
         final GitHubGpgKey listed = AccountsFixtures.gpgKey();
-        when(github.users().gpgKeys().listGpgKeys(any(GitHubPageRequest.class)).stream())
+        when(github.users().gpgKeys().listGpgKeysForAuthenticatedUser(any(GitHubPageRequest.class)).stream())
                 .thenReturn(Stream.of(listed));
 
         final List<GpgKey> keys = sut.gpgKeys().toList();
@@ -216,7 +217,7 @@ class MeTest {
     void gpgKey_shouldReturnTheKey_whenGitHubHasIt() throws IOException {
         final GitHubUsersGpgKeysApi api = github.users().gpgKeys();
         final GitHubGpgKey loaded = AccountsFixtures.gpgKey();
-        doReturn(Optional.of(loaded)).when(api).getGpgKey(ID);
+        doReturn(Optional.of(loaded)).when(api).getGpgKeyForAuthenticatedUser(ID);
 
         final Optional<GpgKey> found = sut.gpgKey(ID);
 
@@ -226,7 +227,7 @@ class MeTest {
     @Test
     void gpgKey_shouldBeEmpty_whenGitHubDoesNotHaveIt() throws IOException {
         final GitHubUsersGpgKeysApi api = github.users().gpgKeys();
-        doReturn(Optional.empty()).when(api).getGpgKey(1L);
+        doReturn(Optional.empty()).when(api).getGpgKeyForAuthenticatedUser(1L);
 
         final Optional<GpgKey> found = sut.gpgKey(1L);
 
@@ -236,13 +237,15 @@ class MeTest {
     @Test
     void addGpgKey_shouldSendOnlyTheKey_whenNoNameIsGiven() throws IOException {
         final GitHubUsersGpgKeysApi api = github.users().gpgKeys();
-        doReturn(AccountsFixtures.gpgKey()).when(api).createGpgKey(any(GitHubCreateGpgKeyPayload.class));
+        doReturn(AccountsFixtures.gpgKey())
+                .when(api)
+                .createGpgKeyForAuthenticatedUser(any(GitHubCreateGpgKeyPayload.class));
         final ArgumentCaptor<GitHubCreateGpgKeyPayload> payload =
                 ArgumentCaptor.forClass(GitHubCreateGpgKeyPayload.class);
 
         sut.addGpgKey("-----BEGIN PGP PUBLIC KEY BLOCK-----");
 
-        verify(api).createGpgKey(payload.capture());
+        verify(api).createGpgKeyForAuthenticatedUser(payload.capture());
         assertSoftly(softly -> {
             softly.assertThat(payload.getValue().name()).isNull();
             softly.assertThat(payload.getValue().armoredPublicKey()).startsWith("-----BEGIN");
@@ -252,13 +255,15 @@ class MeTest {
     @Test
     void addGpgKey_shouldSendTheName_whenOneIsGiven() throws IOException {
         final GitHubUsersGpgKeysApi api = github.users().gpgKeys();
-        doReturn(AccountsFixtures.gpgKey()).when(api).createGpgKey(any(GitHubCreateGpgKeyPayload.class));
+        doReturn(AccountsFixtures.gpgKey())
+                .when(api)
+                .createGpgKeyForAuthenticatedUser(any(GitHubCreateGpgKeyPayload.class));
         final ArgumentCaptor<GitHubCreateGpgKeyPayload> payload =
                 ArgumentCaptor.forClass(GitHubCreateGpgKeyPayload.class);
 
         sut.addGpgKey("work", "-----BEGIN PGP PUBLIC KEY BLOCK-----");
 
-        verify(api).createGpgKey(payload.capture());
+        verify(api).createGpgKeyForAuthenticatedUser(payload.capture());
         assertThat(payload.getValue().name()).isEqualTo("work");
     }
 
@@ -278,7 +283,11 @@ class MeTest {
 
     @Test
     void signingKeys_shouldStreamTheKeys_whenTheyExist() throws IOException {
-        when(github.users().sshSigningKeys().listSshSigningKeys(any(GitHubPageRequest.class)).stream())
+        when(github
+                        .users()
+                        .sshSigningKeys()
+                        .listSshSigningKeysForAuthenticatedUser(any(GitHubPageRequest.class))
+                        .stream())
                 .thenReturn(Stream.of(AccountsFixtures.signingKey()));
 
         final List<SigningKey> keys = sut.signingKeys().toList();
@@ -290,7 +299,7 @@ class MeTest {
     void signingKey_shouldReturnTheKey_whenGitHubHasIt() throws IOException {
         final GitHubUsersSshSigningKeysApi api = github.users().sshSigningKeys();
         final GitHubSshSigningKey loaded = AccountsFixtures.signingKey();
-        doReturn(Optional.of(loaded)).when(api).getSshSigningKey(ID);
+        doReturn(Optional.of(loaded)).when(api).getSshSigningKeyForAuthenticatedUser(ID);
 
         final Optional<SigningKey> found = sut.signingKey(ID);
 
@@ -300,7 +309,7 @@ class MeTest {
     @Test
     void signingKey_shouldBeEmpty_whenGitHubDoesNotHaveIt() throws IOException {
         final GitHubUsersSshSigningKeysApi api = github.users().sshSigningKeys();
-        doReturn(Optional.empty()).when(api).getSshSigningKey(1L);
+        doReturn(Optional.empty()).when(api).getSshSigningKeyForAuthenticatedUser(1L);
 
         final Optional<SigningKey> found = sut.signingKey(1L);
 
@@ -312,7 +321,8 @@ class MeTest {
         final GitHubUsersSshSigningKeysApi api = github.users().sshSigningKeys();
         doReturn(AccountsFixtures.signingKey())
                 .when(api)
-                .createSshSigningKey(new GitHubCreateSshSigningKeyPayload("signing", "ssh-ed25519 AAAA"));
+                .createSshSigningKeyForAuthenticatedUser(
+                        new GitHubCreateSshSigningKeyPayload("signing", "ssh-ed25519 AAAA"));
 
         final SigningKey key = sut.addSigningKey("signing", "ssh-ed25519 AAAA");
 
@@ -329,7 +339,7 @@ class MeTest {
     @Test
     void followers_shouldStreamTheFollowers_whenTheyExist() throws IOException {
         final GitHubSimpleUser follower = mock(GitHubSimpleUser.class);
-        when(github.users().followers().listFollowers(any(GitHubPageRequest.class)).stream())
+        when(github.users().followers().listFollowersForAuthenticatedUser(any(GitHubPageRequest.class)).stream())
                 .thenReturn(Stream.of(follower));
 
         final List<GitHubSimpleUser> followers = sut.followers().toList();
@@ -340,7 +350,7 @@ class MeTest {
     @Test
     void following_shouldStreamTheFollowedAccounts_whenTheyExist() throws IOException {
         final GitHubSimpleUser followed = mock(GitHubSimpleUser.class);
-        when(github.users().followers().listFollowing(any(GitHubPageRequest.class)).stream())
+        when(github.users().followers().listFollowedByAuthenticatedUser(any(GitHubPageRequest.class)).stream())
                 .thenReturn(Stream.of(followed));
 
         final List<GitHubSimpleUser> following = sut.following().toList();
@@ -351,7 +361,7 @@ class MeTest {
     @Test
     void isFollowing_shouldReportGitHubsAnswer_whenCalled() throws IOException {
         final GitHubUsersFollowersApi api = github.users().followers();
-        doReturn(true).when(api).isFollowing("hubot");
+        doReturn(true).when(api).checkPersonIsFollowedByAuthenticated("hubot");
 
         final boolean isFollowing = sut.isFollowing("hubot");
 
@@ -386,7 +396,7 @@ class MeTest {
     @Test
     void blocked_shouldStreamTheBlockedUsers_whenTheyExist() throws IOException {
         final GitHubSimpleUser blocked = mock(GitHubSimpleUser.class);
-        when(github.users().blocking().listBlocked(any(GitHubPageRequest.class)).stream())
+        when(github.users().blocking().listBlockedByAuthenticatedUser(any(GitHubPageRequest.class)).stream())
                 .thenReturn(Stream.of(blocked));
 
         final List<GitHubSimpleUser> users = sut.blocked().toList();
@@ -397,7 +407,7 @@ class MeTest {
     @Test
     void isBlocked_shouldReportGitHubsAnswer_whenCalled() throws IOException {
         final GitHubUsersBlockingApi api = github.users().blocking();
-        doReturn(true).when(api).isBlocked("troll");
+        doReturn(true).when(api).checkBlocked("troll");
 
         final boolean isBlocked = sut.isBlocked("troll");
 
@@ -425,7 +435,11 @@ class MeTest {
     @Test
     void socialAccounts_shouldStreamTheAccounts_whenTheyExist() throws IOException {
         final GitHubSocialAccount account = AccountsFixtures.socialAccount();
-        when(github.users().socialAccounts().listSocialAccounts(any(GitHubPageRequest.class)).stream())
+        when(github
+                        .users()
+                        .socialAccounts()
+                        .listSocialAccountsForAuthenticatedUser(any(GitHubPageRequest.class))
+                        .stream())
                 .thenReturn(Stream.of(account));
 
         final List<GitHubSocialAccount> accounts = sut.socialAccounts().toList();
@@ -439,7 +453,8 @@ class MeTest {
         final GitHubSocialAccount account = AccountsFixtures.socialAccount();
         doReturn(List.of(account))
                 .when(api)
-                .addSocialAccounts(new GitHubUpdateSocialAccountsPayload(List.of("https://example.social/@octocat")));
+                .addSocialAccountForAuthenticatedUser(
+                        new GitHubUpdateSocialAccountsPayload(List.of("https://example.social/@octocat")));
 
         final List<GitHubSocialAccount> accounts = sut.addSocialAccounts(List.of("https://example.social/@octocat"));
 
@@ -453,7 +468,7 @@ class MeTest {
         sut.removeSocialAccounts(List.of("https://example.social/@octocat"));
 
         verify(api)
-                .deleteSocialAccounts(
+                .deleteSocialAccountForAuthenticatedUser(
                         new GitHubUpdateSocialAccountsPayload(List.of("https://example.social/@octocat")));
     }
 

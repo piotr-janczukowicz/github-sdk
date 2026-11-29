@@ -11,17 +11,18 @@ import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.verify;
 
 import io.github.piotr_janczukowicz.github.api.GitHub;
+import io.github.piotr_janczukowicz.github.api.common.GitHubRepositoryRule;
+import io.github.piotr_janczukowicz.github.api.common.GitHubRepositoryRuleEnforcement;
+import io.github.piotr_janczukowicz.github.api.common.GitHubRepositoryRuleset;
+import io.github.piotr_janczukowicz.github.api.common.GitHubRepositoryRulesetBypassActorType;
+import io.github.piotr_janczukowicz.github.api.common.GitHubRepositoryRulesetBypassMode;
 import io.github.piotr_janczukowicz.github.api.repositories.GitHubCreateRepoRulesetPayload;
 import io.github.piotr_janczukowicz.github.api.repositories.GitHubRepositoriesRulesApi;
-import io.github.piotr_janczukowicz.github.api.repositories.GitHubRepositoryRule;
-import io.github.piotr_janczukowicz.github.api.repositories.GitHubRepositoryRuleEnforcement;
-import io.github.piotr_janczukowicz.github.api.repositories.GitHubRepositoryRuleset;
-import io.github.piotr_janczukowicz.github.api.repositories.GitHubRepositoryRulesetBypassActorType;
-import io.github.piotr_janczukowicz.github.api.repositories.GitHubRepositoryRulesetBypassMode;
 import io.github.piotr_janczukowicz.github.api.repositories.GitHubRepositoryRulesetPayloadTarget;
 import io.github.piotr_janczukowicz.github.sdk.GitHubSdk;
 import io.github.piotr_janczukowicz.github.sdk.Repository;
 import io.github.piotr_janczukowicz.github.sdk.fixtures.RulesetFixtures;
+import io.github.piotr_janczukowicz.json.OptionalNull;
 import io.github.piotr_janczukowicz.testsupport.UnitTest;
 import java.io.IOException;
 import java.util.stream.Stream;
@@ -75,7 +76,7 @@ class RulesetDraftTest {
                     .containsExactly("refs/heads/legacy");
             softly.assertThat(payload.getValue().bypassActors()).hasSize(2);
             softly.assertThat(payload.getValue().bypassActors().getFirst().actorId())
-                    .isEqualTo(7L);
+                    .isEqualTo(OptionalNull.of(7L));
             softly.assertThat(payload.getValue().bypassActors().getFirst().actorType())
                     .isEqualTo(GitHubRepositoryRulesetBypassActorType.TEAM);
             softly.assertThat(payload.getValue().bypassActors().getFirst().bypassMode())

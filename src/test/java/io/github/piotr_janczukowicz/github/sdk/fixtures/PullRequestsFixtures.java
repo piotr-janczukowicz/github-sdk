@@ -2,13 +2,13 @@ package io.github.piotr_janczukowicz.github.sdk.fixtures;
 
 import static org.mockito.Mockito.mock;
 
+import io.github.piotr_janczukowicz.github.api.common.GitHubAuthorAssociation;
+import io.github.piotr_janczukowicz.github.api.common.GitHubPullRequestBranchRef;
+import io.github.piotr_janczukowicz.github.api.common.GitHubPullRequestSimpleLinks;
+import io.github.piotr_janczukowicz.github.api.common.GitHubPullRequestUpdateState;
+import io.github.piotr_janczukowicz.github.api.common.GitHubSimpleUser;
 import io.github.piotr_janczukowicz.github.api.pullrequests.GitHubPullRequest;
 import io.github.piotr_janczukowicz.github.api.pullrequests.GitHubPullRequestBuilder;
-import io.github.piotr_janczukowicz.github.api.pullrequests.GitHubPullRequestUpdateState;
-import io.github.piotr_janczukowicz.github.api.repositories.GitHubPullRequestBranchRef;
-import io.github.piotr_janczukowicz.github.api.repositories.GitHubPullRequestSimpleLinks;
-import io.github.piotr_janczukowicz.github.api.search.GitHubAuthorAssociation;
-import io.github.piotr_janczukowicz.github.api.users.GitHubSimpleUser;
 import java.time.Instant;
 import java.util.List;
 

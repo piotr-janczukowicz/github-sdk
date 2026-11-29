@@ -11,7 +11,7 @@ import static org.mockito.Mockito.when;
 
 import io.github.piotr_janczukowicz.github.api.GitHub;
 import io.github.piotr_janczukowicz.github.api.activity.GitHubEvent;
-import io.github.piotr_janczukowicz.github.api.apps.GitHubIntegration;
+import io.github.piotr_janczukowicz.github.api.common.GitHubIntegration;
 import io.github.piotr_janczukowicz.github.api.organizations.GitHubOrganizationFull;
 import io.github.piotr_janczukowicz.github.api.users.GitHubUser;
 import io.github.piotr_janczukowicz.github.sdk.apps.App;

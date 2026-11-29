@@ -5,6 +5,10 @@ import static io.github.piotr_janczukowicz.util.ValidationUtils.requireNonNull;
 import static io.github.piotr_janczukowicz.util.ValidationUtils.requireNotBlank;
 
 import io.github.piotr_janczukowicz.github.api.GitHub;
+import io.github.piotr_janczukowicz.github.api.common.GitHubCommit;
+import io.github.piotr_janczukowicz.github.api.common.GitHubDiffEntry;
+import io.github.piotr_janczukowicz.github.api.common.GitHubPullRequestUpdateState;
+import io.github.piotr_janczukowicz.github.api.common.GitHubSimpleUser;
 import io.github.piotr_janczukowicz.github.api.pullrequests.GitHubCreateReviewCommentPayload;
 import io.github.piotr_janczukowicz.github.api.pullrequests.GitHubCreateReviewPayload;
 import io.github.piotr_janczukowicz.github.api.pullrequests.GitHubMergePullRequestAsyncPayload;
@@ -15,14 +19,10 @@ import io.github.piotr_janczukowicz.github.api.pullrequests.GitHubPullRequestMer
 import io.github.piotr_janczukowicz.github.api.pullrequests.GitHubPullRequestMergeMethod;
 import io.github.piotr_janczukowicz.github.api.pullrequests.GitHubPullRequestReviewEvent;
 import io.github.piotr_janczukowicz.github.api.pullrequests.GitHubPullRequestReviewRequest;
-import io.github.piotr_janczukowicz.github.api.pullrequests.GitHubPullRequestUpdateState;
 import io.github.piotr_janczukowicz.github.api.pullrequests.GitHubRemoveReviewersPayload;
 import io.github.piotr_janczukowicz.github.api.pullrequests.GitHubRequestReviewersPayload;
 import io.github.piotr_janczukowicz.github.api.pullrequests.GitHubUpdatePullRequestBranchPayload;
 import io.github.piotr_janczukowicz.github.api.pullrequests.GitHubUpdatePullRequestPayload;
-import io.github.piotr_janczukowicz.github.api.repositories.GitHubCommit;
-import io.github.piotr_janczukowicz.github.api.repositories.GitHubDiffEntry;
-import io.github.piotr_janczukowicz.github.api.users.GitHubSimpleUser;
 import io.github.piotr_janczukowicz.github.sdk.Repository;
 import io.github.piotr_janczukowicz.github.sdk.internal.Arguments;
 import io.github.piotr_janczukowicz.github.sdk.internal.Internals;
@@ -231,7 +231,7 @@ public final class PullRequest {
      * @throws IOException if the first page cannot be loaded
      */
     public Stream<PullRequestReview> reviews() throws IOException {
-        return github().pullRequests().reviews().list(repository.owner(), repository.name(), number()).stream()
+        return github().pullRequests().reviews().listReviews(repository.owner(), repository.name(), number()).stream()
                 .map(listed -> new PullRequestReview(this, listed));
     }
 
@@ -245,7 +245,7 @@ public final class PullRequest {
     public Optional<PullRequestReview> review(final long id) throws IOException {
         return github().pullRequests()
                 .reviews()
-                .get(repository.owner(), repository.name(), number(), id)
+                .getReview(repository.owner(), repository.name(), number(), id)
                 .map(loaded -> new PullRequestReview(this, loaded));
     }
 
@@ -301,7 +301,11 @@ public final class PullRequest {
      * @throws IOException if the first page cannot be loaded
      */
     public Stream<PullRequestReviewComment> reviewComments() throws IOException {
-        return github().pullRequests().comments().list(repository.owner(), repository.name(), number()).stream()
+        return github()
+                .pullRequests()
+                .comments()
+                .listReviewComments(repository.owner(), repository.name(), number())
+                .stream()
                 .map(listed -> new PullRequestReviewComment(this, listed));
     }
 
@@ -335,7 +339,9 @@ public final class PullRequest {
                 null);
         return new PullRequestReviewComment(
                 this,
-                github().pullRequests().comments().create(repository.owner(), repository.name(), number(), payload));
+                github().pullRequests()
+                        .comments()
+                        .createReviewComment(repository.owner(), repository.name(), number(), payload));
     }
 
     /**
@@ -346,7 +352,9 @@ public final class PullRequest {
      * @throws IOException if the transport fails
      */
     public GitHubPullRequestReviewRequest reviewRequests() throws IOException {
-        return github().pullRequests().reviewRequests().list(repository.owner(), repository.name(), number());
+        return github().pullRequests()
+                .reviewRequests()
+                .listRequestedReviewers(repository.owner(), repository.name(), number());
     }
 
     /**
@@ -363,7 +371,7 @@ public final class PullRequest {
     public PullRequest requestReviewers(final String... logins) throws IOException {
         github().pullRequests()
                 .reviewRequests()
-                .request(
+                .requestReviewers(
                         repository.owner(),
                         repository.name(),
                         number(),
@@ -385,7 +393,7 @@ public final class PullRequest {
     public PullRequest removeReviewers(final String... logins) throws IOException {
         github().pullRequests()
                 .reviewRequests()
-                .remove(
+                .removeRequestedReviewers(
                         repository.owner(),
                         repository.name(),
                         number(),
@@ -529,7 +537,9 @@ public final class PullRequest {
     private PullRequestReview createReview(final GitHubCreateReviewPayload payload) throws IOException {
         return new PullRequestReview(
                 this,
-                github().pullRequests().reviews().create(repository.owner(), repository.name(), number(), payload));
+                github().pullRequests()
+                        .reviews()
+                        .createReview(repository.owner(), repository.name(), number(), payload));
     }
 
     private GitHubPullRequestBranchUpdateResult sendUpdateBranch(final @Nullable String expectedHeadSha)

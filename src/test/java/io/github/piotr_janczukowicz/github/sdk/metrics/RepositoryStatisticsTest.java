@@ -7,12 +7,10 @@ import static org.mockito.Mockito.doReturn;
 import static org.mockito.Mockito.mock;
 
 import io.github.piotr_janczukowicz.github.api.GitHub;
-import io.github.piotr_janczukowicz.github.api.metrics.GitHubCodeFrequencyStats;
 import io.github.piotr_janczukowicz.github.api.metrics.GitHubCommitActivity;
 import io.github.piotr_janczukowicz.github.api.metrics.GitHubContributorActivity;
 import io.github.piotr_janczukowicz.github.api.metrics.GitHubMetricsStatisticsApi;
 import io.github.piotr_janczukowicz.github.api.metrics.GitHubParticipationStats;
-import io.github.piotr_janczukowicz.github.api.metrics.GitHubPunchCardStats;
 import io.github.piotr_janczukowicz.github.sdk.GitHubSdk;
 import io.github.piotr_janczukowicz.github.sdk.Repository;
 import io.github.piotr_janczukowicz.testsupport.UnitTest;
@@ -63,19 +61,19 @@ class RepositoryStatisticsTest {
 
     @Test
     void codeFrequency_shouldReturnTheStats_whenGitHubHasComputedThem() throws IOException {
-        final GitHubCodeFrequencyStats stats = mock(GitHubCodeFrequencyStats.class);
-        doReturn(Optional.of(stats)).when(api).getCodeFrequencyStats(OWNER, NAME);
+        final List<List<Integer>> stats = List.of(List.of(1, 2, 3));
+        doReturn(stats).when(api).getCodeFrequencyStats(OWNER, NAME);
 
-        final Optional<GitHubCodeFrequencyStats> result = sut.codeFrequency();
+        final Optional<List<List<Integer>>> result = sut.codeFrequency();
 
         assertThat(result).containsSame(stats);
     }
 
     @Test
     void codeFrequency_shouldBeEmpty_whenGitHubIsStillComputing() throws IOException {
-        doReturn(Optional.empty()).when(api).getCodeFrequencyStats(OWNER, NAME);
+        doReturn(List.of()).when(api).getCodeFrequencyStats(OWNER, NAME);
 
-        final Optional<GitHubCodeFrequencyStats> result = sut.codeFrequency();
+        final Optional<List<List<Integer>>> result = sut.codeFrequency();
 
         assertThat(result).isEmpty();
     }
@@ -92,19 +90,19 @@ class RepositoryStatisticsTest {
 
     @Test
     void punchCard_shouldReturnTheStats_whenGitHubHasComputedThem() throws IOException {
-        final GitHubPunchCardStats stats = mock(GitHubPunchCardStats.class);
-        doReturn(Optional.of(stats)).when(api).getPunchCardStats(OWNER, NAME);
+        final List<List<Integer>> stats = List.of(List.of(1, 2, 3));
+        doReturn(stats).when(api).getPunchCardStats(OWNER, NAME);
 
-        final Optional<GitHubPunchCardStats> result = sut.punchCard();
+        final Optional<List<List<Integer>>> result = sut.punchCard();
 
         assertThat(result).containsSame(stats);
     }
 
     @Test
     void punchCard_shouldBeEmpty_whenGitHubIsStillComputing() throws IOException {
-        doReturn(Optional.empty()).when(api).getPunchCardStats(OWNER, NAME);
+        doReturn(List.of()).when(api).getPunchCardStats(OWNER, NAME);
 
-        final Optional<GitHubPunchCardStats> result = sut.punchCard();
+        final Optional<List<List<Integer>>> result = sut.punchCard();
 
         assertThat(result).isEmpty();
     }

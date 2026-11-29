@@ -148,7 +148,7 @@ public final class CheckRun {
         final GitHub github = Internals.github(repository);
         return github.checks()
                 .runs()
-                .getCheckRun(repository.owner(), repository.name(), id())
+                .get(repository.owner(), repository.name(), id())
                 .map(reloaded -> new CheckRun(repository, reloaded))
                 .orElseThrow(() -> new IllegalStateException("Check run " + id() + " is gone"));
     }
@@ -215,6 +215,6 @@ public final class CheckRun {
                 Internals.github(repository)
                         .checks()
                         .runs()
-                        .updateCheckRun(repository.owner(), repository.name(), id(), payload));
+                        .update(repository.owner(), repository.name(), id(), payload));
     }
 }

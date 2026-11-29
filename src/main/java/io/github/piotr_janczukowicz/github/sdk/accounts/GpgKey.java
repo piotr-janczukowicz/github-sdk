@@ -77,7 +77,7 @@ public final class GpgKey {
     public GpgKey refresh() throws IOException {
         return github().users()
                 .gpgKeys()
-                .getGpgKey(id())
+                .getGpgKeyForAuthenticatedUser(id())
                 .map(reloaded -> new GpgKey(sdk, reloaded))
                 .orElseThrow(() -> new IllegalStateException("GPG key " + id() + " is gone"));
     }
@@ -88,7 +88,7 @@ public final class GpgKey {
      * @throws IOException if the transport fails
      */
     public void delete() throws IOException {
-        github().users().gpgKeys().deleteGpgKey(id());
+        github().users().gpgKeys().deleteGpgKeyForAuthenticatedUser(id());
     }
 
     /**

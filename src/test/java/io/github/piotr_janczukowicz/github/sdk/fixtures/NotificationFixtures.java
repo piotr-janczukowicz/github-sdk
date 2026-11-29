@@ -9,10 +9,10 @@ import io.github.piotr_janczukowicz.github.api.activity.GitHubThreadSubject;
 import io.github.piotr_janczukowicz.github.api.activity.GitHubThreadSubjectBuilder;
 import io.github.piotr_janczukowicz.github.api.activity.GitHubThreadSubscription;
 import io.github.piotr_janczukowicz.github.api.activity.GitHubThreadSubscriptionBuilder;
+import io.github.piotr_janczukowicz.github.api.common.GitHubMinimalRepository;
+import io.github.piotr_janczukowicz.github.api.common.GitHubSimpleUser;
 import io.github.piotr_janczukowicz.github.api.deploykeys.GitHubDeployKey;
 import io.github.piotr_janczukowicz.github.api.deploykeys.GitHubDeployKeyBuilder;
-import io.github.piotr_janczukowicz.github.api.repositories.GitHubMinimalRepository;
-import io.github.piotr_janczukowicz.github.api.users.GitHubSimpleUser;
 import java.time.Instant;
 
 public final class NotificationFixtures {

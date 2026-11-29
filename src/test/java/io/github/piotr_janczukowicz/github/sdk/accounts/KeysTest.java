@@ -49,7 +49,7 @@ class KeysTest {
     void refresh_shouldReturnTheReloadedSshKey_whenItExists() throws IOException {
         final GitHubKey reloaded = AccountsFixtures.sshKey();
         final GitHubUsersKeysApi api = github.users().keys();
-        doReturn(Optional.of(reloaded)).when(api).getPublicKey(ID);
+        doReturn(Optional.of(reloaded)).when(api).getPublicSshKeyForAuthenticatedUser(ID);
 
         final SshKey sut = new SshKey(sdk, AccountsFixtures.sshKey());
 
@@ -61,7 +61,7 @@ class KeysTest {
     @Test
     void refresh_shouldThrowIllegalStateException_whenTheSshKeyIsGone() throws IOException {
         final GitHubUsersKeysApi api = github.users().keys();
-        doReturn(Optional.empty()).when(api).getPublicKey(ID);
+        doReturn(Optional.empty()).when(api).getPublicSshKeyForAuthenticatedUser(ID);
         final SshKey sut = new SshKey(sdk, AccountsFixtures.sshKey());
 
         final Throwable thrown = catchThrowable(sut::refresh);
@@ -77,7 +77,7 @@ class KeysTest {
 
         sut.delete();
 
-        verify(api).deletePublicKey(ID);
+        verify(api).deletePublicSshKeyForAuthenticatedUser(ID);
     }
 
     @Test
@@ -105,7 +105,7 @@ class KeysTest {
     void refresh_shouldReturnTheReloadedGpgKey_whenItExists() throws IOException {
         final GitHubGpgKey reloaded = AccountsFixtures.gpgKey();
         final GitHubUsersGpgKeysApi api = github.users().gpgKeys();
-        doReturn(Optional.of(reloaded)).when(api).getGpgKey(ID);
+        doReturn(Optional.of(reloaded)).when(api).getGpgKeyForAuthenticatedUser(ID);
 
         final GpgKey sut = new GpgKey(sdk, AccountsFixtures.gpgKey());
 
@@ -117,7 +117,7 @@ class KeysTest {
     @Test
     void refresh_shouldThrowIllegalStateException_whenTheGpgKeyIsGone() throws IOException {
         final GitHubUsersGpgKeysApi api = github.users().gpgKeys();
-        doReturn(Optional.empty()).when(api).getGpgKey(ID);
+        doReturn(Optional.empty()).when(api).getGpgKeyForAuthenticatedUser(ID);
         final GpgKey sut = new GpgKey(sdk, AccountsFixtures.gpgKey());
 
         final Throwable thrown = catchThrowable(sut::refresh);
@@ -133,7 +133,7 @@ class KeysTest {
 
         sut.delete();
 
-        verify(api).deleteGpgKey(ID);
+        verify(api).deleteGpgKeyForAuthenticatedUser(ID);
     }
 
     @Test
@@ -153,7 +153,7 @@ class KeysTest {
     void refresh_shouldReturnTheReloadedSigningKey_whenItExists() throws IOException {
         final GitHubSshSigningKey reloaded = AccountsFixtures.signingKey();
         final GitHubUsersSshSigningKeysApi api = github.users().sshSigningKeys();
-        doReturn(Optional.of(reloaded)).when(api).getSshSigningKey(ID);
+        doReturn(Optional.of(reloaded)).when(api).getSshSigningKeyForAuthenticatedUser(ID);
 
         final SigningKey sut = new SigningKey(sdk, AccountsFixtures.signingKey());
 
@@ -165,7 +165,7 @@ class KeysTest {
     @Test
     void refresh_shouldThrowIllegalStateException_whenTheSigningKeyIsGone() throws IOException {
         final GitHubUsersSshSigningKeysApi api = github.users().sshSigningKeys();
-        doReturn(Optional.empty()).when(api).getSshSigningKey(ID);
+        doReturn(Optional.empty()).when(api).getSshSigningKeyForAuthenticatedUser(ID);
         final SigningKey sut = new SigningKey(sdk, AccountsFixtures.signingKey());
 
         final Throwable thrown = catchThrowable(sut::refresh);
@@ -181,6 +181,6 @@ class KeysTest {
 
         sut.delete();
 
-        verify(api).deleteSshSigningKey(ID);
+        verify(api).deleteSshSigningKeyForAuthenticatedUser(ID);
     }
 }

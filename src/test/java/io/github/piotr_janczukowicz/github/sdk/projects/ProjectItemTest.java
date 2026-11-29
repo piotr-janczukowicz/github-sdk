@@ -11,6 +11,7 @@ import static org.mockito.Mockito.when;
 
 import io.github.piotr_janczukowicz.github.api.projects.GitHubProjectItem;
 import io.github.piotr_janczukowicz.github.api.projects.GitHubProjectItemContentType;
+import io.github.piotr_janczukowicz.github.api.projects.GitHubUpdateProjectItemFieldValue;
 import io.github.piotr_janczukowicz.github.api.projects.GitHubUpdateProjectItemPayload;
 import io.github.piotr_janczukowicz.github.sdk.fixtures.ProjectFixtures;
 import io.github.piotr_janczukowicz.json.OptionalNull;
@@ -86,7 +87,8 @@ class ProjectItemTest {
                     .singleElement()
                     .satisfies(field -> assertSoftly(inner -> {
                         inner.assertThat(field.id()).isEqualTo(FIELD);
-                        inner.assertThat(field.value()).isEqualTo(OptionalNull.of("Done"));
+                        inner.assertThat(field.value())
+                                .isEqualTo(OptionalNull.of(GitHubUpdateProjectItemFieldValue.of("Done")));
                     }));
         });
     }

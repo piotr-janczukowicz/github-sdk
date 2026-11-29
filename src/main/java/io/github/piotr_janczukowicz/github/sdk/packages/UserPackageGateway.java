@@ -42,7 +42,7 @@ final class UserPackageGateway implements PackageGateway {
 
     @Override
     public Stream<GitHubPackageVersion> versions(final GitHubPackageType type, final String name) throws IOException {
-        return github.packages().listPackageVersionsForUser(login, type, name).stream();
+        return github.packages().getAllPackageVersionsForPackageOwnedByUser(login, type, name).stream();
     }
 
     @Override

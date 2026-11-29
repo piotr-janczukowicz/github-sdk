@@ -5,6 +5,7 @@ import static io.github.piotr_janczukowicz.util.ValidationUtils.requireNonNull;
 import io.github.piotr_janczukowicz.github.api.projects.GitHubProjectItem;
 import io.github.piotr_janczukowicz.github.api.projects.GitHubProjectItemContentType;
 import io.github.piotr_janczukowicz.github.api.projects.GitHubUpdateProjectItemFieldPayload;
+import io.github.piotr_janczukowicz.github.api.projects.GitHubUpdateProjectItemFieldValue;
 import io.github.piotr_janczukowicz.github.api.projects.GitHubUpdateProjectItemPayload;
 import io.github.piotr_janczukowicz.json.OptionalNull;
 import java.io.IOException;
@@ -85,7 +86,7 @@ public final class ProjectItem {
      * @throws IOException if the transport fails
      */
     public ProjectItem setField(final long fieldId, final String value) throws IOException {
-        return update(fieldId, OptionalNull.of(requireNonNull(value, "value")));
+        return update(fieldId, OptionalNull.of(GitHubUpdateProjectItemFieldValue.of(requireNonNull(value, "value"))));
     }
 
     /**
@@ -130,7 +131,8 @@ public final class ProjectItem {
         return response;
     }
 
-    private ProjectItem update(final long fieldId, final OptionalNull<String> value) throws IOException {
+    private ProjectItem update(final long fieldId, final OptionalNull<GitHubUpdateProjectItemFieldValue> value)
+            throws IOException {
         final GitHubUpdateProjectItemPayload payload =
                 new GitHubUpdateProjectItemPayload(List.of(new GitHubUpdateProjectItemFieldPayload(fieldId, value)));
         return new ProjectItem(project, project.gateway().updateItem(project.number(), id(), payload));

@@ -72,7 +72,8 @@ class UserPackageGatewayTest {
     @Test
     void versions_shouldStreamTheVersions_whenTheyExist() throws IOException {
         final GitHubPackageVersion version = PackageFixtures.version();
-        when(github.packages().listPackageVersionsForUser(LOGIN, TYPE, NAME)).thenReturn(List.of(version));
+        when(github.packages().getAllPackageVersionsForPackageOwnedByUser(LOGIN, TYPE, NAME))
+                .thenReturn(List.of(version));
 
         final List<GitHubPackageVersion> versions = sut.versions(TYPE, NAME).toList();
 

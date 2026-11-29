@@ -34,7 +34,7 @@ class OwnerRegistryPackagesTest {
     @Test
     void registryPackages_shouldListThePackagesOfTheOrganization_whenTheyExist() throws IOException {
         final GitHubPackage listed = PackageFixtures.registryPackage();
-        when(github.packages().listPackagesForOrg("acme", GitHubListPackagesFilter.of(TYPE)).stream())
+        when(github.packages().listPackagesForOrganization("acme", GitHubListPackagesFilter.of(TYPE)).stream())
                 .thenReturn(Stream.of(listed));
         final Organization sut = organization();
 
@@ -48,7 +48,7 @@ class OwnerRegistryPackagesTest {
     @Test
     void registryPackage_shouldLoadThePackageOfTheOrganization_whenItExists() throws IOException {
         final GitHubPackage loaded = PackageFixtures.registryPackage();
-        when(github.packages().getPackageForOrg("acme", TYPE, NAME)).thenReturn(Optional.of(loaded));
+        when(github.packages().getPackageForOrganization("acme", TYPE, NAME)).thenReturn(Optional.of(loaded));
         final Organization sut = organization();
 
         final Optional<RegistryPackage> found = sut.registryPackage(TYPE, NAME);
@@ -61,7 +61,7 @@ class OwnerRegistryPackagesTest {
 
     @Test
     void registryPackage_shouldBeEmpty_whenTheOrganizationDoesNotHaveIt() throws IOException {
-        when(github.packages().getPackageForOrg("acme", TYPE, NAME)).thenReturn(Optional.empty());
+        when(github.packages().getPackageForOrganization("acme", TYPE, NAME)).thenReturn(Optional.empty());
         final Organization sut = organization();
 
         final Optional<RegistryPackage> found = sut.registryPackage(TYPE, NAME);

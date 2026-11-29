@@ -40,7 +40,7 @@ final class AuthenticatedPackageGateway implements PackageGateway {
 
     @Override
     public Stream<GitHubPackageVersion> versions(final GitHubPackageType type, final String name) throws IOException {
-        return github.packages().listPackageVersionsForAuthenticatedUser(type, name).stream();
+        return github.packages().getAllPackageVersionsForPackageOwnedByAuthenticatedUser(type, name).stream();
     }
 
     @Override

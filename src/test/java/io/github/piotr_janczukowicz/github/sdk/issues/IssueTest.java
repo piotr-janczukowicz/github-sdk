@@ -11,22 +11,22 @@ import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 import io.github.piotr_janczukowicz.github.api.GitHub;
+import io.github.piotr_janczukowicz.github.api.common.GitHubIssue;
+import io.github.piotr_janczukowicz.github.api.common.GitHubIssueBuilder;
+import io.github.piotr_janczukowicz.github.api.common.GitHubIssueComment;
+import io.github.piotr_janczukowicz.github.api.common.GitHubIssueLabel;
+import io.github.piotr_janczukowicz.github.api.common.GitHubMilestone;
+import io.github.piotr_janczukowicz.github.api.common.GitHubSimpleUser;
 import io.github.piotr_janczukowicz.github.api.issues.GitHubAddAssigneesAssignee;
 import io.github.piotr_janczukowicz.github.api.issues.GitHubAddAssigneesPayload;
 import io.github.piotr_janczukowicz.github.api.issues.GitHubAddLabelsLabel;
 import io.github.piotr_janczukowicz.github.api.issues.GitHubAddLabelsPayload;
 import io.github.piotr_janczukowicz.github.api.issues.GitHubCreateCommentPayload;
-import io.github.piotr_janczukowicz.github.api.issues.GitHubIssue;
-import io.github.piotr_janczukowicz.github.api.issues.GitHubIssueBuilder;
-import io.github.piotr_janczukowicz.github.api.issues.GitHubIssueLabel;
 import io.github.piotr_janczukowicz.github.api.issues.GitHubIssueUpdateState;
 import io.github.piotr_janczukowicz.github.api.issues.GitHubRemoveAssigneesPayload;
 import io.github.piotr_janczukowicz.github.api.issues.GitHubSetLabelsLabel;
 import io.github.piotr_janczukowicz.github.api.issues.GitHubSetLabelsPayload;
 import io.github.piotr_janczukowicz.github.api.issues.GitHubUpdatePayload;
-import io.github.piotr_janczukowicz.github.api.search.GitHubIssueComment;
-import io.github.piotr_janczukowicz.github.api.search.GitHubMilestone;
-import io.github.piotr_janczukowicz.github.api.users.GitHubSimpleUser;
 import io.github.piotr_janczukowicz.github.sdk.GitHubSdk;
 import io.github.piotr_janczukowicz.github.sdk.Repository;
 import io.github.piotr_janczukowicz.github.sdk.fixtures.IssuesFixtures;
@@ -44,7 +44,7 @@ class IssueTest {
 
     private static final String OWNER = "octocat";
     private static final String NAME = "hello-world";
-    private static final int NUMBER = 42;
+    private static final long NUMBER = 42;
 
     private final GitHub github = mock(GitHub.class, RETURNS_DEEP_STUBS);
     private final Repository repository = GitHubSdk.of(github).repository(OWNER, NAME);
@@ -220,7 +220,7 @@ class IssueTest {
         verify(github.issues().labels()).addLabels(eq(OWNER), eq(NAME), eq(NUMBER), payload.capture());
         assertSoftly(softly -> {
             softly.assertThat(payload.getValue().labels())
-                    .containsExactly(GitHubAddLabelsLabel.ofName("bug"), GitHubAddLabelsLabel.ofName("help wanted"));
+                    .containsExactly(GitHubAddLabelsLabel.of("bug"), GitHubAddLabelsLabel.of("help wanted"));
             softly.assertThat(labelled.response()).isSameAs(reloaded);
         });
     }
@@ -243,7 +243,7 @@ class IssueTest {
 
         verify(github.issues().labels()).setLabels(eq(OWNER), eq(NAME), eq(NUMBER), payload.capture());
         assertSoftly(softly -> {
-            softly.assertThat(payload.getValue().labels()).containsExactly(GitHubSetLabelsLabel.ofName("bug"));
+            softly.assertThat(payload.getValue().labels()).containsExactly(GitHubSetLabelsLabel.of("bug"));
             softly.assertThat(labelled.response()).isSameAs(reloaded);
         });
     }
@@ -275,8 +275,7 @@ class IssueTest {
 
         verify(github.issues().assignees()).addAssignees(eq(OWNER), eq(NAME), eq(NUMBER), payload.capture());
         assertSoftly(softly -> {
-            softly.assertThat(payload.getValue().assignees())
-                    .containsExactly(GitHubAddAssigneesAssignee.ofLogin("hubot"));
+            softly.assertThat(payload.getValue().assignees()).containsExactly(GitHubAddAssigneesAssignee.of("hubot"));
             softly.assertThat(result.response()).isSameAs(assigned);
         });
     }

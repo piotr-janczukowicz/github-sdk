@@ -12,8 +12,8 @@ import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 import io.github.piotr_janczukowicz.github.api.GitHub;
-import io.github.piotr_janczukowicz.github.api.gists.GitHubBaseGist;
-import io.github.piotr_janczukowicz.github.api.gists.GitHubBaseGistBuilder;
+import io.github.piotr_janczukowicz.github.api.common.GitHubBaseGist;
+import io.github.piotr_janczukowicz.github.api.common.GitHubBaseGistBuilder;
 import io.github.piotr_janczukowicz.github.api.gists.GitHubCreateCommentPayload;
 import io.github.piotr_janczukowicz.github.api.gists.GitHubGistApi;
 import io.github.piotr_janczukowicz.github.api.gists.GitHubGistComment;
@@ -182,7 +182,7 @@ class GistTest {
         final GitHubGistSimple reloaded =
                 GitHubGistSimpleBuilder.builder(response).description("Changed").build();
         final GitHubGistApi api = github.gists().gist();
-        doReturn(Optional.of(reloaded)).when(api).getGist(ID);
+        doReturn(Optional.of(reloaded)).when(api).get(ID);
 
         final Gist result = sut.refresh();
 
@@ -192,7 +192,7 @@ class GistTest {
     @Test
     void refresh_shouldThrowIllegalStateException_whenTheGistIsGone() throws IOException {
         final GitHubGistApi api = github.gists().gist();
-        doReturn(Optional.empty()).when(api).getGist(ID);
+        doReturn(Optional.empty()).when(api).get(ID);
 
         final Throwable thrown = catchThrowable(sut::refresh);
 
@@ -205,7 +205,7 @@ class GistTest {
 
         sut.delete();
 
-        verify(api).deleteGist(ID);
+        verify(api).delete(ID);
     }
 
     @Test
@@ -214,7 +214,7 @@ class GistTest {
 
         sut.star();
 
-        verify(api).starGist(ID);
+        verify(api).star(ID);
     }
 
     @Test
@@ -223,13 +223,13 @@ class GistTest {
 
         sut.unstar();
 
-        verify(api).unstarGist(ID);
+        verify(api).unstar(ID);
     }
 
     @Test
     void isStarred_shouldReportGitHubsAnswer_whenCalled() throws IOException {
         final GitHubGistApi api = github.gists().gist();
-        doReturn(true).when(api).isGistStarred(ID);
+        doReturn(true).when(api).checkIsStarred(ID);
 
         final boolean isStarred = sut.isStarred();
 
@@ -242,10 +242,10 @@ class GistTest {
                 .id("fork1")
                 .build();
         final GitHubGistApi api = github.gists().gist();
-        doReturn(forked).when(api).forkGist(ID);
+        doReturn(forked).when(api).fork(ID);
         final GitHubGistSimple loaded =
                 GitHubGistSimpleBuilder.builder(response).id("fork1").build();
-        doReturn(Optional.of(loaded)).when(api).getGist("fork1");
+        doReturn(Optional.of(loaded)).when(api).get("fork1");
 
         final Gist fork = sut.fork();
 
@@ -258,8 +258,8 @@ class GistTest {
                 .id("fork1")
                 .build();
         final GitHubGistApi api = github.gists().gist();
-        doReturn(forked).when(api).forkGist(ID);
-        doReturn(Optional.empty()).when(api).getGist("fork1");
+        doReturn(forked).when(api).fork(ID);
+        doReturn(Optional.empty()).when(api).get("fork1");
 
         final Throwable thrown = catchThrowable(sut::fork);
 
@@ -269,7 +269,7 @@ class GistTest {
     @Test
     void forks_shouldStreamTheForks_whenTheyExist() throws IOException {
         final GitHubGistSimple listed = GistFixtures.gist();
-        when(github.gists().gist().listGistForks(eq(ID), any()).stream()).thenReturn(Stream.of(listed));
+        when(github.gists().gist().listForks(eq(ID), any()).stream()).thenReturn(Stream.of(listed));
 
         final List<Gist> forks = sut.forks().toList();
 
@@ -281,7 +281,7 @@ class GistTest {
     @Test
     void commits_shouldStreamTheRevisions_whenTheyExist() throws IOException {
         final GitHubGistCommit revision = mock(GitHubGistCommit.class);
-        when(github.gists().gist().listGistCommits(eq(ID), any()).stream()).thenReturn(Stream.of(revision));
+        when(github.gists().gist().listCommits(eq(ID), any()).stream()).thenReturn(Stream.of(revision));
 
         final List<GitHubGistCommit> commits = sut.commits().toList();
 
@@ -292,7 +292,7 @@ class GistTest {
     void revision_shouldReturnTheGistAtThatRevision_whenGitHubHasIt() throws IOException {
         final GitHubGistSimple old = GistFixtures.gist();
         final GitHubGistApi api = github.gists().gist();
-        doReturn(Optional.of(old)).when(api).getGistRevision(ID, "abc");
+        doReturn(Optional.of(old)).when(api).getRevision(ID, "abc");
 
         final Optional<Gist> found = sut.revision("abc");
 
@@ -305,7 +305,7 @@ class GistTest {
     @Test
     void revision_shouldBeEmpty_whenGitHubDoesNotHaveIt() throws IOException {
         final GitHubGistApi api = github.gists().gist();
-        doReturn(Optional.empty()).when(api).getGistRevision(ID, "none");
+        doReturn(Optional.empty()).when(api).getRevision(ID, "none");
 
         final Optional<Gist> found = sut.revision("none");
 

@@ -2,10 +2,10 @@ package io.github.piotr_janczukowicz.github.sdk.fixtures;
 
 import static org.mockito.Mockito.mock;
 
+import io.github.piotr_janczukowicz.github.api.common.GitHubSimpleUser;
 import io.github.piotr_janczukowicz.github.api.reactions.GitHubReaction;
 import io.github.piotr_janczukowicz.github.api.reactions.GitHubReactionBuilder;
 import io.github.piotr_janczukowicz.github.api.reactions.GitHubReactionContent;
-import io.github.piotr_janczukowicz.github.api.users.GitHubSimpleUser;
 import java.time.Instant;
 
 public final class ReactionsFixtures {

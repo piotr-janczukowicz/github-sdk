@@ -69,7 +69,7 @@ public final class Team {
      * @throws IOException if the first page cannot be loaded
      */
     public Stream<GitHubTeamMember> members() throws IOException {
-        return github().teams().members().listMembers(organization.login(), slug()).stream();
+        return github().teams().members().listMembersInOrg(organization.login(), slug()).stream();
     }
 
     /**
@@ -82,7 +82,7 @@ public final class Team {
      * @throws IOException if the first page cannot be loaded
      */
     public Stream<Repository> repositories() throws IOException {
-        return github().teams().team().listRepositories(organization.login(), slug()).stream()
+        return github().teams().team().listReposInOrg(organization.login(), slug()).stream()
                 .map(listed -> organization.sdk().repository(listed.owner().login(), listed.name()));
     }
 
@@ -96,7 +96,7 @@ public final class Team {
      * @throws IOException if the first page cannot be loaded
      */
     public Stream<Team> childTeams() throws IOException {
-        return github().teams().team().listChildTeams(organization.login(), slug()).stream()
+        return github().teams().team().listChildInOrg(organization.login(), slug()).stream()
                 .map(organization::loadTeam)
                 .flatMap(Optional::stream);
     }
@@ -112,7 +112,7 @@ public final class Team {
     public Team update(final GitHubUpdateTeamPayload payload) throws IOException {
         return new Team(
                 organization,
-                github().teams().team().update(organization.login(), slug(), requireNonNull(payload, "payload")));
+                github().teams().team().updateInOrg(organization.login(), slug(), requireNonNull(payload, "payload")));
     }
 
     /**
@@ -121,7 +121,7 @@ public final class Team {
      * @throws IOException if the transport fails
      */
     public void delete() throws IOException {
-        github().teams().team().delete(organization.login(), slug());
+        github().teams().team().deleteInOrg(organization.login(), slug());
     }
 
     /**
@@ -136,7 +136,9 @@ public final class Team {
      * @throws IOException if the transport fails
      */
     public GitHubTeamMembership addMember(final String login) throws IOException {
-        return github().teams().members().upsertMembership(organization.login(), slug(), requireNotBlank(login, LOGIN));
+        return github().teams()
+                .members()
+                .addOrUpdateMembershipForUserInOrg(organization.login(), slug(), requireNotBlank(login, LOGIN));
     }
 
     /**
@@ -154,7 +156,7 @@ public final class Team {
     public GitHubTeamMembership addMember(final String login, final GitHubTeamRole role) throws IOException {
         return github().teams()
                 .members()
-                .upsertMembership(
+                .addOrUpdateMembershipForUserInOrg(
                         organization.login(),
                         slug(),
                         requireNotBlank(login, LOGIN),
@@ -170,7 +172,9 @@ public final class Team {
      * @throws IOException if the transport fails
      */
     public void removeMember(final String login) throws IOException {
-        github().teams().members().removeMembership(organization.login(), slug(), requireNotBlank(login, LOGIN));
+        github().teams()
+                .members()
+                .removeMembershipForUserInOrg(organization.login(), slug(), requireNotBlank(login, LOGIN));
     }
 
     /**
@@ -184,7 +188,9 @@ public final class Team {
      * @throws IOException if the transport fails
      */
     public Optional<GitHubTeamMembership> membership(final String login) throws IOException {
-        return github().teams().members().getMembership(organization.login(), slug(), requireNotBlank(login, LOGIN));
+        return github().teams()
+                .members()
+                .getMembershipForUserInOrg(organization.login(), slug(), requireNotBlank(login, LOGIN));
     }
 
     /**
@@ -197,7 +203,9 @@ public final class Team {
      */
     public void addRepository(final Repository repository) throws IOException {
         final Repository target = requireNonNull(repository, REPOSITORY);
-        github().teams().team().upsertRepositoryPermission(organization.login(), slug(), target.owner(), target.name());
+        github().teams()
+                .team()
+                .addOrUpdateRepoPermissionsInOrg(organization.login(), slug(), target.owner(), target.name());
     }
 
     /**
@@ -213,14 +221,14 @@ public final class Team {
         final Repository target = requireNonNull(repository, REPOSITORY);
         github().teams()
                 .team()
-                .upsertRepositoryPermission(
+                .addOrUpdateRepoPermissionsInOrg(
                         organization.login(),
                         slug(),
                         target.owner(),
                         target.name(),
                         new GitHubUpsertTeamRepositoryPermissionPayload(
                                 ClientValues.permissionToClient(requireNonNull(permission, "permission"))
-                                        .wireValue()));
+                                        .value()));
     }
 
     /**
@@ -232,7 +240,7 @@ public final class Team {
      */
     public void removeRepository(final Repository repository) throws IOException {
         final Repository target = requireNonNull(repository, REPOSITORY);
-        github().teams().team().removeRepository(organization.login(), slug(), target.owner(), target.name());
+        github().teams().team().removeRepoInOrg(organization.login(), slug(), target.owner(), target.name());
     }
 
     /**

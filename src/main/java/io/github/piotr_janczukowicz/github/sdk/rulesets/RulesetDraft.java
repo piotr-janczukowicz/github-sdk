@@ -4,15 +4,16 @@ import static io.github.piotr_janczukowicz.util.ValidationUtils.requireNonNull;
 import static io.github.piotr_janczukowicz.util.ValidationUtils.requireNotBlank;
 
 import io.github.piotr_janczukowicz.github.api.GitHub;
+import io.github.piotr_janczukowicz.github.api.common.GitHubRepositoryRule;
+import io.github.piotr_janczukowicz.github.api.common.GitHubRepositoryRuleEnforcement;
+import io.github.piotr_janczukowicz.github.api.common.GitHubRepositoryRulesetBypassActor;
+import io.github.piotr_janczukowicz.github.api.common.GitHubRepositoryRulesetConditions;
+import io.github.piotr_janczukowicz.github.api.common.GitHubRepositoryRulesetConditionsRefName;
 import io.github.piotr_janczukowicz.github.api.repositories.GitHubCreateRepoRulesetPayload;
-import io.github.piotr_janczukowicz.github.api.repositories.GitHubRepositoryRule;
-import io.github.piotr_janczukowicz.github.api.repositories.GitHubRepositoryRuleEnforcement;
-import io.github.piotr_janczukowicz.github.api.repositories.GitHubRepositoryRulesetBypassActor;
-import io.github.piotr_janczukowicz.github.api.repositories.GitHubRepositoryRulesetConditions;
-import io.github.piotr_janczukowicz.github.api.repositories.GitHubRepositoryRulesetConditionsRefName;
 import io.github.piotr_janczukowicz.github.api.repositories.GitHubRepositoryRulesetPayloadTarget;
 import io.github.piotr_janczukowicz.github.sdk.Repository;
 import io.github.piotr_janczukowicz.github.sdk.internal.Internals;
+import io.github.piotr_janczukowicz.json.OptionalNull;
 import io.github.piotr_janczukowicz.util.ValidationUtils;
 import java.io.IOException;
 import java.util.ArrayList;
@@ -117,7 +118,9 @@ public final class RulesetDraft {
             throw new IllegalArgumentException("A deploy key has no actor id; use bypassDeployKeys(mode)");
         }
         bypassActors.add(new GitHubRepositoryRulesetBypassActor(
-                actorId, type.toClient(), requireNonNull(mode, "mode").toClient()));
+                OptionalNull.of(actorId),
+                type.toClient(),
+                requireNonNull(mode, "mode").toClient()));
         return this;
     }
 

@@ -106,7 +106,7 @@ class SelfHostedRunnerTest {
         final GitHubRunnerLabels labels = mock(GitHubRunnerLabels.class);
         when(github.actions()
                         .selfHostedRunners()
-                        .replaceCustomLabelsForSelfHostedRunnerForRepo(
+                        .setCustomLabelsForSelfHostedRunnerForRepo(
                                 eq(OWNER),
                                 eq(NAME),
                                 eq(ID),
@@ -123,7 +123,7 @@ class SelfHostedRunnerTest {
         final GitHubRunnerLabels labels = mock(GitHubRunnerLabels.class);
         when(github.actions()
                         .selfHostedRunners()
-                        .replaceCustomLabelsForSelfHostedRunnerForRepo(
+                        .setCustomLabelsForSelfHostedRunnerForRepo(
                                 eq(OWNER),
                                 eq(NAME),
                                 eq(ID),

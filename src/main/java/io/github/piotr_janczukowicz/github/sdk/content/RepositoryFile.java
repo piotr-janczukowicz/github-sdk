@@ -74,7 +74,7 @@ public final class RepositoryFile {
      *
      * @return the size in bytes
      */
-    public int size() {
+    public long size() {
         return response.size();
     }
 

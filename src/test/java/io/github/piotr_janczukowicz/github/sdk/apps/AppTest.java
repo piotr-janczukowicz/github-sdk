@@ -12,12 +12,12 @@ import static org.mockito.Mockito.when;
 import io.github.piotr_janczukowicz.github.api.GitHub;
 import io.github.piotr_janczukowicz.github.api.apps.GitHubAppApi;
 import io.github.piotr_janczukowicz.github.api.apps.GitHubAppsWebhooksApi;
-import io.github.piotr_janczukowicz.github.api.apps.GitHubIntegration;
 import io.github.piotr_janczukowicz.github.api.apps.GitHubIntegrationInstallationRequest;
-import io.github.piotr_janczukowicz.github.api.organizations.GitHubInstallation;
-import io.github.piotr_janczukowicz.github.api.repositories.GitHubHookDelivery;
-import io.github.piotr_janczukowicz.github.api.repositories.GitHubHookDeliveryItem;
-import io.github.piotr_janczukowicz.github.api.repositories.GitHubWebhookConfig;
+import io.github.piotr_janczukowicz.github.api.common.GitHubHookDelivery;
+import io.github.piotr_janczukowicz.github.api.common.GitHubHookDeliveryItem;
+import io.github.piotr_janczukowicz.github.api.common.GitHubInstallation;
+import io.github.piotr_janczukowicz.github.api.common.GitHubIntegration;
+import io.github.piotr_janczukowicz.github.api.common.GitHubWebhookConfig;
 import io.github.piotr_janczukowicz.github.client.exception.GitHubNotFoundException;
 import io.github.piotr_janczukowicz.github.sdk.GitHubSdk;
 import io.github.piotr_janczukowicz.github.sdk.Repository;
@@ -190,7 +190,7 @@ class AppTest {
     @Test
     void installationRequests_shouldStreamTheRequests_whenTheyExist() throws IOException {
         final GitHubIntegrationInstallationRequest request = mock(GitHubIntegrationInstallationRequest.class);
-        when(api.listInstallationRequests().stream()).thenReturn(Stream.of(request));
+        when(api.listInstallationRequestsForAuthenticatedApp().stream()).thenReturn(Stream.of(request));
 
         final List<GitHubIntegrationInstallationRequest> requests =
                 sut.installationRequests().toList();

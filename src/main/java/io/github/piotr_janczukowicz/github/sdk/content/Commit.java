@@ -10,8 +10,8 @@ import io.github.piotr_janczukowicz.github.api.checks.GitHubListForRefFilterBuil
 import io.github.piotr_janczukowicz.github.api.commits.GitHubCommitStatusState;
 import io.github.piotr_janczukowicz.github.api.commits.GitHubCreateCommitCommentPayload;
 import io.github.piotr_janczukowicz.github.api.commits.GitHubCreateCommitStatusPayload;
-import io.github.piotr_janczukowicz.github.api.repositories.GitHubCommit;
-import io.github.piotr_janczukowicz.github.api.users.GitHubSimpleUser;
+import io.github.piotr_janczukowicz.github.api.common.GitHubCommit;
+import io.github.piotr_janczukowicz.github.api.common.GitHubSimpleUser;
 import io.github.piotr_janczukowicz.github.pagination.GitHubPageRequest;
 import io.github.piotr_janczukowicz.github.sdk.Repository;
 import io.github.piotr_janczukowicz.github.sdk.checks.CheckRun;
@@ -19,6 +19,7 @@ import io.github.piotr_janczukowicz.github.sdk.checks.CheckSuite;
 import io.github.piotr_janczukowicz.github.sdk.checks.CombinedStatus;
 import io.github.piotr_janczukowicz.github.sdk.checks.CommitStatus;
 import io.github.piotr_janczukowicz.github.sdk.internal.Internals;
+import io.github.piotr_janczukowicz.json.OptionalNull;
 import java.io.IOException;
 import java.util.Optional;
 import java.util.stream.Stream;
@@ -182,7 +183,10 @@ public final class Commit {
             final @Nullable String targetUrl)
             throws IOException {
         final GitHubCreateCommitStatusPayload payload = new GitHubCreateCommitStatusPayload(
-                requireNonNull(state, "state"), targetUrl, description, requireNotBlank(context, "context"));
+                requireNonNull(state, "state"),
+                targetUrl == null ? null : OptionalNull.of(targetUrl),
+                description == null ? null : OptionalNull.of(description),
+                requireNotBlank(context, "context"));
         return new CommitStatus(
                 this,
                 github().commits()

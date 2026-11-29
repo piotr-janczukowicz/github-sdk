@@ -12,9 +12,9 @@ import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 import io.github.piotr_janczukowicz.github.api.GitHub;
-import io.github.piotr_janczukowicz.github.api.releases.GitHubReleaseAsset;
-import io.github.piotr_janczukowicz.github.api.releases.GitHubReleaseAssetBuilder;
-import io.github.piotr_janczukowicz.github.api.releases.GitHubReleaseAssetState;
+import io.github.piotr_janczukowicz.github.api.common.GitHubReleaseAsset;
+import io.github.piotr_janczukowicz.github.api.common.GitHubReleaseAssetBuilder;
+import io.github.piotr_janczukowicz.github.api.common.GitHubReleaseAssetState;
 import io.github.piotr_janczukowicz.github.api.releases.GitHubReleasesAssetsApi;
 import io.github.piotr_janczukowicz.github.api.releases.GitHubUpdateReleaseAssetPayload;
 import io.github.piotr_janczukowicz.github.sdk.GitHubSdk;
@@ -143,20 +143,20 @@ class ReleaseAssetTest {
     @Test
     void download_shouldWriteTheFile_whenCalledWithAPath() throws IOException {
         final Path target = Path.of("app.zip");
-        when(github.releases().assets().downloadReleaseAsset(OWNER, NAME, ID, target))
+        when(github.releases().assets().getReleaseAssetOctetStream(OWNER, NAME, ID, target))
                 .thenReturn(target);
 
         final Path result = sut.download(target);
 
         assertThat(result).isEqualTo(target);
-        verify(github.releases().assets()).downloadReleaseAsset(OWNER, NAME, ID, target);
+        verify(github.releases().assets()).getReleaseAssetOctetStream(OWNER, NAME, ID, target);
     }
 
     @Test
     void download_shouldWriteTheBytes_whenCalledWithAStream() throws IOException {
         final ByteArrayOutputStream out = new ByteArrayOutputStream();
         final byte[] content = {1, 2, 3};
-        when(github.releases().assets().downloadReleaseAsset(OWNER, NAME, ID, out))
+        when(github.releases().assets().getReleaseAssetOctetStream(OWNER, NAME, ID, out))
                 .thenAnswer(invocation -> {
                     out.write(content);
                     return 3L;
@@ -164,7 +164,7 @@ class ReleaseAssetTest {
 
         final long written = sut.download(out);
 
-        verify(github.releases().assets()).downloadReleaseAsset(OWNER, NAME, ID, out);
+        verify(github.releases().assets()).getReleaseAssetOctetStream(OWNER, NAME, ID, out);
         assertSoftly(softly -> {
             softly.assertThat(written).isEqualTo(3L);
             softly.assertThat(out.toByteArray()).containsExactly(content);

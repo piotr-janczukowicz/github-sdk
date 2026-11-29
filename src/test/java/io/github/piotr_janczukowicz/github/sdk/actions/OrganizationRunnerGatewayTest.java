@@ -106,7 +106,7 @@ class OrganizationRunnerGatewayTest {
     @Test
     void replaceLabels_shouldReturnTheLabels_whenCalled() throws IOException {
         final GitHubRunnerLabels labels = mock(GitHubRunnerLabels.class);
-        when(api.replaceCustomLabelsForSelfHostedRunnerForOrg(
+        when(api.setCustomLabelsForSelfHostedRunnerForOrg(
                         eq(OWNER),
                         eq(ID),
                         eq(new GitHubSetCustomLabelsForSelfHostedRunnerForOrgPayload(List.of("gpu")))))

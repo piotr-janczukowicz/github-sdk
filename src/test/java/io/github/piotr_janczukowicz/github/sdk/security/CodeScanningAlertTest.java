@@ -22,6 +22,7 @@ import io.github.piotr_janczukowicz.github.api.codescanning.GitHubUpdateAlertPay
 import io.github.piotr_janczukowicz.github.sdk.GitHubSdk;
 import io.github.piotr_janczukowicz.github.sdk.Repository;
 import io.github.piotr_janczukowicz.github.sdk.fixtures.SecurityFixtures;
+import io.github.piotr_janczukowicz.json.OptionalNull;
 import io.github.piotr_janczukowicz.testsupport.UnitTest;
 import java.io.IOException;
 import java.util.List;
@@ -35,7 +36,7 @@ class CodeScanningAlertTest {
 
     private static final String OWNER = "octocat";
     private static final String NAME = "hello-world";
-    private static final int NUMBER = SecurityFixtures.CODE_NUMBER;
+    private static final long NUMBER = SecurityFixtures.CODE_NUMBER;
 
     private final GitHub github = mock(GitHub.class, RETURNS_DEEP_STUBS);
     private final Repository repository = GitHubSdk.of(github).repository(OWNER, NAME);
@@ -141,7 +142,7 @@ class CodeScanningAlertTest {
         assertSoftly(softly -> {
             softly.assertThat(payload.getValue().state()).isEqualTo(GitHubCodeScanningAlertSetState.DISMISSED);
             softly.assertThat(payload.getValue().dismissedReason())
-                    .isEqualTo(GitHubCodeScanningAlertDismissedReason.FALSE_POSITIVE);
+                    .isEqualTo(OptionalNull.of(GitHubCodeScanningAlertDismissedReason.FALSE_POSITIVE));
             softly.assertThat(payload.getValue().dismissedComment()).isNull();
             softly.assertThat(result.response()).isSameAs(dismissed);
         });
@@ -157,7 +158,7 @@ class CodeScanningAlertTest {
         sut.dismiss(GitHubCodeScanningAlertDismissedReason.MITIGATED, "Handled upstream");
 
         verify(api).updateAlert(eq(OWNER), eq(NAME), eq(NUMBER), payload.capture());
-        assertThat(payload.getValue().dismissedComment()).isEqualTo("Handled upstream");
+        assertThat(payload.getValue().dismissedComment()).isEqualTo(OptionalNull.of("Handled upstream"));
     }
 
     @Test

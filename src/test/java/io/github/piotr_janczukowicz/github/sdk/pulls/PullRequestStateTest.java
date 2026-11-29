@@ -3,7 +3,7 @@ package io.github.piotr_janczukowicz.github.sdk.pulls;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.catchThrowable;
 
-import io.github.piotr_janczukowicz.github.api.pullrequests.GitHubPullRequestUpdateState;
+import io.github.piotr_janczukowicz.github.api.common.GitHubPullRequestUpdateState;
 import io.github.piotr_janczukowicz.testsupport.UnitTest;
 import org.junit.jupiter.api.Test;
 
@@ -22,6 +22,13 @@ class PullRequestStateTest {
         final PullRequestState state = PullRequestState.from(GitHubPullRequestUpdateState.CLOSED);
 
         assertThat(state).isEqualTo(PullRequestState.CLOSED);
+    }
+
+    @Test
+    void from_shouldThrowIllegalArgumentException_whenTheClientValueIsUnrecognized() {
+        final Throwable thrown = catchThrowable(() -> PullRequestState.from(GitHubPullRequestUpdateState.UNRECOGNIZED));
+
+        assertThat(thrown).isInstanceOf(IllegalArgumentException.class).hasMessageContaining("pull request state");
     }
 
     @Test

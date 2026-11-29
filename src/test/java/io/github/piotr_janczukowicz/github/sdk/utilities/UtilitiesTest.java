@@ -38,7 +38,7 @@ class UtilitiesTest {
     @Test
     void zen_shouldReturnTheQuote_whenCalled() throws IOException {
         final GitHubMetaApi api = github.meta();
-        doReturn("Keep it logically awesome.").when(api).zen();
+        doReturn("Keep it logically awesome.").when(api).getZen();
 
         final String zen = sut.zen();
 
@@ -126,7 +126,7 @@ class UtilitiesTest {
     @Test
     void gitignoreTemplates_shouldReturnTheNames_whenCalled() throws IOException {
         final GitHubGitignoreApi api = github.gitignore();
-        doReturn(List.of("Java", "Maven")).when(api).templates();
+        doReturn(List.of("Java", "Maven")).when(api).getAllTemplates();
 
         final List<String> templates = sut.gitignoreTemplates();
 
@@ -137,7 +137,7 @@ class UtilitiesTest {
     void gitignoreTemplate_shouldReturnTheTemplate_whenGitHubHasIt() throws IOException {
         final GitHubGitignoreTemplate template = new GitHubGitignoreTemplate("Java", "*.class");
         final GitHubGitignoreApi api = github.gitignore();
-        doReturn(Optional.of(template)).when(api).get("Java");
+        doReturn(Optional.of(template)).when(api).getTemplate("Java");
 
         final Optional<GitHubGitignoreTemplate> found = sut.gitignoreTemplate("Java");
 
@@ -147,7 +147,7 @@ class UtilitiesTest {
     @Test
     void gitignoreTemplate_shouldReturnEmpty_whenGitHubHasNoTemplate() throws IOException {
         final GitHubGitignoreApi api = github.gitignore();
-        doReturn(Optional.empty()).when(api).get("Missing");
+        doReturn(Optional.empty()).when(api).getTemplate("Missing");
 
         final Optional<GitHubGitignoreTemplate> found = sut.gitignoreTemplate("Missing");
 

@@ -12,10 +12,10 @@ import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 import io.github.piotr_janczukowicz.github.api.GitHub;
+import io.github.piotr_janczukowicz.github.api.common.GitHubPullRequestReviewComment;
 import io.github.piotr_janczukowicz.github.api.pullrequests.GitHubDismissReviewPayload;
 import io.github.piotr_janczukowicz.github.api.pullrequests.GitHubPullRequestReview;
 import io.github.piotr_janczukowicz.github.api.pullrequests.GitHubPullRequestReviewBuilder;
-import io.github.piotr_janczukowicz.github.api.pullrequests.GitHubPullRequestReviewComment;
 import io.github.piotr_janczukowicz.github.api.pullrequests.GitHubPullRequestReviewEvent;
 import io.github.piotr_janczukowicz.github.api.pullrequests.GitHubPullsCommentsApi;
 import io.github.piotr_janczukowicz.github.api.pullrequests.GitHubPullsReviewsApi;
@@ -39,7 +39,7 @@ class PullRequestReviewTest {
 
     private static final String OWNER = "octocat";
     private static final String NAME = "hello-world";
-    private static final int NUMBER = 7;
+    private static final long NUMBER = 7;
     private static final long ID = ReviewsFixtures.REVIEW_ID;
 
     private final GitHub github = mock(GitHub.class, RETURNS_DEEP_STUBS);
@@ -120,14 +120,15 @@ class PullRequestReviewTest {
     @Test
     void edit_shouldSendTheBodyAndReturnTheUpdatedReview_whenCalled() throws IOException {
         final GitHubPullRequestReview updated = review("PENDING").response();
-        when(github.pullRequests().reviews().update(eq(OWNER), eq(NAME), eq(NUMBER), eq(ID), any()))
+        when(github.pullRequests().reviews().updateReview(eq(OWNER), eq(NAME), eq(NUMBER), eq(ID), any()))
                 .thenReturn(updated);
         final ArgumentCaptor<GitHubUpdateReviewPayload> payload =
                 ArgumentCaptor.forClass(GitHubUpdateReviewPayload.class);
 
         final PullRequestReview result = sut.edit("Needs work");
 
-        verify(github.pullRequests().reviews()).update(eq(OWNER), eq(NAME), eq(NUMBER), eq(ID), payload.capture());
+        verify(github.pullRequests().reviews())
+                .updateReview(eq(OWNER), eq(NAME), eq(NUMBER), eq(ID), payload.capture());
         assertSoftly(softly -> {
             softly.assertThat(payload.getValue().body()).isEqualTo("Needs work");
             softly.assertThat(result.response()).isSameAs(updated);
@@ -145,14 +146,15 @@ class PullRequestReviewTest {
     @Test
     void submit_shouldSendTheEventAndBody_whenBothAreGiven() throws IOException {
         final GitHubPullRequestReview submitted = review("CHANGES_REQUESTED").response();
-        when(github.pullRequests().reviews().submit(eq(OWNER), eq(NAME), eq(NUMBER), eq(ID), any()))
+        when(github.pullRequests().reviews().submitReview(eq(OWNER), eq(NAME), eq(NUMBER), eq(ID), any()))
                 .thenReturn(submitted);
         final ArgumentCaptor<GitHubSubmitReviewPayload> payload =
                 ArgumentCaptor.forClass(GitHubSubmitReviewPayload.class);
 
         final PullRequestReview result = sut.submit(GitHubPullRequestReviewEvent.REQUEST_CHANGES, "Please fix");
 
-        verify(github.pullRequests().reviews()).submit(eq(OWNER), eq(NAME), eq(NUMBER), eq(ID), payload.capture());
+        verify(github.pullRequests().reviews())
+                .submitReview(eq(OWNER), eq(NAME), eq(NUMBER), eq(ID), payload.capture());
         assertSoftly(softly -> {
             softly.assertThat(payload.getValue().event()).isEqualTo(GitHubPullRequestReviewEvent.REQUEST_CHANGES);
             softly.assertThat(payload.getValue().body()).isEqualTo("Please fix");
@@ -163,14 +165,15 @@ class PullRequestReviewTest {
 
     @Test
     void submit_shouldSendNoBody_whenOnlyTheEventIsGiven() throws IOException {
-        when(github.pullRequests().reviews().submit(eq(OWNER), eq(NAME), eq(NUMBER), eq(ID), any()))
+        when(github.pullRequests().reviews().submitReview(eq(OWNER), eq(NAME), eq(NUMBER), eq(ID), any()))
                 .thenReturn(response);
         final ArgumentCaptor<GitHubSubmitReviewPayload> payload =
                 ArgumentCaptor.forClass(GitHubSubmitReviewPayload.class);
 
         sut.submit(GitHubPullRequestReviewEvent.APPROVE);
 
-        verify(github.pullRequests().reviews()).submit(eq(OWNER), eq(NAME), eq(NUMBER), eq(ID), payload.capture());
+        verify(github.pullRequests().reviews())
+                .submitReview(eq(OWNER), eq(NAME), eq(NUMBER), eq(ID), payload.capture());
         assertSoftly(softly -> {
             softly.assertThat(payload.getValue().event()).isEqualTo(GitHubPullRequestReviewEvent.APPROVE);
             softly.assertThat(payload.getValue().body()).isNull();
@@ -187,14 +190,15 @@ class PullRequestReviewTest {
     @Test
     void dismiss_shouldSendTheMessageAndReturnTheDismissedReview_whenCalled() throws IOException {
         final GitHubPullRequestReview dismissed = review("DISMISSED").response();
-        when(github.pullRequests().reviews().dismiss(eq(OWNER), eq(NAME), eq(NUMBER), eq(ID), any()))
+        when(github.pullRequests().reviews().dismissReview(eq(OWNER), eq(NAME), eq(NUMBER), eq(ID), any()))
                 .thenReturn(dismissed);
         final ArgumentCaptor<GitHubDismissReviewPayload> payload =
                 ArgumentCaptor.forClass(GitHubDismissReviewPayload.class);
 
         final PullRequestReview result = sut.dismiss("Outdated");
 
-        verify(github.pullRequests().reviews()).dismiss(eq(OWNER), eq(NAME), eq(NUMBER), eq(ID), payload.capture());
+        verify(github.pullRequests().reviews())
+                .dismissReview(eq(OWNER), eq(NAME), eq(NUMBER), eq(ID), payload.capture());
         assertSoftly(softly -> {
             softly.assertThat(payload.getValue().message()).isEqualTo("Outdated");
             softly.assertThat(result.response()).isSameAs(dismissed);
@@ -213,7 +217,7 @@ class PullRequestReviewTest {
     void deletePending_shouldDeleteTheReview_whenCalled() throws IOException {
         sut.deletePending();
 
-        verify(github.pullRequests().reviews()).deletePending(OWNER, NAME, NUMBER, ID);
+        verify(github.pullRequests().reviews()).deletePendingReview(OWNER, NAME, NUMBER, ID);
     }
 
     @Test
@@ -221,10 +225,10 @@ class PullRequestReviewTest {
         final GitHubReviewComment listed = mock(GitHubReviewComment.class);
         when(listed.id()).thenReturn(ReviewsFixtures.COMMENT_ID);
         final GitHubPullRequestReviewComment loaded = ReviewsFixtures.comment();
-        when(github.pullRequests().reviews().listComments(OWNER, NAME, NUMBER, ID).stream())
+        when(github.pullRequests().reviews().listCommentsForReview(OWNER, NAME, NUMBER, ID).stream())
                 .thenReturn(Stream.of(listed));
         final GitHubPullsCommentsApi comments = github.pullRequests().comments();
-        doReturn(Optional.of(loaded)).when(comments).get(OWNER, NAME, ReviewsFixtures.COMMENT_ID);
+        doReturn(Optional.of(loaded)).when(comments).getReviewComment(OWNER, NAME, ReviewsFixtures.COMMENT_ID);
 
         final List<PullRequestReviewComment> result = sut.comments().toList();
 
@@ -240,10 +244,10 @@ class PullRequestReviewTest {
     void comments_shouldSkipTheItem_whenAListedCommentIsGone() throws IOException {
         final GitHubReviewComment listed = mock(GitHubReviewComment.class);
         when(listed.id()).thenReturn(ReviewsFixtures.COMMENT_ID);
-        when(github.pullRequests().reviews().listComments(OWNER, NAME, NUMBER, ID).stream())
+        when(github.pullRequests().reviews().listCommentsForReview(OWNER, NAME, NUMBER, ID).stream())
                 .thenReturn(Stream.of(listed));
         final GitHubPullsCommentsApi comments = github.pullRequests().comments();
-        doReturn(Optional.empty()).when(comments).get(OWNER, NAME, ReviewsFixtures.COMMENT_ID);
+        doReturn(Optional.empty()).when(comments).getReviewComment(OWNER, NAME, ReviewsFixtures.COMMENT_ID);
 
         final long count = sut.comments().count();
 
@@ -254,7 +258,7 @@ class PullRequestReviewTest {
     void refresh_shouldReturnTheReloadedReview_whenItExists() throws IOException {
         final GitHubPullRequestReview reloaded = review("DISMISSED").response();
         final GitHubPullsReviewsApi reviews = github.pullRequests().reviews();
-        doReturn(Optional.of(reloaded)).when(reviews).get(OWNER, NAME, NUMBER, ID);
+        doReturn(Optional.of(reloaded)).when(reviews).getReview(OWNER, NAME, NUMBER, ID);
 
         final PullRequestReview result = sut.refresh();
 
@@ -268,7 +272,7 @@ class PullRequestReviewTest {
     @Test
     void refresh_shouldThrowIllegalStateException_whenTheReviewIsGone() throws IOException {
         final GitHubPullsReviewsApi reviews = github.pullRequests().reviews();
-        doReturn(Optional.empty()).when(reviews).get(OWNER, NAME, NUMBER, ID);
+        doReturn(Optional.empty()).when(reviews).getReview(OWNER, NAME, NUMBER, ID);
 
         final Throwable thrown = catchThrowable(sut::refresh);
 

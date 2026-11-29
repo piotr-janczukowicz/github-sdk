@@ -68,6 +68,6 @@ class MeEventsTest {
         final GitHubUser view = mock(GitHubUser.class);
         lenient().when(view.login()).thenReturn(login);
         final GitHubUserApi api = github.users().user();
-        doReturn(view).when(api).getAuthenticatedUser();
+        doReturn(view).when(api).getAuthenticated();
     }
 }

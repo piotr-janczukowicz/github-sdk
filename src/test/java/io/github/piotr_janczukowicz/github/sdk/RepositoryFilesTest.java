@@ -12,8 +12,8 @@ import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 import io.github.piotr_janczukowicz.github.api.GitHub;
-import io.github.piotr_janczukowicz.github.api.repositories.GitHubContentDirectory;
 import io.github.piotr_janczukowicz.github.api.repositories.GitHubContentFile;
+import io.github.piotr_janczukowicz.github.api.repositories.GitHubContentResult;
 import io.github.piotr_janczukowicz.github.api.repositories.GitHubContentSubmodule;
 import io.github.piotr_janczukowicz.github.api.repositories.GitHubContentSymlink;
 import io.github.piotr_janczukowicz.github.api.repositories.GitHubCreateOrUpdateFileContentsPayload;
@@ -24,6 +24,7 @@ import io.github.piotr_janczukowicz.github.sdk.fixtures.RepositoryContentFixture
 import io.github.piotr_janczukowicz.testsupport.UnitTest;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
+import java.util.List;
 import java.util.Optional;
 import org.junit.jupiter.api.Test;
 import org.mockito.ArgumentCaptor;
@@ -104,7 +105,7 @@ class RepositoryFilesTest {
         when(github.repositories()
                         .contents()
                         .getContent(eq(OWNER), eq(NAME), eq("docs"), any(GitHubGetContentFilter.class)))
-                .thenReturn(Optional.of(mock(GitHubContentDirectory.class)));
+                .thenReturn(Optional.of(GitHubContentResult.of(List.of())));
 
         final Optional<RepositoryFile> file = sut.file("docs");
 

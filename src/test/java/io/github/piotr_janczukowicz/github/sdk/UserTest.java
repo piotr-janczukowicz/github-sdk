@@ -11,15 +11,15 @@ import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
 import io.github.piotr_janczukowicz.github.api.GitHub;
-import io.github.piotr_janczukowicz.github.api.gists.GitHubBaseGist;
+import io.github.piotr_janczukowicz.github.api.common.GitHubBaseGist;
+import io.github.piotr_janczukowicz.github.api.common.GitHubMinimalRepository;
+import io.github.piotr_janczukowicz.github.api.common.GitHubOrganizationSimple;
+import io.github.piotr_janczukowicz.github.api.common.GitHubRepository;
+import io.github.piotr_janczukowicz.github.api.common.GitHubSimpleUser;
 import io.github.piotr_janczukowicz.github.api.gists.GitHubGistApi;
 import io.github.piotr_janczukowicz.github.api.gists.GitHubGistSimple;
 import io.github.piotr_janczukowicz.github.api.organizations.GitHubOrganizationFull;
-import io.github.piotr_janczukowicz.github.api.organizations.GitHubOrganizationSimple;
-import io.github.piotr_janczukowicz.github.api.repositories.GitHubMinimalRepository;
-import io.github.piotr_janczukowicz.github.api.repositories.GitHubRepository;
 import io.github.piotr_janczukowicz.github.api.users.GitHubAuthenticatedUser;
-import io.github.piotr_janczukowicz.github.api.users.GitHubSimpleUser;
 import io.github.piotr_janczukowicz.github.api.users.GitHubUser;
 import io.github.piotr_janczukowicz.github.api.users.GitHubUserView;
 import io.github.piotr_janczukowicz.github.pagination.GitHubPageRequest;
@@ -225,10 +225,10 @@ class UserTest {
         final User sut = new User(sdk, response);
         final GitHubBaseGist listed = GistFixtures.baseGist();
         final GitHubGistSimple loaded = GistFixtures.gist();
-        when(github.gists().gist().listGistsForUser(eq("octocat"), any(GitHubPageRequest.class)).stream())
+        when(github.gists().gist().listForUser(eq("octocat"), any(GitHubPageRequest.class)).stream())
                 .thenReturn(Stream.of(listed));
         final GitHubGistApi api = github.gists().gist();
-        doReturn(Optional.of(loaded)).when(api).getGist(GistFixtures.ID);
+        doReturn(Optional.of(loaded)).when(api).get(GistFixtures.ID);
 
         final List<Gist> gists = sut.gists().toList();
 
