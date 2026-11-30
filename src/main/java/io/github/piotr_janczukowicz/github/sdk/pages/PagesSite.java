@@ -8,8 +8,8 @@ import io.github.piotr_janczukowicz.github.api.pages.GitHubPageBuildStatus;
 import io.github.piotr_janczukowicz.github.api.pages.GitHubPagesBuildType;
 import io.github.piotr_janczukowicz.github.api.pages.GitHubPagesSite;
 import io.github.piotr_janczukowicz.github.api.pages.GitHubPagesSiteStatus;
+import io.github.piotr_janczukowicz.github.api.pages.GitHubPagesSource;
 import io.github.piotr_janczukowicz.github.api.pages.GitHubUpdatePagesSitePayload;
-import io.github.piotr_janczukowicz.github.pagination.GitHubPageRequest;
 import io.github.piotr_janczukowicz.github.sdk.Repository;
 import io.github.piotr_janczukowicz.github.sdk.internal.Internals;
 import java.io.IOException;
@@ -90,7 +90,7 @@ public final class PagesSite {
      * @return {@code true} when the site is public
      */
     public boolean isPublic() {
-        return response.sitePublic();
+        return response.isPublic();
     }
 
     /**
@@ -106,27 +106,21 @@ public final class PagesSite {
      * Loads the site again ({@code GET /repos/{owner}/{repo}/pages}). This object is not changed.
      *
      * @return the site as GitHub holds it now
-     * @throws IOException if the transport fails
      * @throws IllegalStateException if the repository has no Pages site any more
+     * @throws IOException if the transport fails
      */
     public PagesSite refresh() throws IOException {
         return repository.pages().orElseThrow(() -> new IllegalStateException("The repository has no Pages site"));
     }
 
     /**
-     * Changes the site ({@code PUT /repos/{owner}/{repo}/pages}) and loads it again. This object is not changed.
+     * Starts a change of the custom domain, HTTPS enforcement, build type, source or visibility. Nothing is sent until
+     * {@link PagesSiteUpdate#send()}.
      *
-     * @param payload the changes, as the client defines them
-     * @return the site as GitHub holds it afterwards
-     * @throws NullPointerException if {@code payload} is {@code null}
-     * @throws IOException if the transport fails
-     * @throws IllegalStateException if the repository has no Pages site any more
+     * @return the update builder
      */
-    public PagesSite update(final GitHubUpdatePagesSitePayload payload) throws IOException {
-        github().pages()
-                .updateInformationAboutPagesSite(
-                        repository.owner(), repository.name(), requireNonNull(payload, "payload"));
-        return refresh();
+    public PagesSiteUpdate update() {
+        return new PagesSiteUpdate(this);
     }
 
     /**
@@ -139,18 +133,14 @@ public final class PagesSite {
     }
 
     /**
-     * Lists the builds of the site ({@code GET /repos/{owner}/{repo}/pages/builds}) as GitHub returns them. Pages are
-     * fetched only as the stream is consumed; transport failures during iteration are
-     * {@link java.io.UncheckedIOException}.
+     * Lists the builds of the site ({@code GET /repos/{owner}/{repo}/pages/builds}) as GitHub returns them. The stream
+     * is lazy and can be used once.
      *
      * @return the builds, newest first
      * @throws IOException if the first page cannot be loaded
      */
     public Stream<GitHubPageBuild> builds() throws IOException {
-        return github()
-                .pages()
-                .listPagesBuilds(repository.owner(), repository.name(), GitHubPageRequest.byPage())
-                .stream();
+        return github().pages().listPagesBuilds(repository.owner(), repository.name()).stream();
     }
 
     /**
@@ -175,12 +165,26 @@ public final class PagesSite {
     }
 
     /**
+     * Returns the branch and directory the site is built from.
+     *
+     * @return the source, or empty when GitHub gives none
+     */
+    public Optional<GitHubPagesSource> source() {
+        return Optional.ofNullable(response.source());
+    }
+
+    /**
      * Returns the complete response this object was built from.
      *
      * @return the response record
      */
     public GitHubPagesSite response() {
         return response;
+    }
+
+    PagesSite apply(final GitHubUpdatePagesSitePayload payload) throws IOException {
+        github().pages().updateInformationAboutPagesSite(repository.owner(), repository.name(), payload);
+        return refresh();
     }
 
     private GitHub github() {

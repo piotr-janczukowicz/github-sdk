@@ -169,8 +169,8 @@ class UtilitiesTest {
     }
 
     @Test
-    void constructor_shouldThrowNullPointerException_whenSdkIsNull() {
-        final Throwable thrown = catchThrowable(() -> new Utilities(null));
+    void forSdk_shouldThrowNullPointerException_whenSdkIsNull() {
+        final Throwable thrown = catchThrowable(() -> Utilities.forSdk(null));
 
         assertThat(thrown).isInstanceOf(NullPointerException.class).hasMessageContaining("sdk");
     }

@@ -1,10 +1,12 @@
 package io.github.piotr_janczukowicz.github.sdk.projects;
 
+import static io.github.piotr_janczukowicz.github.sdk.internal.Resources.requirePresent;
 import static io.github.piotr_janczukowicz.util.ValidationUtils.requireNonNull;
 
 import io.github.piotr_janczukowicz.github.api.projects.GitHubProjectField;
 import io.github.piotr_janczukowicz.github.api.projects.GitHubProjectFieldDataType;
 import java.io.IOException;
+import java.time.Instant;
 import java.util.Optional;
 
 /**
@@ -16,7 +18,15 @@ public final class ProjectField {
     private final Project project;
     private final GitHubProjectField response;
 
-    ProjectField(final Project project, final GitHubProjectField response) {
+    /**
+     * Wraps a response. Applications normally get this object from {@link Project}; call the constructor only to wrap a
+     * response that was loaded some other way.
+     *
+     * @param project the project the object belongs to
+     * @param response the response record the object is built from
+     * @throws NullPointerException if an argument is {@code null}
+     */
+    public ProjectField(final Project project, final GitHubProjectField response) {
         this.project = requireNonNull(project, "project");
         this.response = requireNonNull(response, "response");
     }
@@ -31,7 +41,7 @@ public final class ProjectField {
     }
 
     /**
-     * Returns the field id, which {@link ProjectItem#setField(long, String)} takes.
+     * Returns the field id, which {@link ProjectItem#updateField(long, String)} takes.
      *
      * @return the id
      */
@@ -70,11 +80,29 @@ public final class ProjectField {
      * Loads the field again. This object is not changed.
      *
      * @return the field as GitHub holds it now
-     * @throws IOException if the transport fails
      * @throws IllegalStateException if the field is gone
+     * @throws IOException if the transport fails
      */
     public ProjectField refresh() throws IOException {
-        return project.field(id()).orElseThrow(() -> new IllegalStateException("Field " + id() + " is gone"));
+        return requirePresent(project.field(id()), "Field " + id());
+    }
+
+    /**
+     * Returns the time the project field was created.
+     *
+     * @return the creation time
+     */
+    public Instant createdAt() {
+        return response.createdAt();
+    }
+
+    /**
+     * Returns the time the project field was last updated.
+     *
+     * @return the time of the last update
+     */
+    public Instant updatedAt() {
+        return response.updatedAt();
     }
 
     /**

@@ -18,8 +18,6 @@ import io.github.piotr_janczukowicz.github.api.collaborators.GitHubRepositoryCol
 import io.github.piotr_janczukowicz.github.api.collaborators.GitHubRepositoryInvitation;
 import io.github.piotr_janczukowicz.github.sdk.collaborators.Collaborator;
 import io.github.piotr_janczukowicz.github.sdk.collaborators.Invitation;
-import io.github.piotr_janczukowicz.github.sdk.collaborators.RepositoryPermission;
-import io.github.piotr_janczukowicz.github.sdk.fixtures.CollaboratorsFixtures;
 import io.github.piotr_janczukowicz.testsupport.UnitTest;
 import java.io.IOException;
 import java.util.List;
@@ -39,8 +37,12 @@ class RepositoryCollaboratorsTest {
 
     @Test
     void collaborators_shouldStreamTheCollaborators_whenTheyExist() throws IOException {
-        final GitHubCollaborator listed = CollaboratorsFixtures.collaborator();
-        when(github.collaborators().collaborator().listCollaborators(eq(OWNER), eq(NAME), any(), any()).stream())
+        final GitHubCollaborator listed = SdkFixtures.collaborator();
+        when(github
+                        .collaborators()
+                        .collaborator()
+                        .listCollaborators(eq(OWNER), eq(NAME), any(GitHubListCollaboratorsFilter.class))
+                        .stream())
                 .thenReturn(Stream.of(listed));
 
         final List<Collaborator> collaborators = sut.collaborators().toList();
@@ -56,8 +58,8 @@ class RepositoryCollaboratorsTest {
     @Test
     void collaborators_shouldPassTheFilterOn_whenOneIsGiven() throws IOException {
         final GitHubListCollaboratorsFilter filter = mock(GitHubListCollaboratorsFilter.class);
-        when(github.collaborators().collaborator().listCollaborators(eq(OWNER), eq(NAME), eq(filter), any()).stream())
-                .thenReturn(Stream.of(CollaboratorsFixtures.collaborator()));
+        when(github.collaborators().collaborator().listCollaborators(eq(OWNER), eq(NAME), eq(filter)).stream())
+                .thenReturn(Stream.of(SdkFixtures.collaborator()));
 
         final List<Collaborator> collaborators = sut.collaborators(filter).toList();
 
@@ -121,7 +123,7 @@ class RepositoryCollaboratorsTest {
 
     @Test
     void addCollaborator_shouldReturnTheInvitation_whenGitHubInvitesTheUser() throws IOException {
-        final GitHubRepositoryInvitation invited = CollaboratorsFixtures.invitation();
+        final GitHubRepositoryInvitation invited = SdkFixtures.collaboratorsInvitation();
         when(github.collaborators().collaborator().addCollaborator(OWNER, NAME, "hubot"))
                 .thenReturn(Optional.of(invited));
 
@@ -147,15 +149,36 @@ class RepositoryCollaboratorsTest {
     @Test
     void addCollaborator_shouldSendThePermissionWireValue_whenOneIsGiven() throws IOException {
         when(github.collaborators().collaborator().addCollaborator(eq(OWNER), eq(NAME), eq("hubot"), any()))
-                .thenReturn(Optional.of(CollaboratorsFixtures.invitation()));
+                .thenReturn(Optional.of(SdkFixtures.collaboratorsInvitation()));
         final ArgumentCaptor<GitHubAddCollaboratorPayload> payload =
                 ArgumentCaptor.forClass(GitHubAddCollaboratorPayload.class);
 
-        sut.addCollaborator("hubot", RepositoryPermission.PUSH);
+        sut.addCollaborator("hubot", "push");
 
         verify(github.collaborators().collaborator())
                 .addCollaborator(eq(OWNER), eq(NAME), eq("hubot"), payload.capture());
         assertThat(payload.getValue().permission()).isEqualTo("push");
+    }
+
+    @Test
+    void addCollaborator_shouldSendTheCustomRoleName_whenOneIsGiven() throws IOException {
+        when(github.collaborators().collaborator().addCollaborator(eq(OWNER), eq(NAME), eq("hubot"), any()))
+                .thenReturn(Optional.of(SdkFixtures.collaboratorsInvitation()));
+        final ArgumentCaptor<GitHubAddCollaboratorPayload> payload =
+                ArgumentCaptor.forClass(GitHubAddCollaboratorPayload.class);
+
+        sut.addCollaborator("hubot", "release-manager");
+
+        verify(github.collaborators().collaborator())
+                .addCollaborator(eq(OWNER), eq(NAME), eq("hubot"), payload.capture());
+        assertThat(payload.getValue().permission()).isEqualTo("release-manager");
+    }
+
+    @Test
+    void addCollaborator_shouldThrowIllegalArgumentException_whenPermissionIsBlank() {
+        final Throwable thrown = catchThrowable(() -> sut.addCollaborator("hubot", " "));
+
+        assertThat(thrown).isInstanceOf(IllegalArgumentException.class).hasMessageContaining("permission");
     }
 
     @Test
@@ -174,7 +197,7 @@ class RepositoryCollaboratorsTest {
 
     @Test
     void invitations_shouldStreamTheInvitations_whenTheyExist() throws IOException {
-        final GitHubRepositoryInvitation listed = CollaboratorsFixtures.invitation();
+        final GitHubRepositoryInvitation listed = SdkFixtures.collaboratorsInvitation();
         when(github.collaborators().invitations().listInvitations(OWNER, NAME).stream())
                 .thenReturn(Stream.of(listed));
 

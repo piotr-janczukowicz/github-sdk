@@ -15,14 +15,13 @@ import io.github.piotr_janczukowicz.github.api.collaborators.GitHubRepositoryInv
 import io.github.piotr_janczukowicz.github.api.collaborators.GitHubRepositoryInvitationBuilder;
 import io.github.piotr_janczukowicz.github.api.collaborators.GitHubRepositoryInvitationPermission;
 import io.github.piotr_janczukowicz.github.api.collaborators.GitHubUpdateRepositoryInvitationPayload;
-import io.github.piotr_janczukowicz.github.api.collaborators.GitHubUpdateRepositoryInvitationPermission;
-import io.github.piotr_janczukowicz.github.api.common.GitHubSimpleUser;
 import io.github.piotr_janczukowicz.github.sdk.GitHubSdk;
 import io.github.piotr_janczukowicz.github.sdk.Repository;
-import io.github.piotr_janczukowicz.github.sdk.fixtures.CollaboratorsFixtures;
+import io.github.piotr_janczukowicz.github.sdk.User;
 import io.github.piotr_janczukowicz.testsupport.UnitTest;
 import java.io.IOException;
 import java.util.Optional;
+import java.util.stream.Stream;
 import org.junit.jupiter.api.Test;
 import org.mockito.ArgumentCaptor;
 
@@ -43,8 +42,8 @@ class InvitationTest {
         assertSoftly(softly -> {
             softly.assertThat(sut.repository()).isSameAs(repository);
             softly.assertThat(sut.id()).isEqualTo(ID);
-            softly.assertThat(sut.invitee()).containsSame(response.invitee());
-            softly.assertThat(sut.inviter()).containsSame(response.inviter());
+            softly.assertThat(sut.invitee().map(User::login)).hasValue("octocat");
+            softly.assertThat(sut.inviter().map(User::login)).hasValue("octocat");
             softly.assertThat(sut.permission()).isEqualTo(GitHubRepositoryInvitationPermission.WRITE);
             softly.assertThat(sut.isExpired()).isFalse();
             softly.assertThat(sut.response()).isSameAs(response);
@@ -55,7 +54,7 @@ class InvitationTest {
     void invitee_shouldBeEmpty_whenTheResponseHasNoInvitee() {
         final Invitation invitation = bareInvitation();
 
-        final Optional<GitHubSimpleUser> invitee = invitation.invitee();
+        final Optional<User> invitee = invitation.invitee();
 
         assertThat(invitee).isEmpty();
     }
@@ -64,7 +63,7 @@ class InvitationTest {
     void inviter_shouldBeEmpty_whenTheResponseHasNoInviter() {
         final Invitation invitation = bareInvitation();
 
-        final Optional<GitHubSimpleUser> inviter = invitation.inviter();
+        final Optional<User> inviter = invitation.inviter();
 
         assertThat(inviter).isEmpty();
     }
@@ -99,7 +98,7 @@ class InvitationTest {
     }
 
     @Test
-    void changePermission_shouldSendTheMappedPermissionAndReturnTheUpdatedInvitation_whenCalled() throws IOException {
+    void updatePermission_shouldSendTheMappedPermissionAndReturnTheUpdatedInvitation_whenCalled() throws IOException {
         final GitHubRepositoryInvitation updated = GitHubRepositoryInvitationBuilder.builder(response)
                 .permissions(GitHubRepositoryInvitationPermission.READ)
                 .build();
@@ -108,22 +107,50 @@ class InvitationTest {
         final ArgumentCaptor<GitHubUpdateRepositoryInvitationPayload> payload =
                 ArgumentCaptor.forClass(GitHubUpdateRepositoryInvitationPayload.class);
 
-        final Invitation result = sut.changePermission(RepositoryPermission.PULL);
+        final Invitation result = sut.updatePermission(GitHubRepositoryInvitationPermission.READ);
 
         verify(github.collaborators().invitations()).updateInvitation(eq(OWNER), eq(NAME), eq(ID), payload.capture());
         assertSoftly(softly -> {
-            softly.assertThat(payload.getValue().permissions())
-                    .isEqualTo(GitHubUpdateRepositoryInvitationPermission.READ);
+            softly.assertThat(payload.getValue().permissions()).isEqualTo(GitHubRepositoryInvitationPermission.READ);
             softly.assertThat(result.response()).isSameAs(updated);
             softly.assertThat(result.repository()).isSameAs(repository);
         });
     }
 
     @Test
-    void changePermission_shouldThrowNullPointerException_whenPermissionIsNull() {
-        final Throwable thrown = catchThrowable(() -> sut.changePermission(null));
+    void updatePermission_shouldThrowNullPointerException_whenPermissionIsNull() {
+        final Throwable thrown = catchThrowable(() -> sut.updatePermission(null));
 
         assertThat(thrown).isInstanceOf(NullPointerException.class).hasMessageContaining("permission");
+    }
+
+    @Test
+    void refresh_shouldReturnTheListedInvitationOfTheSameId_whenItIsStillPending() throws IOException {
+        final GitHubRepositoryInvitation other =
+                GitHubRepositoryInvitationBuilder.builder(response).id(ID + 1).build();
+        final GitHubRepositoryInvitation current = GitHubRepositoryInvitationBuilder.builder(response)
+                .permissions(GitHubRepositoryInvitationPermission.ADMIN)
+                .build();
+        when(github.collaborators().invitations().listInvitations(OWNER, NAME).stream())
+                .thenReturn(Stream.of(other, current));
+
+        final Invitation refreshed = sut.refresh();
+
+        assertSoftly(softly -> {
+            softly.assertThat(refreshed.response()).isSameAs(current);
+            softly.assertThat(refreshed.repository()).isSameAs(repository);
+            softly.assertThat(sut.response()).isSameAs(response);
+        });
+    }
+
+    @Test
+    void refresh_shouldThrowIllegalStateException_whenTheInvitationIsNoLongerPending() throws IOException {
+        when(github.collaborators().invitations().listInvitations(OWNER, NAME).stream())
+                .thenReturn(Stream.empty());
+
+        final Throwable thrown = catchThrowable(sut::refresh);
+
+        assertThat(thrown).isInstanceOf(IllegalStateException.class).hasMessageContaining(String.valueOf(ID));
     }
 
     @Test

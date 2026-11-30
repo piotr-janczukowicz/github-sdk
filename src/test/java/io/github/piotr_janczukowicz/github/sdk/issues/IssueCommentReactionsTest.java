@@ -11,12 +11,10 @@ import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 import io.github.piotr_janczukowicz.github.api.GitHub;
-import io.github.piotr_janczukowicz.github.api.reactions.GitHubCreateForCommitCommentPayload;
+import io.github.piotr_janczukowicz.github.api.reactions.GitHubCreateReactionPayload;
 import io.github.piotr_janczukowicz.github.api.reactions.GitHubReaction;
 import io.github.piotr_janczukowicz.github.api.reactions.GitHubReactionContent;
 import io.github.piotr_janczukowicz.github.sdk.GitHubSdk;
-import io.github.piotr_janczukowicz.github.sdk.fixtures.IssuesFixtures;
-import io.github.piotr_janczukowicz.github.sdk.fixtures.ReactionsFixtures;
 import io.github.piotr_janczukowicz.github.sdk.reactions.Reaction;
 import io.github.piotr_janczukowicz.testsupport.UnitTest;
 import java.io.IOException;
@@ -38,11 +36,11 @@ class IssueCommentReactionsTest {
 
     @Test
     void react_shouldSendTheContentAndReturnTheReaction_whenCalled() throws IOException {
-        final GitHubReaction created = ReactionsFixtures.reaction();
+        final GitHubReaction created = IssuesFixtures.reaction();
         when(github.reactions().createForIssueComment(eq(OWNER), eq(NAME), eq(ID), any()))
                 .thenReturn(created);
-        final ArgumentCaptor<GitHubCreateForCommitCommentPayload> payload =
-                ArgumentCaptor.forClass(GitHubCreateForCommitCommentPayload.class);
+        final ArgumentCaptor<GitHubCreateReactionPayload> payload =
+                ArgumentCaptor.forClass(GitHubCreateReactionPayload.class);
 
         final Reaction reaction = sut.react(GitHubReactionContent.EYES);
 
@@ -62,7 +60,7 @@ class IssueCommentReactionsTest {
 
     @Test
     void reactions_shouldStreamTheReactions_whenTheyExist() throws IOException {
-        final GitHubReaction listed = ReactionsFixtures.reaction();
+        final GitHubReaction listed = IssuesFixtures.reaction();
         when(github.reactions().listForIssueComment(OWNER, NAME, ID).stream()).thenReturn(Stream.of(listed));
 
         final List<Reaction> reactions = sut.reactions().toList();
@@ -75,11 +73,11 @@ class IssueCommentReactionsTest {
     @Test
     void delete_shouldDeleteFromTheComment_whenCalled() throws IOException {
         when(github.reactions().listForIssueComment(OWNER, NAME, ID).stream())
-                .thenReturn(Stream.of(ReactionsFixtures.reaction()));
+                .thenReturn(Stream.of(IssuesFixtures.reaction()));
         final Reaction reaction = sut.reactions().toList().getFirst();
 
         reaction.delete();
 
-        verify(github.reactions()).deleteForIssueComment(OWNER, NAME, ID, ReactionsFixtures.REACTION_ID);
+        verify(github.reactions()).deleteForIssueComment(OWNER, NAME, ID, IssuesFixtures.REACTION_ID);
     }
 }

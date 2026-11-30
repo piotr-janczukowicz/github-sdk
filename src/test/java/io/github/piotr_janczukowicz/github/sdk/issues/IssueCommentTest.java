@@ -16,7 +16,7 @@ import io.github.piotr_janczukowicz.github.api.common.GitHubIssueCommentBuilder;
 import io.github.piotr_janczukowicz.github.api.common.GitHubSimpleUser;
 import io.github.piotr_janczukowicz.github.api.issues.GitHubUpdateCommentPayload;
 import io.github.piotr_janczukowicz.github.sdk.GitHubSdk;
-import io.github.piotr_janczukowicz.github.sdk.fixtures.IssuesFixtures;
+import io.github.piotr_janczukowicz.github.sdk.User;
 import io.github.piotr_janczukowicz.testsupport.UnitTest;
 import java.io.IOException;
 import java.util.Optional;
@@ -75,7 +75,7 @@ class IssueCommentTest {
 
     @Test
     void author_shouldBeEmpty_whenTheResponseHasNoUser() {
-        final Optional<GitHubSimpleUser> author = sut.author();
+        final Optional<User> author = sut.author();
 
         assertThat(author).isEmpty();
     }
@@ -83,16 +83,17 @@ class IssueCommentTest {
     @Test
     void author_shouldReturnTheUser_whenTheResponseHasOne() {
         final GitHubSimpleUser user = mock(GitHubSimpleUser.class);
+        when(user.login()).thenReturn("hubot");
         final IssueComment withAuthor = new IssueComment(
                 issue, GitHubIssueCommentBuilder.builder(response).user(user).build());
 
-        final Optional<GitHubSimpleUser> author = withAuthor.author();
+        final Optional<User> author = withAuthor.author();
 
-        assertThat(author).containsSame(user);
+        assertThat(author.map(User::login)).contains("hubot");
     }
 
     @Test
-    void edit_shouldSendTheBodyAndReturnTheUpdatedComment_whenCalledWithABody() throws IOException {
+    void update_shouldSendTheBodyAndReturnTheUpdatedComment_whenCalledWithABody() throws IOException {
         final GitHubIssueComment updated =
                 GitHubIssueCommentBuilder.builder(response).body("Edited").build();
         when(github.issues()
@@ -102,7 +103,7 @@ class IssueCommentTest {
         final ArgumentCaptor<GitHubUpdateCommentPayload> payload =
                 ArgumentCaptor.forClass(GitHubUpdateCommentPayload.class);
 
-        final IssueComment edited = sut.edit("Edited");
+        final IssueComment edited = sut.update("Edited");
 
         verify(github.issues().comments()).updateComment(eq(OWNER), eq(NAME), eq(ID), payload.capture());
         assertSoftly(softly -> {
@@ -114,8 +115,8 @@ class IssueCommentTest {
     }
 
     @Test
-    void edit_shouldThrowNullPointerException_whenBodyIsNull() {
-        final Throwable thrown = catchThrowable(() -> sut.edit(null));
+    void update_shouldThrowNullPointerException_whenBodyIsNull() {
+        final Throwable thrown = catchThrowable(() -> sut.update(null));
 
         assertThat(thrown).isInstanceOf(NullPointerException.class).hasMessageContaining("body");
     }
@@ -152,8 +153,8 @@ class IssueCommentTest {
     }
 
     @Test
-    void edit_shouldThrowIllegalArgumentException_whenBodyIsBlank() {
-        final Throwable thrown = catchThrowable(() -> sut.edit(" "));
+    void update_shouldThrowIllegalArgumentException_whenBodyIsBlank() {
+        final Throwable thrown = catchThrowable(() -> sut.update(" "));
 
         assertThat(thrown).isInstanceOf(IllegalArgumentException.class).hasMessageContaining("body");
     }

@@ -16,7 +16,6 @@ import io.github.piotr_janczukowicz.github.api.pullrequests.GitHubPullRequest;
 import io.github.piotr_janczukowicz.github.api.pullrequests.GitHubPullRequestBuilder;
 import io.github.piotr_janczukowicz.github.api.pullrequests.GitHubUpdatePullRequestPayload;
 import io.github.piotr_janczukowicz.github.sdk.GitHubSdk;
-import io.github.piotr_janczukowicz.github.sdk.fixtures.PullRequestsFixtures;
 import io.github.piotr_janczukowicz.testsupport.UnitTest;
 import java.io.IOException;
 import org.junit.jupiter.api.Test;

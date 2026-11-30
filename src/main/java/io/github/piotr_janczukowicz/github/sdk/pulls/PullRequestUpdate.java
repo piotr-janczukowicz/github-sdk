@@ -3,7 +3,7 @@ package io.github.piotr_janczukowicz.github.sdk.pulls;
 import static io.github.piotr_janczukowicz.util.ValidationUtils.requireNonNull;
 import static io.github.piotr_janczukowicz.util.ValidationUtils.requireNotBlank;
 
-import io.github.piotr_janczukowicz.github.api.pullrequests.GitHubUpdatePullRequestPayload;
+import io.github.piotr_janczukowicz.github.api.pullrequests.GitHubUpdatePullRequestPayloadBuilder;
 import io.github.piotr_janczukowicz.github.sdk.internal.UpdateState;
 import java.io.IOException;
 import org.jspecify.annotations.Nullable;
@@ -22,13 +22,12 @@ public final class PullRequestUpdate {
     private final UpdateState state = new UpdateState();
 
     /**
-     * Starts a change of one object. Applications normally get it from the {@code update()} method of that object.
-     * Nothing is sent until {@code send()}.
+     * Starts a change of one object. Nothing is sent until {@code send()}.
      *
      * @param pullRequest the pull request the object belongs to
      * @throws NullPointerException if {@code pullRequest} is {@code null}
      */
-    public PullRequestUpdate(final PullRequest pullRequest) {
+    PullRequestUpdate(final PullRequest pullRequest) {
         this.pullRequest = requireNonNull(pullRequest, "pullRequest");
     }
 
@@ -73,11 +72,11 @@ public final class PullRequestUpdate {
     /**
      * Sets whether maintainers may modify the pull request.
      *
-     * @param allowed {@code true} to allow it
+     * @param isAllowed {@code true} to allow it
      * @return this update
      */
-    public PullRequestUpdate maintainerCanModify(final boolean allowed) {
-        this.maintainerCanModify = allowed;
+    public PullRequestUpdate maintainerCanModify(final boolean isAllowed) {
+        this.maintainerCanModify = isAllowed;
         return changed();
     }
 
@@ -91,7 +90,12 @@ public final class PullRequestUpdate {
      */
     public PullRequest send() throws IOException {
         state.requireChange();
-        return pullRequest.apply(new GitHubUpdatePullRequestPayload(title, body, null, base, maintainerCanModify));
+        return pullRequest.apply(GitHubUpdatePullRequestPayloadBuilder.builder()
+                .title(title)
+                .body(body)
+                .base(base)
+                .maintainerCanModify(maintainerCanModify)
+                .build());
     }
 
     private PullRequestUpdate changed() {

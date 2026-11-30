@@ -4,15 +4,11 @@ import static io.github.piotr_janczukowicz.util.ValidationUtils.requireNonNull;
 import static io.github.piotr_janczukowicz.util.ValidationUtils.requireNotBlank;
 
 import io.github.piotr_janczukowicz.github.api.repositories.GitHubContentFile;
-import io.github.piotr_janczukowicz.github.api.repositories.GitHubDeleteFilePayload;
+import io.github.piotr_janczukowicz.github.api.repositories.GitHubDeleteFilePayloadBuilder;
 import io.github.piotr_janczukowicz.github.sdk.Repository;
 import io.github.piotr_janczukowicz.github.sdk.internal.Internals;
+import io.github.piotr_janczukowicz.util.EncodingUtils;
 import java.io.IOException;
-import java.nio.ByteBuffer;
-import java.nio.charset.CharacterCodingException;
-import java.nio.charset.CodingErrorAction;
-import java.nio.charset.StandardCharsets;
-import java.util.Base64;
 import org.jspecify.annotations.Nullable;
 
 /**
@@ -24,22 +20,22 @@ public final class RepositoryFile {
     private static final String BASE64 = "base64";
 
     private final Repository repository;
-    private final GitHubContentFile response;
     private final @Nullable String ref;
+    private final GitHubContentFile response;
 
     /**
      * Wraps a response. Applications normally get this object from the object that owns it; call the constructor only
      * to wrap a response that was loaded some other way.
      *
      * @param repository the repository the object belongs to
-     * @param response the response record the object is built from
      * @param ref the ref the object was read at, or {@code null} for the default branch
+     * @param response the response record the object is built from
      * @throws NullPointerException if {@code repository} or {@code response} is {@code null}
      */
-    public RepositoryFile(final Repository repository, final GitHubContentFile response, final @Nullable String ref) {
+    public RepositoryFile(final Repository repository, final @Nullable String ref, final GitHubContentFile response) {
         this.repository = requireNonNull(repository, "repository");
-        this.response = requireNonNull(response, "response");
         this.ref = ref;
+        this.response = requireNonNull(response, "response");
     }
 
     /**
@@ -90,10 +86,11 @@ public final class RepositoryFile {
             throw new IllegalStateException("GitHub sent no content for " + response.path() + " (encoding "
                     + response.encoding() + "); the file is too large for the contents API");
         }
+        final String message = response.path() + " has content that is not valid base64";
         try {
-            return Base64.getDecoder().decode(withoutLineBreaks(response.content()));
+            return EncodingUtils.decodeWrappedBase64(response.content(), message);
         } catch (final IllegalArgumentException e) {
-            throw new IllegalStateException(response.path() + " has content that is not valid base64", e);
+            throw new IllegalStateException(message, e);
         }
     }
 
@@ -104,16 +101,8 @@ public final class RepositoryFile {
      * @throws IllegalStateException if GitHub sent no content, or the content is not valid UTF-8
      */
     public String text() {
-        try {
-            return StandardCharsets.UTF_8
-                    .newDecoder()
-                    .onMalformedInput(CodingErrorAction.REPORT)
-                    .onUnmappableCharacter(CodingErrorAction.REPORT)
-                    .decode(ByteBuffer.wrap(bytes()))
-                    .toString();
-        } catch (final CharacterCodingException e) {
-            throw new IllegalStateException(response.path() + " is not valid UTF-8", e);
-        }
+        return EncodingUtils.decodeUtf8Strict(bytes())
+                .orElseThrow(() -> new IllegalStateException(response.path() + " is not valid UTF-8"));
     }
 
     /**
@@ -123,12 +112,12 @@ public final class RepositoryFile {
      * the file changed since it was loaded.
      *
      * @param message the commit message
-     * @throws IllegalArgumentException if {@code message} is blank
      * @throws NullPointerException if {@code message} is {@code null}
+     * @throws IllegalArgumentException if {@code message} is blank
      * @throws IOException if the transport fails
      */
     public void delete(final String message) throws IOException {
-        remove(requireNotBlank(message, "message"), ref);
+        deleteFile(requireNotBlank(message, "message"), ref);
     }
 
     /**
@@ -137,12 +126,12 @@ public final class RepositoryFile {
      *
      * @param message the commit message
      * @param branch the branch to commit to
-     * @throws IllegalArgumentException if {@code message} or {@code branch} is blank
      * @throws NullPointerException if {@code message} or {@code branch} is {@code null}
+     * @throws IllegalArgumentException if {@code message} or {@code branch} is blank
      * @throws IOException if the transport fails
      */
     public void delete(final String message, final String branch) throws IOException {
-        remove(requireNotBlank(message, "message"), requireNotBlank(branch, "branch"));
+        deleteFile(requireNotBlank(message, "message"), requireNotBlank(branch, "branch"));
     }
 
     /**
@@ -154,11 +143,7 @@ public final class RepositoryFile {
         return response;
     }
 
-    private static String withoutLineBreaks(final String text) {
-        return text.replace("\n", "").replace("\r", "");
-    }
-
-    private void remove(final String message, final @Nullable String branch) throws IOException {
+    private void deleteFile(final String message, final @Nullable String branch) throws IOException {
         Internals.github(repository)
                 .repositories()
                 .contents()
@@ -166,6 +151,10 @@ public final class RepositoryFile {
                         repository.owner(),
                         repository.name(),
                         response.path(),
-                        new GitHubDeleteFilePayload(message, response.sha(), branch, null, null));
+                        GitHubDeleteFilePayloadBuilder.builder()
+                                .message(message)
+                                .sha(response.sha())
+                                .branch(branch)
+                                .build());
     }
 }

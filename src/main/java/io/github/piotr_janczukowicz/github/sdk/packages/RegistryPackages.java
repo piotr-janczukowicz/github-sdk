@@ -5,6 +5,7 @@ import static io.github.piotr_janczukowicz.util.ValidationUtils.requireNotBlank;
 
 import io.github.piotr_janczukowicz.github.api.packages.GitHubPackageType;
 import io.github.piotr_janczukowicz.github.sdk.GitHubSdk;
+import io.github.piotr_janczukowicz.github.sdk.Organization;
 import io.github.piotr_janczukowicz.github.sdk.internal.Internals;
 import java.io.IOException;
 import java.util.Optional;
@@ -28,15 +29,14 @@ public final class RegistryPackages {
     /**
      * Returns the packages of an organization; no request is made.
      *
-     * @param sdk the SDK to call GitHub with
-     * @param login the organization login
+     * @param organization the organization
      * @return the packages handle
-     * @throws NullPointerException if {@code sdk} or {@code login} is {@code null}
-     * @throws IllegalArgumentException if {@code login} is blank
+     * @throws NullPointerException if {@code organization} is {@code null}
      */
-    public static RegistryPackages forOrganization(final GitHubSdk sdk, final String login) {
-        return new RegistryPackages(new OrganizationPackageGateway(
-                Internals.github(requireNonNull(sdk, "sdk")), requireNotBlank(login, "login")));
+    public static RegistryPackages forOrganization(final Organization organization) {
+        requireNonNull(organization, "organization");
+        return new RegistryPackages(
+                new OrganizationPackageGateway(Internals.github(organization), organization.login()));
     }
 
     /**
@@ -74,7 +74,7 @@ public final class RegistryPackages {
      * @throws IOException if the first page cannot be loaded
      */
     public Stream<RegistryPackage> all(final GitHubPackageType type) throws IOException {
-        return gateway.packages(requireNonNull(type, "type")).map(listed -> new RegistryPackage(gateway, listed));
+        return gateway.packages(requireNonNull(type, "type")).map(listed -> new RegistryPackage(this, listed));
     }
 
     /**
@@ -89,6 +89,10 @@ public final class RegistryPackages {
      */
     public Optional<RegistryPackage> find(final GitHubPackageType type, final String name) throws IOException {
         return gateway.registryPackage(requireNonNull(type, "type"), requireNotBlank(name, "name"))
-                .map(loaded -> new RegistryPackage(gateway, loaded));
+                .map(loaded -> new RegistryPackage(this, loaded));
+    }
+
+    PackageGateway gateway() {
+        return gateway;
     }
 }

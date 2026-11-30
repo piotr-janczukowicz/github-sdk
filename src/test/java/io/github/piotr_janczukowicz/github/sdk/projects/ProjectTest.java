@@ -29,7 +29,6 @@ import io.github.piotr_janczukowicz.github.api.projects.GitHubProjectView;
 import io.github.piotr_janczukowicz.github.api.projects.GitHubProjectViewLayout;
 import io.github.piotr_janczukowicz.github.sdk.GitHubSdk;
 import io.github.piotr_janczukowicz.github.sdk.Repository;
-import io.github.piotr_janczukowicz.github.sdk.fixtures.ProjectFixtures;
 import io.github.piotr_janczukowicz.github.sdk.issues.Issue;
 import io.github.piotr_janczukowicz.github.sdk.pulls.PullRequest;
 import io.github.piotr_janczukowicz.testsupport.UnitTest;
@@ -43,13 +42,15 @@ import org.mockito.ArgumentCaptor;
 @UnitTest
 class ProjectTest {
 
+    private static final String LOGIN = "octocat";
     private static final long NUMBER = ProjectFixtures.NUMBER;
     private static final long ITEM_ID = ProjectFixtures.ITEM_ID;
 
-    private final ProjectGateway gateway = mock(ProjectGateway.class);
+    private final GitHub github = mock(GitHub.class, RETURNS_DEEP_STUBS);
+    private final Projects projects = Projects.forUser(GitHubSdk.of(github), LOGIN);
     private final GitHubProject response = ProjectFixtures.project();
     private final GitHubProjectItemSimple added = ProjectFixtures.itemSimple();
-    private final Project sut = new Project(gateway, response);
+    private final Project sut = new Project(projects, response);
     private final Repository repository =
             GitHubSdk.of(mock(GitHub.class, RETURNS_DEEP_STUBS)).repository("octocat", "hello-world");
 
@@ -67,16 +68,21 @@ class ProjectTest {
     }
 
     @Test
-    void constructor_shouldThrowNullPointerException_whenGatewayIsNull() {
+    void projects_shouldReturnTheProjectsTheProjectWasMadeFrom_whenCalled() {
+        assertThat(sut.projects()).isSameAs(projects);
+    }
+
+    @Test
+    void constructor_shouldThrowNullPointerException_whenProjectsIsNull() {
         final Throwable thrown = catchThrowable(() -> new Project(null, response));
 
-        assertThat(thrown).isInstanceOf(NullPointerException.class).hasMessageContaining("gateway");
+        assertThat(thrown).isInstanceOf(NullPointerException.class).hasMessageContaining("projects");
     }
 
     @Test
     void refresh_shouldReturnTheReloadedProject_whenItExists() throws IOException {
         final GitHubProject reloaded = ProjectFixtures.project();
-        when(gateway.project(NUMBER)).thenReturn(Optional.of(reloaded));
+        when(github.projects().project().getForUser(LOGIN, NUMBER)).thenReturn(Optional.of(reloaded));
 
         final Project result = sut.refresh();
 
@@ -85,7 +91,7 @@ class ProjectTest {
 
     @Test
     void refresh_shouldThrowIllegalStateException_whenTheProjectIsGone() throws IOException {
-        when(gateway.project(NUMBER)).thenReturn(Optional.empty());
+        when(github.projects().project().getForUser(LOGIN, NUMBER)).thenReturn(Optional.empty());
 
         final Throwable thrown = catchThrowable(sut::refresh);
 
@@ -93,15 +99,20 @@ class ProjectTest {
     }
 
     @Test
-    void items_shouldStreamTheItemsWithoutAFilter() throws IOException {
+    void items_shouldStreamTheItems_whenCalledWithoutAFilter() throws IOException {
         final GitHubProjectItem listed = ProjectFixtures.item();
-        when(gateway.items(eq(NUMBER), any())).thenReturn(Stream.of(listed));
+        when(github
+                        .projects()
+                        .items()
+                        .listItemsForUser(eq(LOGIN), eq(NUMBER), any(GitHubListProjectItemsFilter.class))
+                        .stream())
+                .thenReturn(Stream.of(listed));
         final ArgumentCaptor<GitHubListProjectItemsFilter> filter =
                 ArgumentCaptor.forClass(GitHubListProjectItemsFilter.class);
 
         final List<ProjectItem> items = sut.items().toList();
 
-        verify(gateway).items(eq(NUMBER), filter.capture());
+        verify(github.projects().items()).listItemsForUser(eq(LOGIN), eq(NUMBER), filter.capture());
         assertSoftly(softly -> {
             softly.assertThat(items)
                     .singleElement()
@@ -115,13 +126,18 @@ class ProjectTest {
 
     @Test
     void items_shouldSendTheQuery_whenOneIsGiven() throws IOException {
-        when(gateway.items(eq(NUMBER), any())).thenReturn(Stream.empty());
+        when(github
+                        .projects()
+                        .items()
+                        .listItemsForUser(eq(LOGIN), eq(NUMBER), any(GitHubListProjectItemsFilter.class))
+                        .stream())
+                .thenReturn(Stream.empty());
         final ArgumentCaptor<GitHubListProjectItemsFilter> filter =
                 ArgumentCaptor.forClass(GitHubListProjectItemsFilter.class);
 
         final List<ProjectItem> found = sut.items("is:issue").toList();
 
-        verify(gateway).items(eq(NUMBER), filter.capture());
+        verify(github.projects().items()).listItemsForUser(eq(LOGIN), eq(NUMBER), filter.capture());
         assertSoftly(softly -> {
             softly.assertThat(found).isEmpty();
             softly.assertThat(filter.getValue().q()).isEqualTo("is:issue");
@@ -145,7 +161,7 @@ class ProjectTest {
     @Test
     void item_shouldReturnTheItem_whenItExists() throws IOException {
         final GitHubProjectItem loaded = ProjectFixtures.item();
-        when(gateway.item(NUMBER, ITEM_ID)).thenReturn(Optional.of(loaded));
+        when(github.projects().items().getUserItem(LOGIN, NUMBER, ITEM_ID)).thenReturn(Optional.of(loaded));
 
         final Optional<ProjectItem> found = sut.item(ITEM_ID);
 
@@ -159,7 +175,7 @@ class ProjectTest {
 
     @Test
     void item_shouldBeEmpty_whenItDoesNotExist() throws IOException {
-        when(gateway.item(NUMBER, ITEM_ID)).thenReturn(Optional.empty());
+        when(github.projects().items().getUserItem(LOGIN, NUMBER, ITEM_ID)).thenReturn(Optional.empty());
 
         final Optional<ProjectItem> found = sut.item(ITEM_ID);
 
@@ -172,14 +188,15 @@ class ProjectTest {
         when(issue.repository()).thenReturn(GitHubSdk.of(mock(GitHub.class)).repository("hubot", "linguist"));
         when(issue.number()).thenReturn(12);
         final GitHubProjectItem loaded = ProjectFixtures.item();
-        when(gateway.addItem(eq(NUMBER), any())).thenReturn(added);
-        when(gateway.item(NUMBER, ITEM_ID)).thenReturn(Optional.of(loaded));
+        when(github.projects().items().addItemForUser(eq(LOGIN), eq(NUMBER), any()))
+                .thenReturn(added);
+        when(github.projects().items().getUserItem(LOGIN, NUMBER, ITEM_ID)).thenReturn(Optional.of(loaded));
         final ArgumentCaptor<GitHubAddProjectItemPayload> payload =
                 ArgumentCaptor.forClass(GitHubAddProjectItemPayload.class);
 
         final ProjectItem result = sut.addIssue(issue);
 
-        verify(gateway).addItem(eq(NUMBER), payload.capture());
+        verify(github.projects().items()).addItemForUser(eq(LOGIN), eq(NUMBER), payload.capture());
         assertSoftly(softly -> {
             softly.assertThat(result.response()).isSameAs(loaded);
             softly.assertThat(payload.getValue().type()).isEqualTo(GitHubProjectItemContentType.ISSUE);
@@ -190,19 +207,20 @@ class ProjectTest {
     }
 
     @Test
-    void addPullRequest_shouldAddByRepositoryAndReturnTheItem() throws IOException {
+    void addPullRequest_shouldAddByRepositoryAndReturnTheItem_whenCalled() throws IOException {
         final PullRequest pullRequest = mock(PullRequest.class);
         when(pullRequest.repository()).thenReturn(repository);
         when(pullRequest.number()).thenReturn(34);
         final GitHubProjectItem loaded = ProjectFixtures.item();
-        when(gateway.addItem(eq(NUMBER), any())).thenReturn(added);
-        when(gateway.item(NUMBER, ITEM_ID)).thenReturn(Optional.of(loaded));
+        when(github.projects().items().addItemForUser(eq(LOGIN), eq(NUMBER), any()))
+                .thenReturn(added);
+        when(github.projects().items().getUserItem(LOGIN, NUMBER, ITEM_ID)).thenReturn(Optional.of(loaded));
         final ArgumentCaptor<GitHubAddProjectItemPayload> payload =
                 ArgumentCaptor.forClass(GitHubAddProjectItemPayload.class);
 
         final ProjectItem result = sut.addPullRequest(pullRequest);
 
-        verify(gateway).addItem(eq(NUMBER), payload.capture());
+        verify(github.projects().items()).addItemForUser(eq(LOGIN), eq(NUMBER), payload.capture());
         assertSoftly(softly -> {
             softly.assertThat(result.response()).isSameAs(loaded);
             softly.assertThat(payload.getValue().type()).isEqualTo(GitHubProjectItemContentType.PULL_REQUEST);
@@ -215,8 +233,9 @@ class ProjectTest {
         final Issue issue = mock(Issue.class);
         when(issue.repository()).thenReturn(repository);
         when(issue.number()).thenReturn(12);
-        when(gateway.addItem(eq(NUMBER), any())).thenReturn(added);
-        when(gateway.item(NUMBER, ITEM_ID)).thenReturn(Optional.empty());
+        when(github.projects().items().addItemForUser(eq(LOGIN), eq(NUMBER), any()))
+                .thenReturn(added);
+        when(github.projects().items().getUserItem(LOGIN, NUMBER, ITEM_ID)).thenReturn(Optional.empty());
 
         final Throwable thrown = catchThrowable(() -> sut.addIssue(issue));
 
@@ -224,16 +243,22 @@ class ProjectTest {
     }
 
     @Test
-    void addDraft_shouldSendTitleAndBodyAndReturnTheItem() throws IOException {
+    void addDraft_shouldSendTitleAndBodyAndReturnTheItem_whenCalled() throws IOException {
         final GitHubProjectItem loaded = ProjectFixtures.item();
-        when(gateway.addDraft(eq(response), any())).thenReturn(added);
-        when(gateway.item(NUMBER, ITEM_ID)).thenReturn(Optional.of(loaded));
+        when(github.projects()
+                        .drafts()
+                        .createDraftItemForAuthenticatedUser(
+                                eq(String.valueOf(ProjectFixtures.OWNER_ID)), eq(NUMBER), any()))
+                .thenReturn(added);
+        when(github.projects().items().getUserItem(LOGIN, NUMBER, ITEM_ID)).thenReturn(Optional.of(loaded));
         final ArgumentCaptor<GitHubCreateDraftItemPayload> payload =
                 ArgumentCaptor.forClass(GitHubCreateDraftItemPayload.class);
 
         final ProjectItem result = sut.addDraft("Idea", "Details");
 
-        verify(gateway).addDraft(eq(response), payload.capture());
+        verify(github.projects().drafts())
+                .createDraftItemForAuthenticatedUser(
+                        eq(String.valueOf(ProjectFixtures.OWNER_ID)), eq(NUMBER), payload.capture());
         assertSoftly(softly -> {
             softly.assertThat(result.response()).isSameAs(loaded);
             softly.assertThat(payload.getValue().title()).isEqualTo("Idea");
@@ -272,7 +297,8 @@ class ProjectTest {
     @Test
     void fields_shouldStreamTheFields_whenTheyExist() throws IOException {
         final GitHubProjectField listed = ProjectFixtures.field();
-        when(gateway.fields(NUMBER)).thenReturn(Stream.of(listed));
+        when(github.projects().fields().listFieldsForUser(LOGIN, NUMBER).stream())
+                .thenReturn(Stream.of(listed));
 
         final List<ProjectField> fields = sut.fields().toList();
 
@@ -287,7 +313,8 @@ class ProjectTest {
     @Test
     void field_shouldReturnTheField_whenItExists() throws IOException {
         final GitHubProjectField loaded = ProjectFixtures.field();
-        when(gateway.field(NUMBER, ProjectFixtures.FIELD_ID)).thenReturn(Optional.of(loaded));
+        when(github.projects().fields().getFieldForUser(LOGIN, NUMBER, ProjectFixtures.FIELD_ID))
+                .thenReturn(Optional.of(loaded));
 
         final Optional<ProjectField> found = sut.field(ProjectFixtures.FIELD_ID);
 
@@ -301,7 +328,8 @@ class ProjectTest {
 
     @Test
     void field_shouldBeEmpty_whenItDoesNotExist() throws IOException {
-        when(gateway.field(NUMBER, ProjectFixtures.FIELD_ID)).thenReturn(Optional.empty());
+        when(github.projects().fields().getFieldForUser(LOGIN, NUMBER, ProjectFixtures.FIELD_ID))
+                .thenReturn(Optional.empty());
 
         final Optional<ProjectField> found = sut.field(ProjectFixtures.FIELD_ID);
 
@@ -309,15 +337,16 @@ class ProjectTest {
     }
 
     @Test
-    void addTextField_shouldSendTheMatchingDataType() throws IOException {
+    void addTextField_shouldSendTheMatchingDataType_whenCalled() throws IOException {
         final GitHubProjectField created = ProjectFixtures.field();
-        when(gateway.addBasicField(eq(NUMBER), any())).thenReturn(created);
+        when(github.projects().fields().addFieldForUser(eq(LOGIN), eq(NUMBER), any(GitHubAddProjectFieldBasic.class)))
+                .thenReturn(created);
         final ArgumentCaptor<GitHubAddProjectFieldBasic> payload =
                 ArgumentCaptor.forClass(GitHubAddProjectFieldBasic.class);
 
         final ProjectField result = sut.addTextField("Notes");
 
-        verify(gateway).addBasicField(eq(NUMBER), payload.capture());
+        verify(github.projects().fields()).addFieldForUser(eq(LOGIN), eq(NUMBER), payload.capture());
         assertSoftly(softly -> {
             softly.assertThat(result.response()).isSameAs(created);
             softly.assertThat(payload.getValue().name()).isEqualTo("Notes");
@@ -326,15 +355,16 @@ class ProjectTest {
     }
 
     @Test
-    void addNumberField_shouldSendTheMatchingDataType() throws IOException {
+    void addNumberField_shouldSendTheMatchingDataType_whenCalled() throws IOException {
         final GitHubProjectField created = ProjectFixtures.field();
-        when(gateway.addBasicField(eq(NUMBER), any())).thenReturn(created);
+        when(github.projects().fields().addFieldForUser(eq(LOGIN), eq(NUMBER), any(GitHubAddProjectFieldBasic.class)))
+                .thenReturn(created);
         final ArgumentCaptor<GitHubAddProjectFieldBasic> payload =
                 ArgumentCaptor.forClass(GitHubAddProjectFieldBasic.class);
 
         final ProjectField result = sut.addNumberField("Points");
 
-        verify(gateway).addBasicField(eq(NUMBER), payload.capture());
+        verify(github.projects().fields()).addFieldForUser(eq(LOGIN), eq(NUMBER), payload.capture());
         assertSoftly(softly -> {
             softly.assertThat(result.response()).isSameAs(created);
             softly.assertThat(payload.getValue().name()).isEqualTo("Points");
@@ -343,15 +373,16 @@ class ProjectTest {
     }
 
     @Test
-    void addDateField_shouldSendTheMatchingDataType() throws IOException {
+    void addDateField_shouldSendTheMatchingDataType_whenCalled() throws IOException {
         final GitHubProjectField created = ProjectFixtures.field();
-        when(gateway.addBasicField(eq(NUMBER), any())).thenReturn(created);
+        when(github.projects().fields().addFieldForUser(eq(LOGIN), eq(NUMBER), any(GitHubAddProjectFieldBasic.class)))
+                .thenReturn(created);
         final ArgumentCaptor<GitHubAddProjectFieldBasic> payload =
                 ArgumentCaptor.forClass(GitHubAddProjectFieldBasic.class);
 
         final ProjectField result = sut.addDateField("Due");
 
-        verify(gateway).addBasicField(eq(NUMBER), payload.capture());
+        verify(github.projects().fields()).addFieldForUser(eq(LOGIN), eq(NUMBER), payload.capture());
         assertSoftly(softly -> {
             softly.assertThat(result.response()).isSameAs(created);
             softly.assertThat(payload.getValue().name()).isEqualTo("Due");
@@ -367,15 +398,18 @@ class ProjectTest {
     }
 
     @Test
-    void addSingleSelectField_shouldSendTheOptions() throws IOException {
+    void addSingleSelectField_shouldSendTheOptions_whenCalled() throws IOException {
         final GitHubProjectField created = ProjectFixtures.field();
-        when(gateway.addSingleSelectField(eq(NUMBER), any())).thenReturn(created);
+        when(github.projects()
+                        .fields()
+                        .addFieldForUser(eq(LOGIN), eq(NUMBER), any(GitHubAddProjectFieldSingleSelect.class)))
+                .thenReturn(created);
         final ArgumentCaptor<GitHubAddProjectFieldSingleSelect> payload =
                 ArgumentCaptor.forClass(GitHubAddProjectFieldSingleSelect.class);
 
         final ProjectField result = sut.addSingleSelectField("Status", List.of("Todo", "Done"));
 
-        verify(gateway).addSingleSelectField(eq(NUMBER), payload.capture());
+        verify(github.projects().fields()).addFieldForUser(eq(LOGIN), eq(NUMBER), payload.capture());
         assertSoftly(softly -> {
             softly.assertThat(result.response()).isSameAs(created);
             softly.assertThat(payload.getValue().name()).isEqualTo("Status");
@@ -393,15 +427,16 @@ class ProjectTest {
     }
 
     @Test
-    void createView_shouldSendNameAndLayout() throws IOException {
+    void createView_shouldSendNameAndLayout_whenCalled() throws IOException {
         final GitHubProjectView created = ProjectFixtures.view();
-        when(gateway.createView(eq(NUMBER), any())).thenReturn(created);
+        when(github.projects().views().createViewForUser(eq(LOGIN), eq(NUMBER), any()))
+                .thenReturn(created);
         final ArgumentCaptor<GitHubCreateProjectViewPayload> payload =
                 ArgumentCaptor.forClass(GitHubCreateProjectViewPayload.class);
 
         final ProjectView result = sut.createView("Board", GitHubProjectViewLayout.BOARD);
 
-        verify(gateway).createView(eq(NUMBER), payload.capture());
+        verify(github.projects().views()).createViewForUser(eq(LOGIN), eq(NUMBER), payload.capture());
         assertSoftly(softly -> {
             softly.assertThat(result.response()).isSameAs(created);
             softly.assertThat(payload.getValue().name()).isEqualTo("Board");

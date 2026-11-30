@@ -13,7 +13,6 @@ import io.github.piotr_janczukowicz.github.api.projects.GitHubProjectItem;
 import io.github.piotr_janczukowicz.github.api.projects.GitHubProjectItemSimple;
 import io.github.piotr_janczukowicz.github.api.projects.GitHubProjectView;
 import io.github.piotr_janczukowicz.github.api.projects.GitHubUpdateProjectItemPayload;
-import io.github.piotr_janczukowicz.github.pagination.GitHubPageRequest;
 import java.io.IOException;
 import java.util.Optional;
 import java.util.stream.Stream;
@@ -42,7 +41,7 @@ final class OrganizationProjectGateway implements ProjectGateway {
     @Override
     public Stream<GitHubProjectItem> items(final long project, final GitHubListProjectItemsFilter filter)
             throws IOException {
-        return github.projects().items().listItemsForOrg(login, project, filter, GitHubPageRequest.byCursor()).stream();
+        return github.projects().items().listItemsForOrg(login, project, filter).stream();
     }
 
     @Override

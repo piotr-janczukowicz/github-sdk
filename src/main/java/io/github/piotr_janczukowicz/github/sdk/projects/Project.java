@@ -1,15 +1,19 @@
 package io.github.piotr_janczukowicz.github.sdk.projects;
 
+import static io.github.piotr_janczukowicz.github.sdk.internal.Resources.requirePresent;
+import static io.github.piotr_janczukowicz.util.ValidationUtils.requireNonEmpty;
 import static io.github.piotr_janczukowicz.util.ValidationUtils.requireNonNull;
 import static io.github.piotr_janczukowicz.util.ValidationUtils.requireNotBlank;
+import static io.github.piotr_janczukowicz.util.ValidationUtils.requireNotBlankElements;
 
 import io.github.piotr_janczukowicz.github.api.projects.GitHubAddProjectFieldBasic;
 import io.github.piotr_janczukowicz.github.api.projects.GitHubAddProjectFieldBasicDataType;
 import io.github.piotr_janczukowicz.github.api.projects.GitHubAddProjectFieldSingleSelect;
 import io.github.piotr_janczukowicz.github.api.projects.GitHubAddProjectFieldSingleSelectDataType;
 import io.github.piotr_janczukowicz.github.api.projects.GitHubAddProjectItemPayload;
-import io.github.piotr_janczukowicz.github.api.projects.GitHubCreateDraftItemPayload;
-import io.github.piotr_janczukowicz.github.api.projects.GitHubCreateProjectViewPayload;
+import io.github.piotr_janczukowicz.github.api.projects.GitHubAddProjectItemPayloadBuilder;
+import io.github.piotr_janczukowicz.github.api.projects.GitHubCreateDraftItemPayloadBuilder;
+import io.github.piotr_janczukowicz.github.api.projects.GitHubCreateProjectViewPayloadBuilder;
 import io.github.piotr_janczukowicz.github.api.projects.GitHubListProjectItemsFilter;
 import io.github.piotr_janczukowicz.github.api.projects.GitHubProject;
 import io.github.piotr_janczukowicz.github.api.projects.GitHubProjectFieldSingleSelectColor;
@@ -17,10 +21,11 @@ import io.github.piotr_janczukowicz.github.api.projects.GitHubProjectFieldSingle
 import io.github.piotr_janczukowicz.github.api.projects.GitHubProjectItemContentType;
 import io.github.piotr_janczukowicz.github.api.projects.GitHubProjectState;
 import io.github.piotr_janczukowicz.github.api.projects.GitHubProjectViewLayout;
-import io.github.piotr_janczukowicz.github.sdk.internal.Arguments;
 import io.github.piotr_janczukowicz.github.sdk.issues.Issue;
 import io.github.piotr_janczukowicz.github.sdk.pulls.PullRequest;
 import java.io.IOException;
+import java.time.Instant;
+import java.util.Collection;
 import java.util.List;
 import java.util.Optional;
 import java.util.stream.Stream;
@@ -33,12 +38,31 @@ import org.jspecify.annotations.Nullable;
  */
 public final class Project {
 
+    private final Projects projects;
     private final ProjectGateway gateway;
     private final GitHubProject response;
 
-    Project(final ProjectGateway gateway, final GitHubProject response) {
-        this.gateway = requireNonNull(gateway, "gateway");
+    /**
+     * Wraps a response. Applications normally get this object from {@link Projects}; call the constructor only to wrap
+     * a response that was loaded some other way.
+     *
+     * @param projects the projects handle the project belongs to
+     * @param response the response record the object is built from
+     * @throws NullPointerException if an argument is {@code null}
+     */
+    public Project(final Projects projects, final GitHubProject response) {
+        this.projects = requireNonNull(projects, "projects");
+        this.gateway = projects.gateway();
         this.response = requireNonNull(response, "response");
+    }
+
+    /**
+     * Returns the projects handle this project was listed from.
+     *
+     * @return the projects handle
+     */
+    public Projects projects() {
+        return projects;
     }
 
     /**
@@ -100,13 +124,12 @@ public final class Project {
      * not changed.
      *
      * @return the project as GitHub holds it now
-     * @throws IOException if the transport fails
      * @throws IllegalStateException if the project is gone
+     * @throws IOException if the transport fails
      */
     public Project refresh() throws IOException {
-        return gateway.project(number())
-                .map(loaded -> new Project(gateway, loaded))
-                .orElseThrow(() -> new IllegalStateException("Project " + number() + " is gone"));
+        return requirePresent(
+                gateway.project(number()).map(loaded -> new Project(projects, loaded)), "Project " + number());
     }
 
     /**
@@ -122,7 +145,7 @@ public final class Project {
 
     /**
      * Lists the items that match a search query, in the syntax of the project filter bar, for example {@code is:issue
-     * label:bug}.
+     * label:bug}. The stream is lazy and can be used once.
      *
      * @param query the query
      * @return the matching items
@@ -151,17 +174,17 @@ public final class Project {
      * @param issue the issue
      * @return the new item as GitHub holds it
      * @throws NullPointerException if {@code issue} is {@code null}
-     * @throws IOException if the transport fails
      * @throws IllegalStateException if GitHub does not report the item it just added
+     * @throws IOException if the transport fails
      */
     public ProjectItem addIssue(final Issue issue) throws IOException {
         requireNonNull(issue, "issue");
-        return add(new GitHubAddProjectItemPayload(
-                GitHubProjectItemContentType.ISSUE,
-                null,
-                issue.repository().owner(),
-                issue.repository().name(),
-                issue.number()));
+        return add(GitHubAddProjectItemPayloadBuilder.builder()
+                .type(GitHubProjectItemContentType.ISSUE)
+                .owner(issue.repository().owner())
+                .repo(issue.repository().name())
+                .number(issue.number())
+                .build());
     }
 
     /**
@@ -170,17 +193,17 @@ public final class Project {
      * @param pullRequest the pull request
      * @return the new item as GitHub holds it
      * @throws NullPointerException if {@code pullRequest} is {@code null}
-     * @throws IOException if the transport fails
      * @throws IllegalStateException if GitHub does not report the item it just added
+     * @throws IOException if the transport fails
      */
     public ProjectItem addPullRequest(final PullRequest pullRequest) throws IOException {
         requireNonNull(pullRequest, "pullRequest");
-        return add(new GitHubAddProjectItemPayload(
-                GitHubProjectItemContentType.PULL_REQUEST,
-                null,
-                pullRequest.repository().owner(),
-                pullRequest.repository().name(),
-                pullRequest.number()));
+        return add(GitHubAddProjectItemPayloadBuilder.builder()
+                .type(GitHubProjectItemContentType.PULL_REQUEST)
+                .owner(pullRequest.repository().owner())
+                .repo(pullRequest.repository().name())
+                .number(pullRequest.number())
+                .build());
     }
 
     /**
@@ -192,14 +215,18 @@ public final class Project {
      * @return the new item as GitHub holds it
      * @throws NullPointerException if {@code title} is {@code null}
      * @throws IllegalArgumentException if {@code title} is blank
-     * @throws IOException if the transport fails
      * @throws IllegalStateException if GitHub does not report the item it just added
+     * @throws IOException if the transport fails
      */
     public ProjectItem addDraft(final String title, final @Nullable String body) throws IOException {
         final long id = gateway.addDraft(
-                        response, new GitHubCreateDraftItemPayload(requireNotBlank(title, "title"), body))
+                        response,
+                        GitHubCreateDraftItemPayloadBuilder.builder()
+                                .title(requireNotBlank(title, "title"))
+                                .body(body)
+                                .build())
                 .id();
-        return loaded(id);
+        return loadItem(id);
     }
 
     /**
@@ -273,9 +300,9 @@ public final class Project {
      * @throws IllegalArgumentException if {@code name} or an option is blank, or {@code options} is empty
      * @throws IOException if the transport fails
      */
-    public ProjectField addSingleSelectField(final String name, final List<String> options) throws IOException {
+    public ProjectField addSingleSelectField(final String name, final Collection<String> options) throws IOException {
         final List<GitHubProjectFieldSingleSelectOption> choices =
-                Arguments.requireNotBlankValues(options, "options").stream()
+                requireNonEmpty(requireNotBlankElements(options, "options"), "options").stream()
                         .map(option -> new GitHubProjectFieldSingleSelectOption(
                                 option, GitHubProjectFieldSingleSelectColor.GRAY, ""))
                         .toList();
@@ -305,14 +332,28 @@ public final class Project {
                 this,
                 gateway.createView(
                         number(),
-                        new GitHubCreateProjectViewPayload(
-                                requireNotBlank(name, "name"),
-                                requireNonNull(layout, "layout"),
-                                null,
-                                null,
-                                null,
-                                null,
-                                null)));
+                        GitHubCreateProjectViewPayloadBuilder.builder()
+                                .name(requireNotBlank(name, "name"))
+                                .layout(requireNonNull(layout, "layout"))
+                                .build()));
+    }
+
+    /**
+     * Returns the time the project was created.
+     *
+     * @return the creation time
+     */
+    public Instant createdAt() {
+        return response.createdAt();
+    }
+
+    /**
+     * Returns the time the project was last updated.
+     *
+     * @return the time of the last update
+     */
+    public Instant updatedAt() {
+        return response.updatedAt();
     }
 
     /**
@@ -333,10 +374,10 @@ public final class Project {
     }
 
     private ProjectItem add(final GitHubAddProjectItemPayload payload) throws IOException {
-        return loaded(gateway.addItem(number(), payload).id());
+        return loadItem(gateway.addItem(number(), payload).id());
     }
 
-    private ProjectItem loaded(final long id) throws IOException {
+    private ProjectItem loadItem(final long id) throws IOException {
         return item(id).orElseThrow(() -> new IllegalStateException("Item " + id + " was added but is not found"));
     }
 

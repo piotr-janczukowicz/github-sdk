@@ -12,9 +12,9 @@ import io.github.piotr_janczukowicz.github.api.search.GitHubSearchIssuesFilter;
 import io.github.piotr_janczukowicz.github.api.search.GitHubSearchReposFilter;
 import io.github.piotr_janczukowicz.github.api.search.GitHubSearchUsersFilter;
 import io.github.piotr_janczukowicz.github.api.search.GitHubUserSearchResultItem;
-import io.github.piotr_janczukowicz.github.sdk.internal.Lookups;
 import io.github.piotr_janczukowicz.github.sdk.internal.RepositoryUrls;
 import io.github.piotr_janczukowicz.github.sdk.issues.Issue;
+import io.github.piotr_janczukowicz.util.IoUtils;
 import java.io.IOException;
 import java.util.Optional;
 import java.util.stream.Stream;
@@ -37,12 +37,12 @@ public final class Search {
     /**
      * Searches issues and pull requests. GitHub's hits hold only a summary, so every hit is loaded with one more
      * request as the stream reaches it; a {@code limit} on the stream bounds the cost. A hit that is gone before it is
-     * loaded is skipped.
+     * loaded is skipped. The stream is lazy and can be used once.
      *
      * @param query the search query, in GitHub's search syntax
      * @return the issues
-     * @throws IllegalArgumentException if {@code query} is blank
      * @throws NullPointerException if {@code query} is {@code null}
+     * @throws IllegalArgumentException if {@code query} is blank
      * @throws IOException if the first page cannot be loaded
      */
     public Stream<Issue> issues(final String query) throws IOException {
@@ -57,7 +57,7 @@ public final class Search {
 
     /**
      * Searches repositories. The repositories are handles built from the hits and hold no data; call
-     * {@link Repository#fetch()} to load one.
+     * {@link Repository#find()} to load one. The stream is lazy and can be used once.
      *
      * @param query the search query, in GitHub's search syntax
      * @return the repository handles
@@ -81,12 +81,12 @@ public final class Search {
     /**
      * Searches users and organizations. GitHub's hits hold only a summary, so every hit is loaded with one more request
      * as the stream reaches it; a {@code limit} on the stream bounds the cost. A hit that is gone before it is loaded
-     * is skipped.
+     * is skipped. The stream is lazy and can be used once.
      *
      * @param query the search query, in GitHub's search syntax
      * @return the users
-     * @throws IllegalArgumentException if {@code query} is blank
      * @throws NullPointerException if {@code query} is {@code null}
+     * @throws IllegalArgumentException if {@code query} is blank
      * @throws IOException if the first page cannot be loaded
      */
     public Stream<User> users(final String query) throws IOException {
@@ -96,12 +96,12 @@ public final class Search {
     }
 
     /**
-     * Searches code and returns GitHub's hits as they are.
+     * Searches code and returns GitHub's hits as they are. The stream is lazy and can be used once.
      *
      * @param query the search query, in GitHub's search syntax
      * @return the hits
-     * @throws IllegalArgumentException if {@code query} is blank
      * @throws NullPointerException if {@code query} is {@code null}
+     * @throws IllegalArgumentException if {@code query} is blank
      * @throws IOException if the first page cannot be loaded
      */
     public Stream<GitHubCodeSearchResultItem> code(final String query) throws IOException {
@@ -109,12 +109,12 @@ public final class Search {
     }
 
     /**
-     * Searches commits and returns GitHub's hits as they are.
+     * Searches commits and returns GitHub's hits as they are. The stream is lazy and can be used once.
      *
      * @param query the search query, in GitHub's search syntax
      * @return the hits
-     * @throws IllegalArgumentException if {@code query} is blank
      * @throws NullPointerException if {@code query} is {@code null}
+     * @throws IllegalArgumentException if {@code query} is blank
      * @throws IOException if the first page cannot be loaded
      */
     public Stream<GitHubCommitSearchResultItem> commits(final String query) throws IOException {
@@ -122,7 +122,7 @@ public final class Search {
     }
 
     private Optional<Issue> loadIssue(final GitHubIssueSearchResultItem hit) {
-        return Lookups.find(() -> repositoryOf(hit.repositoryUrl()).issue(hit.number()));
+        return IoUtils.uncheckedIo(() -> repositoryOf(hit.repositoryUrl()).issue(hit.number()));
     }
 
     private Repository repositoryOf(final String url) {
@@ -131,6 +131,6 @@ public final class Search {
     }
 
     private Optional<User> loadUser(final GitHubUserSearchResultItem hit) {
-        return Lookups.find(() -> sdk.user(hit.login()));
+        return IoUtils.uncheckedIo(() -> sdk.user(hit.login()));
     }
 }

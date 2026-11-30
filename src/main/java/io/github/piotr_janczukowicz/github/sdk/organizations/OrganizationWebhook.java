@@ -1,15 +1,16 @@
 package io.github.piotr_janczukowicz.github.sdk.organizations;
 
+import static io.github.piotr_janczukowicz.github.sdk.internal.Resources.requirePresent;
 import static io.github.piotr_janczukowicz.util.ValidationUtils.requireNonNull;
-import static io.github.piotr_janczukowicz.util.ValidationUtils.requireNotBlank;
 
 import io.github.piotr_janczukowicz.github.api.GitHub;
 import io.github.piotr_janczukowicz.github.api.common.GitHubHookDeliveryItem;
 import io.github.piotr_janczukowicz.github.api.organizations.GitHubOrgHook;
 import io.github.piotr_janczukowicz.github.api.organizations.GitHubUpdateOrgWebhookPayload;
-import io.github.piotr_janczukowicz.github.sdk.GitHubSdk;
+import io.github.piotr_janczukowicz.github.sdk.Organization;
 import io.github.piotr_janczukowicz.github.sdk.internal.Internals;
 import java.io.IOException;
+import java.time.Instant;
 import java.util.List;
 import java.util.stream.Stream;
 
@@ -19,32 +20,28 @@ import java.util.stream.Stream;
  */
 public final class OrganizationWebhook {
 
-    private final GitHubSdk sdk;
-    private final String organization;
+    private final Organization organization;
     private final GitHubOrgHook response;
 
     /**
      * Wraps a response. Applications normally get this object from the object that owns it; call the constructor only
      * to wrap a response that was loaded some other way.
      *
-     * @param sdk the SDK that makes the calls
-     * @param organization the login of the organization the object belongs to
+     * @param organization the organization the object belongs to
      * @param response the response record the object is built from
      * @throws NullPointerException if an argument is {@code null}
-     * @throws IllegalArgumentException if a text argument is blank
      */
-    public OrganizationWebhook(final GitHubSdk sdk, final String organization, final GitHubOrgHook response) {
-        this.sdk = requireNonNull(sdk, "sdk");
-        this.organization = requireNotBlank(organization, "organization");
+    public OrganizationWebhook(final Organization organization, final GitHubOrgHook response) {
+        this.organization = requireNonNull(organization, "organization");
         this.response = requireNonNull(response, "response");
     }
 
     /**
-     * Returns the login of the organization the webhook belongs to.
+     * Returns the organization webhook belongs to.
      *
-     * @return the organization login
+     * @return the organization
      */
-    public String organization() {
+    public Organization organization() {
         return organization;
     }
 
@@ -79,32 +76,21 @@ public final class OrganizationWebhook {
      * Loads the webhook again ({@code GET /orgs/{org}/hooks/{hook_id}}). This object is not changed.
      *
      * @return the webhook as GitHub holds it now
-     * @throws IOException if the transport fails
      * @throws IllegalStateException if the webhook is gone
+     * @throws IOException if the transport fails
      */
     public OrganizationWebhook refresh() throws IOException {
-        return github().organizations()
-                .webhooks()
-                .getWebhook(organization, id())
-                .map(reloaded -> new OrganizationWebhook(sdk, organization, reloaded))
-                .orElseThrow(() -> new IllegalStateException("Organization webhook " + id() + " is gone"));
+        return requirePresent(organization.webhook(id()), "Organization webhook " + id());
     }
 
     /**
-     * Changes the webhook ({@code PATCH /orgs/{org}/hooks/{hook_id}}). This object is not changed.
+     * Starts a change of the subscribed events or the active state. Nothing is sent until
+     * {@link OrganizationWebhookUpdate#send()}.
      *
-     * @param payload the changes, as the client defines them
-     * @return the webhook as GitHub holds it afterwards
-     * @throws NullPointerException if {@code payload} is {@code null}
-     * @throws IOException if the transport fails
+     * @return the update builder
      */
-    public OrganizationWebhook update(final GitHubUpdateOrgWebhookPayload payload) throws IOException {
-        return new OrganizationWebhook(
-                sdk,
-                organization,
-                github().organizations()
-                        .webhooks()
-                        .updateWebhook(organization, id(), requireNonNull(payload, "payload")));
+    public OrganizationWebhookUpdate update() {
+        return new OrganizationWebhookUpdate(this);
     }
 
     /**
@@ -113,19 +99,18 @@ public final class OrganizationWebhook {
      * @throws IOException if the transport fails
      */
     public void ping() throws IOException {
-        github().organizations().webhooks().pingWebhook(organization, id());
+        github().organizations().webhooks().pingWebhook(organization.login(), id());
     }
 
     /**
-     * Lists the recent deliveries ({@code GET /orgs/{org}/hooks/{hook_id}/deliveries}) as GitHub returns them. Pages
-     * are fetched only as the stream is consumed; transport failures during iteration are
-     * {@link java.io.UncheckedIOException}.
+     * Lists the recent deliveries ({@code GET /orgs/{org}/hooks/{hook_id}/deliveries}) as GitHub returns them. The
+     * stream is lazy and can be used once.
      *
      * @return the deliveries, newest first
      * @throws IOException if the first page cannot be loaded
      */
     public Stream<GitHubHookDeliveryItem> deliveries() throws IOException {
-        return github().organizations().webhooks().listWebhookDeliveries(organization, id()).stream();
+        return github().organizations().webhooks().listWebhookDeliveries(organization.login(), id()).stream();
     }
 
     /**
@@ -134,7 +119,25 @@ public final class OrganizationWebhook {
      * @throws IOException if the transport fails
      */
     public void delete() throws IOException {
-        github().organizations().webhooks().deleteWebhook(organization, id());
+        github().organizations().webhooks().deleteWebhook(organization.login(), id());
+    }
+
+    /**
+     * Returns the time the organization webhook was created.
+     *
+     * @return the creation time
+     */
+    public Instant createdAt() {
+        return response.createdAt();
+    }
+
+    /**
+     * Returns the time the organization webhook was last updated.
+     *
+     * @return the time of the last update
+     */
+    public Instant updatedAt() {
+        return response.updatedAt();
     }
 
     /**
@@ -146,7 +149,12 @@ public final class OrganizationWebhook {
         return response;
     }
 
+    OrganizationWebhook apply(final GitHubUpdateOrgWebhookPayload payload) throws IOException {
+        return new OrganizationWebhook(
+                organization, github().organizations().webhooks().updateWebhook(organization.login(), id(), payload));
+    }
+
     private GitHub github() {
-        return Internals.github(sdk);
+        return Internals.github(organization);
     }
 }

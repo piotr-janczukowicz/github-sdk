@@ -5,19 +5,21 @@ import static io.github.piotr_janczukowicz.util.ValidationUtils.requireNonNull;
 import static io.github.piotr_janczukowicz.util.ValidationUtils.requireNotBlank;
 
 import io.github.piotr_janczukowicz.github.api.GitHub;
-import io.github.piotr_janczukowicz.github.api.checks.GitHubListForRefFilter;
-import io.github.piotr_janczukowicz.github.api.checks.GitHubListForRefFilterBuilder;
+import io.github.piotr_janczukowicz.github.api.checks.GitHubListCheckRunsForRefFilter;
+import io.github.piotr_janczukowicz.github.api.checks.GitHubListCheckRunsForRefFilterBuilder;
 import io.github.piotr_janczukowicz.github.api.commits.GitHubCommitStatusState;
 import io.github.piotr_janczukowicz.github.api.commits.GitHubCreateCommitCommentPayload;
+import io.github.piotr_janczukowicz.github.api.commits.GitHubCreateCommitCommentPayloadBuilder;
 import io.github.piotr_janczukowicz.github.api.commits.GitHubCreateCommitStatusPayload;
+import io.github.piotr_janczukowicz.github.api.commits.GitHubCreateCommitStatusPayloadBuilder;
 import io.github.piotr_janczukowicz.github.api.common.GitHubCommit;
-import io.github.piotr_janczukowicz.github.api.common.GitHubSimpleUser;
-import io.github.piotr_janczukowicz.github.pagination.GitHubPageRequest;
 import io.github.piotr_janczukowicz.github.sdk.Repository;
+import io.github.piotr_janczukowicz.github.sdk.User;
 import io.github.piotr_janczukowicz.github.sdk.checks.CheckRun;
 import io.github.piotr_janczukowicz.github.sdk.checks.CheckSuite;
 import io.github.piotr_janczukowicz.github.sdk.checks.CombinedStatus;
 import io.github.piotr_janczukowicz.github.sdk.checks.CommitStatus;
+import io.github.piotr_janczukowicz.github.sdk.internal.Handles;
 import io.github.piotr_janczukowicz.github.sdk.internal.Internals;
 import io.github.piotr_janczukowicz.json.OptionalNull;
 import java.io.IOException;
@@ -77,16 +79,15 @@ public final class Commit {
     /**
      * Returns the GitHub user who wrote the commit.
      *
-     * @return the author, or empty when the commit is not linked to a GitHub user
+     * @return a handle of the author, or empty when the commit is not linked to a GitHub user
      */
-    public Optional<GitHubSimpleUser> author() {
-        return Optional.ofNullable(response.author());
+    public Optional<User> author() {
+        return Handles.user(Internals.sdk(repository), response.author());
     }
 
     /**
-     * Lists the check runs of the commit ({@code GET /repos/{owner}/{repo}/commits/{ref}/check-runs}). Pages are
-     * fetched only as the stream is consumed; transport failures during iteration are
-     * {@link java.io.UncheckedIOException}.
+     * Lists the check runs of the commit ({@code GET /repos/{owner}/{repo}/commits/{ref}/check-runs}). The stream is
+     * lazy and can be used once.
      *
      * @return the check runs
      * @throws IOException if the first page cannot be loaded
@@ -98,31 +99,25 @@ public final class Commit {
 
     /**
      * Lists the check runs of the commit that have one name ({@code GET
-     * /repos/{owner}/{repo}/commits/{ref}/check-runs?check_name=...}). Pages are fetched only as the stream is
-     * consumed; transport failures during iteration are {@link java.io.UncheckedIOException}.
+     * /repos/{owner}/{repo}/commits/{ref}/check-runs?check_name=...}). The stream is lazy and can be used once.
      *
      * @param name the name of the check, for example {@code build}
      * @return the check runs with this name
-     * @throws IllegalArgumentException if {@code name} is blank
      * @throws NullPointerException if {@code name} is {@code null}
+     * @throws IllegalArgumentException if {@code name} is blank
      * @throws IOException if the first page cannot be loaded
      */
     public Stream<CheckRun> checkRuns(final String name) throws IOException {
-        final GitHubListForRefFilter filter = GitHubListForRefFilterBuilder.builder()
+        final GitHubListCheckRunsForRefFilter filter = GitHubListCheckRunsForRefFilterBuilder.builder()
                 .checkName(requireNotBlank(name, "name"))
                 .build();
-        return github()
-                .checks()
-                .runs()
-                .listForRef(repository.owner(), repository.name(), sha(), filter, GitHubPageRequest.byPage())
-                .stream()
+        return github().checks().runs().listForRef(repository.owner(), repository.name(), sha(), filter).stream()
                 .map(listed -> new CheckRun(repository, listed));
     }
 
     /**
      * Lists every status that services reported for the commit ({@code GET
-     * /repos/{owner}/{repo}/commits/{ref}/statuses}). Pages are fetched only as the stream is consumed; transport
-     * failures during iteration are {@link java.io.UncheckedIOException}.
+     * /repos/{owner}/{repo}/commits/{ref}/statuses}). The stream is lazy and can be used once.
      *
      * @return the statuses, newest first
      * @throws IOException if the first page cannot be loaded
@@ -182,11 +177,12 @@ public final class Commit {
             final @Nullable String description,
             final @Nullable String targetUrl)
             throws IOException {
-        final GitHubCreateCommitStatusPayload payload = new GitHubCreateCommitStatusPayload(
-                requireNonNull(state, "state"),
-                targetUrl == null ? null : OptionalNull.of(targetUrl),
-                description == null ? null : OptionalNull.of(description),
-                requireNotBlank(context, "context"));
+        final GitHubCreateCommitStatusPayload payload = GitHubCreateCommitStatusPayloadBuilder.builder()
+                .state(requireNonNull(state, "state"))
+                .targetUrl(targetUrl == null ? null : OptionalNull.of(targetUrl))
+                .description(description == null ? null : OptionalNull.of(description))
+                .context(requireNotBlank(context, "context"))
+                .build();
         return new CommitStatus(
                 this,
                 github().commits()
@@ -195,9 +191,8 @@ public final class Commit {
     }
 
     /**
-     * Lists the comments on the commit ({@code GET /repos/{owner}/{repo}/commits/{commit_sha}/comments}). Pages are
-     * fetched only as the stream is consumed; transport failures during iteration are
-     * {@link java.io.UncheckedIOException}.
+     * Lists the comments on the commit ({@code GET /repos/{owner}/{repo}/commits/{commit_sha}/comments}). The stream is
+     * lazy and can be used once.
      *
      * @return the comments, oldest first
      * @throws IOException if the first page cannot be loaded
@@ -206,7 +201,7 @@ public final class Commit {
         return github()
                 .commits()
                 .comments()
-                .listCommentsForCommit(repository.owner(), repository.name(), sha(), GitHubPageRequest.byPage())
+                .listCommentsForCommit(repository.owner(), repository.name(), sha())
                 .stream()
                 .map(listed -> new CommitComment(repository, listed));
     }
@@ -221,7 +216,9 @@ public final class Commit {
      * @throws IOException if the transport fails
      */
     public CommitComment comment(final String body) throws IOException {
-        return createComment(new GitHubCreateCommitCommentPayload(requireNotBlank(body, "body"), null, null, null));
+        return createComment(GitHubCreateCommitCommentPayloadBuilder.builder()
+                .body(requireNotBlank(body, "body"))
+                .build());
     }
 
     /**
@@ -236,14 +233,16 @@ public final class Commit {
      * @throws IOException if the transport fails
      */
     public CommitComment comment(final String body, final String path, final int line) throws IOException {
-        return createComment(new GitHubCreateCommitCommentPayload(
-                requireNotBlank(body, "body"), requireNotBlank(path, "path"), null, requireAtLeast(line, 1, "line")));
+        return createComment(GitHubCreateCommitCommentPayloadBuilder.builder()
+                .body(requireNotBlank(body, "body"))
+                .path(requireNotBlank(path, "path"))
+                .line(requireAtLeast(line, 1, "line"))
+                .build());
     }
 
     /**
-     * Lists the check suites of the commit ({@code GET /repos/{owner}/{repo}/commits/{ref}/check-suites}). Pages are
-     * fetched only as the stream is consumed; transport failures during iteration are
-     * {@link java.io.UncheckedIOException}.
+     * Lists the check suites of the commit ({@code GET /repos/{owner}/{repo}/commits/{ref}/check-suites}). The stream
+     * is lazy and can be used once.
      *
      * @return the check suites
      * @throws IOException if the first page cannot be loaded

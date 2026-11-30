@@ -13,9 +13,8 @@ import static org.mockito.Mockito.verifyNoInteractions;
 import io.github.piotr_janczukowicz.github.api.GitHub;
 import io.github.piotr_janczukowicz.github.api.gists.GitHubGistApi;
 import io.github.piotr_janczukowicz.github.api.gists.GitHubGistSimple;
-import io.github.piotr_janczukowicz.github.api.gists.GitHubUpdatePayload;
+import io.github.piotr_janczukowicz.github.api.gists.GitHubUpdateGistPayload;
 import io.github.piotr_janczukowicz.github.sdk.GitHubSdk;
-import io.github.piotr_janczukowicz.github.sdk.fixtures.GistFixtures;
 import io.github.piotr_janczukowicz.json.OptionalNull;
 import io.github.piotr_janczukowicz.testsupport.UnitTest;
 import java.io.IOException;
@@ -34,13 +33,13 @@ class GistUpdateTest {
     void send_shouldSendOnlyTheDescription_whenOnlyTheDescriptionIsSet() throws IOException {
         final GitHubGistSimple updated = GistFixtures.gist();
         final GitHubGistApi api = github.gists().gist();
-        final AtomicReference<GitHubUpdatePayload> payload = new AtomicReference<>();
+        final AtomicReference<GitHubUpdateGistPayload> payload = new AtomicReference<>();
         doAnswer(invocation -> {
                     payload.set(invocation.getArgument(1));
                     return updated;
                 })
                 .when(api)
-                .update(eq(ID), any(GitHubUpdatePayload.class));
+                .update(eq(ID), any(GitHubUpdateGistPayload.class));
 
         final Gist result = gist.update().description("New").send();
 
@@ -54,17 +53,17 @@ class GistUpdateTest {
     @Test
     void send_shouldSendWritesRenamesAndDeletions_whenFilesAreChosen() throws IOException {
         final GitHubGistApi api = github.gists().gist();
-        final AtomicReference<GitHubUpdatePayload> payload = new AtomicReference<>();
+        final AtomicReference<GitHubUpdateGistPayload> payload = new AtomicReference<>();
         doAnswer(invocation -> {
                     payload.set(invocation.getArgument(1));
                     return GistFixtures.gist();
                 })
                 .when(api)
-                .update(eq(ID), any(GitHubUpdatePayload.class));
+                .update(eq(ID), any(GitHubUpdateGistPayload.class));
 
         gist.update()
-                .write("a.txt", "new text")
-                .rename("b.txt", "c.txt")
+                .writeFile("a.txt", "new text")
+                .renameFile("b.txt", "c.txt")
                 .deleteFile("d.txt")
                 .send();
 
@@ -98,28 +97,28 @@ class GistUpdateTest {
     }
 
     @Test
-    void write_shouldThrowNullPointerException_whenContentIsNull() {
+    void writeFile_shouldThrowNullPointerException_whenContentIsNull() {
         final GistUpdate update = gist.update();
 
-        final Throwable thrown = catchThrowable(() -> update.write("a.txt", null));
+        final Throwable thrown = catchThrowable(() -> update.writeFile("a.txt", null));
 
         assertThat(thrown).isInstanceOf(NullPointerException.class).hasMessageContaining("content");
     }
 
     @Test
-    void write_shouldThrowNullPointerException_whenNameIsNull() {
+    void writeFile_shouldThrowNullPointerException_whenNameIsNull() {
         final GistUpdate update = gist.update();
 
-        final Throwable thrown = catchThrowable(() -> update.write(null, "text"));
+        final Throwable thrown = catchThrowable(() -> update.writeFile(null, "text"));
 
         assertThat(thrown).isInstanceOf(NullPointerException.class).hasMessageContaining("name");
     }
 
     @Test
-    void rename_shouldThrowIllegalArgumentException_whenNewNameIsBlank() {
+    void renameFile_shouldThrowIllegalArgumentException_whenNewNameIsBlank() {
         final GistUpdate update = gist.update();
 
-        final Throwable thrown = catchThrowable(() -> update.rename("a.txt", " "));
+        final Throwable thrown = catchThrowable(() -> update.renameFile("a.txt", " "));
 
         assertThat(thrown).isInstanceOf(IllegalArgumentException.class).hasMessageContaining("newName");
     }

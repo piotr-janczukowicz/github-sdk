@@ -1,5 +1,6 @@
 package io.github.piotr_janczukowicz.github.sdk.deploykeys;
 
+import static io.github.piotr_janczukowicz.github.sdk.internal.Resources.requirePresent;
 import static io.github.piotr_janczukowicz.util.ValidationUtils.requireNonNull;
 
 import io.github.piotr_janczukowicz.github.api.GitHub;
@@ -7,6 +8,7 @@ import io.github.piotr_janczukowicz.github.api.deploykeys.GitHubDeployKey;
 import io.github.piotr_janczukowicz.github.sdk.Repository;
 import io.github.piotr_janczukowicz.github.sdk.internal.Internals;
 import java.io.IOException;
+import java.time.Instant;
 
 /**
  * A deploy key of a {@link Repository}, as GitHub returned it. The object is immutable, and {@link #response()} gives
@@ -88,13 +90,11 @@ public final class DeployKey {
      * Loads the key again ({@code GET /repos/{owner}/{repo}/keys/{key_id}}). This object is not changed.
      *
      * @return the key as GitHub holds it now
-     * @throws IOException if the transport fails
      * @throws IllegalStateException if the key is gone
+     * @throws IOException if the transport fails
      */
     public DeployKey refresh() throws IOException {
-        return repository
-                .deployKey(id())
-                .orElseThrow(() -> new IllegalStateException("Deploy key " + id() + " is gone"));
+        return requirePresent(repository.deployKey(id()), "Deploy key " + id());
     }
 
     /**
@@ -105,6 +105,15 @@ public final class DeployKey {
     public void delete() throws IOException {
         final GitHub github = Internals.github(repository);
         github.deployKeys().deleteDeployKey(repository.owner(), repository.name(), id());
+    }
+
+    /**
+     * Returns the time the deploy key was created.
+     *
+     * @return the creation time
+     */
+    public Instant createdAt() {
+        return response.createdAt();
     }
 
     /**

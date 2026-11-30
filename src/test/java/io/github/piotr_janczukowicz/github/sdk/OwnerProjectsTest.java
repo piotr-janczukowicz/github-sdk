@@ -8,10 +8,8 @@ import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
 import io.github.piotr_janczukowicz.github.api.GitHub;
-import io.github.piotr_janczukowicz.github.api.organizations.GitHubOrganizationFull;
 import io.github.piotr_janczukowicz.github.api.projects.GitHubProject;
 import io.github.piotr_janczukowicz.github.api.users.GitHubUser;
-import io.github.piotr_janczukowicz.github.sdk.fixtures.ProjectFixtures;
 import io.github.piotr_janczukowicz.github.sdk.projects.Project;
 import io.github.piotr_janczukowicz.testsupport.UnitTest;
 import java.io.IOException;
@@ -23,14 +21,14 @@ import org.junit.jupiter.api.Test;
 @UnitTest
 class OwnerProjectsTest {
 
-    private static final long NUMBER = ProjectFixtures.NUMBER;
+    private static final long NUMBER = SdkFixtures.NUMBER;
 
     private final GitHub github = mock(GitHub.class, RETURNS_DEEP_STUBS);
     private final GitHubSdk sdk = GitHubSdk.of(github);
 
     @Test
     void projects_shouldListTheProjectsOfTheOrganization_whenTheyExist() throws IOException {
-        final GitHubProject listed = ProjectFixtures.project();
+        final GitHubProject listed = SdkFixtures.project();
         when(github.projects().project().listForOrg("acme").stream()).thenReturn(Stream.of(listed));
         final Organization sut = organization();
 
@@ -43,7 +41,7 @@ class OwnerProjectsTest {
 
     @Test
     void project_shouldLoadTheProjectOfTheOrganization_whenItExists() throws IOException {
-        final GitHubProject loaded = ProjectFixtures.project();
+        final GitHubProject loaded = SdkFixtures.project();
         when(github.projects().project().getForOrg("acme", NUMBER)).thenReturn(Optional.of(loaded));
         final Organization sut = organization();
 
@@ -67,7 +65,7 @@ class OwnerProjectsTest {
 
     @Test
     void projects_shouldListTheProjectsOfTheUser_whenTheyExist() throws IOException {
-        final GitHubProject listed = ProjectFixtures.project();
+        final GitHubProject listed = SdkFixtures.project();
         when(github.projects().project().listForUser("octocat").stream()).thenReturn(Stream.of(listed));
         final User sut = user();
 
@@ -80,7 +78,7 @@ class OwnerProjectsTest {
 
     @Test
     void project_shouldLoadTheProjectOfTheUser_whenItExists() throws IOException {
-        final GitHubProject loaded = ProjectFixtures.project();
+        final GitHubProject loaded = SdkFixtures.project();
         when(github.projects().project().getForUser("octocat", NUMBER)).thenReturn(Optional.of(loaded));
         final User sut = user();
 
@@ -103,9 +101,7 @@ class OwnerProjectsTest {
     }
 
     private Organization organization() {
-        final GitHubOrganizationFull response = mock(GitHubOrganizationFull.class);
-        lenient().when(response.login()).thenReturn("acme");
-        return new Organization(sdk, response);
+        return sdk.organization("acme");
     }
 
     private User user() {

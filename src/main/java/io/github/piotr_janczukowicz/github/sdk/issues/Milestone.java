@@ -1,13 +1,16 @@
 package io.github.piotr_janczukowicz.github.sdk.issues;
 
+import static io.github.piotr_janczukowicz.github.sdk.internal.Resources.requirePresent;
 import static io.github.piotr_janczukowicz.util.ValidationUtils.requireNonNull;
 
 import io.github.piotr_janczukowicz.github.api.common.GitHubMilestone;
 import io.github.piotr_janczukowicz.github.api.common.GitHubMilestoneState;
 import io.github.piotr_janczukowicz.github.api.issues.GitHubUpdateMilestonePayload;
+import io.github.piotr_janczukowicz.github.api.issues.GitHubUpdateMilestonePayloadBuilder;
 import io.github.piotr_janczukowicz.github.sdk.Repository;
 import io.github.piotr_janczukowicz.github.sdk.internal.Internals;
 import java.io.IOException;
+import java.time.Instant;
 import java.util.Optional;
 
 /**
@@ -98,7 +101,9 @@ public final class Milestone {
      * @throws IOException if the transport fails
      */
     public Milestone close() throws IOException {
-        return apply(new GitHubUpdateMilestonePayload(null, GitHubMilestoneState.CLOSED, null, null));
+        return apply(GitHubUpdateMilestonePayloadBuilder.builder()
+                .state(GitHubMilestoneState.CLOSED)
+                .build());
     }
 
     /**
@@ -109,7 +114,9 @@ public final class Milestone {
      * @throws IOException if the transport fails
      */
     public Milestone reopen() throws IOException {
-        return apply(new GitHubUpdateMilestonePayload(null, GitHubMilestoneState.OPEN, null, null));
+        return apply(GitHubUpdateMilestonePayloadBuilder.builder()
+                .state(GitHubMilestoneState.OPEN)
+                .build());
     }
 
     /**
@@ -117,13 +124,47 @@ public final class Milestone {
      * changed.
      *
      * @return the milestone as GitHub holds it now
-     * @throws IOException if the transport fails
      * @throws IllegalStateException if the milestone is gone
+     * @throws IOException if the transport fails
      */
     public Milestone refresh() throws IOException {
-        return repository
-                .milestone(number())
-                .orElseThrow(() -> new IllegalStateException("Milestone " + title() + " is gone"));
+        return requirePresent(repository.milestone(number()), "Milestone " + title());
+    }
+
+    /**
+     * Returns whether the milestone is open or closed.
+     *
+     * @return the state
+     */
+    public GitHubMilestoneState state() {
+        return response.state();
+    }
+
+    /**
+     * Returns the time the milestone is due.
+     *
+     * @return the due time, or empty when the milestone has no due date
+     */
+    public Optional<Instant> dueOn() {
+        return Optional.ofNullable(response.dueOn());
+    }
+
+    /**
+     * Returns the time the milestone was created.
+     *
+     * @return the creation time
+     */
+    public Instant createdAt() {
+        return response.createdAt();
+    }
+
+    /**
+     * Returns the time the milestone was last updated.
+     *
+     * @return the time of the last update
+     */
+    public Instant updatedAt() {
+        return response.updatedAt();
     }
 
     /**

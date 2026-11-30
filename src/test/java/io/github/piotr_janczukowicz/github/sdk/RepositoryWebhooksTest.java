@@ -12,8 +12,8 @@ import static org.mockito.Mockito.when;
 
 import io.github.piotr_janczukowicz.github.api.GitHub;
 import io.github.piotr_janczukowicz.github.api.repositories.GitHubCreateWebhookPayload;
+import io.github.piotr_janczukowicz.github.api.repositories.GitHubCreateWebhookPayloadBuilder;
 import io.github.piotr_janczukowicz.github.api.repositories.GitHubHook;
-import io.github.piotr_janczukowicz.github.sdk.fixtures.RepositoryContentFixtures;
 import io.github.piotr_janczukowicz.github.sdk.webhooks.Webhook;
 import io.github.piotr_janczukowicz.testsupport.UnitTest;
 import java.io.IOException;
@@ -32,7 +32,7 @@ class RepositoryWebhooksTest {
 
     private final GitHub github = mock(GitHub.class, RETURNS_DEEP_STUBS);
     private final Repository sut = GitHubSdk.of(github).repository(OWNER, NAME);
-    private final GitHubHook hook = RepositoryContentFixtures.webhook();
+    private final GitHubHook hook = SdkFixtures.webhook();
 
     @Test
     void webhook_shouldReturnTheWebhook_whenGitHubHasIt() throws IOException {
@@ -87,7 +87,11 @@ class RepositoryWebhooksTest {
 
     @Test
     void createWebhook_shouldSendThePayload_whenCalledWithAPayload() throws IOException {
-        final GitHubCreateWebhookPayload payload = new GitHubCreateWebhookPayload("web", null, List.of("push"), true);
+        final GitHubCreateWebhookPayload payload = GitHubCreateWebhookPayloadBuilder.builder()
+                .name("web")
+                .events(List.of("push"))
+                .active(true)
+                .build();
         when(github.repositories().webhooks().createWebhook(OWNER, NAME, payload))
                 .thenReturn(hook);
 

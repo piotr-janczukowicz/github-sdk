@@ -1,39 +1,45 @@
 package io.github.piotr_janczukowicz.github.sdk.issues;
 
+import static io.github.piotr_janczukowicz.github.sdk.internal.Resources.requirePresent;
+import static io.github.piotr_janczukowicz.util.ValidationUtils.requireNonEmpty;
 import static io.github.piotr_janczukowicz.util.ValidationUtils.requireNonNull;
 import static io.github.piotr_janczukowicz.util.ValidationUtils.requireNotBlank;
+import static io.github.piotr_janczukowicz.util.ValidationUtils.requireNotBlankElements;
 
 import io.github.piotr_janczukowicz.github.api.GitHub;
 import io.github.piotr_janczukowicz.github.api.common.GitHubIssue;
 import io.github.piotr_janczukowicz.github.api.common.GitHubIssueLabel;
-import io.github.piotr_janczukowicz.github.api.common.GitHubSimpleUser;
+import io.github.piotr_janczukowicz.github.api.common.GitHubIssueState;
 import io.github.piotr_janczukowicz.github.api.issues.GitHubAddAssigneesAssignee;
 import io.github.piotr_janczukowicz.github.api.issues.GitHubAddAssigneesPayload;
 import io.github.piotr_janczukowicz.github.api.issues.GitHubAddBlockedByDependencyPayload;
 import io.github.piotr_janczukowicz.github.api.issues.GitHubAddLabelsLabel;
 import io.github.piotr_janczukowicz.github.api.issues.GitHubAddLabelsPayload;
-import io.github.piotr_janczukowicz.github.api.issues.GitHubAddSubIssuePayload;
+import io.github.piotr_janczukowicz.github.api.issues.GitHubAddSubIssuePayloadBuilder;
 import io.github.piotr_janczukowicz.github.api.issues.GitHubCreateCommentPayload;
 import io.github.piotr_janczukowicz.github.api.issues.GitHubIssueEventForIssue;
-import io.github.piotr_janczukowicz.github.api.issues.GitHubIssueUpdateState;
 import io.github.piotr_janczukowicz.github.api.issues.GitHubRemoveAssigneesPayload;
 import io.github.piotr_janczukowicz.github.api.issues.GitHubRemoveSubIssuePayload;
 import io.github.piotr_janczukowicz.github.api.issues.GitHubReprioritizeSubIssuePayload;
+import io.github.piotr_janczukowicz.github.api.issues.GitHubReprioritizeSubIssuePayloadBuilder;
 import io.github.piotr_janczukowicz.github.api.issues.GitHubSetLabelsLabel;
 import io.github.piotr_janczukowicz.github.api.issues.GitHubSetLabelsPayload;
 import io.github.piotr_janczukowicz.github.api.issues.GitHubTimelineEvent;
-import io.github.piotr_janczukowicz.github.api.issues.GitHubUpdatePayload;
-import io.github.piotr_janczukowicz.github.api.issues.GitHubUpdatePayloadBuilder;
-import io.github.piotr_janczukowicz.github.api.reactions.GitHubCreateForCommitCommentPayload;
-import io.github.piotr_janczukowicz.github.api.reactions.GitHubReaction;
+import io.github.piotr_janczukowicz.github.api.issues.GitHubUpdateIssuePayload;
+import io.github.piotr_janczukowicz.github.api.issues.GitHubUpdateIssuePayloadBuilder;
+import io.github.piotr_janczukowicz.github.api.reactions.GitHubCreateReactionPayload;
 import io.github.piotr_janczukowicz.github.api.reactions.GitHubReactionContent;
 import io.github.piotr_janczukowicz.github.sdk.Repository;
-import io.github.piotr_janczukowicz.github.sdk.internal.Arguments;
+import io.github.piotr_janczukowicz.github.sdk.User;
+import io.github.piotr_janczukowicz.github.sdk.internal.Handles;
 import io.github.piotr_janczukowicz.github.sdk.internal.Internals;
+import io.github.piotr_janczukowicz.github.sdk.internal.RepositoryUrls;
 import io.github.piotr_janczukowicz.github.sdk.reactions.Reaction;
-import io.github.piotr_janczukowicz.util.ValidationUtils;
 import java.io.IOException;
+import java.time.Instant;
+import java.util.Collection;
 import java.util.List;
+import java.util.Objects;
 import java.util.Optional;
 import java.util.stream.Stream;
 
@@ -42,6 +48,7 @@ import java.util.stream.Stream;
  * was loaded, and {@link #response()} gives the complete response for every field the accessors here do not cover.
  */
 public final class Issue {
+    private static final String NAMES = "names";
 
     private final Repository repository;
     private final GitHubIssue response;
@@ -87,22 +94,27 @@ public final class Issue {
     }
 
     /**
-     * Returns the issue state.
+     * Returns the issue state as the client decoded it. The client maps a state it does not know to its own
+     * {@code UNRECOGNIZED} constant.
      *
      * @return the state
-     * @throws IllegalArgumentException if GitHub returns a state other than {@code open} or {@code closed}
      */
-    public IssueState state() {
-        return IssueState.from(response.state());
+    public GitHubIssueState state() {
+        return response.state();
     }
 
     /**
-     * Returns the labels of the issue as GitHub returned them.
+     * Returns the labels of the issue. The labels are handles; call {@link Label#find()} to load one. A label GitHub
+     * lists without a name is left out.
      *
-     * @return the labels, empty when there are none
+     * @return the label handles, empty when there are none
      */
-    public List<GitHubIssueLabel> labels() {
-        return response.labels();
+    public List<Label> labels() {
+        return response.labels().stream()
+                .map(GitHubIssueLabel::name)
+                .filter(Objects::nonNull)
+                .map(name -> Internals.labelHandle(repository, name))
+                .toList();
     }
 
     /**
@@ -117,10 +129,10 @@ public final class Issue {
     /**
      * Returns the users the issue is assigned to.
      *
-     * @return the assignees, empty when there are none
+     * @return handles of the assignees, empty when there are none
      */
-    public List<GitHubSimpleUser> assignees() {
-        return Optional.ofNullable(response.assignees()).orElse(List.of());
+    public List<User> assignees() {
+        return Handles.users(Internals.sdk(repository), response.assignees());
     }
 
     /**
@@ -129,13 +141,13 @@ public final class Issue {
      *
      * @param names the label names
      * @return the issue as GitHub holds it after the change
-     * @throws IllegalArgumentException if no name is given or a name is blank
      * @throws NullPointerException if a name is {@code null}
-     * @throws IOException if the transport fails
+     * @throws IllegalArgumentException if no name is given or a name is blank
      * @throws IllegalStateException if the issue is gone after the change
+     * @throws IOException if the transport fails
      */
     public Issue addLabels(final String... names) throws IOException {
-        final List<GitHubAddLabelsLabel> labels = Arguments.requireNotBlankValues(names, "names").stream()
+        final List<GitHubAddLabelsLabel> labels = requireNonEmpty(requireNotBlankElements(names, NAMES), NAMES).stream()
                 .map(GitHubAddLabelsLabel::of)
                 .toList();
         github().issues()
@@ -152,11 +164,11 @@ public final class Issue {
      * @return the issue as GitHub holds it after the change
      * @throws NullPointerException if {@code names} or a name is {@code null}
      * @throws IllegalArgumentException if a name is blank
-     * @throws IOException if the transport fails
      * @throws IllegalStateException if the issue is gone after the change
+     * @throws IOException if the transport fails
      */
-    public Issue setLabels(final List<String> names) throws IOException {
-        final List<GitHubSetLabelsLabel> labels = ValidationUtils.requireNotBlankElements(names, "names").stream()
+    public Issue replaceLabels(final Collection<String> names) throws IOException {
+        final List<GitHubSetLabelsLabel> labels = requireNotBlankElements(names, NAMES).stream()
                 .map(GitHubSetLabelsLabel::of)
                 .toList();
         github().issues()
@@ -171,10 +183,10 @@ public final class Issue {
      *
      * @param name the label name
      * @return the issue as GitHub holds it after the change
-     * @throws IllegalArgumentException if {@code name} is blank
      * @throws NullPointerException if {@code name} is {@code null}
-     * @throws IOException if the transport fails
+     * @throws IllegalArgumentException if {@code name} is blank
      * @throws IllegalStateException if the issue is gone after the change
+     * @throws IOException if the transport fails
      */
     public Issue removeLabel(final String name) throws IOException {
         github().issues()
@@ -188,12 +200,12 @@ public final class Issue {
      *
      * @param logins the user logins
      * @return the issue as GitHub returned it after the change
-     * @throws IllegalArgumentException if no login is given or a login is blank
      * @throws NullPointerException if a login is {@code null}
+     * @throws IllegalArgumentException if no login is given or a login is blank
      * @throws IOException if the transport fails
      */
     public Issue assign(final String... logins) throws IOException {
-        final List<GitHubAddAssigneesAssignee> assignees = Arguments.requireNotBlankValues(logins, "logins").stream()
+        final List<GitHubAddAssigneesAssignee> assignees = requireLogins(logins).stream()
                 .map(GitHubAddAssigneesAssignee::of)
                 .toList();
         return new Issue(
@@ -213,12 +225,12 @@ public final class Issue {
      *
      * @param logins the user logins
      * @return the issue as GitHub returned it after the change
-     * @throws IllegalArgumentException if no login is given or a login is blank
      * @throws NullPointerException if a login is {@code null}
+     * @throws IllegalArgumentException if no login is given or a login is blank
      * @throws IOException if the transport fails
      */
     public Issue unassign(final String... logins) throws IOException {
-        final List<String> removed = Arguments.requireNotBlankValues(logins, "logins");
+        final List<String> removed = requireLogins(logins);
         return new Issue(
                 repository,
                 github().issues()
@@ -235,8 +247,8 @@ public final class Issue {
      * This object is not changed.
      *
      * @return the issue as GitHub holds it after the change
-     * @throws IOException if the transport fails
      * @throws IllegalStateException if the issue is gone after the change
+     * @throws IOException if the transport fails
      */
     public Issue lock() throws IOException {
         github().issues().issue().lock(repository.owner(), repository.name(), number());
@@ -248,8 +260,8 @@ public final class Issue {
      * again. This object is not changed.
      *
      * @return the issue as GitHub holds it after the change
-     * @throws IOException if the transport fails
      * @throws IllegalStateException if the issue is gone after the change
+     * @throws IOException if the transport fails
      */
     public Issue unlock() throws IOException {
         github().issues().issue().unlock(repository.owner(), repository.name(), number());
@@ -259,10 +271,10 @@ public final class Issue {
     /**
      * Returns the user who opened the issue.
      *
-     * @return the author, or empty when GitHub does not return one
+     * @return a handle of the author, or empty when GitHub does not return one
      */
-    public Optional<GitHubSimpleUser> author() {
-        return Optional.ofNullable(response.user());
+    public Optional<User> author() {
+        return Handles.user(Internals.sdk(repository), response.user());
     }
 
     /**
@@ -270,11 +282,11 @@ public final class Issue {
      * not changed.
      *
      * @return the closed issue
-     * @throws IOException if the transport fails
      * @throws IllegalStateException if the issue is gone after the update
+     * @throws IOException if the transport fails
      */
     public Issue close() throws IOException {
-        return changeState(GitHubIssueUpdateState.CLOSED);
+        return changeState(GitHubIssueState.CLOSED);
     }
 
     /**
@@ -282,11 +294,11 @@ public final class Issue {
      * not changed.
      *
      * @return the reopened issue
-     * @throws IOException if the transport fails
      * @throws IllegalStateException if the issue is gone after the update
+     * @throws IOException if the transport fails
      */
     public Issue reopen() throws IOException {
-        return changeState(GitHubIssueUpdateState.OPEN);
+        return changeState(GitHubIssueState.OPEN);
     }
 
     /**
@@ -308,7 +320,7 @@ public final class Issue {
     /**
      * Lists the comments of the issue ({@code GET /repos/{owner}/{repo}/issues/{issue_number}/comments}). Pages are
      * fetched only as the stream is consumed, so {@code Stream.limit} on the result stops further requests. Transport
-     * failures surface as {@link java.io.UncheckedIOException}.
+     * failures surface as {@link java.io.UncheckedIOException}. The stream is lazy and can be used once.
      *
      * @return the comments, oldest first
      * @throws IOException if the first page cannot be loaded
@@ -331,13 +343,11 @@ public final class Issue {
      * Loads the issue again ({@code GET /repos/{owner}/{repo}/issues/{issue_number}}). This object is not changed.
      *
      * @return the issue as GitHub holds it now
-     * @throws IOException if the transport fails
      * @throws IllegalStateException if the issue is gone
+     * @throws IOException if the transport fails
      */
     public Issue refresh() throws IOException {
-        return repository
-                .issue(number())
-                .orElseThrow(() -> new IllegalStateException("Issue " + number() + " is gone"));
+        return requirePresent(repository.issue(number()), "Issue " + number());
     }
 
     /**
@@ -350,28 +360,27 @@ public final class Issue {
      * @throws IOException if the transport fails
      */
     public Reaction react(final GitHubReactionContent content) throws IOException {
-        final GitHubCreateForCommitCommentPayload payload =
-                new GitHubCreateForCommitCommentPayload(requireNonNull(content, "content"));
-        return reaction(github().reactions().createForIssue(repository.owner(), repository.name(), number(), payload));
+        final GitHubCreateReactionPayload payload = new GitHubCreateReactionPayload(requireNonNull(content, "content"));
+        return new Reaction(
+                this, github().reactions().createForIssue(repository.owner(), repository.name(), number(), payload));
     }
 
     /**
-     * Lists the reactions to the issue ({@code GET /repos/{owner}/{repo}/issues/{issue_number}/reactions}). Pages are
-     * fetched only as the stream is consumed; transport failures during iteration are
-     * {@link java.io.UncheckedIOException}.
+     * Lists the reactions to the issue ({@code GET /repos/{owner}/{repo}/issues/{issue_number}/reactions}). The stream
+     * is lazy and can be used once.
      *
      * @return the reactions
      * @throws IOException if the first page cannot be loaded
      */
     public Stream<Reaction> reactions() throws IOException {
         return github().reactions().listForIssue(repository.owner(), repository.name(), number()).stream()
-                .map(this::reaction);
+                .map(reaction -> new Reaction(this, reaction));
     }
 
     /**
      * Lists the events of the issue, such as labeled, assigned or closed ({@code GET
-     * /repos/{owner}/{repo}/issues/{issue_number}/events}). The client's records are passed through. Pages are fetched
-     * only as the stream is consumed; transport failures during iteration are {@link java.io.UncheckedIOException}.
+     * /repos/{owner}/{repo}/issues/{issue_number}/events}). The client's records are passed through. The stream is lazy
+     * and can be used once.
      *
      * @return the events, oldest first
      * @throws IOException if the first page cannot be loaded
@@ -382,9 +391,8 @@ public final class Issue {
 
     /**
      * Lists the timeline of the issue: its events plus comments, commits and cross-references ({@code GET
-     * /repos/{owner}/{repo}/issues/{issue_number}/timeline}). The client's records are passed through. Pages are
-     * fetched only as the stream is consumed; transport failures during iteration are
-     * {@link java.io.UncheckedIOException}.
+     * /repos/{owner}/{repo}/issues/{issue_number}/timeline}). The client's records are passed through. The stream is
+     * lazy and can be used once.
      *
      * @return the timeline entries, oldest first
      * @throws IOException if the first page cannot be loaded
@@ -409,13 +417,12 @@ public final class Issue {
         return github().issues()
                 .subIssues()
                 .getParent(repository.owner(), repository.name(), number())
-                .map(repository::issueOf);
+                .map(this::bound);
     }
 
     /**
      * Lists the sub-issues ({@code GET /repos/{owner}/{repo}/issues/{issue_number}/sub_issues}), each bound to its own
-     * repository. Pages are fetched only as the stream is consumed; transport failures during iteration are
-     * {@link java.io.UncheckedIOException}. Available on GitHub.com and GitHub Enterprise Cloud only.
+     * repository. The stream is lazy and can be used once. Available on GitHub.com and GitHub Enterprise Cloud only.
      *
      * @return the sub-issues
      * @throws UnsupportedOperationException if the client is limited to another flavor of GitHub
@@ -423,7 +430,7 @@ public final class Issue {
      */
     public Stream<Issue> subIssues() throws IOException {
         return github().issues().subIssues().listSubIssues(repository.owner(), repository.name(), number()).stream()
-                .map(repository::issueOf);
+                .map(this::bound);
     }
 
     /**
@@ -442,25 +449,28 @@ public final class Issue {
     }
 
     /**
-     * Makes an issue a sub-issue of this one and, with {@code replaceParent}, takes it from its current parent
+     * Makes an issue a sub-issue of this one and, with {@code isParentReplaced}, takes it from its current parent
      * ({@code POST /repos/{owner}/{repo}/issues/{issue_number}/sub_issues}). This object is not changed. Available on
      * GitHub.com and GitHub Enterprise Cloud only.
      *
      * @param child the issue to add, which may be in another repository
-     * @param replaceParent {@code true} to move the issue when it already has a parent
+     * @param isParentReplaced {@code true} to move the issue when it already has a parent
      * @return this issue as GitHub holds it afterwards
      * @throws NullPointerException if {@code child} is {@code null}
      * @throws UnsupportedOperationException if the client is limited to another flavor of GitHub
      * @throws IOException if the transport fails
      */
-    public Issue addSubIssue(final Issue child, final boolean replaceParent) throws IOException {
-        return own(github().issues()
+    public Issue addSubIssue(final Issue child, final boolean isParentReplaced) throws IOException {
+        return withResponse(github().issues()
                 .subIssues()
                 .addSubIssue(
                         repository.owner(),
                         repository.name(),
                         number(),
-                        new GitHubAddSubIssuePayload(idOf(child), replaceParent)));
+                        GitHubAddSubIssuePayloadBuilder.builder()
+                                .subIssueId(idOf(child))
+                                .replaceParent(isParentReplaced)
+                                .build()));
     }
 
     /**
@@ -474,7 +484,7 @@ public final class Issue {
      * @throws IOException if the transport fails
      */
     public Issue removeSubIssue(final Issue child) throws IOException {
-        return own(github().issues()
+        return withResponse(github().issues()
                 .subIssues()
                 .removeSubIssue(
                         repository.owner(), repository.name(), number(), new GitHubRemoveSubIssuePayload(idOf(child))));
@@ -493,7 +503,10 @@ public final class Issue {
      * @throws IOException if the transport fails
      */
     public Issue moveSubIssueAfter(final Issue child, final Issue other) throws IOException {
-        return reprioritize(new GitHubReprioritizeSubIssuePayload(idOf(child), idOf(other), null));
+        return reprioritize(GitHubReprioritizeSubIssuePayloadBuilder.builder()
+                .subIssueId(idOf(child))
+                .afterId(idOf(other))
+                .build());
     }
 
     /**
@@ -509,14 +522,16 @@ public final class Issue {
      * @throws IOException if the transport fails
      */
     public Issue moveSubIssueBefore(final Issue child, final Issue other) throws IOException {
-        return reprioritize(new GitHubReprioritizeSubIssuePayload(idOf(child), null, idOf(other)));
+        return reprioritize(GitHubReprioritizeSubIssuePayloadBuilder.builder()
+                .subIssueId(idOf(child))
+                .beforeId(idOf(other))
+                .build());
     }
 
     /**
      * Lists the issues that block this one ({@code GET
-     * /repos/{owner}/{repo}/issues/{issue_number}/dependencies/blocked_by}), each bound to its own repository. Pages
-     * are fetched only as the stream is consumed; transport failures during iteration are
-     * {@link java.io.UncheckedIOException}. Available on GitHub.com and GitHub Enterprise Cloud only.
+     * /repos/{owner}/{repo}/issues/{issue_number}/dependencies/blocked_by}), each bound to its own repository. The
+     * stream is lazy and can be used once. Available on GitHub.com and GitHub Enterprise Cloud only.
      *
      * @return the blocking issues
      * @throws UnsupportedOperationException if the client is limited to another flavor of GitHub
@@ -528,14 +543,13 @@ public final class Issue {
                 .issueDependencies()
                 .listDependenciesBlockedBy(repository.owner(), repository.name(), number())
                 .stream()
-                .map(repository::issueOf);
+                .map(this::bound);
     }
 
     /**
      * Lists the issues that this one blocks ({@code GET
-     * /repos/{owner}/{repo}/issues/{issue_number}/dependencies/blocking}), each bound to its own repository. Pages are
-     * fetched only as the stream is consumed; transport failures during iteration are
-     * {@link java.io.UncheckedIOException}. Available on GitHub.com and GitHub Enterprise Cloud only.
+     * /repos/{owner}/{repo}/issues/{issue_number}/dependencies/blocking}), each bound to its own repository. The stream
+     * is lazy and can be used once. Available on GitHub.com and GitHub Enterprise Cloud only.
      *
      * @return the blocked issues
      * @throws UnsupportedOperationException if the client is limited to another flavor of GitHub
@@ -547,7 +561,7 @@ public final class Issue {
                 .issueDependencies()
                 .listDependenciesBlocking(repository.owner(), repository.name(), number())
                 .stream()
-                .map(repository::issueOf);
+                .map(this::bound);
     }
 
     /**
@@ -562,7 +576,7 @@ public final class Issue {
      * @throws IOException if the transport fails
      */
     public Issue addBlockedBy(final Issue blocker) throws IOException {
-        return own(github().issues()
+        return withResponse(github().issues()
                 .issueDependencies()
                 .addBlockedByDependency(
                         repository.owner(),
@@ -583,9 +597,36 @@ public final class Issue {
      * @throws IOException if the transport fails
      */
     public Issue removeBlockedBy(final Issue blocker) throws IOException {
-        return own(github().issues()
+        return withResponse(github().issues()
                 .issueDependencies()
                 .removeDependencyBlockedBy(repository.owner(), repository.name(), number(), idOf(blocker)));
+    }
+
+    /**
+     * Returns the Markdown text of the issue.
+     *
+     * @return the text, or empty when the issue has none
+     */
+    public Optional<String> body() {
+        return Optional.ofNullable(response.body());
+    }
+
+    /**
+     * Returns the time the issue was created.
+     *
+     * @return the creation time
+     */
+    public Instant createdAt() {
+        return response.createdAt();
+    }
+
+    /**
+     * Returns the time the issue was last updated.
+     *
+     * @return the time of the last update
+     */
+    public Instant updatedAt() {
+        return response.updatedAt();
     }
 
     /**
@@ -597,7 +638,7 @@ public final class Issue {
         return response;
     }
 
-    Issue apply(final GitHubUpdatePayload payload) throws IOException {
+    Issue apply(final GitHubUpdateIssuePayload payload) throws IOException {
         github().issues().issue().update(repository.owner(), repository.name(), number(), payload);
         return refresh();
     }
@@ -606,28 +647,38 @@ public final class Issue {
         return requireNonNull(issue, "issue").response().id();
     }
 
-    private Issue own(final GitHubIssue updated) {
+    private Issue bound(final GitHubIssue related) {
+        return new Issue(repositoryOf(related), related);
+    }
+
+    private Repository repositoryOf(final GitHubIssue related) {
+        final RepositoryUrls.Coordinates coordinates = RepositoryUrls.parse(related.repositoryUrl());
+        final boolean isSameRepository = coordinates.owner().equals(repository.owner())
+                && coordinates.name().equals(repository.name());
+        return isSameRepository
+                ? repository
+                : Internals.sdk(repository).repository(coordinates.owner(), coordinates.name());
+    }
+
+    private Issue withResponse(final GitHubIssue updated) {
         return new Issue(repository, updated);
     }
 
     private Issue reprioritize(final GitHubReprioritizeSubIssuePayload payload) throws IOException {
-        return own(github().issues()
+        return withResponse(github().issues()
                 .subIssues()
                 .reprioritizeSubIssue(repository.owner(), repository.name(), number(), payload));
     }
 
-    private Reaction reaction(final GitHubReaction listed) {
-        return new Reaction(
-                listed,
-                reactionId -> github().reactions()
-                        .deleteForIssue(repository.owner(), repository.name(), number(), reactionId));
-    }
-
-    private Issue changeState(final GitHubIssueUpdateState state) throws IOException {
-        return apply(GitHubUpdatePayloadBuilder.builder().state(state).build());
+    private Issue changeState(final GitHubIssueState state) throws IOException {
+        return apply(GitHubUpdateIssuePayloadBuilder.builder().state(state).build());
     }
 
     private GitHub github() {
         return Internals.github(repository);
+    }
+
+    private static List<String> requireLogins(final String... logins) {
+        return requireNonEmpty(requireNotBlankElements(logins, "logins"), "logins");
     }
 }

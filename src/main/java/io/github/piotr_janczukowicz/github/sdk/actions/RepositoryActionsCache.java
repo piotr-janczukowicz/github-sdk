@@ -9,8 +9,7 @@ import io.github.piotr_janczukowicz.github.api.actions.GitHubActionsCacheRetenti
 import io.github.piotr_janczukowicz.github.api.actions.GitHubActionsCacheStorageLimitForRepository;
 import io.github.piotr_janczukowicz.github.api.actions.GitHubActionsCacheUsageByRepository;
 import io.github.piotr_janczukowicz.github.api.actions.GitHubDeleteActionsCacheByKeyFilter;
-import io.github.piotr_janczukowicz.github.api.actions.GitHubGetActionsCacheListFilter;
-import io.github.piotr_janczukowicz.github.pagination.GitHubPageRequest;
+import io.github.piotr_janczukowicz.github.api.actions.GitHubListActionsCachesFilter;
 import io.github.piotr_janczukowicz.github.sdk.Repository;
 import io.github.piotr_janczukowicz.github.sdk.internal.Internals;
 import java.io.IOException;
@@ -29,15 +28,19 @@ public final class RepositoryActionsCache {
 
     private final Repository repository;
 
+    private RepositoryActionsCache(final Repository repository) {
+        this.repository = requireNonNull(repository, "repository");
+    }
+
     /**
-     * Creates the handle. Applications normally get it from the object it belongs to. Nothing is requested until a
-     * method is called.
+     * Returns the handle. Nothing is requested until a method is called.
      *
      * @param repository the repository the object belongs to
-     * @throws NullPointerException if an argument is {@code null}
+     * @return the handle
+     * @throws NullPointerException if {@code repository} is {@code null}
      */
-    public RepositoryActionsCache(final Repository repository) {
-        this.repository = requireNonNull(repository, "repository");
+    public static RepositoryActionsCache forRepository(final Repository repository) {
+        return new RepositoryActionsCache(repository);
     }
 
     /**
@@ -52,22 +55,19 @@ public final class RepositoryActionsCache {
     }
 
     /**
-     * Lists the caches that match a filter, such as a key prefix or a ref, sorted as the filter says.
+     * Lists the caches that match a filter, such as a key prefix or a ref, sorted as the filter says. The stream is
+     * lazy and can be used once.
      *
      * @param filter the client filter record
      * @return the matching caches
      * @throws NullPointerException if {@code filter} is {@code null}
      * @throws IOException if the first page cannot be loaded
      */
-    public Stream<ActionsCache> caches(final GitHubGetActionsCacheListFilter filter) throws IOException {
+    public Stream<ActionsCache> caches(final GitHubListActionsCachesFilter filter) throws IOException {
         return github()
                 .actions()
                 .cache()
-                .getActionsCacheList(
-                        repository.owner(),
-                        repository.name(),
-                        requireNonNull(filter, "filter"),
-                        GitHubPageRequest.byPage())
+                .getActionsCacheList(repository.owner(), repository.name(), requireNonNull(filter, "filter"))
                 .stream()
                 .map(listed -> new ActionsCache(this, listed));
     }
@@ -128,7 +128,7 @@ public final class RepositoryActionsCache {
      * @throws IllegalArgumentException if {@code days} is less than 1
      * @throws IOException if the transport fails
      */
-    public void setRetentionDays(final int days) throws IOException {
+    public void updateRetentionDays(final int days) throws IOException {
         requireAtLeast(days, MINIMUM_LIMIT, "days");
         github().actions()
                 .cache()
@@ -159,7 +159,7 @@ public final class RepositoryActionsCache {
      * @throws IllegalArgumentException if {@code gigabytes} is less than 1
      * @throws IOException if the transport fails
      */
-    public void setStorageGigabytes(final int gigabytes) throws IOException {
+    public void updateStorageGigabytes(final int gigabytes) throws IOException {
         requireAtLeast(gigabytes, MINIMUM_LIMIT, "gigabytes");
         github().actions()
                 .cache()

@@ -1,19 +1,24 @@
 package io.github.piotr_janczukowicz.github.sdk.pulls;
 
+import static io.github.piotr_janczukowicz.github.sdk.internal.Resources.requirePresent;
 import static io.github.piotr_janczukowicz.util.ValidationUtils.requireNonNull;
 import static io.github.piotr_janczukowicz.util.ValidationUtils.requireNotBlank;
 
 import io.github.piotr_janczukowicz.github.api.GitHub;
-import io.github.piotr_janczukowicz.github.api.common.GitHubSimpleUser;
 import io.github.piotr_janczukowicz.github.api.pullrequests.GitHubDismissReviewPayload;
+import io.github.piotr_janczukowicz.github.api.pullrequests.GitHubDismissReviewPayloadBuilder;
 import io.github.piotr_janczukowicz.github.api.pullrequests.GitHubPullRequestReview;
 import io.github.piotr_janczukowicz.github.api.pullrequests.GitHubPullRequestReviewEvent;
+import io.github.piotr_janczukowicz.github.api.pullrequests.GitHubPullRequestReviewState;
 import io.github.piotr_janczukowicz.github.api.pullrequests.GitHubReviewComment;
 import io.github.piotr_janczukowicz.github.api.pullrequests.GitHubSubmitReviewPayload;
+import io.github.piotr_janczukowicz.github.api.pullrequests.GitHubSubmitReviewPayloadBuilder;
 import io.github.piotr_janczukowicz.github.api.pullrequests.GitHubUpdateReviewPayload;
 import io.github.piotr_janczukowicz.github.sdk.Repository;
+import io.github.piotr_janczukowicz.github.sdk.User;
+import io.github.piotr_janczukowicz.github.sdk.internal.Handles;
 import io.github.piotr_janczukowicz.github.sdk.internal.Internals;
-import io.github.piotr_janczukowicz.github.sdk.internal.Lookups;
+import io.github.piotr_janczukowicz.util.IoUtils;
 import java.io.IOException;
 import java.util.Optional;
 import java.util.stream.Stream;
@@ -24,10 +29,6 @@ import org.jspecify.annotations.Nullable;
  * complete response for every field the accessors here do not cover.
  */
 public final class PullRequestReview {
-
-    private static final String APPROVED = "APPROVED";
-    private static final String DISMISSED = "DISMISSED";
-    private static final String PENDING = "PENDING";
 
     private final PullRequest pullRequest;
     private final GitHubPullRequestReview response;
@@ -64,13 +65,12 @@ public final class PullRequestReview {
     }
 
     /**
-     * Returns the state exactly as GitHub reports it, for example {@code APPROVED}, {@code CHANGES_REQUESTED},
-     * {@code COMMENTED}, {@code DISMISSED} or {@code PENDING}. GitHub's specification does not list the values, so the
-     * SDK does not turn them into an enum.
+     * Returns the review state as the client decoded it. The client maps a state it does not know to its own
+     * {@code UNRECOGNIZED} constant.
      *
      * @return the state
      */
-    public String state() {
+    public GitHubPullRequestReviewState state() {
         return response.state();
     }
 
@@ -80,7 +80,7 @@ public final class PullRequestReview {
      * @return {@code true} when the state is {@code APPROVED}
      */
     public boolean isApproved() {
-        return APPROVED.equals(response.state());
+        return response.state() == GitHubPullRequestReviewState.APPROVED;
     }
 
     /**
@@ -89,7 +89,7 @@ public final class PullRequestReview {
      * @return {@code true} when the state is {@code DISMISSED}
      */
     public boolean isDismissed() {
-        return DISMISSED.equals(response.state());
+        return response.state() == GitHubPullRequestReviewState.DISMISSED;
     }
 
     /**
@@ -98,7 +98,7 @@ public final class PullRequestReview {
      * @return {@code true} when the state is {@code PENDING}
      */
     public boolean isPending() {
-        return PENDING.equals(response.state());
+        return response.state() == GitHubPullRequestReviewState.PENDING;
     }
 
     /**
@@ -113,10 +113,10 @@ public final class PullRequestReview {
     /**
      * Returns the user who wrote the review.
      *
-     * @return the author, or empty when GitHub does not return one
+     * @return a handle of the author, or empty when GitHub does not return one
      */
-    public Optional<GitHubSimpleUser> author() {
-        return Optional.ofNullable(response.user());
+    public Optional<User> author() {
+        return Handles.user(Internals.sdk(pullRequest.repository()), response.user());
     }
 
     /**
@@ -129,7 +129,7 @@ public final class PullRequestReview {
      * @throws IllegalArgumentException if {@code body} is blank
      * @throws IOException if the transport fails
      */
-    public PullRequestReview edit(final String body) throws IOException {
+    public PullRequestReview update(final String body) throws IOException {
         final GitHubUpdateReviewPayload payload = new GitHubUpdateReviewPayload(requireNotBlank(body, "body"));
         final Repository repository = pullRequest.repository();
         final GitHub github = Internals.github(repository);
@@ -165,7 +165,10 @@ public final class PullRequestReview {
      */
     public PullRequestReview submit(final GitHubPullRequestReviewEvent event, final @Nullable String body)
             throws IOException {
-        final GitHubSubmitReviewPayload payload = new GitHubSubmitReviewPayload(body, requireNonNull(event, "event"));
+        final GitHubSubmitReviewPayload payload = GitHubSubmitReviewPayloadBuilder.builder()
+                .body(body)
+                .event(requireNonNull(event, "event"))
+                .build();
         final Repository repository = pullRequest.repository();
         final GitHub github = Internals.github(repository);
         return new PullRequestReview(
@@ -186,8 +189,9 @@ public final class PullRequestReview {
      * @throws IOException if the transport fails
      */
     public PullRequestReview dismiss(final String message) throws IOException {
-        final GitHubDismissReviewPayload payload =
-                new GitHubDismissReviewPayload(requireNotBlank(message, "message"), null);
+        final GitHubDismissReviewPayload payload = GitHubDismissReviewPayloadBuilder.builder()
+                .message(requireNotBlank(message, "message"))
+                .build();
         final Repository repository = pullRequest.repository();
         final GitHub github = Internals.github(repository);
         return new PullRequestReview(
@@ -215,8 +219,7 @@ public final class PullRequestReview {
      * Lists the inline comments of the review ({@code GET
      * /repos/{owner}/{repo}/pulls/{pull_number}/reviews/{review_id}/comments}). GitHub lists only a summary of each
      * comment, so every comment is loaded again as the stream reaches it, which costs one request per comment. A
-     * comment that is gone before it is loaded is skipped. Pages are fetched only as the stream is consumed; transport
-     * failures during iteration are {@link java.io.UncheckedIOException}.
+     * comment that is gone before it is loaded is skipped. The stream is lazy and can be used once.
      *
      * @return the comments, oldest first
      * @throws IOException if the first page cannot be loaded
@@ -238,17 +241,18 @@ public final class PullRequestReview {
      * is not changed.
      *
      * @return the review as GitHub holds it now
-     * @throws IOException if the transport fails
      * @throws IllegalStateException if the review is gone
+     * @throws IOException if the transport fails
      */
     public PullRequestReview refresh() throws IOException {
         final Repository repository = pullRequest.repository();
-        return Internals.github(repository)
-                .pullRequests()
-                .reviews()
-                .getReview(repository.owner(), repository.name(), pullRequest.number(), id())
-                .map(reloaded -> new PullRequestReview(pullRequest, reloaded))
-                .orElseThrow(() -> new IllegalStateException("Review " + id() + " is gone"));
+        return requirePresent(
+                Internals.github(repository)
+                        .pullRequests()
+                        .reviews()
+                        .getReview(repository.owner(), repository.name(), pullRequest.number(), id())
+                        .map(reloaded -> new PullRequestReview(pullRequest, reloaded)),
+                "Review " + id());
     }
 
     /**
@@ -263,7 +267,7 @@ public final class PullRequestReview {
     private Optional<PullRequestReviewComment> loadComment(final GitHubReviewComment listed) {
         final Repository repository = pullRequest.repository();
         final GitHub github = Internals.github(repository);
-        return Lookups.find(() -> github.pullRequests()
+        return IoUtils.uncheckedIo(() -> github.pullRequests()
                 .comments()
                 .getReviewComment(repository.owner(), repository.name(), listed.id())
                 .map(loaded -> new PullRequestReviewComment(pullRequest, loaded)));

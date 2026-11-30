@@ -9,23 +9,24 @@ import io.github.piotr_janczukowicz.github.api.activity.GitHubListNotificationsF
 import io.github.piotr_janczukowicz.github.api.common.GitHubBaseGist;
 import io.github.piotr_janczukowicz.github.api.common.GitHubFullRepository;
 import io.github.piotr_janczukowicz.github.api.common.GitHubLicenseSimple;
+import io.github.piotr_janczukowicz.github.api.licenses.GitHubGetAllCommonlyUsedFilter;
 import io.github.piotr_janczukowicz.github.api.licenses.GitHubLicense;
-import io.github.piotr_janczukowicz.github.api.repositories.GitHubCreateForAuthenticatedUserPayload;
-import io.github.piotr_janczukowicz.github.api.repositories.GitHubCreateInOrgPayload;
+import io.github.piotr_janczukowicz.github.api.repositories.GitHubCreateRepositoryForAuthenticatedUserPayload;
+import io.github.piotr_janczukowicz.github.api.repositories.GitHubCreateRepositoryInOrgPayload;
 import io.github.piotr_janczukowicz.github.api.securityadvisories.GitHubGlobalAdvisory;
 import io.github.piotr_janczukowicz.github.api.securityadvisories.GitHubListGlobalAdvisoriesFilter;
 import io.github.piotr_janczukowicz.github.client.GitHubCaller;
 import io.github.piotr_janczukowicz.github.client.GitHubClient;
-import io.github.piotr_janczukowicz.github.pagination.GitHubPageRequest;
-import io.github.piotr_janczukowicz.github.sdk.accounts.Me;
+import io.github.piotr_janczukowicz.github.sdk.account.Me;
 import io.github.piotr_janczukowicz.github.sdk.apps.App;
 import io.github.piotr_janczukowicz.github.sdk.apps.Marketplace;
 import io.github.piotr_janczukowicz.github.sdk.gists.Gist;
 import io.github.piotr_janczukowicz.github.sdk.gists.GistDraft;
 import io.github.piotr_janczukowicz.github.sdk.internal.Internals;
-import io.github.piotr_janczukowicz.github.sdk.internal.Lookups;
 import io.github.piotr_janczukowicz.github.sdk.notifications.Notification;
 import io.github.piotr_janczukowicz.github.sdk.utilities.Utilities;
+import io.github.piotr_janczukowicz.util.IoUtils;
+import io.github.piotr_janczukowicz.util.NumberUtils;
 import java.io.IOException;
 import java.util.Optional;
 import java.util.stream.Stream;
@@ -81,7 +82,7 @@ public final class GitHubSdk {
     }
 
     /**
-     * Returns a handle for a repository. It makes no request and holds no data; call {@link Repository#fetch()} to load
+     * Returns a handle for a repository. It makes no request and holds no data; call {@link Repository#find()} to load
      * it.
      *
      * @param owner the account that owns the repository
@@ -95,25 +96,16 @@ public final class GitHubSdk {
     }
 
     /**
-     * Loads the authenticated user ({@code GET /user}).
-     *
-     * @return the user the client's credentials belong to
-     * @throws IOException if the transport fails
-     */
-    public User currentUser() throws IOException {
-        return new User(this, github.users().user().getAuthenticated());
-    }
-
-    /**
      * Creates a repository in the account of the authenticated user ({@code POST /user/repos}). To create one in an
-     * organization, use {@link Organization#createRepository(GitHubCreateInOrgPayload)}.
+     * organization, use {@link Organization#createRepository(GitHubCreateRepositoryInOrgPayload)}.
      *
      * @param payload the name and settings of the new repository
      * @return the new repository
      * @throws NullPointerException if {@code payload} is {@code null}
      * @throws IOException if the transport fails
      */
-    public Repository createRepository(final GitHubCreateForAuthenticatedUserPayload payload) throws IOException {
+    public Repository createRepository(final GitHubCreateRepositoryForAuthenticatedUserPayload payload)
+            throws IOException {
         requireNonNull(payload, "payload");
         final GitHubFullRepository created = github.repositories().repository().createForAuthenticatedUser(payload);
         return new Repository(this, created.owner().login(), created.name(), created);
@@ -126,7 +118,7 @@ public final class GitHubSdk {
      * @return the authenticated account
      */
     public Me me() {
-        return new Me(this);
+        return Me.forSdk(this);
     }
 
     /**
@@ -134,8 +126,8 @@ public final class GitHubSdk {
      *
      * @param login the login name
      * @return the user, or empty when GitHub answers HTTP 404
-     * @throws IllegalArgumentException if {@code login} is blank
      * @throws NullPointerException if {@code login} is {@code null}
+     * @throws IllegalArgumentException if {@code login} is blank
      * @throws IOException if the transport fails
      */
     public Optional<User> user(final String login) throws IOException {
@@ -146,19 +138,15 @@ public final class GitHubSdk {
     }
 
     /**
-     * Loads an organization by login ({@code GET /orgs/{org}}).
+     * Returns a handle to an organization. No request is made until {@link Organization#find()}.
      *
      * @param login the organization login name
-     * @return the organization, or empty when GitHub answers HTTP 404
-     * @throws IllegalArgumentException if {@code login} is blank
+     * @return the organization handle
      * @throws NullPointerException if {@code login} is {@code null}
-     * @throws IOException if the transport fails
+     * @throws IllegalArgumentException if {@code login} is blank
      */
-    public Optional<Organization> organization(final String login) throws IOException {
-        return github.organizations()
-                .organization()
-                .get(requireNotBlank(login, "login"))
-                .map(loaded -> new Organization(this, loaded));
+    public Organization organization(final String login) {
+        return new Organization(this, requireNotBlank(login, "login"), null);
     }
 
     /**
@@ -176,39 +164,36 @@ public final class GitHubSdk {
 
     /**
      * Lists the gists of the authenticated user ({@code GET /gists}). GitHub's list holds no file contents, so each
-     * gist is loaded with one more request as the stream reaches it; {@code limit(...)} bounds the cost. Pages are
-     * fetched only as the stream is consumed; transport failures during iteration are
-     * {@link java.io.UncheckedIOException}. A gist that is deleted after it was listed is skipped.
+     * gist is loaded with one more request as the stream reaches it; {@code limit(...)} bounds the cost. The stream is
+     * lazy and can be used once. A gist that is deleted after it was listed is skipped.
      *
      * @return the gists, most recently updated first
      * @throws IOException if the first page cannot be loaded
      */
     public Stream<Gist> gists() throws IOException {
-        return github.gists().gist().list(GitHubPageRequest.byPage()).stream().flatMap(listed -> load(listed).stream());
+        return github.gists().gist().list().stream().flatMap(listed -> loadGist(listed).stream());
     }
 
     /**
      * Lists the public gists of everyone ({@code GET /gists/public}). See {@link #gists()} for the cost per gist. A
-     * gist that is deleted after it was listed is skipped.
+     * gist that is deleted after it was listed is skipped. The stream is lazy and can be used once.
      *
      * @return the gists, most recently updated first
      * @throws IOException if the first page cannot be loaded
      */
     public Stream<Gist> publicGists() throws IOException {
-        return github.gists().gist().listPublic(GitHubPageRequest.byPage()).stream()
-                .flatMap(listed -> load(listed).stream());
+        return github.gists().gist().listPublic().stream().flatMap(listed -> loadGist(listed).stream());
     }
 
     /**
      * Lists the gists the authenticated user starred ({@code GET /gists/starred}). See {@link #gists()} for the cost
-     * per gist. A gist that is deleted after it was listed is skipped.
+     * per gist. A gist that is deleted after it was listed is skipped. The stream is lazy and can be used once.
      *
      * @return the starred gists
      * @throws IOException if the first page cannot be loaded
      */
     public Stream<Gist> starredGists() throws IOException {
-        return github.gists().gist().listStarred(GitHubPageRequest.byPage()).stream()
-                .flatMap(listed -> load(listed).stream());
+        return github.gists().gist().listStarred().stream().flatMap(listed -> loadGist(listed).stream());
     }
 
     /**
@@ -216,8 +201,8 @@ public final class GitHubSdk {
      *
      * @return a new, empty draft
      */
-    public GistDraft createGist() {
-        return new GistDraft(this);
+    public GistDraft newGist() {
+        return Internals.newGistDraft(this);
     }
 
     /**
@@ -233,8 +218,8 @@ public final class GitHubSdk {
 
     /**
      * Lists the notifications of the authenticated user ({@code GET /notifications}). GitHub does not support
-     * fine-grained tokens for notifications, so the client needs a classic token. Pages are fetched only as the stream
-     * is consumed; transport failures during iteration are {@link java.io.UncheckedIOException}.
+     * fine-grained tokens for notifications, so the client needs a classic token. The stream is lazy and can be used
+     * once.
      *
      * @param filter the filter for read state, participation and dates
      * @return the notifications
@@ -244,11 +229,7 @@ public final class GitHubSdk {
     public Stream<Notification> notifications(final GitHubListNotificationsForAuthenticatedUserFilter filter)
             throws IOException {
         requireNonNull(filter, "filter");
-        return github
-                .activity()
-                .notifications()
-                .listNotificationsForAuthenticatedUser(filter, GitHubPageRequest.byPage())
-                .stream()
+        return github.activity().notifications().listNotificationsForAuthenticatedUser(filter).stream()
                 .map(listed -> new Notification(this, listed));
     }
 
@@ -277,14 +258,14 @@ public final class GitHubSdk {
     }
 
     /**
-     * Lists the commonly used open source licenses ({@code GET /licenses}) as GitHub returns them. Pages are fetched
-     * only as the stream is consumed; transport failures during iteration are {@link java.io.UncheckedIOException}.
+     * Lists the commonly used open source licenses ({@code GET /licenses}) as GitHub returns them. The stream is lazy
+     * and can be used once.
      *
      * @return the licenses
      * @throws IOException if the first page cannot be loaded
      */
     public Stream<GitHubLicenseSimple> licenses() throws IOException {
-        return github.licenses().getAllCommonlyUsed(GitHubPageRequest.byPage()).stream();
+        return github.licenses().getAllCommonlyUsed(GitHubGetAllCommonlyUsedFilter.empty()).stream();
     }
 
     /**
@@ -324,7 +305,8 @@ public final class GitHubSdk {
     }
 
     /**
-     * Lists the advisories of the GitHub Advisory Database that match a filter, such as an ecosystem or a severity.
+     * Lists the advisories of the GitHub Advisory Database that match a filter, such as an ecosystem or a severity. The
+     * stream is lazy and can be used once.
      *
      * @param filter the client filter record
      * @return the matching advisories
@@ -345,8 +327,8 @@ public final class GitHubSdk {
      *
      * @param ghsaId the GitHub Security Advisory id, for example {@code GHSA-xxxx-xxxx-xxxx}
      * @return the advisory, or empty when GitHub answers HTTP 404
-     * @throws IllegalArgumentException if {@code ghsaId} is blank
      * @throws NullPointerException if {@code ghsaId} is {@code null}
+     * @throws IllegalArgumentException if {@code ghsaId} is blank
      * @throws IOException if the transport fails
      */
     public Optional<GitHubGlobalAdvisory> globalAdvisory(final String ghsaId) throws IOException {
@@ -369,8 +351,8 @@ public final class GitHubSdk {
      *
      * @param slug the app slug, as in the URL of the app
      * @return the app, or empty when GitHub answers HTTP 404
-     * @throws IllegalArgumentException if {@code slug} is blank
      * @throws NullPointerException if {@code slug} is {@code null}
+     * @throws IllegalArgumentException if {@code slug} is blank
      * @throws IOException if the transport fails
      */
     public Optional<App> app(final String slug) throws IOException {
@@ -384,7 +366,7 @@ public final class GitHubSdk {
      * @return the Marketplace listing
      */
     public Marketplace marketplace() {
-        return new Marketplace(this);
+        return Marketplace.forSdk(this);
     }
 
     /**
@@ -394,7 +376,7 @@ public final class GitHubSdk {
      * @return the utilities
      */
     public Utilities utilities() {
-        return new Utilities(this);
+        return Utilities.forSdk(this);
     }
 
     /**
@@ -425,15 +407,12 @@ public final class GitHubSdk {
         return github;
     }
 
-    Optional<Gist> load(final GitHubBaseGist listed) {
-        return Lookups.find(() -> gist(listed.id()));
+    Optional<Gist> loadGist(final GitHubBaseGist listed) {
+        return IoUtils.uncheckedIo(() -> gist(listed.id()));
     }
 
     private static long threadId(final String id) {
-        try {
-            return Long.parseLong(requireNotBlank(id, "id"));
-        } catch (final NumberFormatException e) {
-            throw new IllegalArgumentException("id must be a number, but was: " + id, e);
-        }
+        return NumberUtils.parseLong(requireNotBlank(id, "id"))
+                .orElseThrow(() -> new IllegalArgumentException("id must be a number, but was: " + id));
     }
 }

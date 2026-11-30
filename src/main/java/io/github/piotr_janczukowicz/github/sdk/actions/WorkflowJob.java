@@ -1,5 +1,6 @@
 package io.github.piotr_janczukowicz.github.sdk.actions;
 
+import static io.github.piotr_janczukowicz.github.sdk.internal.Resources.requirePresent;
 import static io.github.piotr_janczukowicz.util.ValidationUtils.requireNonNull;
 
 import io.github.piotr_janczukowicz.github.api.GitHub;
@@ -9,8 +10,10 @@ import io.github.piotr_janczukowicz.github.api.actions.GitHubJobStatus;
 import io.github.piotr_janczukowicz.github.api.actions.GitHubJobStep;
 import io.github.piotr_janczukowicz.github.sdk.Repository;
 import io.github.piotr_janczukowicz.github.sdk.internal.Internals;
+import io.github.piotr_janczukowicz.util.ListUtils;
 import java.io.IOException;
 import java.net.URI;
+import java.time.Instant;
 import java.util.List;
 import java.util.Optional;
 
@@ -117,30 +120,31 @@ public final class WorkflowJob {
      */
     public List<GitHubJobStep> steps() {
         final List<GitHubJobStep> steps = response.steps();
-        return steps == null ? List.of() : steps;
+        return ListUtils.orEmpty(steps);
     }
 
     /**
      * Loads the job again ({@code GET /repos/{owner}/{repo}/actions/jobs/{job_id}}). This object is not changed.
      *
      * @return the job as GitHub holds it now
-     * @throws IOException if the transport fails
      * @throws IllegalStateException if the job is gone
+     * @throws IOException if the transport fails
      */
     public WorkflowJob refresh() throws IOException {
-        return github().actions()
-                .workflowJobs()
-                .getJobForWorkflowRun(repository.owner(), repository.name(), id())
-                .map(reloaded -> new WorkflowJob(repository, reloaded))
-                .orElseThrow(() -> new IllegalStateException("Workflow job " + id() + " is gone"));
+        return requirePresent(
+                github().actions()
+                        .workflowJobs()
+                        .getJobForWorkflowRun(repository.owner(), repository.name(), id())
+                        .map(reloaded -> new WorkflowJob(repository, reloaded)),
+                "Workflow job " + id());
     }
 
     /**
      * Runs the job again ({@code POST /repos/{owner}/{repo}/actions/jobs/{job_id}/rerun}). This object is not changed.
      *
      * @return the job as GitHub holds it afterwards
-     * @throws IOException if the transport fails
      * @throws IllegalStateException if the job is gone
+     * @throws IOException if the transport fails
      */
     public WorkflowJob rerun() throws IOException {
         github().actions().workflowRuns().reRunJobForWorkflowRun(repository.owner(), repository.name(), id());
@@ -156,10 +160,19 @@ public final class WorkflowJob {
      * @return the link GitHub redirects to
      * @throws IOException if the transport fails
      */
-    public URI logs() throws IOException {
+    public URI requestLogsUrl() throws IOException {
         return github().actions()
                 .workflowJobs()
                 .downloadJobLogsForWorkflowRun(repository.owner(), repository.name(), id());
+    }
+
+    /**
+     * Returns the time the workflow job was created.
+     *
+     * @return the creation time
+     */
+    public Instant createdAt() {
+        return response.createdAt();
     }
 
     /**

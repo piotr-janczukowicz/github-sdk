@@ -7,9 +7,12 @@ import io.github.piotr_janczukowicz.github.api.GitHub;
 import io.github.piotr_janczukowicz.github.api.common.GitHubRepositoryRule;
 import io.github.piotr_janczukowicz.github.api.common.GitHubRepositoryRuleEnforcement;
 import io.github.piotr_janczukowicz.github.api.common.GitHubRepositoryRulesetBypassActor;
+import io.github.piotr_janczukowicz.github.api.common.GitHubRepositoryRulesetBypassActorType;
+import io.github.piotr_janczukowicz.github.api.common.GitHubRepositoryRulesetBypassMode;
 import io.github.piotr_janczukowicz.github.api.common.GitHubRepositoryRulesetConditions;
 import io.github.piotr_janczukowicz.github.api.common.GitHubRepositoryRulesetConditionsRefName;
 import io.github.piotr_janczukowicz.github.api.repositories.GitHubCreateRepoRulesetPayload;
+import io.github.piotr_janczukowicz.github.api.repositories.GitHubCreateRepoRulesetPayloadBuilder;
 import io.github.piotr_janczukowicz.github.api.repositories.GitHubRepositoryRulesetPayloadTarget;
 import io.github.piotr_janczukowicz.github.sdk.Repository;
 import io.github.piotr_janczukowicz.github.sdk.internal.Internals;
@@ -22,11 +25,15 @@ import java.util.List;
 import org.jspecify.annotations.Nullable;
 
 /**
- * Collects a new ruleset for a {@link Repository} and creates it in one request. Nothing is sent until
- * {@link #create()}. A branch or tag ruleset needs at least one {@link #includeRefs(String...)} pattern, otherwise
- * {@link #create()} fails before sending anything.
+ * Collects a new ruleset for a {@link Repository} and creates it in one request. Nothing is sent until {@link #send()}.
+ * A branch or tag ruleset needs at least one {@link #includeRefs(String...)} pattern, otherwise {@link #send()} fails
+ * before sending anything.
  */
 public final class RulesetDraft {
+
+    static {
+        Internals.registerRulesetDraftFactory(RulesetDraft::new);
+    }
 
     private static final String PATTERNS = "patterns";
 
@@ -41,7 +48,7 @@ public final class RulesetDraft {
 
     /**
      * Starts a new ruleset. Applications normally get it from {@code Repository.newRuleset(...)}. Nothing is sent until
-     * {@link #create()}.
+     * {@link #send()}.
      *
      * @param repository the repository the object belongs to
      * @param name the name
@@ -50,7 +57,7 @@ public final class RulesetDraft {
      * @throws NullPointerException if an argument is {@code null}
      * @throws IllegalArgumentException if a text argument is blank
      */
-    public RulesetDraft(
+    RulesetDraft(
             final Repository repository,
             final String name,
             final GitHubRepositoryRulesetPayloadTarget target,
@@ -106,21 +113,23 @@ public final class RulesetDraft {
      * Lets an actor bypass the ruleset.
      *
      * @param type the kind of actor
-     * @param actorId the id of the actor, see {@link BypassActorType} for what each kind uses
+     * @param actorId the id of the actor: the app id, the team id, the user id, the repository role id (for example 5
+     *     for admin) or 1 for the administrators of the organization
      * @param mode how the actor may bypass
      * @return this draft
      * @throws NullPointerException if {@code type} or {@code mode} is {@code null}
-     * @throws IllegalArgumentException if {@code type} is {@link BypassActorType#DEPLOY_KEY}, which has no actor id;
-     *     use {@link #bypassDeployKeys(BypassMode)}
+     * @throws IllegalArgumentException if {@code type} is {@link GitHubRepositoryRulesetBypassActorType#DEPLOY_KEY},
+     *     which has no actor id; use {@link #bypassDeployKeys(GitHubRepositoryRulesetBypassMode)}
      */
-    public RulesetDraft bypass(final BypassActorType type, final long actorId, final BypassMode mode) {
-        if (requireNonNull(type, "type") == BypassActorType.DEPLOY_KEY) {
+    public RulesetDraft bypass(
+            final GitHubRepositoryRulesetBypassActorType type,
+            final long actorId,
+            final GitHubRepositoryRulesetBypassMode mode) {
+        if (requireNonNull(type, "type") == GitHubRepositoryRulesetBypassActorType.DEPLOY_KEY) {
             throw new IllegalArgumentException("A deploy key has no actor id; use bypassDeployKeys(mode)");
         }
-        bypassActors.add(new GitHubRepositoryRulesetBypassActor(
-                OptionalNull.of(actorId),
-                type.toClient(),
-                requireNonNull(mode, "mode").toClient()));
+        bypassActors.add(
+                new GitHubRepositoryRulesetBypassActor(OptionalNull.of(actorId), type, requireNonNull(mode, "mode")));
         return this;
     }
 
@@ -131,11 +140,9 @@ public final class RulesetDraft {
      * @return this draft
      * @throws NullPointerException if {@code mode} is {@code null}
      */
-    public RulesetDraft bypassDeployKeys(final BypassMode mode) {
+    public RulesetDraft bypassDeployKeys(final GitHubRepositoryRulesetBypassMode mode) {
         bypassActors.add(new GitHubRepositoryRulesetBypassActor(
-                null,
-                BypassActorType.DEPLOY_KEY.toClient(),
-                requireNonNull(mode, "mode").toClient()));
+                null, GitHubRepositoryRulesetBypassActorType.DEPLOY_KEY, requireNonNull(mode, "mode")));
         return this;
     }
 
@@ -146,7 +153,7 @@ public final class RulesetDraft {
      * @throws IllegalStateException if a branch or tag ruleset has no included ref pattern
      * @throws IOException if the transport fails
      */
-    public Ruleset create() throws IOException {
+    public Ruleset send() throws IOException {
         if (target != GitHubRepositoryRulesetPayloadTarget.PUSH && includedRefs.isEmpty()) {
             throw new IllegalStateException("A " + target + " ruleset needs at least one included ref pattern");
         }
@@ -156,13 +163,14 @@ public final class RulesetDraft {
     }
 
     private GitHubCreateRepoRulesetPayload payload() {
-        return new GitHubCreateRepoRulesetPayload(
-                name,
-                target,
-                enforcement,
-                bypassActors.isEmpty() ? null : List.copyOf(bypassActors),
-                conditions(),
-                List.copyOf(rules));
+        return GitHubCreateRepoRulesetPayloadBuilder.builder()
+                .name(name)
+                .target(target)
+                .enforcement(enforcement)
+                .bypassActors(bypassActors.isEmpty() ? null : List.copyOf(bypassActors))
+                .conditions(conditions())
+                .rules(List.copyOf(rules))
+                .build();
     }
 
     private @Nullable GitHubRepositoryRulesetConditions conditions() {

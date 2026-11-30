@@ -9,7 +9,6 @@ import static org.mockito.Mockito.when;
 import io.github.piotr_janczukowicz.github.api.GitHub;
 import io.github.piotr_janczukowicz.github.api.projects.GitHubProject;
 import io.github.piotr_janczukowicz.github.sdk.GitHubSdk;
-import io.github.piotr_janczukowicz.github.sdk.fixtures.ProjectFixtures;
 import io.github.piotr_janczukowicz.testsupport.UnitTest;
 import java.io.IOException;
 import java.util.List;
@@ -31,7 +30,7 @@ class ProjectsTest {
         when(github.projects().project().listForOrg("acme").stream()).thenReturn(Stream.of(project));
 
         final List<Project> projects =
-                Projects.forOrganization(sdk, "acme").all().toList();
+                Projects.forOrganization(sdk.organization("acme")).all().toList();
 
         assertThat(projects)
                 .singleElement()
@@ -43,7 +42,8 @@ class ProjectsTest {
         final GitHubProject project = ProjectFixtures.project();
         when(github.projects().project().getForOrg("acme", NUMBER)).thenReturn(Optional.of(project));
 
-        final Optional<Project> found = Projects.forOrganization(sdk, "acme").find(NUMBER);
+        final Optional<Project> found =
+                Projects.forOrganization(sdk.organization("acme")).find(NUMBER);
 
         assertThat(found).get().extracting(Project::response).isSameAs(project);
     }
@@ -52,7 +52,8 @@ class ProjectsTest {
     void find_shouldBeEmpty_whenTheOrganizationHasNoSuchProject() throws IOException {
         when(github.projects().project().getForOrg("acme", NUMBER)).thenReturn(Optional.empty());
 
-        final Optional<Project> found = Projects.forOrganization(sdk, "acme").find(NUMBER);
+        final Optional<Project> found =
+                Projects.forOrganization(sdk.organization("acme")).find(NUMBER);
 
         assertThat(found).isEmpty();
     }
@@ -79,27 +80,6 @@ class ProjectsTest {
     }
 
     @Test
-    void forOrganization_shouldThrowIllegalArgumentException_whenLoginIsBlank() {
-        final Throwable thrown = catchThrowable(() -> Projects.forOrganization(sdk, " "));
-
-        assertThat(thrown).isInstanceOf(IllegalArgumentException.class).hasMessageContaining("login");
-    }
-
-    @Test
-    void forOrganization_shouldThrowNullPointerException_whenLoginIsNull() {
-        final Throwable thrown = catchThrowable(() -> Projects.forOrganization(sdk, null));
-
-        assertThat(thrown).isInstanceOf(NullPointerException.class).hasMessageContaining("login");
-    }
-
-    @Test
-    void forOrganization_shouldThrowNullPointerException_whenSdkIsNull() {
-        final Throwable thrown = catchThrowable(() -> Projects.forOrganization(null, "acme"));
-
-        assertThat(thrown).isInstanceOf(NullPointerException.class).hasMessageContaining("sdk");
-    }
-
-    @Test
     void forUser_shouldThrowIllegalArgumentException_whenLoginIsBlank() {
         final Throwable thrown = catchThrowable(() -> Projects.forUser(sdk, " "));
 
@@ -118,5 +98,12 @@ class ProjectsTest {
         final Throwable thrown = catchThrowable(() -> Projects.forUser(null, "octocat"));
 
         assertThat(thrown).isInstanceOf(NullPointerException.class).hasMessageContaining("sdk");
+    }
+
+    @Test
+    void forOrganization_shouldThrowNullPointerException_whenOrganizationIsNull() {
+        final Throwable thrown = catchThrowable(() -> Projects.forOrganization(null));
+
+        assertThat(thrown).isInstanceOf(NullPointerException.class).hasMessageContaining("organization");
     }
 }

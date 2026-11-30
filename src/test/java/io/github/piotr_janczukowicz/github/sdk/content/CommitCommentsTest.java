@@ -16,13 +16,9 @@ import io.github.piotr_janczukowicz.github.api.checks.GitHubCheckSuite;
 import io.github.piotr_janczukowicz.github.api.commits.GitHubCommitsCommentsApi;
 import io.github.piotr_janczukowicz.github.api.commits.GitHubCreateCommitCommentPayload;
 import io.github.piotr_janczukowicz.github.api.common.GitHubCommitComment;
-import io.github.piotr_janczukowicz.github.pagination.GitHubPageRequest;
 import io.github.piotr_janczukowicz.github.sdk.GitHubSdk;
 import io.github.piotr_janczukowicz.github.sdk.Repository;
 import io.github.piotr_janczukowicz.github.sdk.checks.CheckSuite;
-import io.github.piotr_janczukowicz.github.sdk.fixtures.ChecksFixtures;
-import io.github.piotr_janczukowicz.github.sdk.fixtures.ExtrasFixtures;
-import io.github.piotr_janczukowicz.github.sdk.fixtures.RepositoryContentFixtures;
 import io.github.piotr_janczukowicz.testsupport.UnitTest;
 import java.io.IOException;
 import java.util.List;
@@ -35,7 +31,7 @@ class CommitCommentsTest {
 
     private static final String OWNER = "octocat";
     private static final String NAME = "hello-world";
-    private static final String SHA = ChecksFixtures.SHA;
+    private static final String SHA = RepositoryContentFixtures.SHA;
 
     private final GitHub github = mock(GitHub.class, RETURNS_DEEP_STUBS);
     private final Repository repository = GitHubSdk.of(github).repository(OWNER, NAME);
@@ -44,11 +40,7 @@ class CommitCommentsTest {
     @Test
     void comments_shouldStreamTheComments_whenTheyExist() throws IOException {
         final GitHubCommitComment listed = ExtrasFixtures.commitComment();
-        when(github
-                        .commits()
-                        .comments()
-                        .listCommentsForCommit(eq(OWNER), eq(NAME), eq(SHA), any(GitHubPageRequest.class))
-                        .stream())
+        when(github.commits().comments().listCommentsForCommit(eq(OWNER), eq(NAME), eq(SHA)).stream())
                 .thenReturn(Stream.of(listed));
 
         final List<CommitComment> comments = sut.comments().toList();

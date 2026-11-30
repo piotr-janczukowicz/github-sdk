@@ -1,12 +1,15 @@
 package io.github.piotr_janczukowicz.github.sdk.gists;
 
+import static io.github.piotr_janczukowicz.github.sdk.internal.Resources.requirePresent;
 import static io.github.piotr_janczukowicz.util.ValidationUtils.requireNonNull;
 import static io.github.piotr_janczukowicz.util.ValidationUtils.requireNotBlank;
 
-import io.github.piotr_janczukowicz.github.api.common.GitHubSimpleUser;
 import io.github.piotr_janczukowicz.github.api.gists.GitHubGistComment;
 import io.github.piotr_janczukowicz.github.api.gists.GitHubUpdateCommentPayload;
+import io.github.piotr_janczukowicz.github.sdk.User;
+import io.github.piotr_janczukowicz.github.sdk.internal.Handles;
 import java.io.IOException;
+import java.time.Instant;
 import java.util.Optional;
 
 /**
@@ -59,23 +62,23 @@ public final class GistComment {
     }
 
     /**
-     * Returns the login of the author.
+     * Returns the user who wrote the comment.
      *
-     * @return the login, or empty when GitHub reports no author
+     * @return a handle of the author, or empty when GitHub reports none
      */
-    public Optional<String> author() {
-        return Optional.ofNullable(response.user()).map(GitHubSimpleUser::login);
+    public Optional<User> author() {
+        return Handles.user(gist.sdk(), response.user());
     }
 
     /**
      * Loads the comment again ({@code GET /gists/{gist_id}/comments/{comment_id}}). This object is not changed.
      *
      * @return the comment as GitHub holds it now
-     * @throws IOException if the transport fails
      * @throws IllegalStateException if the comment is gone
+     * @throws IOException if the transport fails
      */
     public GistComment refresh() throws IOException {
-        return gist.findComment(id()).orElseThrow(() -> new IllegalStateException("Gist comment " + id() + " is gone"));
+        return requirePresent(gist.findComment(id()), "Gist comment " + id());
     }
 
     /**
@@ -87,7 +90,7 @@ public final class GistComment {
      * @throws IllegalArgumentException if {@code body} is blank
      * @throws IOException if the transport fails
      */
-    public GistComment edit(final String body) throws IOException {
+    public GistComment update(final String body) throws IOException {
         return new GistComment(
                 gist,
                 gist.github()
@@ -103,6 +106,24 @@ public final class GistComment {
      */
     public void delete() throws IOException {
         gist.github().gists().comments().deleteComment(gist.id(), id());
+    }
+
+    /**
+     * Returns the time the gist comment was created.
+     *
+     * @return the creation time
+     */
+    public Instant createdAt() {
+        return response.createdAt();
+    }
+
+    /**
+     * Returns the time the gist comment was last updated.
+     *
+     * @return the time of the last update
+     */
+    public Instant updatedAt() {
+        return response.updatedAt();
     }
 
     /**

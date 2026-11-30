@@ -6,7 +6,6 @@ import static org.assertj.core.api.SoftAssertions.assertSoftly;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.RETURNS_DEEP_STUBS;
-import static org.mockito.Mockito.lenient;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
@@ -21,9 +20,7 @@ import io.github.piotr_janczukowicz.github.api.actions.GitHubOidcCustomSubRepo;
 import io.github.piotr_janczukowicz.github.api.actions.GitHubRunner;
 import io.github.piotr_janczukowicz.github.api.actions.GitHubSetCustomOidcSubClaimForRepoPayload;
 import io.github.piotr_janczukowicz.github.api.actions.GitHubUpdateOidcCustomSubTemplateForOrgPayload;
-import io.github.piotr_janczukowicz.github.api.organizations.GitHubOrganizationFull;
 import io.github.piotr_janczukowicz.github.sdk.actions.SelfHostedRunner;
-import io.github.piotr_janczukowicz.github.sdk.fixtures.RunnerFixtures;
 import io.github.piotr_janczukowicz.testsupport.UnitTest;
 import java.io.IOException;
 import java.util.List;
@@ -50,11 +47,11 @@ class OidcSettingsTest {
     }
 
     @Test
-    void setOidcSubjectClaim_shouldSendTheClaimKeys_whenCalled() throws IOException {
+    void updateOidcSubjectClaim_shouldSendTheClaimKeys_whenCalled() throws IOException {
         final ArgumentCaptor<GitHubSetCustomOidcSubClaimForRepoPayload> payload =
                 ArgumentCaptor.forClass(GitHubSetCustomOidcSubClaimForRepoPayload.class);
 
-        repository.setOidcSubjectClaim(false, List.of("repo", "context"), true);
+        repository.updateOidcSubjectClaim(false, List.of("repo", "context"), true);
 
         verify(api).setCustomOidcSubClaimForRepo(eq("octocat"), eq("hello-world"), payload.capture());
         assertSoftly(softly -> {
@@ -64,60 +61,60 @@ class OidcSettingsTest {
     }
 
     @Test
-    void setOidcSubjectClaim_shouldSendTheImmutableSubjectFlag_whenItIsTrue() throws IOException {
+    void updateOidcSubjectClaim_shouldSendTheImmutableSubjectFlag_whenItIsTrue() throws IOException {
         final ArgumentCaptor<GitHubSetCustomOidcSubClaimForRepoPayload> payload =
                 ArgumentCaptor.forClass(GitHubSetCustomOidcSubClaimForRepoPayload.class);
 
-        repository.setOidcSubjectClaim(true, List.of("repo"), true);
+        repository.updateOidcSubjectClaim(true, List.of("repo"), true);
 
         verify(api).setCustomOidcSubClaimForRepo(eq("octocat"), eq("hello-world"), payload.capture());
         assertThat(payload.getValue().useImmutableSubject()).isTrue();
     }
 
     @Test
-    void setOidcSubjectClaim_shouldThrowNullPointerException_whenClaimKeysAreNull() {
-        final Throwable thrown = catchThrowable(() -> repository.setOidcSubjectClaim(true, null, null));
+    void updateOidcSubjectClaim_shouldThrowNullPointerException_whenClaimKeysAreNull() {
+        final Throwable thrown = catchThrowable(() -> repository.updateOidcSubjectClaim(true, null, null));
 
         assertThat(thrown).isInstanceOf(NullPointerException.class).hasMessageContaining("includeClaimKeys");
     }
 
     @Test
-    void oidcSubjectTemplate_shouldReturnTheTemplate_whenCalled() throws IOException {
+    void oidcSubjectClaim_shouldReturnTheTemplate_whenCalled() throws IOException {
         final GitHubOidcCustomSub template = mock(GitHubOidcCustomSub.class);
         when(api.getOidcCustomSubTemplateForOrg("acme")).thenReturn(template);
 
-        final GitHubOidcCustomSub result = organization().oidcSubjectTemplate();
+        final GitHubOidcCustomSub result = organization().oidcSubjectClaim();
 
         assertThat(result).isSameAs(template);
     }
 
     @Test
-    void updateOidcSubjectTemplate_shouldSendTheClaimKeys_whenCalled() throws IOException {
+    void updateOidcSubjectClaim_shouldSendTheClaimKeysOfTheOrganization_whenCalled() throws IOException {
         final ArgumentCaptor<GitHubUpdateOidcCustomSubTemplateForOrgPayload> payload =
                 ArgumentCaptor.forClass(GitHubUpdateOidcCustomSubTemplateForOrgPayload.class);
 
-        organization().updateOidcSubjectTemplate(List.of("repo"), null);
+        organization().updateOidcSubjectClaim(List.of("repo"), null);
 
         verify(api).updateOidcCustomSubTemplateForOrg(eq("acme"), payload.capture());
         assertThat(payload.getValue().includeClaimKeys()).containsExactly("repo");
     }
 
     @Test
-    void updateOidcSubjectTemplate_shouldSendTheImmutableSubjectFlag_whenItIsTrue() throws IOException {
+    void updateOidcSubjectClaim_shouldSendTheImmutableSubjectFlagOfTheOrganization_whenItIsTrue() throws IOException {
         final ArgumentCaptor<GitHubUpdateOidcCustomSubTemplateForOrgPayload> payload =
                 ArgumentCaptor.forClass(GitHubUpdateOidcCustomSubTemplateForOrgPayload.class);
 
-        organization().updateOidcSubjectTemplate(List.of("repo"), true);
+        organization().updateOidcSubjectClaim(List.of("repo"), true);
 
         verify(api).updateOidcCustomSubTemplateForOrg(eq("acme"), payload.capture());
         assertThat(payload.getValue().useImmutableSubject()).isTrue();
     }
 
     @Test
-    void updateOidcSubjectTemplate_shouldThrowNullPointerException_whenClaimKeysAreNull() {
+    void updateOidcSubjectClaim_shouldThrowNullPointerException_whenClaimKeysOfTheOrganizationAreNull() {
         final Organization organization = organization();
 
-        final Throwable thrown = catchThrowable(() -> organization.updateOidcSubjectTemplate(null, null));
+        final Throwable thrown = catchThrowable(() -> organization.updateOidcSubjectClaim(null, null));
 
         assertThat(thrown).isInstanceOf(NullPointerException.class).hasMessageContaining("includeClaimKeys");
     }
@@ -155,7 +152,7 @@ class OidcSettingsTest {
 
         final Throwable thrown = catchThrowable(() -> organization.includeOidcCustomProperty(" "));
 
-        assertThat(thrown).isInstanceOf(IllegalArgumentException.class).hasMessageContaining("propertyName");
+        assertThat(thrown).isInstanceOf(IllegalArgumentException.class).hasMessageContaining("name");
     }
 
     @Test
@@ -167,7 +164,7 @@ class OidcSettingsTest {
 
     @Test
     void selfHostedRunners_shouldListTheRunnersOfTheOrganization_whenTheyExist() throws IOException {
-        final GitHubRunner runner = RunnerFixtures.runner();
+        final GitHubRunner runner = SdkFixtures.runner();
         when(api().listSelfHostedRunnersForOrg("acme").stream()).thenReturn(Stream.of(runner));
 
         final List<SelfHostedRunner> runners =
@@ -183,26 +180,24 @@ class OidcSettingsTest {
     }
 
     private Organization organization() {
-        final GitHubOrganizationFull response = mock(GitHubOrganizationFull.class);
-        lenient().when(response.login()).thenReturn("acme");
-        return new Organization(sdk, response);
+        return sdk.organization("acme");
     }
 
     @Test
-    void updateOidcSubjectTemplate_shouldThrowIllegalArgumentException_whenAKeyIsBlank() {
+    void updateOidcSubjectClaim_shouldThrowIllegalArgumentException_whenAKeyOfTheOrganizationIsBlank() {
         final Organization organization = organization();
         final List<String> claimKeys = List.of("repo", " ");
 
-        final Throwable thrown = catchThrowable(() -> organization.updateOidcSubjectTemplate(claimKeys, null));
+        final Throwable thrown = catchThrowable(() -> organization.updateOidcSubjectClaim(claimKeys, null));
 
         assertThat(thrown).isInstanceOf(IllegalArgumentException.class).hasMessageContaining("includeClaimKeys");
     }
 
     @Test
-    void setOidcSubjectClaim_shouldThrowIllegalArgumentException_whenAKeyIsBlank() {
+    void updateOidcSubjectClaim_shouldThrowIllegalArgumentException_whenAKeyIsBlank() {
         final List<String> claimKeys = List.of(" ");
 
-        final Throwable thrown = catchThrowable(() -> repository.setOidcSubjectClaim(false, claimKeys, null));
+        final Throwable thrown = catchThrowable(() -> repository.updateOidcSubjectClaim(false, claimKeys, null));
 
         assertThat(thrown).isInstanceOf(IllegalArgumentException.class).hasMessageContaining("includeClaimKeys");
     }

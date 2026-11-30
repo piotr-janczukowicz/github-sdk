@@ -17,11 +17,10 @@ import io.github.piotr_janczukowicz.github.api.codescanning.GitHubCodeScanningAl
 import io.github.piotr_janczukowicz.github.api.codescanning.GitHubCodeScanningAlertInstanceList;
 import io.github.piotr_janczukowicz.github.api.codescanning.GitHubCodeScanningAlertSetState;
 import io.github.piotr_janczukowicz.github.api.codescanning.GitHubCodeScanningAlertState;
-import io.github.piotr_janczukowicz.github.api.codescanning.GitHubCodeScanningCodeScanningApi;
+import io.github.piotr_janczukowicz.github.api.codescanning.GitHubCodeScanningAlertsApi;
 import io.github.piotr_janczukowicz.github.api.codescanning.GitHubUpdateAlertPayload;
 import io.github.piotr_janczukowicz.github.sdk.GitHubSdk;
 import io.github.piotr_janczukowicz.github.sdk.Repository;
-import io.github.piotr_janczukowicz.github.sdk.fixtures.SecurityFixtures;
 import io.github.piotr_janczukowicz.json.OptionalNull;
 import io.github.piotr_janczukowicz.testsupport.UnitTest;
 import java.io.IOException;
@@ -97,7 +96,7 @@ class CodeScanningAlertTest {
     @Test
     void refresh_shouldReturnTheReloadedAlert_whenItExists() throws IOException {
         final GitHubCodeScanningAlert reloaded = SecurityFixtures.codeAlertWith(GitHubCodeScanningAlertState.FIXED);
-        final GitHubCodeScanningCodeScanningApi api = github.codeScanning().codeScanning();
+        final GitHubCodeScanningAlertsApi api = github.codeScanning().alerts();
         doReturn(Optional.of(reloaded)).when(api).getAlert(OWNER, NAME, NUMBER);
 
         final CodeScanningAlert result = sut.refresh();
@@ -107,7 +106,7 @@ class CodeScanningAlertTest {
 
     @Test
     void refresh_shouldThrowIllegalStateException_whenTheAlertIsGone() throws IOException {
-        final GitHubCodeScanningCodeScanningApi api = github.codeScanning().codeScanning();
+        final GitHubCodeScanningAlertsApi api = github.codeScanning().alerts();
         doReturn(Optional.empty()).when(api).getAlert(OWNER, NAME, NUMBER);
 
         final Throwable thrown = catchThrowable(sut::refresh);
@@ -118,7 +117,7 @@ class CodeScanningAlertTest {
     @Test
     void instances_shouldStreamTheInstances_whenTheyExist() throws IOException {
         final GitHubCodeScanningAlertInstanceList instance = mock(GitHubCodeScanningAlertInstanceList.class);
-        when(github.codeScanning().codeScanning().listAlertInstances(eq(OWNER), eq(NAME), eq(NUMBER)).stream())
+        when(github.codeScanning().alerts().listAlertInstances(eq(OWNER), eq(NAME), eq(NUMBER)).stream())
                 .thenReturn(Stream.of(instance));
 
         final List<GitHubCodeScanningAlertInstanceList> instances =
@@ -131,7 +130,7 @@ class CodeScanningAlertTest {
     void dismiss_shouldSendTheReasonWithoutComment_whenOnlyTheReasonIsGiven() throws IOException {
         final GitHubCodeScanningAlert dismissed =
                 SecurityFixtures.codeAlertWith(GitHubCodeScanningAlertState.DISMISSED);
-        final GitHubCodeScanningCodeScanningApi api = github.codeScanning().codeScanning();
+        final GitHubCodeScanningAlertsApi api = github.codeScanning().alerts();
         doReturn(dismissed).when(api).updateAlert(eq(OWNER), eq(NAME), eq(NUMBER), any(GitHubUpdateAlertPayload.class));
         final ArgumentCaptor<GitHubUpdateAlertPayload> payload =
                 ArgumentCaptor.forClass(GitHubUpdateAlertPayload.class);
@@ -150,7 +149,7 @@ class CodeScanningAlertTest {
 
     @Test
     void dismiss_shouldSendTheComment_whenOneIsGiven() throws IOException {
-        final GitHubCodeScanningCodeScanningApi api = github.codeScanning().codeScanning();
+        final GitHubCodeScanningAlertsApi api = github.codeScanning().alerts();
         doReturn(response).when(api).updateAlert(eq(OWNER), eq(NAME), eq(NUMBER), any(GitHubUpdateAlertPayload.class));
         final ArgumentCaptor<GitHubUpdateAlertPayload> payload =
                 ArgumentCaptor.forClass(GitHubUpdateAlertPayload.class);
@@ -163,7 +162,7 @@ class CodeScanningAlertTest {
 
     @Test
     void reopen_shouldSendTheOpenStateOnly_whenCalled() throws IOException {
-        final GitHubCodeScanningCodeScanningApi api = github.codeScanning().codeScanning();
+        final GitHubCodeScanningAlertsApi api = github.codeScanning().alerts();
         doReturn(response).when(api).updateAlert(eq(OWNER), eq(NAME), eq(NUMBER), any(GitHubUpdateAlertPayload.class));
         final ArgumentCaptor<GitHubUpdateAlertPayload> payload =
                 ArgumentCaptor.forClass(GitHubUpdateAlertPayload.class);

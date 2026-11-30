@@ -5,6 +5,7 @@ import static io.github.piotr_janczukowicz.util.ValidationUtils.requireNonNull;
 import io.github.piotr_janczukowicz.github.api.actions.GitHubActionsCache;
 import io.github.piotr_janczukowicz.github.sdk.Repository;
 import java.io.IOException;
+import java.time.Instant;
 import java.util.Optional;
 
 /**
@@ -16,16 +17,33 @@ public final class ActionsCache {
     private final RepositoryActionsCache caches;
     private final GitHubActionsCache response;
 
-    ActionsCache(final RepositoryActionsCache caches, final GitHubActionsCache response) {
+    /**
+     * Wraps a response. Applications normally get this object from {@link RepositoryActionsCache}; call the constructor
+     * only to wrap a response that was loaded some other way.
+     *
+     * @param caches the caches of the repository the cache entry belongs to
+     * @param response the response record the object is built from
+     * @throws NullPointerException if an argument is {@code null}
+     */
+    public ActionsCache(final RepositoryActionsCache caches, final GitHubActionsCache response) {
         this.caches = requireNonNull(caches, "caches");
         this.response = requireNonNull(response, "response");
-        requireNonNull(response.id(), "response.id");
+    }
+
+    /**
+     * Returns the caches of the repository this entry was listed from.
+     *
+     * @return the caches handle
+     */
+    public RepositoryActionsCache actionsCache() {
+        return caches;
     }
 
     /**
      * Returns the cache id.
      *
      * @return the id
+     * @throws NullPointerException if the response has no id
      */
     public long id() {
         return requireNonNull(response.id(), "id");
@@ -56,6 +74,15 @@ public final class ActionsCache {
      */
     public void delete() throws IOException {
         caches.delete(id());
+    }
+
+    /**
+     * Returns the time the actions cache was created.
+     *
+     * @return the creation time, or empty when GitHub gives none
+     */
+    public Optional<Instant> createdAt() {
+        return Optional.ofNullable(response.createdAt());
     }
 
     /**

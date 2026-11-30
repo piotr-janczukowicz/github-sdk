@@ -4,6 +4,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.catchThrowable;
 import static org.assertj.core.api.SoftAssertions.assertSoftly;
 import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.when;
 
 import io.github.piotr_janczukowicz.github.api.GitHub;
 import io.github.piotr_janczukowicz.github.api.common.GitHubCommit;
@@ -11,7 +12,7 @@ import io.github.piotr_janczukowicz.github.api.common.GitHubCommitBuilder;
 import io.github.piotr_janczukowicz.github.api.common.GitHubSimpleUser;
 import io.github.piotr_janczukowicz.github.sdk.GitHubSdk;
 import io.github.piotr_janczukowicz.github.sdk.Repository;
-import io.github.piotr_janczukowicz.github.sdk.fixtures.RepositoryContentFixtures;
+import io.github.piotr_janczukowicz.github.sdk.User;
 import io.github.piotr_janczukowicz.testsupport.UnitTest;
 import java.util.Optional;
 import org.junit.jupiter.api.Test;
@@ -35,7 +36,7 @@ class CommitTest {
 
     @Test
     void author_shouldBeEmpty_whenTheResponseHasNoAuthor() {
-        final Optional<GitHubSimpleUser> author = sut.author();
+        final Optional<User> author = sut.author();
 
         assertThat(author).isEmpty();
     }
@@ -43,12 +44,13 @@ class CommitTest {
     @Test
     void author_shouldReturnTheUser_whenTheResponseHasOne() {
         final GitHubSimpleUser user = mock(GitHubSimpleUser.class);
+        when(user.login()).thenReturn("hubot");
         final Commit withAuthor = new Commit(
                 repository, GitHubCommitBuilder.builder(response).author(user).build());
 
-        final Optional<GitHubSimpleUser> author = withAuthor.author();
+        final Optional<User> author = withAuthor.author();
 
-        assertThat(author).containsSame(user);
+        assertThat(author.map(User::login)).contains("hubot");
     }
 
     @Test

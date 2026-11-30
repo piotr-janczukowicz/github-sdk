@@ -18,9 +18,7 @@ import io.github.piotr_janczukowicz.github.api.activity.GitHubThread;
 import io.github.piotr_janczukowicz.github.api.deploykeys.GitHubCreateDeployKeyPayload;
 import io.github.piotr_janczukowicz.github.api.deploykeys.GitHubDeployKey;
 import io.github.piotr_janczukowicz.github.api.deploykeys.GitHubDeployKeysApi;
-import io.github.piotr_janczukowicz.github.pagination.GitHubPageRequest;
 import io.github.piotr_janczukowicz.github.sdk.deploykeys.DeployKey;
-import io.github.piotr_janczukowicz.github.sdk.fixtures.NotificationFixtures;
 import io.github.piotr_janczukowicz.github.sdk.notifications.Notification;
 import io.github.piotr_janczukowicz.testsupport.UnitTest;
 import java.io.IOException;
@@ -41,15 +39,12 @@ class RepositoryNotificationsAndKeysTest {
 
     @Test
     void notifications_shouldStreamTheNotifications_whenTheyExist() throws IOException {
-        final GitHubThread listed = NotificationFixtures.thread();
+        final GitHubThread listed = SdkFixtures.thread();
         when(github
                         .activity()
                         .notifications()
                         .listRepoNotificationsForAuthenticatedUser(
-                                eq(OWNER),
-                                eq(NAME),
-                                any(GitHubListRepoNotificationsForAuthenticatedUserFilter.class),
-                                any(GitHubPageRequest.class))
+                                eq(OWNER), eq(NAME), any(GitHubListRepoNotificationsForAuthenticatedUserFilter.class))
                         .stream())
                 .thenReturn(Stream.of(listed));
 
@@ -59,7 +54,7 @@ class RepositoryNotificationsAndKeysTest {
                 .singleElement()
                 .satisfies(notification -> assertSoftly(softly -> {
                     softly.assertThat(notification.response()).isSameAs(listed);
-                    softly.assertThat(notification.id()).isEqualTo(NotificationFixtures.THREAD_ID);
+                    softly.assertThat(notification.id()).isEqualTo(SdkFixtures.THREAD_ID);
                 }));
     }
 
@@ -71,7 +66,7 @@ class RepositoryNotificationsAndKeysTest {
     }
 
     @Test
-    void markNotificationsRead_shouldMarkTheRepositoryNotificationsAsRead() throws IOException {
+    void markNotificationsRead_shouldMarkTheRepositoryNotificationsAsRead_whenCalled() throws IOException {
         final GitHubActivityNotificationsApi api = github.activity().notifications();
 
         sut.markNotificationsRead();
@@ -81,9 +76,8 @@ class RepositoryNotificationsAndKeysTest {
 
     @Test
     void deployKeys_shouldStreamTheKeys_whenTheyExist() throws IOException {
-        final GitHubDeployKey listed = NotificationFixtures.deployKey();
-        when(github.deployKeys().listDeployKeys(eq(OWNER), eq(NAME), any(GitHubPageRequest.class)).stream())
-                .thenReturn(Stream.of(listed));
+        final GitHubDeployKey listed = SdkFixtures.deployKey();
+        when(github.deployKeys().listDeployKeys(eq(OWNER), eq(NAME)).stream()).thenReturn(Stream.of(listed));
 
         final List<DeployKey> keys = sut.deployKeys().toList();
 
@@ -98,10 +92,10 @@ class RepositoryNotificationsAndKeysTest {
     @Test
     void deployKey_shouldReturnTheKey_whenGitHubHasIt() throws IOException {
         final GitHubDeployKeysApi api = github.deployKeys();
-        final GitHubDeployKey loaded = NotificationFixtures.deployKey();
-        doReturn(Optional.of(loaded)).when(api).getDeployKey(OWNER, NAME, NotificationFixtures.KEY_ID);
+        final GitHubDeployKey loaded = SdkFixtures.deployKey();
+        doReturn(Optional.of(loaded)).when(api).getDeployKey(OWNER, NAME, SdkFixtures.KEY_ID);
 
-        final Optional<DeployKey> found = sut.deployKey(NotificationFixtures.KEY_ID);
+        final Optional<DeployKey> found = sut.deployKey(SdkFixtures.KEY_ID);
 
         assertThat(found)
                 .hasValueSatisfying(key -> assertSoftly(softly -> {
@@ -122,7 +116,7 @@ class RepositoryNotificationsAndKeysTest {
 
     @Test
     void addDeployKey_shouldAddAReadOnlyKey_whenNoFlagIsGiven() throws IOException {
-        final GitHubDeployKey created = NotificationFixtures.deployKey();
+        final GitHubDeployKey created = SdkFixtures.deployKey();
         final GitHubDeployKeysApi api = github.deployKeys();
         doReturn(created).when(api).createDeployKey(eq(OWNER), eq(NAME), any(GitHubCreateDeployKeyPayload.class));
         final ArgumentCaptor<GitHubCreateDeployKeyPayload> payload =
@@ -142,7 +136,7 @@ class RepositoryNotificationsAndKeysTest {
     @Test
     void addDeployKey_shouldAllowWriting_whenReadOnlyIsFalse() throws IOException {
         final GitHubDeployKeysApi api = github.deployKeys();
-        doReturn(NotificationFixtures.deployKey())
+        doReturn(SdkFixtures.deployKey())
                 .when(api)
                 .createDeployKey(eq(OWNER), eq(NAME), any(GitHubCreateDeployKeyPayload.class));
         final ArgumentCaptor<GitHubCreateDeployKeyPayload> payload =

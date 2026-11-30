@@ -2,7 +2,6 @@ package io.github.piotr_janczukowicz.github.sdk;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.catchThrowable;
-import static org.assertj.core.api.SoftAssertions.assertSoftly;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.RETURNS_DEEP_STUBS;
@@ -14,17 +13,13 @@ import static org.mockito.Mockito.when;
 
 import io.github.piotr_janczukowicz.github.api.GitHub;
 import io.github.piotr_janczukowicz.github.api.common.GitHubTeam;
-import io.github.piotr_janczukowicz.github.api.organizations.GitHubOrganizationFull;
 import io.github.piotr_janczukowicz.github.api.teams.GitHubTeamApi;
 import io.github.piotr_janczukowicz.github.api.teams.GitHubTeamFull;
 import io.github.piotr_janczukowicz.github.api.teams.GitHubTeamMembership;
 import io.github.piotr_janczukowicz.github.api.teams.GitHubTeamRole;
 import io.github.piotr_janczukowicz.github.api.teams.GitHubTeamsMembersApi;
-import io.github.piotr_janczukowicz.github.api.teams.GitHubUpdateTeamPayload;
 import io.github.piotr_janczukowicz.github.api.teams.GitHubUpsertTeamMembershipPayload;
 import io.github.piotr_janczukowicz.github.api.teams.GitHubUpsertTeamRepositoryPermissionPayload;
-import io.github.piotr_janczukowicz.github.sdk.collaborators.RepositoryPermission;
-import io.github.piotr_janczukowicz.github.sdk.fixtures.OrganizationFixtures;
 import io.github.piotr_janczukowicz.testsupport.UnitTest;
 import java.io.IOException;
 import java.util.List;
@@ -36,8 +31,8 @@ import org.mockito.ArgumentCaptor;
 @UnitTest
 class TeamManagementTest {
 
-    private static final String ORG = OrganizationFixtures.ORG;
-    private static final String SLUG = OrganizationFixtures.SLUG;
+    private static final String ORG = SdkFixtures.ORG;
+    private static final String SLUG = SdkFixtures.ORGANIZATION_SLUG;
 
     private final GitHub github = mock(GitHub.class, RETURNS_DEEP_STUBS);
     private final GitHubSdk sdk = GitHubSdk.of(github);
@@ -47,7 +42,7 @@ class TeamManagementTest {
 
     @Test
     void childTeams_shouldLoadEachListedTeam_whenTheyExist() throws IOException {
-        final GitHubTeam listed = OrganizationFixtures.listedTeam("backend");
+        final GitHubTeam listed = SdkFixtures.listedTeam("backend");
         final GitHubTeamFull loaded = mock(GitHubTeamFull.class);
         when(github.teams().team().listChildInOrg(ORG, SLUG).stream()).thenReturn(Stream.of(listed));
         final GitHubTeamApi api = github.teams().team();
@@ -62,7 +57,7 @@ class TeamManagementTest {
 
     @Test
     void childTeams_shouldSkipTheTeam_whenAListedTeamIsGone() throws IOException {
-        final GitHubTeam listed = OrganizationFixtures.listedTeam("backend");
+        final GitHubTeam listed = SdkFixtures.listedTeam("backend");
         when(github.teams().team().listChildInOrg(ORG, SLUG).stream()).thenReturn(Stream.of(listed));
         final GitHubTeamApi api = github.teams().team();
         doReturn(Optional.empty()).when(api).getByName(ORG, "backend");
@@ -70,28 +65,6 @@ class TeamManagementTest {
         final List<Team> children = sut.childTeams().toList();
 
         assertThat(children).isEmpty();
-    }
-
-    @Test
-    void update_shouldSendThePayloadAndReturnTheTeam_whenCalled() throws IOException {
-        final GitHubUpdateTeamPayload payload = mock(GitHubUpdateTeamPayload.class);
-        final GitHubTeamFull updated = mock(GitHubTeamFull.class);
-        final GitHubTeamApi api = github.teams().team();
-        doReturn(updated).when(api).updateInOrg(ORG, SLUG, payload);
-
-        final Team result = sut.update(payload);
-
-        assertSoftly(softly -> {
-            softly.assertThat(result.response()).isSameAs(updated);
-            softly.assertThat(result.organization()).isSameAs(organization);
-        });
-    }
-
-    @Test
-    void update_shouldThrowNullPointerException_whenPayloadIsNull() {
-        final Throwable thrown = catchThrowable(() -> sut.update(null));
-
-        assertThat(thrown).isInstanceOf(NullPointerException.class).hasMessageContaining("payload");
     }
 
     @Test
@@ -189,12 +162,33 @@ class TeamManagementTest {
         final ArgumentCaptor<GitHubUpsertTeamRepositoryPermissionPayload> payload =
                 ArgumentCaptor.forClass(GitHubUpsertTeamRepositoryPermissionPayload.class);
 
-        sut.addRepository(repository, RepositoryPermission.MAINTAIN);
+        sut.addRepository(repository, "maintain");
 
         verify(api)
                 .addOrUpdateRepoPermissionsInOrg(
                         eq(ORG), eq(SLUG), eq("octocat"), eq("hello-world"), payload.capture());
         assertThat(payload.getValue().permission()).isEqualTo("maintain");
+    }
+
+    @Test
+    void addRepository_shouldSendTheCustomRoleName_whenOneIsGiven() throws IOException {
+        final GitHubTeamApi api = github.teams().team();
+        final ArgumentCaptor<GitHubUpsertTeamRepositoryPermissionPayload> payload =
+                ArgumentCaptor.forClass(GitHubUpsertTeamRepositoryPermissionPayload.class);
+
+        sut.addRepository(repository, "release-manager");
+
+        verify(api)
+                .addOrUpdateRepoPermissionsInOrg(
+                        eq(ORG), eq(SLUG), eq("octocat"), eq("hello-world"), payload.capture());
+        assertThat(payload.getValue().permission()).isEqualTo("release-manager");
+    }
+
+    @Test
+    void addRepository_shouldThrowIllegalArgumentException_whenPermissionIsBlank() {
+        final Throwable thrown = catchThrowable(() -> sut.addRepository(repository, " "));
+
+        assertThat(thrown).isInstanceOf(IllegalArgumentException.class).hasMessageContaining("permission");
     }
 
     @Test
@@ -228,9 +222,7 @@ class TeamManagementTest {
     }
 
     private Organization organization() {
-        final GitHubOrganizationFull response = mock(GitHubOrganizationFull.class);
-        lenient().when(response.login()).thenReturn(ORG);
-        return new Organization(sdk, response);
+        return sdk.organization(ORG);
     }
 
     private Team team(final Organization parent) {

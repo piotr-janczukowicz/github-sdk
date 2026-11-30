@@ -1,5 +1,6 @@
 package io.github.piotr_janczukowicz.github.sdk.actions;
 
+import static io.github.piotr_janczukowicz.github.sdk.internal.Resources.requirePresent;
 import static io.github.piotr_janczukowicz.util.ValidationUtils.requireNonNull;
 
 import io.github.piotr_janczukowicz.github.api.GitHub;
@@ -9,6 +10,8 @@ import io.github.piotr_janczukowicz.github.sdk.Repository;
 import io.github.piotr_janczukowicz.github.sdk.internal.Internals;
 import java.io.IOException;
 import java.net.URI;
+import java.time.Instant;
+import java.util.Optional;
 
 /**
  * A build artifact of a workflow run, as GitHub returned it. The object is immutable, and {@link #response()} gives the
@@ -82,15 +85,16 @@ public final class Artifact {
      * changed.
      *
      * @return the artifact as GitHub holds it now
-     * @throws IOException if the transport fails
      * @throws IllegalStateException if the artifact is gone
+     * @throws IOException if the transport fails
      */
     public Artifact refresh() throws IOException {
-        return github().actions()
-                .artifacts()
-                .getArtifact(repository.owner(), repository.name(), id())
-                .map(reloaded -> new Artifact(repository, reloaded))
-                .orElseThrow(() -> new IllegalStateException("Artifact " + id() + " is gone"));
+        return requirePresent(
+                github().actions()
+                        .artifacts()
+                        .getArtifact(repository.owner(), repository.name(), id())
+                        .map(reloaded -> new Artifact(repository, reloaded)),
+                "Artifact " + id());
     }
 
     /**
@@ -102,7 +106,7 @@ public final class Artifact {
      * @return the link GitHub redirects to
      * @throws IOException if the transport fails
      */
-    public URI downloadUrl() throws IOException {
+    public URI requestDownloadUrl() throws IOException {
         return github().actions()
                 .artifacts()
                 .downloadArtifact(repository.owner(), repository.name(), id(), GitHubDownloadArtifactArchiveFormat.ZIP);
@@ -115,6 +119,24 @@ public final class Artifact {
      */
     public void delete() throws IOException {
         github().actions().artifacts().deleteArtifact(repository.owner(), repository.name(), id());
+    }
+
+    /**
+     * Returns the time the artifact was created.
+     *
+     * @return the creation time, or empty when GitHub gives none
+     */
+    public Optional<Instant> createdAt() {
+        return Optional.ofNullable(response.createdAt());
+    }
+
+    /**
+     * Returns the time the artifact was last updated.
+     *
+     * @return the time of the last update, or empty when GitHub gives none
+     */
+    public Optional<Instant> updatedAt() {
+        return Optional.ofNullable(response.updatedAt());
     }
 
     /**

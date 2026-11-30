@@ -6,20 +6,19 @@ import static org.assertj.core.api.SoftAssertions.assertSoftly;
 import static org.mockito.Mockito.RETURNS_DEEP_STUBS;
 import static org.mockito.Mockito.doReturn;
 import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 import io.github.piotr_janczukowicz.github.api.GitHub;
 import io.github.piotr_janczukowicz.github.api.branches.GitHubBranchProtection;
+import io.github.piotr_janczukowicz.github.api.branches.GitHubBranchProtectionApi;
 import io.github.piotr_janczukowicz.github.api.branches.GitHubBranchWithProtection;
 import io.github.piotr_janczukowicz.github.api.branches.GitHubBranchWithProtectionBuilder;
-import io.github.piotr_janczukowicz.github.api.branches.GitHubBranchesBranchProtectionApi;
 import io.github.piotr_janczukowicz.github.api.common.GitHubRepositoryRuleCreationType;
 import io.github.piotr_janczukowicz.github.api.repositories.GitHubRepositoryRuleCreationDetailed;
 import io.github.piotr_janczukowicz.github.api.repositories.GitHubRepositoryRuleDetailed;
 import io.github.piotr_janczukowicz.github.sdk.GitHubSdk;
 import io.github.piotr_janczukowicz.github.sdk.Repository;
-import io.github.piotr_janczukowicz.github.sdk.fixtures.ProtectionFixtures;
-import io.github.piotr_janczukowicz.github.sdk.fixtures.RepositoryContentFixtures;
 import io.github.piotr_janczukowicz.testsupport.UnitTest;
 import java.io.IOException;
 import java.util.List;
@@ -50,7 +49,7 @@ class BranchTest {
     @Test
     void refresh_shouldReturnTheReloadedBranch_whenGitHubHasIt() throws IOException {
         final GitHubBranchWithProtection reloaded = GitHubBranchWithProtectionBuilder.builder(response)
-                .protectedBranch(true)
+                .isProtected(true)
                 .build();
         when(github.branches().branch().getBranch("octocat", "hello-world", "main"))
                 .thenReturn(Optional.of(reloaded));
@@ -78,7 +77,7 @@ class BranchTest {
         final Branch protectedBranch = new Branch(
                 repository,
                 GitHubBranchWithProtectionBuilder.builder(response)
-                        .protectedBranch(true)
+                        .isProtected(true)
                         .build());
 
         final boolean isProtected = protectedBranch.isProtected();
@@ -89,7 +88,7 @@ class BranchTest {
     @Test
     void protection_shouldReturnTheRule_whenTheBranchHasOne() throws IOException {
         final GitHubBranchProtection held = ProtectionFixtures.protection();
-        final GitHubBranchesBranchProtectionApi api = github.branches().branchProtection();
+        final GitHubBranchProtectionApi api = github.branches().branchProtection();
         doReturn(Optional.of(held)).when(api).getBranchProtection("octocat", "hello-world", "main");
 
         final Optional<BranchProtection> protection = sut.protection();
@@ -103,7 +102,7 @@ class BranchTest {
 
     @Test
     void protection_shouldBeEmpty_whenTheBranchHasNoRule() throws IOException {
-        final GitHubBranchesBranchProtectionApi api = github.branches().branchProtection();
+        final GitHubBranchProtectionApi api = github.branches().branchProtection();
         doReturn(Optional.empty()).when(api).getBranchProtection("octocat", "hello-world", "main");
 
         final Optional<BranchProtection> protection = sut.protection();
@@ -121,5 +120,14 @@ class BranchTest {
         final List<GitHubRepositoryRuleDetailed> rules = sut.rules().toList();
 
         assertThat(rules).containsExactly(rule);
+    }
+
+    @Test
+    void unprotect_shouldDeleteTheRule_whenCalled() throws IOException {
+        final GitHubBranchProtectionApi api = github.branches().branchProtection();
+
+        sut.unprotect();
+
+        verify(api).deleteBranchProtection("octocat", "hello-world", "main");
     }
 }

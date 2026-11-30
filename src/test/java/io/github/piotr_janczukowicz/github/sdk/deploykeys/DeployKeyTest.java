@@ -14,7 +14,6 @@ import io.github.piotr_janczukowicz.github.api.deploykeys.GitHubDeployKeyBuilder
 import io.github.piotr_janczukowicz.github.api.deploykeys.GitHubDeployKeysApi;
 import io.github.piotr_janczukowicz.github.sdk.GitHubSdk;
 import io.github.piotr_janczukowicz.github.sdk.Repository;
-import io.github.piotr_janczukowicz.github.sdk.fixtures.NotificationFixtures;
 import io.github.piotr_janczukowicz.testsupport.UnitTest;
 import java.io.IOException;
 import java.util.Optional;
@@ -25,11 +24,11 @@ class DeployKeyTest {
 
     private static final String OWNER = "octocat";
     private static final String NAME = "hello-world";
-    private static final long ID = NotificationFixtures.KEY_ID;
+    private static final long ID = DeployKeysFixtures.KEY_ID;
 
     private final GitHub github = mock(GitHub.class, RETURNS_DEEP_STUBS);
     private final Repository repository = GitHubSdk.of(github).repository(OWNER, NAME);
-    private final GitHubDeployKey response = NotificationFixtures.deployKey();
+    private final GitHubDeployKey response = DeployKeysFixtures.deployKey();
     private final DeployKey sut = new DeployKey(repository, response);
 
     @Test

@@ -1,11 +1,13 @@
 package io.github.piotr_janczukowicz.github.sdk.checks;
 
+import static io.github.piotr_janczukowicz.github.sdk.internal.Resources.requirePresent;
 import static io.github.piotr_janczukowicz.util.ValidationUtils.requireNonNull;
 
 import io.github.piotr_janczukowicz.github.api.GitHub;
 import io.github.piotr_janczukowicz.github.api.checks.GitHubCheckAnnotation;
 import io.github.piotr_janczukowicz.github.api.checks.GitHubCheckRun;
 import io.github.piotr_janczukowicz.github.api.checks.GitHubCheckRunConclusion;
+import io.github.piotr_janczukowicz.github.api.checks.GitHubCheckRunOutput;
 import io.github.piotr_janczukowicz.github.api.checks.GitHubCheckRunStatus;
 import io.github.piotr_janczukowicz.github.api.checks.GitHubUpdateCheckRunConclusion;
 import io.github.piotr_janczukowicz.github.api.checks.GitHubUpdateCheckRunPayload;
@@ -13,6 +15,7 @@ import io.github.piotr_janczukowicz.github.api.checks.GitHubUpdateCheckRunStatus
 import io.github.piotr_janczukowicz.github.sdk.Repository;
 import io.github.piotr_janczukowicz.github.sdk.internal.Internals;
 import java.io.IOException;
+import java.time.Instant;
 import java.util.Optional;
 import java.util.stream.Stream;
 
@@ -125,8 +128,7 @@ public final class CheckRun {
 
     /**
      * Lists the annotations of the check run ({@code GET /repos/{owner}/{repo}/check-runs/{check_run_id}/annotations}).
-     * Pages are fetched only as the stream is consumed; transport failures during iteration are
-     * {@link java.io.UncheckedIOException}.
+     * The stream is lazy and can be used once.
      *
      * @return the annotations
      * @throws IOException if the first page cannot be loaded
@@ -141,16 +143,17 @@ public final class CheckRun {
      * changed.
      *
      * @return the check run as GitHub holds it now
-     * @throws IOException if the transport fails
      * @throws IllegalStateException if the check run is gone
+     * @throws IOException if the transport fails
      */
     public CheckRun refresh() throws IOException {
         final GitHub github = Internals.github(repository);
-        return github.checks()
-                .runs()
-                .get(repository.owner(), repository.name(), id())
-                .map(reloaded -> new CheckRun(repository, reloaded))
-                .orElseThrow(() -> new IllegalStateException("Check run " + id() + " is gone"));
+        return requirePresent(
+                github.checks()
+                        .runs()
+                        .get(repository.owner(), repository.name(), id())
+                        .map(reloaded -> new CheckRun(repository, reloaded)),
+                "Check run " + id());
     }
 
     /**
@@ -198,6 +201,42 @@ public final class CheckRun {
      */
     public void rerequest() throws IOException {
         Internals.github(repository).checks().runs().rerequestRun(repository.owner(), repository.name(), id());
+    }
+
+    /**
+     * Returns the reference the creator of the run set to identify it in its own system.
+     *
+     * @return the external identifier, or empty when the creator set none
+     */
+    public Optional<String> externalId() {
+        return Optional.ofNullable(response.externalId());
+    }
+
+    /**
+     * Returns the time the run started.
+     *
+     * @return the start time, or empty when GitHub gives none
+     */
+    public Optional<Instant> startedAt() {
+        return Optional.ofNullable(response.startedAt());
+    }
+
+    /**
+     * Returns the time the run completed.
+     *
+     * @return the completion time, or empty while the run has not completed
+     */
+    public Optional<Instant> completedAt() {
+        return Optional.ofNullable(response.completedAt());
+    }
+
+    /**
+     * Returns what the run reported: its title, summary, text and the number of annotations.
+     *
+     * @return the output
+     */
+    public GitHubCheckRunOutput output() {
+        return response.output();
     }
 
     /**

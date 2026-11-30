@@ -44,29 +44,29 @@ class RepositoryDependenciesTest {
     }
 
     @Test
-    void sbomReport_shouldReturnTheLocation_whenTheReportIsReady() throws IOException {
+    void sbomReportUrl_shouldReturnTheLocation_whenTheReportIsReady() throws IOException {
         final URI location = URI.create("https://example.com/sbom.json");
         when(github.dependencyGraph().sboms().fetchSbomReport(OWNER, NAME, "uuid-1"))
                 .thenReturn(Optional.of(location));
 
-        final Optional<URI> report = sut.sbomReport("uuid-1");
+        final Optional<URI> report = sut.sbomReportUrl("uuid-1");
 
         assertThat(report).contains(location);
     }
 
     @Test
-    void sbomReport_shouldBeEmpty_whenTheReportIsStillBeingGenerated() throws IOException {
+    void sbomReportUrl_shouldBeEmpty_whenTheReportIsStillBeingGenerated() throws IOException {
         when(github.dependencyGraph().sboms().fetchSbomReport(OWNER, NAME, "uuid-1"))
                 .thenReturn(Optional.empty());
 
-        final Optional<URI> report = sut.sbomReport("uuid-1");
+        final Optional<URI> report = sut.sbomReportUrl("uuid-1");
 
         assertThat(report).isEmpty();
     }
 
     @Test
-    void sbomReport_shouldThrowIllegalArgumentException_whenReportIdIsBlank() {
-        final Throwable thrown = catchThrowable(() -> sut.sbomReport(" "));
+    void sbomReportUrl_shouldThrowIllegalArgumentException_whenReportIdIsBlank() {
+        final Throwable thrown = catchThrowable(() -> sut.sbomReportUrl(" "));
 
         assertThat(thrown).isInstanceOf(IllegalArgumentException.class).hasMessageContaining("reportId");
     }
@@ -92,27 +92,27 @@ class RepositoryDependenciesTest {
     }
 
     @Test
-    void submit_shouldReturnTheResult_whenCalled() throws IOException {
+    void submitSnapshot_shouldReturnTheResult_whenCalled() throws IOException {
         final GitHubCreateRepositorySnapshotPayload snapshot = mock(GitHubCreateRepositorySnapshotPayload.class);
         final GitHubCreateRepositorySnapshotResponse created = mock(GitHubCreateRepositorySnapshotResponse.class);
         when(github.dependencyGraph().dependencySubmission().createRepositorySnapshot(OWNER, NAME, snapshot))
                 .thenReturn(created);
 
-        final GitHubCreateRepositorySnapshotResponse result = sut.submit(snapshot);
+        final GitHubCreateRepositorySnapshotResponse result = sut.submitSnapshot(snapshot);
 
         assertThat(result).isSameAs(created);
     }
 
     @Test
-    void submit_shouldThrowNullPointerException_whenSnapshotIsNull() {
-        final Throwable thrown = catchThrowable(() -> sut.submit(null));
+    void submitSnapshot_shouldThrowNullPointerException_whenSnapshotIsNull() {
+        final Throwable thrown = catchThrowable(() -> sut.submitSnapshot(null));
 
         assertThat(thrown).isInstanceOf(NullPointerException.class).hasMessageContaining("snapshot");
     }
 
     @Test
-    void constructor_shouldThrowNullPointerException_whenRepositoryIsNull() {
-        final Throwable thrown = catchThrowable(() -> new RepositoryDependencies(null));
+    void forRepository_shouldThrowNullPointerException_whenRepositoryIsNull() {
+        final Throwable thrown = catchThrowable(() -> RepositoryDependencies.forRepository(null));
 
         assertThat(thrown).isInstanceOf(NullPointerException.class).hasMessageContaining("repository");
     }

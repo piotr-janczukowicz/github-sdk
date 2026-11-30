@@ -6,6 +6,7 @@ import static io.github.piotr_janczukowicz.util.ValidationUtils.requireNotBlank;
 import io.github.piotr_janczukowicz.github.api.checks.GitHubUpdateCheckRunConclusion;
 import io.github.piotr_janczukowicz.github.api.checks.GitHubUpdateCheckRunOutput;
 import io.github.piotr_janczukowicz.github.api.checks.GitHubUpdateCheckRunPayload;
+import io.github.piotr_janczukowicz.github.api.checks.GitHubUpdateCheckRunPayloadBuilder;
 import io.github.piotr_janczukowicz.github.api.checks.GitHubUpdateCheckRunStatus;
 import io.github.piotr_janczukowicz.github.sdk.internal.UpdateState;
 import java.io.IOException;
@@ -31,13 +32,12 @@ public final class CheckRunUpdate {
     private final UpdateState state = new UpdateState();
 
     /**
-     * Starts a change of one object. Applications normally get it from the {@code update()} method of that object.
-     * Nothing is sent until {@code send()}.
+     * Starts a change of one object. Nothing is sent until {@code send()}.
      *
      * @param checkRun the check run
      * @throws NullPointerException if {@code checkRun} is {@code null}
      */
-    public CheckRunUpdate(final CheckRun checkRun) {
+    CheckRunUpdate(final CheckRun checkRun) {
         this.checkRun = requireNonNull(checkRun, "checkRun");
     }
 
@@ -146,14 +146,22 @@ public final class CheckRunUpdate {
      * made from is not changed.
      *
      * @return the check run as GitHub returned it after the update
-     * @throws IllegalStateException if nothing was set
      * @throws IllegalArgumentException if the status is {@code COMPLETED} and no conclusion was set
+     * @throws IllegalStateException if nothing was set
      * @throws IOException if the transport fails
      */
     public CheckRun send() throws IOException {
         state.requireChange();
-        return checkRun.apply(new GitHubUpdateCheckRunPayload(
-                name, detailsUrl, externalId, startedAt, status, conclusion, completedAt, output, null));
+        return checkRun.apply(GitHubUpdateCheckRunPayloadBuilder.builder()
+                .name(name)
+                .detailsUrl(detailsUrl)
+                .externalId(externalId)
+                .startedAt(startedAt)
+                .status(status)
+                .conclusion(conclusion)
+                .completedAt(completedAt)
+                .output(output)
+                .build());
     }
 
     private CheckRunUpdate changed() {

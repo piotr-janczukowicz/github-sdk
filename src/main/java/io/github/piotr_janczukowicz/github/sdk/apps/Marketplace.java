@@ -6,7 +6,6 @@ import io.github.piotr_janczukowicz.github.api.GitHub;
 import io.github.piotr_janczukowicz.github.api.apps.GitHubListAccountsForPlanFilter;
 import io.github.piotr_janczukowicz.github.api.apps.GitHubMarketplaceListingPlan;
 import io.github.piotr_janczukowicz.github.api.apps.GitHubMarketplacePurchase;
-import io.github.piotr_janczukowicz.github.pagination.GitHubPageRequest;
 import io.github.piotr_janczukowicz.github.sdk.GitHubSdk;
 import io.github.piotr_janczukowicz.github.sdk.internal.Internals;
 import java.io.IOException;
@@ -22,15 +21,19 @@ public final class Marketplace {
 
     private final GitHubSdk sdk;
 
+    private Marketplace(final GitHubSdk sdk) {
+        this.sdk = requireNonNull(sdk, "sdk");
+    }
+
     /**
-     * Creates the handle. Applications normally get it from the object it belongs to. Nothing is requested until a
-     * method is called.
+     * Returns the handle. Nothing is requested until a method is called.
      *
      * @param sdk the SDK that makes the calls
-     * @throws NullPointerException if an argument is {@code null}
+     * @return the handle
+     * @throws NullPointerException if {@code sdk} is {@code null}
      */
-    public Marketplace(final GitHubSdk sdk) {
-        this.sdk = requireNonNull(sdk, "sdk");
+    public static Marketplace forSdk(final GitHubSdk sdk) {
+        return new Marketplace(sdk);
     }
 
     /**
@@ -41,7 +44,7 @@ public final class Marketplace {
      * @throws IOException if the first page cannot be loaded
      */
     public Stream<GitHubMarketplaceListingPlan> plans() throws IOException {
-        return github().apps().marketplace().listPlans(GitHubPageRequest.byPage()).stream();
+        return github().apps().marketplace().listPlans().stream();
     }
 
     /**
@@ -56,8 +59,7 @@ public final class Marketplace {
         return github()
                 .apps()
                 .marketplace()
-                .listAccountsForPlan(
-                        planId, new GitHubListAccountsForPlanFilter(null, null), GitHubPageRequest.byPage())
+                .listAccountsForPlan(planId, new GitHubListAccountsForPlanFilter(null, null))
                 .stream();
     }
 

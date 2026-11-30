@@ -2,7 +2,7 @@ package io.github.piotr_janczukowicz.github.sdk;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.catchThrowable;
-import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.RETURNS_DEEP_STUBS;
 import static org.mockito.Mockito.doReturn;
 import static org.mockito.Mockito.mock;
@@ -11,9 +11,9 @@ import static org.mockito.Mockito.when;
 
 import io.github.piotr_janczukowicz.github.api.GitHub;
 import io.github.piotr_janczukowicz.github.api.common.GitHubLicenseSimple;
+import io.github.piotr_janczukowicz.github.api.licenses.GitHubGetAllCommonlyUsedFilter;
 import io.github.piotr_janczukowicz.github.api.licenses.GitHubLicense;
 import io.github.piotr_janczukowicz.github.api.licenses.GitHubLicensesApi;
-import io.github.piotr_janczukowicz.github.pagination.GitHubPageRequest;
 import io.github.piotr_janczukowicz.github.sdk.utilities.Utilities;
 import io.github.piotr_janczukowicz.testsupport.UnitTest;
 import java.io.IOException;
@@ -31,7 +31,7 @@ class GitHubSdkLicensesTest {
     @Test
     void licenses_shouldStreamTheCommonlyUsedLicenses_whenTheyExist() throws IOException {
         final GitHubLicenseSimple listed = mock(GitHubLicenseSimple.class);
-        when(github.licenses().getAllCommonlyUsed(any(GitHubPageRequest.class)).stream())
+        when(github.licenses().getAllCommonlyUsed(eq(GitHubGetAllCommonlyUsedFilter.empty())).stream())
                 .thenReturn(Stream.of(listed));
 
         final List<GitHubLicenseSimple> licenses = sut.licenses().toList();

@@ -1,22 +1,24 @@
 package io.github.piotr_janczukowicz.github.sdk;
 
+import static io.github.piotr_janczukowicz.github.sdk.internal.Resources.requirePresent;
 import static io.github.piotr_janczukowicz.util.ValidationUtils.requireNonNull;
 import static io.github.piotr_janczukowicz.util.ValidationUtils.requireNotBlank;
 
-import io.github.piotr_janczukowicz.github.api.actions.GitHubCreateRepoVariablePayload;
+import io.github.piotr_janczukowicz.github.api.actions.GitHubCreateRepoVariablePayloadBuilder;
 import io.github.piotr_janczukowicz.github.api.actions.GitHubListWorkflowRunsForRepoFilter;
 import io.github.piotr_janczukowicz.github.api.actions.GitHubOidcCustomSubRepo;
-import io.github.piotr_janczukowicz.github.api.actions.GitHubSetCustomOidcSubClaimForRepoPayload;
+import io.github.piotr_janczukowicz.github.api.actions.GitHubSetCustomOidcSubClaimForRepoPayloadBuilder;
 import io.github.piotr_janczukowicz.github.api.activity.GitHubEvent;
 import io.github.piotr_janczukowicz.github.api.activity.GitHubListRepoNotificationsForAuthenticatedUserFilter;
 import io.github.piotr_janczukowicz.github.api.activity.GitHubRepositorySubscription;
-import io.github.piotr_janczukowicz.github.api.activity.GitHubSetRepoSubscriptionPayload;
+import io.github.piotr_janczukowicz.github.api.activity.GitHubSetRepoSubscriptionPayloadBuilder;
 import io.github.piotr_janczukowicz.github.api.branches.GitHubListBranchesFilter;
 import io.github.piotr_janczukowicz.github.api.branches.GitHubShortBranch;
 import io.github.piotr_janczukowicz.github.api.checks.GitHubCheckSuitePreference;
 import io.github.piotr_janczukowicz.github.api.checks.GitHubCreateCheckRunPayload;
+import io.github.piotr_janczukowicz.github.api.checks.GitHubCreateCheckRunPayloadBuilder;
 import io.github.piotr_janczukowicz.github.api.checks.GitHubCreateSuitePayload;
-import io.github.piotr_janczukowicz.github.api.checks.GitHubSetSuitesPreferencesPayload;
+import io.github.piotr_janczukowicz.github.api.checks.GitHubSetCheckSuitePreferencesPayload;
 import io.github.piotr_janczukowicz.github.api.codescanning.GitHubCodeScanningAlertItems;
 import io.github.piotr_janczukowicz.github.api.collaborators.GitHubAddCollaboratorPayload;
 import io.github.piotr_janczukowicz.github.api.collaborators.GitHubListCollaboratorsFilter;
@@ -24,37 +26,40 @@ import io.github.piotr_janczukowicz.github.api.collaborators.GitHubRepositoryCol
 import io.github.piotr_janczukowicz.github.api.commits.GitHubListCommitsFilter;
 import io.github.piotr_janczukowicz.github.api.common.GitHubActionsSecret;
 import io.github.piotr_janczukowicz.github.api.common.GitHubFullRepository;
-import io.github.piotr_janczukowicz.github.api.common.GitHubIssue;
 import io.github.piotr_janczukowicz.github.api.common.GitHubMinimalRepository;
 import io.github.piotr_janczukowicz.github.api.common.GitHubPullRequestSimple;
 import io.github.piotr_janczukowicz.github.api.common.GitHubRepositoryRuleEnforcement;
+import io.github.piotr_janczukowicz.github.api.common.GitHubRepositoryVisibility;
 import io.github.piotr_janczukowicz.github.api.common.GitHubRuleSuite;
 import io.github.piotr_janczukowicz.github.api.common.GitHubRuleSuiteListItem;
-import io.github.piotr_janczukowicz.github.api.common.GitHubSimpleUser;
-import io.github.piotr_janczukowicz.github.api.common.GitHubTeam;
 import io.github.piotr_janczukowicz.github.api.common.GitHubWebhookConfig;
-import io.github.piotr_janczukowicz.github.api.dependabot.GitHubListAlertsForRepoFilter;
-import io.github.piotr_janczukowicz.github.api.deploykeys.GitHubCreateDeployKeyPayload;
+import io.github.piotr_janczukowicz.github.api.dependabot.GitHubListDependabotAlertsForRepoFilter;
+import io.github.piotr_janczukowicz.github.api.deploykeys.GitHubCreateDeployKeyPayloadBuilder;
 import io.github.piotr_janczukowicz.github.api.deployments.GitHubCreateDeploymentPayload;
+import io.github.piotr_janczukowicz.github.api.deployments.GitHubCreateDeploymentPayloadBuilder;
 import io.github.piotr_janczukowicz.github.api.deployments.GitHubCreateDeploymentResult;
 import io.github.piotr_janczukowicz.github.api.deployments.GitHubCreateOrUpdateEnvironmentPayload;
+import io.github.piotr_janczukowicz.github.api.deployments.GitHubCreateOrUpdateEnvironmentPayloadBuilder;
 import io.github.piotr_janczukowicz.github.api.deployments.GitHubListDeploymentsFilter;
 import io.github.piotr_janczukowicz.github.api.gitdatabase.GitHubBlob;
-import io.github.piotr_janczukowicz.github.api.gitdatabase.GitHubCreateRefPayload;
-import io.github.piotr_janczukowicz.github.api.gitdatabase.GitHubCreateTagPayload;
+import io.github.piotr_janczukowicz.github.api.gitdatabase.GitHubCreateRefPayloadBuilder;
+import io.github.piotr_janczukowicz.github.api.gitdatabase.GitHubCreateTagPayloadBuilder;
 import io.github.piotr_janczukowicz.github.api.gitdatabase.GitHubCreateTagType;
 import io.github.piotr_janczukowicz.github.api.gitdatabase.GitHubGetTreeFilter;
 import io.github.piotr_janczukowicz.github.api.gitdatabase.GitHubGitTag;
 import io.github.piotr_janczukowicz.github.api.gitdatabase.GitHubGitTree;
+import io.github.piotr_janczukowicz.github.api.issues.GitHubCreateIssuePayload;
+import io.github.piotr_janczukowicz.github.api.issues.GitHubCreateIssuePayloadBuilder;
 import io.github.piotr_janczukowicz.github.api.issues.GitHubCreateIssueTitle;
 import io.github.piotr_janczukowicz.github.api.issues.GitHubCreateLabelPayload;
+import io.github.piotr_janczukowicz.github.api.issues.GitHubCreateLabelPayloadBuilder;
 import io.github.piotr_janczukowicz.github.api.issues.GitHubCreateMilestonePayload;
-import io.github.piotr_janczukowicz.github.api.issues.GitHubCreatePayload;
-import io.github.piotr_janczukowicz.github.api.issues.GitHubCreatePayloadBuilder;
-import io.github.piotr_janczukowicz.github.api.issues.GitHubListForRepoFilter;
+import io.github.piotr_janczukowicz.github.api.issues.GitHubCreateMilestonePayloadBuilder;
+import io.github.piotr_janczukowicz.github.api.issues.GitHubListIssuesForRepoFilter;
 import io.github.piotr_janczukowicz.github.api.licenses.GitHubLicenseContent;
 import io.github.piotr_janczukowicz.github.api.metrics.GitHubCommunityProfile;
 import io.github.piotr_janczukowicz.github.api.pages.GitHubCreatePagesSitePayload;
+import io.github.piotr_janczukowicz.github.api.pages.GitHubCreatePagesSitePayloadBuilder;
 import io.github.piotr_janczukowicz.github.api.pages.GitHubCreatePagesSiteSource;
 import io.github.piotr_janczukowicz.github.api.pages.GitHubPagesSourcePath;
 import io.github.piotr_janczukowicz.github.api.pullrequests.GitHubCreatePullRequestPayload;
@@ -62,6 +67,7 @@ import io.github.piotr_janczukowicz.github.api.pullrequests.GitHubListPullReques
 import io.github.piotr_janczukowicz.github.api.releases.GitHubCreateReleasePayload;
 import io.github.piotr_janczukowicz.github.api.releases.GitHubCreateReleasePayloadBuilder;
 import io.github.piotr_janczukowicz.github.api.releases.GitHubGenerateReleaseNotesPayload;
+import io.github.piotr_janczukowicz.github.api.releases.GitHubGenerateReleaseNotesPayloadBuilder;
 import io.github.piotr_janczukowicz.github.api.releases.GitHubReleaseNotesContent;
 import io.github.piotr_janczukowicz.github.api.repositories.GitHubCodeownersErrors;
 import io.github.piotr_janczukowicz.github.api.repositories.GitHubContentFile;
@@ -69,12 +75,14 @@ import io.github.piotr_janczukowicz.github.api.repositories.GitHubContentResult;
 import io.github.piotr_janczukowicz.github.api.repositories.GitHubContentResultDetails;
 import io.github.piotr_janczukowicz.github.api.repositories.GitHubContentResultUnknown;
 import io.github.piotr_janczukowicz.github.api.repositories.GitHubContributor;
-import io.github.piotr_janczukowicz.github.api.repositories.GitHubCreateAutolinkPayload;
-import io.github.piotr_janczukowicz.github.api.repositories.GitHubCreateDispatchEventPayload;
+import io.github.piotr_janczukowicz.github.api.repositories.GitHubCreateAutolinkPayloadBuilder;
+import io.github.piotr_janczukowicz.github.api.repositories.GitHubCreateDispatchEventPayloadBuilder;
 import io.github.piotr_janczukowicz.github.api.repositories.GitHubCreateForkPayload;
-import io.github.piotr_janczukowicz.github.api.repositories.GitHubCreateOrUpdateFileContentsPayload;
-import io.github.piotr_janczukowicz.github.api.repositories.GitHubCreateUsingTemplatePayload;
+import io.github.piotr_janczukowicz.github.api.repositories.GitHubCreateOrUpdateFileContentsPayloadBuilder;
+import io.github.piotr_janczukowicz.github.api.repositories.GitHubCreateRepositoryUsingTemplatePayload;
+import io.github.piotr_janczukowicz.github.api.repositories.GitHubCreateRepositoryUsingTemplatePayloadBuilder;
 import io.github.piotr_janczukowicz.github.api.repositories.GitHubCreateWebhookPayload;
+import io.github.piotr_janczukowicz.github.api.repositories.GitHubCreateWebhookPayloadBuilder;
 import io.github.piotr_janczukowicz.github.api.repositories.GitHubGetContentFilter;
 import io.github.piotr_janczukowicz.github.api.repositories.GitHubListActivitiesFilter;
 import io.github.piotr_janczukowicz.github.api.repositories.GitHubListForksFilter;
@@ -82,12 +90,11 @@ import io.github.piotr_janczukowicz.github.api.repositories.GitHubReplaceAllTopi
 import io.github.piotr_janczukowicz.github.api.repositories.GitHubRepositoryActivity;
 import io.github.piotr_janczukowicz.github.api.repositories.GitHubRepositoryRulesetPayloadTarget;
 import io.github.piotr_janczukowicz.github.api.repositories.GitHubRepositoryTag;
-import io.github.piotr_janczukowicz.github.api.repositories.GitHubTransferPayload;
-import io.github.piotr_janczukowicz.github.api.repositories.GitHubUpdatePayload;
-import io.github.piotr_janczukowicz.github.api.repositories.GitHubUpdatePayloadBuilder;
+import io.github.piotr_janczukowicz.github.api.repositories.GitHubTransferRepositoryPayloadBuilder;
+import io.github.piotr_janczukowicz.github.api.repositories.GitHubUpdateRepositoryPayload;
+import io.github.piotr_janczukowicz.github.api.repositories.GitHubUpdateRepositoryPayloadBuilder;
 import io.github.piotr_janczukowicz.github.api.secretscanning.GitHubListSecretScanningAlertsFilter;
 import io.github.piotr_janczukowicz.github.api.secretscanning.GitHubSecretScanningAlert;
-import io.github.piotr_janczukowicz.github.pagination.GitHubPageRequest;
 import io.github.piotr_janczukowicz.github.sdk.actions.Artifact;
 import io.github.piotr_janczukowicz.github.sdk.actions.RepositoryActionsCache;
 import io.github.piotr_janczukowicz.github.sdk.actions.SelfHostedRunners;
@@ -99,7 +106,6 @@ import io.github.piotr_janczukowicz.github.sdk.checks.CheckRun;
 import io.github.piotr_janczukowicz.github.sdk.checks.CheckSuite;
 import io.github.piotr_janczukowicz.github.sdk.collaborators.Collaborator;
 import io.github.piotr_janczukowicz.github.sdk.collaborators.Invitation;
-import io.github.piotr_janczukowicz.github.sdk.collaborators.RepositoryPermission;
 import io.github.piotr_janczukowicz.github.sdk.content.Autolink;
 import io.github.piotr_janczukowicz.github.sdk.content.Branch;
 import io.github.piotr_janczukowicz.github.sdk.content.Commit;
@@ -111,14 +117,12 @@ import io.github.piotr_janczukowicz.github.sdk.dependencies.RepositoryDependenci
 import io.github.piotr_janczukowicz.github.sdk.deploykeys.DeployKey;
 import io.github.piotr_janczukowicz.github.sdk.deployments.Deployment;
 import io.github.piotr_janczukowicz.github.sdk.deployments.Environment;
+import io.github.piotr_janczukowicz.github.sdk.git.CommitDraft;
 import io.github.piotr_janczukowicz.github.sdk.git.Comparison;
-import io.github.piotr_janczukowicz.github.sdk.git.FileChanges;
 import io.github.piotr_janczukowicz.github.sdk.git.Ref;
 import io.github.piotr_janczukowicz.github.sdk.interactions.RepositoryInteractions;
-import io.github.piotr_janczukowicz.github.sdk.internal.ClientValues;
+import io.github.piotr_janczukowicz.github.sdk.internal.Handles;
 import io.github.piotr_janczukowicz.github.sdk.internal.Internals;
-import io.github.piotr_janczukowicz.github.sdk.internal.Lookups;
-import io.github.piotr_janczukowicz.github.sdk.internal.RepositoryUrls;
 import io.github.piotr_janczukowicz.github.sdk.issues.Issue;
 import io.github.piotr_janczukowicz.github.sdk.issues.Label;
 import io.github.piotr_janczukowicz.github.sdk.issues.Milestone;
@@ -136,9 +140,12 @@ import io.github.piotr_janczukowicz.github.sdk.security.RepositoryCodeScanning;
 import io.github.piotr_janczukowicz.github.sdk.security.RepositorySecurity;
 import io.github.piotr_janczukowicz.github.sdk.security.SecretScanningAlert;
 import io.github.piotr_janczukowicz.github.sdk.webhooks.Webhook;
+import io.github.piotr_janczukowicz.util.EncodingUtils;
+import io.github.piotr_janczukowicz.util.IoUtils;
 import io.github.piotr_janczukowicz.util.ValidationUtils;
 import java.io.IOException;
-import java.util.Base64;
+import java.time.Instant;
+import java.util.Collection;
 import java.util.Collections;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -149,12 +156,13 @@ import org.jspecify.annotations.Nullable;
 
 /**
  * A repository, identified by its owner and name. A handle from {@link GitHubSdk#repository(String, String)} holds no
- * data from GitHub; {@link #fetch()} returns a loaded repository. It is the starting point for the operations that
+ * data from GitHub; {@link #find()} returns a loaded repository. It is the starting point for the operations that
  * belong to a repository.
  */
 @SuppressWarnings("java:S6539")
 public final class Repository {
 
+    private static final String TAG_NAME = "tagName";
     private static final String PAYLOAD = "payload";
     private static final String BRANCH = "branch";
     private static final String NAME_ARGUMENT = "name";
@@ -166,10 +174,9 @@ public final class Repository {
     private static final String SHA = "sha";
     private static final String REF = "ref";
     private static final String ENVIRONMENT_NAME = "environmentName";
-    private static final String IS_GONE = " is gone";
 
     static {
-        Internals.registerRepositoryAccess(repository -> repository.sdk.github());
+        Internals.registerRepositoryAccess(repository -> repository.sdk);
     }
 
     private final GitHubSdk sdk;
@@ -210,7 +217,7 @@ public final class Repository {
      * @return the loaded repository, or empty when GitHub answers HTTP 404
      * @throws IOException if the transport fails
      */
-    public Optional<Repository> fetch() throws IOException {
+    public Optional<Repository> find() throws IOException {
         return sdk.github()
                 .repositories()
                 .repository()
@@ -219,14 +226,205 @@ public final class Repository {
     }
 
     /**
+     * Loads the repository again ({@code GET /repos/{owner}/{repo}}). This object is not changed.
+     *
+     * @return the loaded repository
+     * @throws IllegalStateException if the repository is gone
+     * @throws IOException if the transport fails
+     */
+    public Repository refresh() throws IOException {
+        return requirePresent(find(), "Repository " + owner + "/" + name);
+    }
+
+    /**
+     * Returns the description.
+     *
+     * @return the description, or empty when the repository has none
+     * @throws IllegalStateException if this is a handle that was not loaded with {@link #find()}
+     */
+    public Optional<String> description() {
+        return Optional.ofNullable(response().description());
+    }
+
+    /**
+     * Returns the homepage address.
+     *
+     * @return the homepage address, or empty when the repository has none
+     * @throws IllegalStateException if this is a handle that was not loaded with {@link #find()}
+     */
+    public Optional<String> homepage() {
+        return Optional.ofNullable(response().homepage());
+    }
+
+    /**
+     * Returns who can see the repository: public, private or internal.
+     *
+     * @return the visibility, or empty when GitHub gives none
+     * @throws IllegalStateException if this is a handle that was not loaded with {@link #find()}
+     */
+    public Optional<GitHubRepositoryVisibility> visibility() {
+        return Optional.ofNullable(response().visibility());
+    }
+
+    /**
+     * Returns the name of the default branch.
+     *
+     * @return the name of the default branch
+     * @throws IllegalStateException if this is a handle that was not loaded with {@link #find()}
+     */
+    public String defaultBranch() {
+        return response().defaultBranch();
+    }
+
+    /**
+     * Tells whether issues are enabled.
+     *
+     * @return {@code true} when issues are enabled
+     * @throws IllegalStateException if this is a handle that was not loaded with {@link #find()}
+     */
+    public boolean hasIssues() {
+        return response().hasIssues();
+    }
+
+    /**
+     * Tells whether projects are enabled.
+     *
+     * @return {@code true} when projects are enabled
+     * @throws IllegalStateException if this is a handle that was not loaded with {@link #find()}
+     */
+    public boolean hasProjects() {
+        return response().hasProjects();
+    }
+
+    /**
+     * Tells whether the wiki is enabled.
+     *
+     * @return {@code true} when the wiki is enabled
+     * @throws IllegalStateException if this is a handle that was not loaded with {@link #find()}
+     */
+    public boolean hasWiki() {
+        return response().hasWiki();
+    }
+
+    /**
+     * Tells whether the repository is a template.
+     *
+     * @return {@code true} when the repository is a template
+     * @throws IllegalStateException if this is a handle that was not loaded with {@link #find()}
+     */
+    public boolean isTemplate() {
+        return Boolean.TRUE.equals(response().isTemplate());
+    }
+
+    /**
+     * Tells whether squash merging is allowed.
+     *
+     * @return {@code true} when squash merging is allowed
+     * @throws IllegalStateException if this is a handle that was not loaded with {@link #find()}
+     */
+    public boolean allowsSquashMerge() {
+        return Boolean.TRUE.equals(response().allowSquashMerge());
+    }
+
+    /**
+     * Tells whether merge commits are allowed.
+     *
+     * @return {@code true} when merge commits are allowed
+     * @throws IllegalStateException if this is a handle that was not loaded with {@link #find()}
+     */
+    public boolean allowsMergeCommit() {
+        return Boolean.TRUE.equals(response().allowMergeCommit());
+    }
+
+    /**
+     * Tells whether rebase merging is allowed.
+     *
+     * @return {@code true} when rebase merging is allowed
+     * @throws IllegalStateException if this is a handle that was not loaded with {@link #find()}
+     */
+    public boolean allowsRebaseMerge() {
+        return Boolean.TRUE.equals(response().allowRebaseMerge());
+    }
+
+    /**
+     * Tells whether auto-merge is allowed.
+     *
+     * @return {@code true} when auto-merge is allowed
+     * @throws IllegalStateException if this is a handle that was not loaded with {@link #find()}
+     */
+    public boolean allowsAutoMerge() {
+        return Boolean.TRUE.equals(response().allowAutoMerge());
+    }
+
+    /**
+     * Tells whether head branches are deleted after a merge.
+     *
+     * @return {@code true} when head branches are deleted after a merge
+     * @throws IllegalStateException if this is a handle that was not loaded with {@link #find()}
+     */
+    public boolean deletesBranchOnMerge() {
+        return Boolean.TRUE.equals(response().deleteBranchOnMerge());
+    }
+
+    /**
+     * Tells whether pull request branches may be updated from the base branch.
+     *
+     * @return {@code true} when pull request branches may be updated from the base branch
+     * @throws IllegalStateException if this is a handle that was not loaded with {@link #find()}
+     */
+    public boolean allowsUpdateBranch() {
+        return Boolean.TRUE.equals(response().allowUpdateBranch());
+    }
+
+    /**
+     * Tells whether forking is allowed.
+     *
+     * @return {@code true} when forking is allowed
+     * @throws IllegalStateException if this is a handle that was not loaded with {@link #find()}
+     */
+    public boolean allowsForking() {
+        return Boolean.TRUE.equals(response().allowForking());
+    }
+
+    /**
+     * Tells whether web-based commits must be signed off.
+     *
+     * @return {@code true} when web-based commits must be signed off
+     * @throws IllegalStateException if this is a handle that was not loaded with {@link #find()}
+     */
+    public boolean isWebCommitSignoffRequired() {
+        return Boolean.TRUE.equals(response().webCommitSignoffRequired());
+    }
+
+    /**
+     * Returns the time the repository was created.
+     *
+     * @return the creation time
+     * @throws IllegalStateException if this is a handle that was not loaded with {@link #find()}
+     */
+    public Instant createdAt() {
+        return response().createdAt();
+    }
+
+    /**
+     * Returns the time the repository was last updated.
+     *
+     * @return the time of the last update
+     * @throws IllegalStateException if this is a handle that was not loaded with {@link #find()}
+     */
+    public Instant updatedAt() {
+        return response().updatedAt();
+    }
+
+    /**
      * Returns the complete response of a loaded repository.
      *
      * @return the response record
-     * @throws IllegalStateException if this is a handle that was not loaded with {@link #fetch()}
+     * @throws IllegalStateException if this is a handle that was not loaded with {@link #find()}
      */
     public GitHubFullRepository response() {
         if (response == null) {
-            throw new IllegalStateException("Repository " + owner + "/" + name + " is not loaded; call fetch()");
+            throw new IllegalStateException("Repository " + owner + "/" + name + " is not loaded; call find()");
         }
         return response;
     }
@@ -241,7 +439,7 @@ public final class Repository {
      * @throws IOException if the transport fails
      */
     public Issue createIssue(final String title) throws IOException {
-        return createIssue(GitHubCreatePayloadBuilder.builder()
+        return createIssue(GitHubCreateIssuePayloadBuilder.builder()
                 .title(GitHubCreateIssueTitle.of(requireNotBlank(title, TITLE)))
                 .build());
     }
@@ -254,38 +452,34 @@ public final class Repository {
      * @throws NullPointerException if {@code payload} is {@code null}
      * @throws IOException if the transport fails
      */
-    public Issue createIssue(final GitHubCreatePayload payload) throws IOException {
+    public Issue createIssue(final GitHubCreateIssuePayload payload) throws IOException {
         return new Issue(this, sdk.github().issues().issue().create(owner, name, requireNonNull(payload, PAYLOAD)));
     }
 
     /**
      * Lists the open issues and pull requests ({@code GET /repos/{owner}/{repo}/issues}), the way GitHub lists them by
-     * default. See {@link #issues(GitHubListForRepoFilter)}.
+     * default. See {@link #issues(GitHubListIssuesForRepoFilter)}.
      *
      * @return the issues
      * @throws IOException if the first page cannot be loaded
      */
     public Stream<Issue> issues() throws IOException {
-        return issues(GitHubListForRepoFilter.empty());
+        return issues(GitHubListIssuesForRepoFilter.empty());
     }
 
     /**
      * Lists issues ({@code GET /repos/{owner}/{repo}/issues}). GitHub also returns pull requests here, as it does for
      * the endpoint. Pages are fetched only as the stream is consumed, so {@code limit} stops further requests;
-     * transport failures during iteration are {@link java.io.UncheckedIOException}.
+     * transport failures during iteration are {@link java.io.UncheckedIOException}. The stream is lazy and can be used
+     * once.
      *
      * @param filter the list filter
      * @return the issues
      * @throws NullPointerException if {@code filter} is {@code null}
      * @throws IOException if the first page cannot be loaded
      */
-    public Stream<Issue> issues(final GitHubListForRepoFilter filter) throws IOException {
-        return sdk
-                .github()
-                .issues()
-                .issue()
-                .listForRepo(owner, name, requireNonNull(filter, FILTER), GitHubPageRequest.byPage())
-                .stream()
+    public Stream<Issue> issues(final GitHubListIssuesForRepoFilter filter) throws IOException {
+        return sdk.github().issues().issue().listForRepo(owner, name, requireNonNull(filter, FILTER)).stream()
                 .map(listed -> new Issue(this, listed));
     }
 
@@ -301,32 +495,15 @@ public final class Repository {
     }
 
     /**
-     * Wraps an issue response of this repository or of another one, for example a parent or a blocking issue. The
-     * repository is read from {@code repositoryUrl} of the response.
-     *
-     * @param response the issue response
-     * @return the issue, bound to the repository it belongs to
-     * @throws NullPointerException if {@code response} is {@code null}
-     * @throws IllegalArgumentException if the repository URL of the response is malformed
-     */
-    public Issue issueOf(final GitHubIssue response) {
-        final RepositoryUrls.Coordinates coordinates =
-                RepositoryUrls.parse(requireNonNull(response, "response").repositoryUrl());
-        final boolean isSameRepository =
-                coordinates.owner().equals(owner) && coordinates.name().equals(name);
-        return new Issue(isSameRepository ? this : sdk.repository(coordinates.owner(), coordinates.name()), response);
-    }
-
-    /**
-     * Lists the users who can be assigned to the issues of the repository ({@code GET /repos/{owner}/{repo}/assignees})
-     * as GitHub returns them. Pages are fetched only as the stream is consumed; transport failures during iteration are
-     * {@link java.io.UncheckedIOException}.
+     * Lists the users who can be assigned to the issues of the repository ({@code GET
+     * /repos/{owner}/{repo}/assignees}). The users are handles; call {@link User#find()} to load one. The stream is
+     * lazy and can be used once.
      *
      * @return the users
      * @throws IOException if the first page cannot be loaded
      */
-    public Stream<GitHubSimpleUser> assignees() throws IOException {
-        return sdk.github().issues().assignees().listAssignees(owner, name).stream();
+    public Stream<User> assignees() throws IOException {
+        return Handles.users(sdk, sdk.github().issues().assignees().listAssignees(owner, name).stream());
     }
 
     /**
@@ -373,7 +550,7 @@ public final class Repository {
      * Lists pull requests ({@code GET /repos/{owner}/{repo}/pulls}). GitHub's list holds only a summary of each pull
      * request, so every listed pull request is loaded with one more request as the stream reaches it; a {@code limit}
      * on the stream bounds the cost. A transport failure during iteration is an {@link java.io.UncheckedIOException},
-     * and a listed pull request that is gone before it is loaded is skipped.
+     * and a listed pull request that is gone before it is loaded is skipped. The stream is lazy and can be used once.
      *
      * @param filter the list filter
      * @return the pull requests
@@ -381,12 +558,7 @@ public final class Repository {
      * @throws IOException if the first page cannot be loaded
      */
     public Stream<PullRequest> pullRequests(final GitHubListPullRequestsFilter filter) throws IOException {
-        return sdk
-                .github()
-                .pullRequests()
-                .pullRequest()
-                .list(owner, name, requireNonNull(filter, FILTER), GitHubPageRequest.byPage())
-                .stream()
+        return sdk.github().pullRequests().pullRequest().list(owner, name, requireNonNull(filter, FILTER)).stream()
                 .map(this::loadPullRequest)
                 .flatMap(Optional::stream);
     }
@@ -409,16 +581,15 @@ public final class Repository {
      *
      * @param name the branch name
      * @return the branch, or empty when GitHub answers HTTP 404
-     * @throws IllegalArgumentException if {@code name} is blank, has a control character or a {@code .} or {@code ..}
-     *     segment
      * @throws NullPointerException if {@code name} is {@code null}
+     * @throws IllegalArgumentException if {@code name} is blank or has a {@code .} or {@code ..} segment
      * @throws IOException if the transport fails
      */
     public Optional<Branch> branch(final String name) throws IOException {
         return sdk.github()
                 .branches()
                 .branch()
-                .getBranch(owner, this.name, ValidationUtils.requireSafePath(name, NAME_ARGUMENT))
+                .getBranch(owner, this.name, requireNotBlank(name, NAME_ARGUMENT))
                 .map(loaded -> new Branch(this, loaded));
     }
 
@@ -436,7 +607,7 @@ public final class Repository {
      * Lists branches ({@code GET /repos/{owner}/{repo}/branches}). GitHub's list holds only a summary of each branch,
      * so every listed branch is loaded with one more request as the stream reaches it; a {@code limit} on the stream
      * bounds the cost. A transport failure during iteration is an {@link java.io.UncheckedIOException}, and a listed
-     * branch that is gone before it is loaded is skipped.
+     * branch that is gone before it is loaded is skipped. The stream is lazy and can be used once.
      *
      * @param filter the list filter
      * @return the branches
@@ -444,12 +615,7 @@ public final class Repository {
      * @throws IOException if the first page cannot be loaded
      */
     public Stream<Branch> branches(final GitHubListBranchesFilter filter) throws IOException {
-        return sdk
-                .github()
-                .branches()
-                .branch()
-                .listBranches(owner, name, requireNonNull(filter, FILTER), GitHubPageRequest.byPage())
-                .stream()
+        return sdk.github().branches().branch().listBranches(owner, name, requireNonNull(filter, FILTER)).stream()
                 .map(this::loadBranch)
                 .flatMap(Optional::stream);
     }
@@ -459,16 +625,15 @@ public final class Repository {
      *
      * @param sha the commit hash, a branch name or a tag name
      * @return the commit, or empty when GitHub answers HTTP 404
-     * @throws IllegalArgumentException if {@code sha} is blank, has a control character or has a {@code .} or
-     *     {@code ..} segment
      * @throws NullPointerException if {@code sha} is {@code null}
+     * @throws IllegalArgumentException if {@code sha} is blank or has a {@code .} or {@code ..} segment
      * @throws IOException if the transport fails
      */
     public Optional<Commit> commit(final String sha) throws IOException {
         return sdk.github()
                 .commits()
                 .commit()
-                .getCommit(owner, name, ValidationUtils.requireSafePath(sha, SHA))
+                .getCommit(owner, name, requireNotBlank(sha, SHA))
                 .map(loaded -> new Commit(this, loaded));
     }
 
@@ -496,17 +661,10 @@ public final class Repository {
      * @throws IOException if the transport fails
      */
     public CheckRun createCheckRun(final String name, final String headSha) throws IOException {
-        return createCheckRun(new GitHubCreateCheckRunPayload(
-                requireNotBlank(name, NAME_ARGUMENT),
-                requireNotBlank(headSha, SHA),
-                null,
-                null,
-                null,
-                null,
-                null,
-                null,
-                null,
-                null));
+        return createCheckRun(GitHubCreateCheckRunPayloadBuilder.builder()
+                .name(requireNotBlank(name, NAME_ARGUMENT))
+                .headSha(requireNotBlank(headSha, SHA))
+                .build());
     }
 
     /**
@@ -551,20 +709,20 @@ public final class Repository {
      * @throws NullPointerException if {@code payload} is {@code null}
      * @throws IOException if the transport fails
      */
-    public GitHubCheckSuitePreference changeCheckSuitePreferences(final GitHubSetSuitesPreferencesPayload payload)
+    public GitHubCheckSuitePreference updateCheckSuitePreferences(final GitHubSetCheckSuitePreferencesPayload payload)
             throws IOException {
         return sdk.github().checks().suites().setSuitesPreferences(owner, name, requireNonNull(payload, PAYLOAD));
     }
 
     /**
-     * Lists the workflows ({@code GET /repos/{owner}/{repo}/actions/workflows}). Pages are fetched only as the stream
-     * is consumed; transport failures during iteration are {@link java.io.UncheckedIOException}.
+     * Lists the workflows ({@code GET /repos/{owner}/{repo}/actions/workflows}). The stream is lazy and can be used
+     * once.
      *
      * @return the workflows
      * @throws IOException if the first page cannot be loaded
      */
     public Stream<Workflow> workflows() throws IOException {
-        return sdk.github().actions().workflows().listRepoWorkflows(owner, name, GitHubPageRequest.byPage()).stream()
+        return sdk.github().actions().workflows().listRepoWorkflows(owner, name).stream()
                 .map(listed -> new Workflow(this, listed));
     }
 
@@ -597,8 +755,8 @@ public final class Repository {
     }
 
     /**
-     * Lists the workflow runs of all workflows ({@code GET /repos/{owner}/{repo}/actions/runs}). Pages are fetched only
-     * as the stream is consumed; transport failures during iteration are {@link java.io.UncheckedIOException}.
+     * Lists the workflow runs of all workflows ({@code GET /repos/{owner}/{repo}/actions/runs}). The stream is lazy and
+     * can be used once.
      *
      * @param filter the filter for actor, branch, event, status, creation date and commit
      * @return the runs, newest first
@@ -610,7 +768,7 @@ public final class Repository {
                 .github()
                 .actions()
                 .workflowRuns()
-                .listWorkflowRunsForRepo(owner, name, requireNonNull(filter, FILTER), GitHubPageRequest.byPage())
+                .listWorkflowRunsForRepo(owner, name, requireNonNull(filter, FILTER))
                 .stream()
                 .map(listed -> new WorkflowRun(this, listed));
     }
@@ -631,14 +789,14 @@ public final class Repository {
     }
 
     /**
-     * Lists the artifacts of the repository ({@code GET /repos/{owner}/{repo}/actions/artifacts}). Pages are fetched
-     * only as the stream is consumed; transport failures during iteration are {@link java.io.UncheckedIOException}.
+     * Lists the artifacts of the repository ({@code GET /repos/{owner}/{repo}/actions/artifacts}). The stream is lazy
+     * and can be used once.
      *
      * @return the artifacts, newest first
      * @throws IOException if the first page cannot be loaded
      */
     public Stream<Artifact> artifacts() throws IOException {
-        return sdk.github().actions().artifacts().listArtifactsForRepo(owner, name, GitHubPageRequest.byPage()).stream()
+        return sdk.github().actions().artifacts().listArtifactsForRepo(owner, name).stream()
                 .map(listed -> new Artifact(this, listed));
     }
 
@@ -658,15 +816,14 @@ public final class Repository {
     }
 
     /**
-     * Lists the Actions variables of the repository itself ({@code GET /repos/{owner}/{repo}/actions/variables}). Pages
-     * are fetched only as the stream is consumed; transport failures during iteration are
-     * {@link java.io.UncheckedIOException}.
+     * Lists the Actions variables of the repository itself ({@code GET /repos/{owner}/{repo}/actions/variables}). The
+     * stream is lazy and can be used once.
      *
      * @return the variables
      * @throws IOException if the first page cannot be loaded
      */
     public Stream<Variable> variables() throws IOException {
-        return sdk.github().actions().variables().listRepoVariables(owner, name, GitHubPageRequest.byPage()).stream()
+        return sdk.github().actions().variables().listRepoVariables(owner, name).stream()
                 .map(listed -> new Variable(this, listed));
     }
 
@@ -695,8 +852,8 @@ public final class Repository {
      * @return the variable as GitHub holds it afterwards
      * @throws NullPointerException if {@code variableName} or {@code value} is {@code null}
      * @throws IllegalArgumentException if {@code variableName} is blank
-     * @throws IOException if the transport fails
      * @throws IllegalStateException if GitHub does not have the variable it just created
+     * @throws IOException if the transport fails
      */
     public Variable createVariable(final String variableName, final String value) throws IOException {
         final String validName = requireNotBlank(variableName, VARIABLE_NAME);
@@ -704,21 +861,24 @@ public final class Repository {
                 .actions()
                 .variables()
                 .createRepoVariable(
-                        owner, name, new GitHubCreateRepoVariablePayload(validName, requireNonNull(value, "value")));
-        return variable(validName).orElseThrow(() -> new IllegalStateException("Variable " + validName + IS_GONE));
+                        owner,
+                        name,
+                        GitHubCreateRepoVariablePayloadBuilder.builder()
+                                .name(validName)
+                                .value(requireNonNull(value, "value"))
+                                .build());
+        return requirePresent(variable(validName), "Variable " + validName);
     }
 
     /**
      * Lists the Actions secrets of the repository itself ({@code GET /repos/{owner}/{repo}/actions/secrets}). GitHub
-     * never returns a secret value, only the name and the dates. Creating a secret needs the value encrypted with the
-     * repository public key, which this library does not do; use the client for that. Pages are fetched only as the
-     * stream is consumed; transport failures during iteration are {@link java.io.UncheckedIOException}.
+     * never returns a secret value, only the name and the dates. The stream is lazy and can be used once.
      *
      * @return the secrets
      * @throws IOException if the first page cannot be loaded
      */
     public Stream<GitHubActionsSecret> secrets() throws IOException {
-        return sdk.github().actions().secrets().listRepoSecrets(owner, name, GitHubPageRequest.byPage()).stream();
+        return sdk.github().actions().secrets().listRepoSecrets(owner, name).stream();
     }
 
     /**
@@ -746,8 +906,7 @@ public final class Repository {
     }
 
     /**
-     * Lists commits ({@code GET /repos/{owner}/{repo}/commits}). Pages are fetched only as the stream is consumed;
-     * transport failures during iteration are {@link java.io.UncheckedIOException}.
+     * Lists commits ({@code GET /repos/{owner}/{repo}/commits}). The stream is lazy and can be used once.
      *
      * @param filter the list filter
      * @return the commits, newest first
@@ -755,12 +914,7 @@ public final class Repository {
      * @throws IOException if the first page cannot be loaded
      */
     public Stream<Commit> commits(final GitHubListCommitsFilter filter) throws IOException {
-        return sdk
-                .github()
-                .commits()
-                .commit()
-                .listCommits(owner, name, requireNonNull(filter, FILTER), GitHubPageRequest.byPage())
-                .stream()
+        return sdk.github().commits().commit().listCommits(owner, name, requireNonNull(filter, FILTER)).stream()
                 .map(listed -> new Commit(this, listed));
     }
 
@@ -769,13 +923,12 @@ public final class Repository {
      *
      * @param path the path within the repository
      * @return the file, or empty when GitHub answers HTTP 404 or the path is a directory, symbolic link or submodule
-     * @throws IllegalArgumentException if {@code path} is blank, has a control character or has a {@code .} or
-     *     {@code ..} segment
      * @throws NullPointerException if {@code path} is {@code null}
+     * @throws IllegalArgumentException if {@code path} is blank or has a {@code .} or {@code ..} segment
      * @throws IOException if the transport fails
      */
     public Optional<RepositoryFile> file(final String path) throws IOException {
-        return read(ValidationUtils.requireSafePath(path, "path"), null);
+        return loadFile(requireNotBlank(path, "path"), null);
     }
 
     /**
@@ -784,13 +937,13 @@ public final class Repository {
      * @param path the path within the repository
      * @param ref the branch, tag or commit
      * @return the file, or empty when GitHub answers HTTP 404 or the path is a directory, symbolic link or submodule
-     * @throws IllegalArgumentException if {@code path} or {@code ref} is blank, or has a control character or a
-     *     {@code .} or {@code ..} segment
+     * @throws IllegalArgumentException if {@code path} or {@code ref} is blank, or {@code path} has a {@code .} or
+     *     {@code ..} segment
      * @throws NullPointerException if {@code path} or {@code ref} is {@code null}
      * @throws IOException if the transport fails
      */
     public Optional<RepositoryFile> file(final String path, final String ref) throws IOException {
-        return read(ValidationUtils.requireSafePath(path, "path"), ValidationUtils.requireSafePath(ref, REF));
+        return loadFile(requireNotBlank(path, "path"), requireNotBlank(ref, REF));
     }
 
     /**
@@ -798,17 +951,17 @@ public final class Repository {
      * again. An existing file is replaced using its current blob hash.
      *
      * @param path the path within the repository
-     * @param message the commit message
      * @param content the new content
+     * @param message the commit message
      * @return the file as GitHub holds it after the write
-     * @throws NullPointerException if {@code path}, {@code message} or {@code content} is {@code null}
+     * @throws NullPointerException if {@code path}, {@code content} or {@code message} is {@code null}
      * @throws IllegalArgumentException if {@code path} or {@code message} is blank, or {@code path} has a control
      *     character or a {@code .} or {@code ..} segment
-     * @throws IOException if the transport fails
      * @throws IllegalStateException if the file is gone after the write
+     * @throws IOException if the transport fails
      */
-    public RepositoryFile writeFile(final String path, final String message, final byte[] content) throws IOException {
-        return write(path, message, content, null);
+    public RepositoryFile writeFile(final String path, final byte[] content, final String message) throws IOException {
+        return putFile(path, message, content, null);
     }
 
     /**
@@ -816,35 +969,35 @@ public final class Repository {
      * existing file is replaced using its current blob hash on that branch.
      *
      * @param path the path within the repository
-     * @param message the commit message
      * @param content the new content
+     * @param message the commit message
      * @param branch the branch to commit to
      * @return the file as GitHub holds it after the write
-     * @throws NullPointerException if {@code path}, {@code message}, {@code content} or {@code branch} is {@code null}
-     * @throws IllegalArgumentException if {@code path}, {@code message} or {@code branch} is blank, or {@code path} or
-     *     {@code branch} has a control character or a {@code .} or {@code ..} segment
-     * @throws IOException if the transport fails
+     * @throws NullPointerException if {@code path}, {@code content}, {@code message} or {@code branch} is {@code null}
+     * @throws IllegalArgumentException if {@code path}, {@code message} or {@code branch} is blank, or {@code path} has
+     *     a {@code .} or {@code ..} segment
      * @throws IllegalStateException if the file is gone after the write
+     * @throws IOException if the transport fails
      */
-    public RepositoryFile writeFile(final String path, final String message, final byte[] content, final String branch)
+    public RepositoryFile writeFile(final String path, final byte[] content, final String message, final String branch)
             throws IOException {
-        return write(path, message, content, ValidationUtils.requireSafePath(branch, BRANCH));
+        return putFile(path, message, content, requireNotBlank(branch, BRANCH));
     }
 
     /**
      * Loads the release built on a tag ({@code GET /repos/{owner}/{repo}/releases/tags/{tag}}).
      *
-     * @param tag the tag name
+     * @param tagName the tag name
      * @return the release, or empty when GitHub answers HTTP 404
-     * @throws IllegalArgumentException if {@code tag} is blank
-     * @throws NullPointerException if {@code tag} is {@code null}
+     * @throws NullPointerException if {@code tagName} is {@code null}
+     * @throws IllegalArgumentException if {@code tagName} is blank
      * @throws IOException if the transport fails
      */
-    public Optional<Release> release(final String tag) throws IOException {
+    public Optional<Release> release(final String tagName) throws IOException {
         return sdk.github()
                 .releases()
                 .release()
-                .getReleaseByTag(owner, name, requireNotBlank(tag, "tag"))
+                .getReleaseByTag(owner, name, requireNotBlank(tagName, TAG_NAME))
                 .map(loaded -> new Release(this, loaded));
     }
 
@@ -859,8 +1012,7 @@ public final class Repository {
     }
 
     /**
-     * Lists the releases ({@code GET /repos/{owner}/{repo}/releases}). Pages are fetched only as the stream is
-     * consumed; transport failures during iteration are {@link java.io.UncheckedIOException}.
+     * Lists the releases ({@code GET /repos/{owner}/{repo}/releases}). The stream is lazy and can be used once.
      *
      * @return the releases, newest first
      * @throws IOException if the first page cannot be loaded
@@ -876,13 +1028,13 @@ public final class Repository {
      *
      * @param tagName the tag name
      * @return the new release as GitHub returned it
-     * @throws IllegalArgumentException if {@code tagName} is blank
      * @throws NullPointerException if {@code tagName} is {@code null}
+     * @throws IllegalArgumentException if {@code tagName} is blank
      * @throws IOException if the transport fails
      */
     public Release createRelease(final String tagName) throws IOException {
         return createRelease(GitHubCreateReleasePayloadBuilder.builder()
-                .tagName(requireNotBlank(tagName, "tagName"))
+                .tagName(requireNotBlank(tagName, TAG_NAME))
                 .build());
     }
 
@@ -926,8 +1078,9 @@ public final class Repository {
      * @throws IOException if the transport fails
      */
     public GitHubReleaseNotesContent generateReleaseNotes(final String tagName) throws IOException {
-        return generateReleaseNotes(
-                new GitHubGenerateReleaseNotesPayload(requireNotBlank(tagName, "tagName"), null, null, null));
+        return generateReleaseNotes(GitHubGenerateReleaseNotesPayloadBuilder.builder()
+                .tagName(requireNotBlank(tagName, TAG_NAME))
+                .build());
     }
 
     /**
@@ -945,8 +1098,7 @@ public final class Repository {
     }
 
     /**
-     * Lists the tags ({@code GET /repos/{owner}/{repo}/tags}). Pages are fetched only as the stream is consumed;
-     * transport failures during iteration are {@link java.io.UncheckedIOException}.
+     * Lists the tags ({@code GET /repos/{owner}/{repo}/tags}). The stream is lazy and can be used once.
      *
      * @return the tags
      * @throws IOException if the first page cannot be loaded
@@ -960,8 +1112,8 @@ public final class Repository {
      *
      * @param labelName the label name
      * @return the label, or empty when GitHub answers HTTP 404
-     * @throws IllegalArgumentException if {@code labelName} is blank
      * @throws NullPointerException if {@code labelName} is {@code null}
+     * @throws IllegalArgumentException if {@code labelName} is blank
      * @throws IOException if the transport fails
      */
     public Optional<Label> label(final String labelName) throws IOException {
@@ -973,8 +1125,7 @@ public final class Repository {
     }
 
     /**
-     * Lists the labels ({@code GET /repos/{owner}/{repo}/labels}). Pages are fetched only as the stream is consumed;
-     * transport failures during iteration are {@link java.io.UncheckedIOException}.
+     * Lists the labels ({@code GET /repos/{owner}/{repo}/labels}). The stream is lazy and can be used once.
      *
      * @return the labels
      * @throws IOException if the first page cannot be loaded
@@ -990,13 +1141,15 @@ public final class Repository {
      * @param labelName the label name
      * @param color the color as a hexadecimal value without the leading {@code #}
      * @return the new label as GitHub returned it
-     * @throws IllegalArgumentException if {@code labelName} or {@code color} is blank
      * @throws NullPointerException if {@code labelName} or {@code color} is {@code null}
+     * @throws IllegalArgumentException if {@code labelName} or {@code color} is blank
      * @throws IOException if the transport fails
      */
     public Label createLabel(final String labelName, final String color) throws IOException {
-        return createLabel(new GitHubCreateLabelPayload(
-                requireNotBlank(labelName, NAME_ARGUMENT), requireNotBlank(color, "color"), null));
+        return createLabel(GitHubCreateLabelPayloadBuilder.builder()
+                .name(requireNotBlank(labelName, NAME_ARGUMENT))
+                .color(requireNotBlank(color, "color"))
+                .build());
     }
 
     /**
@@ -1028,8 +1181,7 @@ public final class Repository {
     }
 
     /**
-     * Lists the milestones ({@code GET /repos/{owner}/{repo}/milestones}). Pages are fetched only as the stream is
-     * consumed; transport failures during iteration are {@link java.io.UncheckedIOException}.
+     * Lists the milestones ({@code GET /repos/{owner}/{repo}/milestones}). The stream is lazy and can be used once.
      *
      * @return the milestones
      * @throws IOException if the first page cannot be loaded
@@ -1044,12 +1196,14 @@ public final class Repository {
      *
      * @param title the milestone title
      * @return the new milestone as GitHub returned it
-     * @throws IllegalArgumentException if {@code title} is blank
      * @throws NullPointerException if {@code title} is {@code null}
+     * @throws IllegalArgumentException if {@code title} is blank
      * @throws IOException if the transport fails
      */
     public Milestone createMilestone(final String title) throws IOException {
-        return createMilestone(new GitHubCreateMilestonePayload(requireNotBlank(title, TITLE), null, null, null));
+        return createMilestone(GitHubCreateMilestonePayloadBuilder.builder()
+                .title(requireNotBlank(title, TITLE))
+                .build());
     }
 
     /**
@@ -1082,8 +1236,7 @@ public final class Repository {
     }
 
     /**
-     * Lists the webhooks ({@code GET /repos/{owner}/{repo}/hooks}). Pages are fetched only as the stream is consumed;
-     * transport failures during iteration are {@link java.io.UncheckedIOException}.
+     * Lists the webhooks ({@code GET /repos/{owner}/{repo}/hooks}). The stream is lazy and can be used once.
      *
      * @return the webhooks
      * @throws IOException if the first page cannot be loaded
@@ -1099,16 +1252,16 @@ public final class Repository {
      * @param payloadUrl the URL GitHub delivers the events to
      * @param events the event names to subscribe to
      * @return the new webhook as GitHub returned it
-     * @throws IllegalArgumentException if {@code payloadUrl} or an event name is blank
      * @throws NullPointerException if {@code payloadUrl}, {@code events} or an event name is {@code null}
+     * @throws IllegalArgumentException if {@code payloadUrl} or an event name is blank
      * @throws IOException if the transport fails
      */
-    public Webhook createWebhook(final String payloadUrl, final List<String> events) throws IOException {
-        return createWebhook(new GitHubCreateWebhookPayload(
-                "web",
-                new GitHubWebhookConfig(requireNotBlank(payloadUrl, "payloadUrl"), "json", null, null),
-                ValidationUtils.requireNotBlankElements(events, "events"),
-                null));
+    public Webhook createWebhook(final String payloadUrl, final Collection<String> events) throws IOException {
+        return createWebhook(GitHubCreateWebhookPayloadBuilder.builder()
+                .name("web")
+                .config(new GitHubWebhookConfig(requireNotBlank(payloadUrl, "payloadUrl"), "json", null, null))
+                .events(ValidationUtils.requireNotBlankElements(events, "events"))
+                .build());
     }
 
     /**
@@ -1137,8 +1290,8 @@ public final class Repository {
     }
 
     /**
-     * Lists the collaborators ({@code GET /repos/{owner}/{repo}/collaborators}). Pages are fetched only as the stream
-     * is consumed; transport failures during iteration are {@link java.io.UncheckedIOException}.
+     * Lists the collaborators ({@code GET /repos/{owner}/{repo}/collaborators}). The stream is lazy and can be used
+     * once.
      *
      * @param filter the affiliation and permission to list
      * @return the collaborators
@@ -1150,7 +1303,7 @@ public final class Repository {
                 .github()
                 .collaborators()
                 .collaborator()
-                .listCollaborators(owner, name, requireNonNull(filter, FILTER), GitHubPageRequest.byPage())
+                .listCollaborators(owner, name, requireNonNull(filter, FILTER))
                 .stream()
                 .map(listed -> new Collaborator(this, listed));
     }
@@ -1160,8 +1313,8 @@ public final class Repository {
      *
      * @param login the user's login
      * @return {@code true} when the user is a collaborator
-     * @throws IllegalArgumentException if {@code login} is blank
      * @throws NullPointerException if {@code login} is {@code null}
+     * @throws IllegalArgumentException if {@code login} is blank
      * @throws IOException if the transport fails
      */
     public boolean isCollaborator(final String login) throws IOException {
@@ -1177,8 +1330,8 @@ public final class Repository {
      *
      * @param login the user's login
      * @return the permission level, or empty when GitHub answers HTTP 404
-     * @throws IllegalArgumentException if {@code login} is blank
      * @throws NullPointerException if {@code login} is {@code null}
+     * @throws IllegalArgumentException if {@code login} is blank
      * @throws IOException if the transport fails
      */
     public Optional<GitHubRepositoryCollaboratorPermission> collaboratorPermission(final String login)
@@ -1195,8 +1348,8 @@ public final class Repository {
      *
      * @param login the user's login
      * @return the invitation, or empty when GitHub added the user without one
-     * @throws IllegalArgumentException if {@code login} is blank
      * @throws NullPointerException if {@code login} is {@code null}
+     * @throws IllegalArgumentException if {@code login} is blank
      * @throws IOException if the transport fails
      */
     public Optional<Invitation> addCollaborator(final String login) throws IOException {
@@ -1211,17 +1364,16 @@ public final class Repository {
      * Invites a user ({@code PUT /repos/{owner}/{repo}/collaborators/{username}}). GitHub emails the user.
      *
      * @param login the user's login
-     * @param permission the access to grant
+     * @param permission the access to grant: {@code pull}, {@code triage}, {@code push}, {@code maintain},
+     *     {@code admin}, or the name of a custom repository role of the organization
      * @return the invitation, or empty when GitHub added the user without one
-     * @throws IllegalArgumentException if {@code login} is blank
      * @throws NullPointerException if {@code permission} is {@code null}
+     * @throws IllegalArgumentException if {@code login} or {@code permission} is blank
      * @throws IOException if the transport fails
      */
-    public Optional<Invitation> addCollaborator(final String login, final RepositoryPermission permission)
-            throws IOException {
-        final GitHubAddCollaboratorPayload payload = new GitHubAddCollaboratorPayload(
-                ClientValues.permissionToClient(requireNonNull(permission, "permission"))
-                        .value());
+    public Optional<Invitation> addCollaborator(final String login, final String permission) throws IOException {
+        final GitHubAddCollaboratorPayload payload =
+                new GitHubAddCollaboratorPayload(requireNotBlank(permission, "permission"));
         return sdk.github()
                 .collaborators()
                 .collaborator()
@@ -1230,8 +1382,8 @@ public final class Repository {
     }
 
     /**
-     * Lists the pending invitations ({@code GET /repos/{owner}/{repo}/invitations}). Pages are fetched only as the
-     * stream is consumed; transport failures during iteration are {@link java.io.UncheckedIOException}.
+     * Lists the pending invitations ({@code GET /repos/{owner}/{repo}/invitations}). The stream is lazy and can be used
+     * once.
      *
      * @return the invitations
      * @throws IOException if the first page cannot be loaded
@@ -1272,27 +1424,25 @@ public final class Repository {
     }
 
     /**
-     * Lists the users who starred the repository ({@code GET /repos/{owner}/{repo}/stargazers}). The client's records
-     * are passed through. Pages are fetched only as the stream is consumed; transport failures during iteration are
-     * {@link java.io.UncheckedIOException}.
+     * Lists the users who starred the repository ({@code GET /repos/{owner}/{repo}/stargazers}). The users are handles;
+     * call {@link User#find()} to load one. The stream is lazy and can be used once.
      *
      * @return the stargazers
      * @throws IOException if the first page cannot be loaded
      */
-    public Stream<GitHubSimpleUser> stargazers() throws IOException {
-        return sdk.github().activity().starring().listStargazersForRepo(owner, name).stream();
+    public Stream<User> stargazers() throws IOException {
+        return Handles.users(sdk, sdk.github().activity().starring().listStargazersForRepo(owner, name).stream());
     }
 
     /**
-     * Lists the users who watch the repository ({@code GET /repos/{owner}/{repo}/subscribers}). The client's records
-     * are passed through. Pages are fetched only as the stream is consumed; transport failures during iteration are
-     * {@link java.io.UncheckedIOException}.
+     * Lists the users who watch the repository ({@code GET /repos/{owner}/{repo}/subscribers}). The users are handles;
+     * call {@link User#find()} to load one. The stream is lazy and can be used once.
      *
      * @return the watchers
      * @throws IOException if the first page cannot be loaded
      */
-    public Stream<GitHubSimpleUser> watchers() throws IOException {
-        return sdk.github().activity().watching().listWatchersForRepo(owner, name).stream();
+    public Stream<User> watchers() throws IOException {
+        return Handles.users(sdk, sdk.github().activity().watching().listWatchersForRepo(owner, name).stream());
     }
 
     /**
@@ -1317,7 +1467,13 @@ public final class Repository {
         return sdk.github()
                 .activity()
                 .watching()
-                .setRepoSubscription(owner, name, new GitHubSetRepoSubscriptionPayload(true, false));
+                .setRepoSubscription(
+                        owner,
+                        name,
+                        GitHubSetRepoSubscriptionPayloadBuilder.builder()
+                                .subscribed(true)
+                                .ignored(false)
+                                .build());
     }
 
     /**
@@ -1331,7 +1487,13 @@ public final class Repository {
         return sdk.github()
                 .activity()
                 .watching()
-                .setRepoSubscription(owner, name, new GitHubSetRepoSubscriptionPayload(false, true));
+                .setRepoSubscription(
+                        owner,
+                        name,
+                        GitHubSetRepoSubscriptionPayloadBuilder.builder()
+                                .subscribed(false)
+                                .ignored(true)
+                                .build());
     }
 
     /**
@@ -1356,8 +1518,7 @@ public final class Repository {
 
     /**
      * Lists the forks ({@code GET /repos/{owner}/{repo}/forks}). The elements are handles that are not loaded; call
-     * {@link #fetch()} to load one. Pages are fetched only as the stream is consumed; transport failures during
-     * iteration are {@link java.io.UncheckedIOException}.
+     * {@link #find()} to load one. The stream is lazy and can be used once.
      *
      * @param filter the sort order
      * @return handles of the forks
@@ -1365,12 +1526,7 @@ public final class Repository {
      * @throws IOException if the first page cannot be loaded
      */
     public Stream<Repository> forks(final GitHubListForksFilter filter) throws IOException {
-        return sdk
-                .github()
-                .repositories()
-                .forks()
-                .listForks(owner, name, requireNonNull(filter, FILTER), GitHubPageRequest.byPage())
-                .stream()
+        return sdk.github().repositories().forks().listForks(owner, name, requireNonNull(filter, FILTER)).stream()
                 .map(listed -> sdk.repository(listed.owner().login(), listed.name()));
     }
 
@@ -1382,7 +1538,7 @@ public final class Repository {
      * @throws IOException if the transport fails
      */
     public Repository fork() throws IOException {
-        return createFork(null);
+        return wrapFork(sdk.github().repositories().forks().createFork(owner, name));
     }
 
     /**
@@ -1395,7 +1551,7 @@ public final class Repository {
      * @throws IOException if the transport fails
      */
     public Repository fork(final GitHubCreateForkPayload payload) throws IOException {
-        return createFork(requireNonNull(payload, PAYLOAD));
+        return wrapFork(sdk.github().repositories().forks().createFork(owner, name, requireNonNull(payload, PAYLOAD)));
     }
 
     /**
@@ -1415,7 +1571,8 @@ public final class Repository {
      * @throws IOException if the transport fails
      */
     public Repository archive() throws IOException {
-        return apply(GitHubUpdatePayloadBuilder.builder().archived(true).build());
+        return apply(
+                GitHubUpdateRepositoryPayloadBuilder.builder().archived(true).build());
     }
 
     /**
@@ -1479,7 +1636,7 @@ public final class Repository {
      * @throws IllegalArgumentException if a topic is blank
      * @throws IOException if the transport fails
      */
-    public List<String> replaceTopics(final List<String> topics) throws IOException {
+    public List<String> replaceTopics(final Collection<String> topics) throws IOException {
         return sdk.github()
                 .repositories()
                 .repository()
@@ -1501,19 +1658,14 @@ public final class Repository {
     }
 
     /**
-     * Lists the contributors ({@code GET /repos/{owner}/{repo}/contributors}) as GitHub returns them. Pages are fetched
-     * only as the stream is consumed; transport failures during iteration are {@link java.io.UncheckedIOException}.
+     * Lists the contributors ({@code GET /repos/{owner}/{repo}/contributors}) as GitHub returns them. The stream is
+     * lazy and can be used once.
      *
      * @return the contributors, most commits first
      * @throws IOException if the first page cannot be loaded
      */
     public Stream<GitHubContributor> contributors() throws IOException {
-        return sdk
-                .github()
-                .repositories()
-                .repository()
-                .listContributors(owner, name, GitHubPageRequest.byPage())
-                .stream();
+        return sdk.github().repositories().repository().listContributors(owner, name).stream();
     }
 
     /**
@@ -1547,7 +1699,7 @@ public final class Repository {
 
     /**
      * Creates a new repository from this one, which must be a template. See
-     * {@link #generate(GitHubCreateUsingTemplatePayload)}.
+     * {@link #createFromTemplate(GitHubCreateRepositoryUsingTemplatePayload)}.
      *
      * @param newOwner the owner of the new repository
      * @param newName the name of the new repository
@@ -1556,9 +1708,11 @@ public final class Repository {
      * @throws IllegalArgumentException if {@code newOwner} or {@code newName} is blank
      * @throws IOException if the transport fails
      */
-    public Repository generate(final String newOwner, final String newName) throws IOException {
-        return generate(new GitHubCreateUsingTemplatePayload(
-                requireNotBlank(newOwner, "newOwner"), requireNotBlank(newName, "newName"), null, null, null, null));
+    public Repository createFromTemplate(final String newOwner, final String newName) throws IOException {
+        return createFromTemplate(GitHubCreateRepositoryUsingTemplatePayloadBuilder.builder()
+                .owner(requireNotBlank(newOwner, "newOwner"))
+                .name(requireNotBlank(newName, "newName"))
+                .build());
     }
 
     /**
@@ -1570,7 +1724,7 @@ public final class Repository {
      * @throws NullPointerException if {@code payload} is {@code null}
      * @throws IOException if the transport fails
      */
-    public Repository generate(final GitHubCreateUsingTemplatePayload payload) throws IOException {
+    public Repository createFromTemplate(final GitHubCreateRepositoryUsingTemplatePayload payload) throws IOException {
         final GitHubFullRepository created = sdk.github()
                 .repositories()
                 .repository()
@@ -1579,16 +1733,17 @@ public final class Repository {
     }
 
     /**
-     * Starts a commit of several file changes to a branch; nothing is sent until {@link FileChanges#send(String)}.
+     * Starts a commit of several file changes to a branch; nothing is sent until {@link CommitDraft#send()}.
      *
      * @param branch the name of the branch that receives the commit
+     * @param message the commit message
      * @return a new, empty set of changes
-     * @throws NullPointerException if {@code branch} is {@code null}
-     * @throws IllegalArgumentException if {@code branch} is blank, has a control character or has a {@code .} or
-     *     {@code ..} segment
+     * @throws NullPointerException if an argument is {@code null}
+     * @throws IllegalArgumentException if {@code branch} or {@code message} is blank, or {@code branch} has a control
+     *     character or a {@code .} or {@code ..} segment
      */
-    public FileChanges commitTo(final String branch) {
-        return new FileChanges(this, branch);
+    public CommitDraft newCommit(final String branch, final String message) {
+        return Internals.newCommitDraft(this, branch, message);
     }
 
     /**
@@ -1598,13 +1753,11 @@ public final class Repository {
      * @param head the head, such as a branch name or a sha
      * @return the comparison, or empty when GitHub answers HTTP 404
      * @throws NullPointerException if {@code base} or {@code head} is {@code null}
-     * @throws IllegalArgumentException if {@code base} or {@code head} is blank, or has a control character or a
-     *     {@code .} or {@code ..} segment
+     * @throws IllegalArgumentException if {@code base} or {@code head} is blank
      * @throws IOException if the transport fails
      */
     public Optional<Comparison> compare(final String base, final String head) throws IOException {
-        final String baseHead =
-                ValidationUtils.requireSafePath(base, "base") + "..." + ValidationUtils.requireSafePath(head, "head");
+        final String baseHead = requireNotBlank(base, "base") + "..." + requireNotBlank(head, "head");
         return sdk.github()
                 .commits()
                 .commit()
@@ -1613,23 +1766,21 @@ public final class Repository {
     }
 
     /**
-     * Lists the references that start with a prefix ({@code GET /repos/{owner}/{repo}/git/matching-refs/{ref}}). Pages
-     * are fetched only as the stream is consumed; transport failures during iteration are
-     * {@link java.io.UncheckedIOException}.
+     * Lists the references that start with a prefix ({@code GET /repos/{owner}/{repo}/git/matching-refs/{ref}}). The
+     * stream can be used once.
      *
      * @param prefix the start of the reference name without {@code refs/}, such as {@code heads/} or {@code tags/}
      * @return the references
      * @throws NullPointerException if {@code prefix} is {@code null}
-     * @throws IllegalArgumentException if {@code prefix} is blank, has a control character, or has a {@code .} or
-     *     {@code ..} segment
-     * @throws IOException if the first page cannot be loaded
+     * @throws IllegalArgumentException if {@code prefix} is blank or has a {@code .} or {@code ..} segment
+     * @throws IOException if the request fails
      */
     public Stream<Ref> refs(final String prefix) throws IOException {
         return sdk
                 .github()
                 .gitDatabase()
                 .refs()
-                .listMatchingRefs(owner, name, ValidationUtils.requireSafePath(prefix, "prefix"))
+                .listMatchingRefs(owner, name, requireNotBlank(prefix, "prefix"))
                 .stream()
                 .map(listed -> new Ref(this, listed));
     }
@@ -1640,15 +1791,14 @@ public final class Repository {
      * @param ref the reference name without {@code refs/}, such as {@code heads/main} or {@code tags/v1}
      * @return the reference, or empty when GitHub answers HTTP 404
      * @throws NullPointerException if {@code ref} is {@code null}
-     * @throws IllegalArgumentException if {@code ref} is blank, has a control character or has a {@code .} or
-     *     {@code ..} segment
+     * @throws IllegalArgumentException if {@code ref} is blank or has a {@code .} or {@code ..} segment
      * @throws IOException if the transport fails
      */
     public Optional<Ref> ref(final String ref) throws IOException {
         return sdk.github()
                 .gitDatabase()
                 .refs()
-                .getRef(owner, name, ValidationUtils.requireSafePath(ref, REF))
+                .getRef(owner, name, requireNotBlank(ref, REF))
                 .map(loaded -> new Ref(this, loaded));
     }
 
@@ -1663,23 +1813,23 @@ public final class Repository {
      * @param commitSha the sha of the commit the tag points at
      * @return the tag object as GitHub returned it
      * @throws NullPointerException if an argument is {@code null}
-     * @throws IllegalArgumentException if an argument is blank, or {@code commitSha} has a control character or a
-     *     {@code .} or {@code ..} segment
+     * @throws IllegalArgumentException if an argument is blank
      * @throws IOException if the transport fails
      */
-    public GitHubGitTag createTag(final String tag, final String message, final String commitSha) throws IOException {
+    public GitHubGitTag createTagObject(final String tag, final String message, final String commitSha)
+            throws IOException {
         return sdk.github()
                 .gitDatabase()
                 .tags()
                 .createTag(
                         owner,
                         name,
-                        new GitHubCreateTagPayload(
-                                requireNotBlank(tag, "tag"),
-                                requireNotBlank(message, "message"),
-                                ValidationUtils.requireSafePath(commitSha, SHA),
-                                GitHubCreateTagType.COMMIT,
-                                null));
+                        GitHubCreateTagPayloadBuilder.builder()
+                                .tag(requireNotBlank(tag, "tag"))
+                                .message(requireNotBlank(message, "message"))
+                                .object(requireNotBlank(commitSha, SHA))
+                                .type(GitHubCreateTagType.COMMIT)
+                                .build());
     }
 
     /**
@@ -1697,9 +1847,10 @@ public final class Repository {
      * @throws IOException if the transport fails
      */
     public Ref createAnnotatedTag(final String tag, final String message, final String commitSha) throws IOException {
-        final String validTag = ValidationUtils.requireSafePath(tag, "tag");
+        final String validTag = requireNotBlank(tag, "tag");
         return createRef(
-                "refs/tags/" + validTag, createTag(validTag, message, commitSha).sha());
+                "refs/tags/" + validTag,
+                createTagObject(validTag, message, commitSha).sha());
     }
 
     /**
@@ -1709,12 +1860,11 @@ public final class Repository {
      * @param sha the sha of the tag object
      * @return the tag object, or empty when GitHub answers HTTP 404
      * @throws NullPointerException if {@code sha} is {@code null}
-     * @throws IllegalArgumentException if {@code sha} is blank, has a control character or has a {@code .} or
-     *     {@code ..} segment
+     * @throws IllegalArgumentException if {@code sha} is blank, {@code .} or {@code ..}
      * @throws IOException if the transport fails
      */
     public Optional<GitHubGitTag> tagObject(final String sha) throws IOException {
-        return sdk.github().gitDatabase().tags().getTag(owner, name, ValidationUtils.requireSafePath(sha, SHA));
+        return sdk.github().gitDatabase().tags().getTag(owner, name, requireNotBlank(sha, SHA));
     }
 
     /**
@@ -1728,7 +1878,7 @@ public final class Repository {
                 .repositories()
                 .contents()
                 .getReadme(owner, name)
-                .map(loaded -> new RepositoryFile(this, loaded, null));
+                .map(loaded -> new RepositoryFile(this, null, loaded));
     }
 
     /**
@@ -1737,34 +1887,33 @@ public final class Repository {
      * @param directory the directory path
      * @return the README, or empty when the directory has none
      * @throws NullPointerException if {@code directory} is {@code null}
-     * @throws IllegalArgumentException if {@code directory} is blank, has a control character or has a {@code .} or
-     *     {@code ..} segment
+     * @throws IllegalArgumentException if {@code directory} is blank or has a {@code .} or {@code ..} segment
      * @throws IOException if the transport fails
      */
     public Optional<RepositoryFile> readme(final String directory) throws IOException {
         return sdk.github()
                 .repositories()
                 .contents()
-                .getReadmeInDirectory(owner, name, ValidationUtils.requireSafePath(directory, "directory"))
-                .map(loaded -> new RepositoryFile(this, loaded, null));
+                .getReadmeInDirectory(owner, name, requireNotBlank(directory, "directory"))
+                .map(loaded -> new RepositoryFile(this, null, loaded));
     }
 
     /**
-     * Lists the teams that have access to the repository ({@code GET /repos/{owner}/{repo}/teams}) as GitHub returns
-     * them. The records are summaries; use {@code organization.team(slug)} for a full {@link Team}. Pages are fetched
-     * only as the stream is consumed; transport failures during iteration are {@link java.io.UncheckedIOException}.
+     * Lists the teams that have access to the repository ({@code GET /repos/{owner}/{repo}/teams}). The teams are
+     * handles in the organization that owns the repository; call {@link Team#find()} to load one. The stream is lazy
+     * and can be used once.
      *
      * @return the teams
      * @throws IOException if the first page cannot be loaded
      */
-    public Stream<GitHubTeam> teams() throws IOException {
-        return sdk.github().repositories().repository().listTeams(owner, name).stream();
+    public Stream<Team> teams() throws IOException {
+        final Organization organization = sdk.organization(owner);
+        return Handles.teams(organization, sdk.github().repositories().repository().listTeams(owner, name).stream());
     }
 
     /**
      * Lists the push, merge and branch activity of the repository ({@code GET /repos/{owner}/{repo}/activity}), newest
-     * first, as GitHub returns it. Pages are fetched only as the stream is consumed; transport failures during
-     * iteration are {@link java.io.UncheckedIOException}.
+     * first, as GitHub returns it. The stream is lazy and can be used once.
      *
      * @return the activities
      * @throws IOException if the first page cannot be loaded
@@ -1787,7 +1936,7 @@ public final class Repository {
                 .github()
                 .repositories()
                 .repository()
-                .listActivities(owner, name, requireNonNull(filter, FILTER), GitHubPageRequest.byCursor())
+                .listActivities(owner, name, requireNonNull(filter, FILTER))
                 .stream();
     }
 
@@ -1809,8 +1958,7 @@ public final class Repository {
      * @param sha the sha of the object it points to
      * @return the new reference
      * @throws NullPointerException if {@code ref} or {@code sha} is {@code null}
-     * @throws IllegalArgumentException if {@code ref} or {@code sha} is blank, has a control character or has a
-     *     {@code .} or {@code ..} segment
+     * @throws IllegalArgumentException if {@code ref} or {@code sha} is blank
      * @throws IOException if the transport fails
      */
     public Ref createRef(final String ref, final String sha) throws IOException {
@@ -1822,9 +1970,10 @@ public final class Repository {
                         .createRef(
                                 owner,
                                 name,
-                                new GitHubCreateRefPayload(
-                                        ValidationUtils.requireSafePath(ref, REF),
-                                        ValidationUtils.requireSafePath(sha, SHA))));
+                                GitHubCreateRefPayloadBuilder.builder()
+                                        .ref(requireNotBlank(ref, REF))
+                                        .sha(requireNotBlank(sha, SHA))
+                                        .build()));
     }
 
     /**
@@ -1834,15 +1983,14 @@ public final class Repository {
      * @param sha the sha of the commit it starts at
      * @return the new branch
      * @throws NullPointerException if {@code branch} or {@code sha} is {@code null}
-     * @throws IllegalArgumentException if {@code branch} or {@code sha} is blank, or has a control character or a
-     *     {@code .} or {@code ..} segment
-     * @throws IOException if the transport fails
+     * @throws IllegalArgumentException if {@code branch} or {@code sha} is blank
      * @throws IllegalStateException if GitHub does not have the branch it just created
+     * @throws IOException if the transport fails
      */
     public Branch createBranch(final String branch, final String sha) throws IOException {
-        final String validBranch = ValidationUtils.requireSafePath(branch, BRANCH);
+        final String validBranch = requireNotBlank(branch, BRANCH);
         createRef("refs/heads/" + validBranch, sha);
-        return branch(validBranch).orElseThrow(() -> new IllegalStateException("Branch " + validBranch + IS_GONE));
+        return requirePresent(branch(validBranch), "Branch " + validBranch);
     }
 
     /**
@@ -1852,8 +2000,7 @@ public final class Repository {
      * @param sha the sha of the tree, or of a commit or branch that points to it
      * @return the tree, or empty when GitHub answers HTTP 404
      * @throws NullPointerException if {@code sha} is {@code null}
-     * @throws IllegalArgumentException if {@code sha} is blank, has a control character or has a {@code .} or
-     *     {@code ..} segment
+     * @throws IllegalArgumentException if {@code sha} is blank or has a {@code .} or {@code ..} segment
      * @throws IOException if the transport fails
      */
     public Optional<GitHubGitTree> tree(final String sha) throws IOException {
@@ -1868,8 +2015,7 @@ public final class Repository {
      * @param isRecursive {@code true} to include the entries of all subdirectories
      * @return the tree, or empty when GitHub answers HTTP 404
      * @throws NullPointerException if {@code sha} is {@code null}
-     * @throws IllegalArgumentException if {@code sha} is blank, has a control character or has a {@code .} or
-     *     {@code ..} segment
+     * @throws IllegalArgumentException if {@code sha} is blank or has a {@code .} or {@code ..} segment
      * @throws IOException if the transport fails
      */
     public Optional<GitHubGitTree> tree(final String sha, final boolean isRecursive) throws IOException {
@@ -1879,8 +2025,8 @@ public final class Repository {
                 .getTree(
                         owner,
                         name,
-                        ValidationUtils.requireSafePath(sha, SHA),
-                        isRecursive ? GitHubGetTreeFilter.recursively() : GitHubGetTreeFilter.empty());
+                        requireNotBlank(sha, SHA),
+                        isRecursive ? new GitHubGetTreeFilter("1") : GitHubGetTreeFilter.empty());
     }
 
     /**
@@ -1889,12 +2035,11 @@ public final class Repository {
      * @param sha the sha of the blob
      * @return the blob, or empty when GitHub answers HTTP 404
      * @throws NullPointerException if {@code sha} is {@code null}
-     * @throws IllegalArgumentException if {@code sha} is blank, has a control character or has a {@code .} or
-     *     {@code ..} segment
+     * @throws IllegalArgumentException if {@code sha} is blank, {@code .} or {@code ..}
      * @throws IOException if the transport fails
      */
     public Optional<GitHubBlob> blob(final String sha) throws IOException {
-        return sdk.github().gitDatabase().blobs().getBlob(owner, name, ValidationUtils.requireSafePath(sha, SHA));
+        return sdk.github().gitDatabase().blobs().getBlob(owner, name, requireNotBlank(sha, SHA));
     }
 
     /**
@@ -1911,8 +2056,7 @@ public final class Repository {
     /**
      * Lists the notifications of the authenticated user for this repository ({@code GET
      * /repos/{owner}/{repo}/notifications}). GitHub does not support fine-grained tokens for notifications, so the
-     * client needs a classic token. Pages are fetched only as the stream is consumed; transport failures during
-     * iteration are {@link java.io.UncheckedIOException}.
+     * client needs a classic token. The stream is lazy and can be used once.
      *
      * @param filter the filter for read state, participation and dates
      * @return the notifications
@@ -1926,7 +2070,7 @@ public final class Repository {
                 .github()
                 .activity()
                 .notifications()
-                .listRepoNotificationsForAuthenticatedUser(owner, name, filter, GitHubPageRequest.byPage())
+                .listRepoNotificationsForAuthenticatedUser(owner, name, filter)
                 .stream()
                 .map(listed -> new Notification(sdk, listed));
     }
@@ -1942,14 +2086,13 @@ public final class Repository {
     }
 
     /**
-     * Lists the deploy keys ({@code GET /repos/{owner}/{repo}/keys}). Pages are fetched only as the stream is consumed;
-     * transport failures during iteration are {@link java.io.UncheckedIOException}.
+     * Lists the deploy keys ({@code GET /repos/{owner}/{repo}/keys}). The stream is lazy and can be used once.
      *
      * @return the deploy keys
      * @throws IOException if the first page cannot be loaded
      */
     public Stream<DeployKey> deployKeys() throws IOException {
-        return sdk.github().deployKeys().listDeployKeys(owner, name, GitHubPageRequest.byPage()).stream()
+        return sdk.github().deployKeys().listDeployKeys(owner, name).stream()
                 .map(listed -> new DeployKey(this, listed));
     }
 
@@ -1997,8 +2140,11 @@ public final class Repository {
                         .createDeployKey(
                                 owner,
                                 name,
-                                new GitHubCreateDeployKeyPayload(
-                                        requireNotBlank(title, TITLE), requireNotBlank(key, "key"), isReadOnly)));
+                                GitHubCreateDeployKeyPayloadBuilder.builder()
+                                        .title(requireNotBlank(title, TITLE))
+                                        .key(requireNotBlank(key, "key"))
+                                        .readOnly(isReadOnly)
+                                        .build()));
     }
 
     /**
@@ -2013,8 +2159,7 @@ public final class Repository {
     }
 
     /**
-     * Lists the deployments ({@code GET /repos/{owner}/{repo}/deployments}). Pages are fetched only as the stream is
-     * consumed; transport failures during iteration are {@link java.io.UncheckedIOException}.
+     * Lists the deployments ({@code GET /repos/{owner}/{repo}/deployments}). The stream is lazy and can be used once.
      *
      * @param filter the filter for sha, ref, task and environment
      * @return the deployments, newest first
@@ -2026,7 +2171,7 @@ public final class Repository {
                 .github()
                 .deployments()
                 .deployment()
-                .listDeployments(owner, name, requireNonNull(filter, FILTER), GitHubPageRequest.byPage())
+                .listDeployments(owner, name, requireNonNull(filter, FILTER))
                 .stream()
                 .map(listed -> new Deployment(this, listed));
     }
@@ -2049,7 +2194,7 @@ public final class Repository {
     /**
      * Creates a deployment of a ref to an environment. GitHub's {@code auto_merge} is switched off, so GitHub never
      * merges the default branch into the ref; the required status checks stay at GitHub's default, which is that all of
-     * them must pass. See {@link #deploy(GitHubCreateDeploymentPayload)} for every option.
+     * them must pass. See {@link #createDeployment(GitHubCreateDeploymentPayload)} for every option.
      *
      * @param ref the branch, tag or sha to deploy
      * @param environment the name of the target environment
@@ -2061,17 +2206,12 @@ public final class Repository {
      *     {@code auto_merge} is switched off
      * @throws IOException if the transport fails
      */
-    public Deployment deploy(final String ref, final String environment) throws IOException {
-        return deploy(new GitHubCreateDeploymentPayload(
-                ValidationUtils.requireSafePath(ref, REF),
-                null,
-                false,
-                null,
-                null,
-                requireNotBlank(environment, "environment"),
-                null,
-                null,
-                null));
+    public Deployment createDeployment(final String ref, final String environment) throws IOException {
+        return createDeployment(GitHubCreateDeploymentPayloadBuilder.builder()
+                .ref(requireNotBlank(ref, REF))
+                .autoMerge(false)
+                .environment(requireNotBlank(environment, "environment"))
+                .build());
     }
 
     /**
@@ -2084,7 +2224,7 @@ public final class Repository {
      *     deployment, which happens only when {@code auto_merge} is on; the message is GitHub's
      * @throws IOException if the transport fails
      */
-    public Deployment deploy(final GitHubCreateDeploymentPayload payload) throws IOException {
+    public Deployment createDeployment(final GitHubCreateDeploymentPayload payload) throws IOException {
         final GitHubCreateDeploymentResult result =
                 sdk.github().deployments().deployment().createDeployment(owner, name, requireNonNull(payload, PAYLOAD));
         return switch (result) {
@@ -2095,19 +2235,13 @@ public final class Repository {
     }
 
     /**
-     * Lists the environments ({@code GET /repos/{owner}/{repo}/environments}). Pages are fetched only as the stream is
-     * consumed; transport failures during iteration are {@link java.io.UncheckedIOException}.
+     * Lists the environments ({@code GET /repos/{owner}/{repo}/environments}). The stream is lazy and can be used once.
      *
      * @return the environments
      * @throws IOException if the first page cannot be loaded
      */
     public Stream<Environment> environments() throws IOException {
-        return sdk
-                .github()
-                .deployments()
-                .environments()
-                .getAllEnvironments(owner, name, GitHubPageRequest.byPage())
-                .stream()
+        return sdk.github().deployments().environments().getAllEnvironments(owner, name).stream()
                 .map(listed -> new Environment(this, listed));
     }
 
@@ -2144,7 +2278,9 @@ public final class Repository {
         if (existing.isPresent()) {
             return existing.get();
         }
-        return saveEnvironment(environmentName, new GitHubCreateOrUpdateEnvironmentPayload(null, null, null, null));
+        return saveEnvironment(
+                environmentName,
+                GitHubCreateOrUpdateEnvironmentPayloadBuilder.builder().build());
     }
 
     /**
@@ -2190,15 +2326,13 @@ public final class Repository {
      * @param branch the branch to build from
      * @return the new site
      * @throws NullPointerException if {@code branch} is {@code null}
-     * @throws IllegalArgumentException if {@code branch} is blank, has a control character or has a {@code .} or
-     *     {@code ..} segment
+     * @throws IllegalArgumentException if {@code branch} is blank
      * @throws IOException if the transport fails
      */
     public PagesSite enablePages(final String branch) throws IOException {
-        return enablePages(new GitHubCreatePagesSitePayload(
-                null,
-                new GitHubCreatePagesSiteSource(
-                        ValidationUtils.requireSafePath(branch, BRANCH), GitHubPagesSourcePath.ROOT)));
+        return enablePages(GitHubCreatePagesSitePayloadBuilder.builder()
+                .source(new GitHubCreatePagesSiteSource(requireNotBlank(branch, BRANCH), GitHubPagesSourcePath.ROOT))
+                .build());
     }
 
     /**
@@ -2216,25 +2350,26 @@ public final class Repository {
 
     /**
      * Lists the Dependabot alerts ({@code GET /repos/{owner}/{repo}/dependabot/alerts}). See
-     * {@link #dependabotAlerts(GitHubListAlertsForRepoFilter)}.
+     * {@link #dependabotAlerts(GitHubListDependabotAlertsForRepoFilter)}.
      *
      * @return the alerts
      * @throws IOException if the first page cannot be loaded
      */
     public Stream<DependabotAlert> dependabotAlerts() throws IOException {
-        return dependabotAlerts(GitHubListAlertsForRepoFilter.empty());
+        return dependabotAlerts(GitHubListDependabotAlertsForRepoFilter.empty());
     }
 
     /**
-     * Lists the Dependabot alerts ({@code GET /repos/{owner}/{repo}/dependabot/alerts}). Pages are fetched only as the
-     * stream is consumed; transport failures during iteration are {@link java.io.UncheckedIOException}.
+     * Lists the Dependabot alerts ({@code GET /repos/{owner}/{repo}/dependabot/alerts}). The stream is lazy and can be
+     * used once.
      *
      * @param filter the filter for state, severity, ecosystem, package and more
      * @return the alerts
      * @throws NullPointerException if {@code filter} is {@code null}
      * @throws IOException if the first page cannot be loaded
      */
-    public Stream<DependabotAlert> dependabotAlerts(final GitHubListAlertsForRepoFilter filter) throws IOException {
+    public Stream<DependabotAlert> dependabotAlerts(final GitHubListDependabotAlertsForRepoFilter filter)
+            throws IOException {
         return sdk
                 .github()
                 .dependabot()
@@ -2273,8 +2408,8 @@ public final class Repository {
     /**
      * Lists the secret scanning alerts ({@code GET /repos/{owner}/{repo}/secret-scanning/alerts}). GitHub's list holds
      * less than a single lookup, so each alert is loaded with one more request as the stream reaches it;
-     * {@code limit(...)} bounds the cost. An alert that is gone before it is loaded is skipped. Pages are fetched only
-     * as the stream is consumed; transport failures during iteration are {@link java.io.UncheckedIOException}.
+     * {@code limit(...)} bounds the cost. An alert that is gone before it is loaded is skipped. The stream is lazy and
+     * can be used once.
      *
      * @param filter the filter for state, secret type, provider and more
      * @return the alerts
@@ -2311,14 +2446,13 @@ public final class Repository {
     /**
      * Lists the code scanning alerts ({@code GET /repos/{owner}/{repo}/code-scanning/alerts}). GitHub's list holds less
      * than a single lookup, so each alert is loaded with one more request as the stream reaches it; {@code limit(...)}
-     * bounds the cost. An alert that is gone before it is loaded is skipped. Pages are fetched only as the stream is
-     * consumed; transport failures during iteration are {@link java.io.UncheckedIOException}.
+     * bounds the cost. An alert that is gone before it is loaded is skipped. The stream is lazy and can be used once.
      *
      * @return the alerts
      * @throws IOException if the first page cannot be loaded
      */
     public Stream<CodeScanningAlert> codeScanningAlerts() throws IOException {
-        return sdk.github().codeScanning().codeScanning().listAlertsForRepo(owner, name).stream()
+        return sdk.github().codeScanning().alerts().listAlertsForRepo(owner, name).stream()
                 .map(this::loadCodeScanningAlert)
                 .flatMap(Optional::stream);
     }
@@ -2333,7 +2467,7 @@ public final class Repository {
     public Optional<CodeScanningAlert> codeScanningAlert(final int number) throws IOException {
         return sdk.github()
                 .codeScanning()
-                .codeScanning()
+                .alerts()
                 .getAlert(owner, name, number)
                 .map(loaded -> new CodeScanningAlert(this, loaded));
     }
@@ -2345,7 +2479,7 @@ public final class Repository {
      * @return the interaction limit
      */
     public RepositoryInteractions interactions() {
-        return new RepositoryInteractions(this);
+        return RepositoryInteractions.forRepository(this);
     }
 
     /**
@@ -2355,7 +2489,7 @@ public final class Repository {
      * @return the code quality handle
      */
     public RepositoryCodeQuality codeQuality() {
-        return new RepositoryCodeQuality(this);
+        return RepositoryCodeQuality.forRepository(this);
     }
 
     /**
@@ -2365,7 +2499,7 @@ public final class Repository {
      * @return the advisories
      */
     public RepositoryAdvisories advisories() {
-        return new RepositoryAdvisories(this);
+        return RepositoryAdvisories.forRepository(this);
     }
 
     /**
@@ -2375,7 +2509,7 @@ public final class Repository {
      * @return the dependency graph
      */
     public RepositoryDependencies dependencies() {
-        return new RepositoryDependencies(this);
+        return RepositoryDependencies.forRepository(this);
     }
 
     /**
@@ -2385,7 +2519,7 @@ public final class Repository {
      * @return the Actions caches
      */
     public RepositoryActionsCache actionsCache() {
-        return new RepositoryActionsCache(this);
+        return RepositoryActionsCache.forRepository(this);
     }
 
     /**
@@ -2395,7 +2529,7 @@ public final class Repository {
      * @return the code scanning handle
      */
     public RepositoryCodeScanning codeScanning() {
-        return new RepositoryCodeScanning(this);
+        return RepositoryCodeScanning.forRepository(this);
     }
 
     /**
@@ -2429,7 +2563,7 @@ public final class Repository {
      * @throws IllegalArgumentException if a key is blank
      * @throws IOException if the transport fails
      */
-    public void setOidcSubjectClaim(
+    public void updateOidcSubjectClaim(
             final boolean isDefaultUsed,
             final List<String> includeClaimKeys,
             final @Nullable Boolean isImmutableSubjectUsed)
@@ -2440,10 +2574,12 @@ public final class Repository {
                 .setCustomOidcSubClaimForRepo(
                         owner,
                         name,
-                        new GitHubSetCustomOidcSubClaimForRepoPayload(
-                                isDefaultUsed,
-                                ValidationUtils.requireNotBlankElements(includeClaimKeys, "includeClaimKeys"),
-                                isImmutableSubjectUsed));
+                        GitHubSetCustomOidcSubClaimForRepoPayloadBuilder.builder()
+                                .useDefault(isDefaultUsed)
+                                .includeClaimKeys(
+                                        ValidationUtils.requireNotBlankElements(includeClaimKeys, "includeClaimKeys"))
+                                .useImmutableSubject(isImmutableSubjectUsed)
+                                .build());
     }
 
     /**
@@ -2453,7 +2589,7 @@ public final class Repository {
      * @return the security switches
      */
     public RepositorySecurity security() {
-        return new RepositorySecurity(this);
+        return RepositorySecurity.forRepository(this);
     }
 
     /**
@@ -2463,7 +2599,7 @@ public final class Repository {
      * @return the traffic
      */
     public RepositoryTraffic traffic() {
-        return new RepositoryTraffic(this);
+        return RepositoryTraffic.forRepository(this);
     }
 
     /**
@@ -2473,7 +2609,7 @@ public final class Repository {
      * @return the statistics
      */
     public RepositoryStatistics statistics() {
-        return new RepositoryStatistics(this);
+        return RepositoryStatistics.forRepository(this);
     }
 
     /**
@@ -2488,19 +2624,14 @@ public final class Repository {
     }
 
     /**
-     * Lists the comments on all commits ({@code GET /repos/{owner}/{repo}/comments}). Pages are fetched only as the
-     * stream is consumed; transport failures during iteration are {@link java.io.UncheckedIOException}.
+     * Lists the comments on all commits ({@code GET /repos/{owner}/{repo}/comments}). The stream is lazy and can be
+     * used once.
      *
      * @return the commit comments
      * @throws IOException if the first page cannot be loaded
      */
     public Stream<CommitComment> commitComments() throws IOException {
-        return sdk
-                .github()
-                .commits()
-                .comments()
-                .listCommitCommentsForRepo(owner, name, GitHubPageRequest.byPage())
-                .stream()
+        return sdk.github().commits().comments().listCommitCommentsForRepo(owner, name).stream()
                 .map(listed -> new CommitComment(this, listed));
     }
 
@@ -2521,7 +2652,7 @@ public final class Repository {
 
     /**
      * Lists the autolink references ({@code GET /repos/{owner}/{repo}/autolinks}). GitHub answers with one response, so
-     * the whole list is loaded by this call and the stream reads it from memory.
+     * the whole list is loaded by this call and the stream reads it from memory. The stream can be used once.
      *
      * @return the autolinks
      * @throws IOException if the transport fails
@@ -2566,10 +2697,10 @@ public final class Repository {
                         .createAutolink(
                                 owner,
                                 name,
-                                new GitHubCreateAutolinkPayload(
-                                        requireNotBlank(keyPrefix, "keyPrefix"),
-                                        requireNotBlank(urlTemplate, "urlTemplate"),
-                                        null)));
+                                GitHubCreateAutolinkPayloadBuilder.builder()
+                                        .keyPrefix(requireNotBlank(keyPrefix, "keyPrefix"))
+                                        .urlTemplate(requireNotBlank(urlTemplate, "urlTemplate"))
+                                        .build()));
     }
 
     /**
@@ -2584,7 +2715,7 @@ public final class Repository {
      */
     public Stream<Ruleset> rulesets() throws IOException {
         return sdk.github().repositories().rules().getRepoRulesets(owner, name).stream()
-                .map(listed -> Lookups.find(() -> ruleset(listed.id())))
+                .map(listed -> IoUtils.uncheckedIo(() -> ruleset(listed.id())))
                 .flatMap(Optional::stream);
     }
 
@@ -2604,7 +2735,7 @@ public final class Repository {
     }
 
     /**
-     * Starts a new ruleset; nothing is sent until {@link RulesetDraft#create()}.
+     * Starts a new ruleset; nothing is sent until {@link RulesetDraft#send()}.
      *
      * @param rulesetName the name of the ruleset
      * @param target what the ruleset applies to
@@ -2617,7 +2748,7 @@ public final class Repository {
             final String rulesetName,
             final GitHubRepositoryRulesetPayloadTarget target,
             final GitHubRepositoryRuleEnforcement enforcement) {
-        return new RulesetDraft(this, rulesetName, target, enforcement);
+        return Internals.newRulesetDraft(this, rulesetName, target, enforcement);
     }
 
     /**
@@ -2688,7 +2819,7 @@ public final class Repository {
         return sdk.github().licenses().getForRepo(owner, name);
     }
 
-    Repository apply(final GitHubUpdatePayload payload) throws IOException {
+    Repository apply(final GitHubUpdateRepositoryPayload payload) throws IOException {
         final GitHubFullRepository updated =
                 sdk.github().repositories().repository().update(owner, name, payload);
         return new Repository(sdk, owner, updated.name(), updated);
@@ -2698,7 +2829,13 @@ public final class Repository {
         final GitHubMinimalRepository moved = sdk.github()
                 .repositories()
                 .repository()
-                .transfer(owner, name, new GitHubTransferPayload(requireNotBlank(newOwner, "newOwner"), newName, null));
+                .transfer(
+                        owner,
+                        name,
+                        GitHubTransferRepositoryPayloadBuilder.builder()
+                                .newOwner(requireNotBlank(newOwner, "newOwner"))
+                                .newName(newName)
+                                .build());
         return sdk.repository(moved.owner().login(), moved.name());
     }
 
@@ -2710,54 +2847,56 @@ public final class Repository {
                 .createDispatchEvent(
                         owner,
                         name,
-                        new GitHubCreateDispatchEventPayload(requireNotBlank(eventType, "eventType"), clientPayload));
+                        GitHubCreateDispatchEventPayloadBuilder.builder()
+                                .eventType(requireNotBlank(eventType, "eventType"))
+                                .clientPayload(clientPayload)
+                                .build());
     }
 
     private Optional<PullRequest> loadPullRequest(final GitHubPullRequestSimple listed) {
         final int number = requireNonNull(listed.number(), NUMBER_ARGUMENT);
-        return Lookups.find(() -> pullRequest(number));
+        return IoUtils.uncheckedIo(() -> pullRequest(number));
     }
 
     @SuppressWarnings("java:S2259")
     private Optional<SecretScanningAlert> loadSecretScanningAlert(final GitHubSecretScanningAlert listed) {
         final int number = requireNonNull(listed.number(), NUMBER_ARGUMENT);
-        return Lookups.find(() -> secretScanningAlert(number));
+        return IoUtils.uncheckedIo(() -> secretScanningAlert(number));
     }
 
     private Optional<CodeScanningAlert> loadCodeScanningAlert(final GitHubCodeScanningAlertItems listed) {
         final int number = requireNonNull(listed.number(), NUMBER_ARGUMENT);
-        return Lookups.find(() -> codeScanningAlert(number));
+        return IoUtils.uncheckedIo(() -> codeScanningAlert(number));
     }
 
     private Optional<Branch> loadBranch(final GitHubShortBranch listed) {
-        return Lookups.find(() -> branch(listed.name()));
+        return IoUtils.uncheckedIo(() -> branch(listed.name()));
     }
 
-    private Repository createFork(final @Nullable GitHubCreateForkPayload payload) throws IOException {
-        final GitHubFullRepository created = sdk.github().repositories().forks().createFork(owner, name, payload);
+    private Repository wrapFork(final GitHubFullRepository created) {
         return new Repository(sdk, created.owner().login(), created.name(), created);
     }
 
-    private Optional<RepositoryFile> read(final String path, final @Nullable String ref) throws IOException {
+    private Optional<RepositoryFile> loadFile(final String path, final @Nullable String ref) throws IOException {
         return sdk.github()
                 .repositories()
                 .contents()
                 .getContent(owner, name, path, new GitHubGetContentFilter(ref))
                 .flatMap(result -> switch (result) {
-                    case GitHubContentFile file -> Optional.of(new RepositoryFile(this, file, ref));
+                    case GitHubContentFile file -> Optional.of(new RepositoryFile(this, ref, file));
                     case GitHubContentResultDetails ignored -> Optional.empty();
                     case GitHubContentResult.Items ignored -> Optional.empty();
                     case GitHubContentResultUnknown ignored -> Optional.empty();
                 });
     }
 
-    private RepositoryFile write(
+    private RepositoryFile putFile(
             final String path, final String message, final byte[] content, final @Nullable String branch)
             throws IOException {
-        ValidationUtils.requireSafePath(path, "path");
+        requireNotBlank(path, "path");
         requireNotBlank(message, "message");
         requireNonNull(content, "content");
-        final String sha = read(path, branch).map(RepositoryFile::sha).orElse(null);
+        final String sha = loadFile(path, branch).map(RepositoryFile::sha).orElse(null);
         sdk.github()
                 .repositories()
                 .contents()
@@ -2765,9 +2904,13 @@ public final class Repository {
                         owner,
                         name,
                         path,
-                        new GitHubCreateOrUpdateFileContentsPayload(
-                                message, Base64.getEncoder().encodeToString(content), sha, branch, null, null));
-        return read(path, branch)
+                        GitHubCreateOrUpdateFileContentsPayloadBuilder.builder()
+                                .message(message)
+                                .content(EncodingUtils.encodeBase64(content))
+                                .sha(sha)
+                                .branch(branch)
+                                .build());
+        return loadFile(path, branch)
                 .orElseThrow(() -> new IllegalStateException("File " + path + " is gone after the write"));
     }
 }

@@ -17,11 +17,8 @@ import io.github.piotr_janczukowicz.github.api.pages.GitHubPagesApi;
 import io.github.piotr_janczukowicz.github.api.pages.GitHubPagesBuildType;
 import io.github.piotr_janczukowicz.github.api.pages.GitHubPagesSite;
 import io.github.piotr_janczukowicz.github.api.pages.GitHubPagesSiteStatus;
-import io.github.piotr_janczukowicz.github.api.pages.GitHubUpdatePagesSitePayload;
-import io.github.piotr_janczukowicz.github.pagination.GitHubPageRequest;
 import io.github.piotr_janczukowicz.github.sdk.GitHubSdk;
 import io.github.piotr_janczukowicz.github.sdk.Repository;
-import io.github.piotr_janczukowicz.github.sdk.fixtures.DeploymentFixtures;
 import io.github.piotr_janczukowicz.testsupport.UnitTest;
 import java.io.IOException;
 import java.util.List;
@@ -37,7 +34,7 @@ class PagesSiteTest {
 
     private final GitHub github = mock(GitHub.class, RETURNS_DEEP_STUBS);
     private final Repository repository = GitHubSdk.of(github).repository(OWNER, NAME);
-    private final GitHubPagesSite response = DeploymentFixtures.pagesSite();
+    private final GitHubPagesSite response = PagesFixtures.pagesSite();
     private final PagesSite sut = new PagesSite(repository, response);
 
     @Test
@@ -56,7 +53,7 @@ class PagesSiteTest {
 
     @Test
     void constructor_shouldExposeNothing_whenGitHubReportsNothing() {
-        final PagesSite bare = new PagesSite(repository, DeploymentFixtures.barePagesSite());
+        final PagesSite bare = new PagesSite(repository, PagesFixtures.barePagesSite());
 
         assertSoftly(softly -> {
             softly.assertThat(bare.cname()).isEmpty();
@@ -66,7 +63,7 @@ class PagesSiteTest {
 
     @Test
     void refresh_shouldReturnTheReloadedSite_whenItExists() throws IOException {
-        final GitHubPagesSite reloaded = DeploymentFixtures.barePagesSite();
+        final GitHubPagesSite reloaded = PagesFixtures.barePagesSite();
         final GitHubPagesApi api = github.pages();
         doReturn(Optional.of(reloaded)).when(api).getPages(OWNER, NAME);
 
@@ -86,38 +83,7 @@ class PagesSiteTest {
     }
 
     @Test
-    void update_shouldSendThePayloadAndReturnTheSite() throws IOException {
-        final GitHubPagesSite reloaded = DeploymentFixtures.barePagesSite();
-        final GitHubPagesApi api = github.pages();
-        doReturn(Optional.of(reloaded)).when(api).getPages(OWNER, NAME);
-        final GitHubUpdatePagesSitePayload payload = mock(GitHubUpdatePagesSitePayload.class);
-
-        final PagesSite result = sut.update(payload);
-
-        verify(api).updateInformationAboutPagesSite(OWNER, NAME, payload);
-        assertThat(result.response()).isSameAs(reloaded);
-    }
-
-    @Test
-    void update_shouldThrowIllegalStateException_whenThereIsNoSiteAfterTheUpdate() throws IOException {
-        final GitHubPagesApi api = github.pages();
-        doReturn(Optional.empty()).when(api).getPages(OWNER, NAME);
-        final GitHubUpdatePagesSitePayload payload = mock(GitHubUpdatePagesSitePayload.class);
-
-        final Throwable thrown = catchThrowable(() -> sut.update(payload));
-
-        assertThat(thrown).isInstanceOf(IllegalStateException.class).hasMessageContaining("no Pages site");
-    }
-
-    @Test
-    void update_shouldThrowNullPointerException_whenPayloadIsNull() {
-        final Throwable thrown = catchThrowable(() -> sut.update(null));
-
-        assertThat(thrown).isInstanceOf(NullPointerException.class).hasMessageContaining("payload");
-    }
-
-    @Test
-    void delete_shouldTurnTheSiteOff() throws IOException {
+    void delete_shouldTurnTheSiteOff_whenCalled() throws IOException {
         final GitHubPagesApi api = github.pages();
 
         sut.delete();
@@ -127,9 +93,8 @@ class PagesSiteTest {
 
     @Test
     void builds_shouldStreamTheBuilds_whenTheyExist() throws IOException {
-        final GitHubPageBuild listed = DeploymentFixtures.pageBuild();
-        when(github.pages().listPagesBuilds(eq(OWNER), eq(NAME), eq(GitHubPageRequest.byPage())).stream())
-                .thenReturn(Stream.of(listed));
+        final GitHubPageBuild listed = PagesFixtures.pageBuild();
+        when(github.pages().listPagesBuilds(eq(OWNER), eq(NAME)).stream()).thenReturn(Stream.of(listed));
 
         final List<GitHubPageBuild> builds = sut.builds().toList();
 
@@ -137,8 +102,8 @@ class PagesSiteTest {
     }
 
     @Test
-    void latestBuild_shouldReturnTheLatestBuild() throws IOException {
-        final GitHubPageBuild latest = DeploymentFixtures.pageBuild();
+    void latestBuild_shouldReturnTheLatestBuild_whenCalled() throws IOException {
+        final GitHubPageBuild latest = PagesFixtures.pageBuild();
         final GitHubPagesApi api = github.pages();
         doReturn(latest).when(api).getLatestPagesBuild(OWNER, NAME);
 
@@ -148,7 +113,7 @@ class PagesSiteTest {
     }
 
     @Test
-    void requestBuild_shouldReturnTheQueuedBuild() throws IOException {
+    void requestBuild_shouldReturnTheQueuedBuild_whenCalled() throws IOException {
         final GitHubPageBuildStatus queued = new GitHubPageBuildStatus("https://api.github.com/build", "queued");
         final GitHubPagesApi api = github.pages();
         doReturn(queued).when(api).requestPagesBuild(OWNER, NAME);

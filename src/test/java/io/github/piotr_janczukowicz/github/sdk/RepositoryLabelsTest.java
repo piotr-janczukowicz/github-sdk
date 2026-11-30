@@ -14,8 +14,9 @@ import io.github.piotr_janczukowicz.github.api.GitHub;
 import io.github.piotr_janczukowicz.github.api.common.GitHubLabel;
 import io.github.piotr_janczukowicz.github.api.common.GitHubMilestone;
 import io.github.piotr_janczukowicz.github.api.issues.GitHubCreateLabelPayload;
+import io.github.piotr_janczukowicz.github.api.issues.GitHubCreateLabelPayloadBuilder;
 import io.github.piotr_janczukowicz.github.api.issues.GitHubCreateMilestonePayload;
-import io.github.piotr_janczukowicz.github.sdk.fixtures.RepositoryContentFixtures;
+import io.github.piotr_janczukowicz.github.api.issues.GitHubCreateMilestonePayloadBuilder;
 import io.github.piotr_janczukowicz.github.sdk.issues.Label;
 import io.github.piotr_janczukowicz.github.sdk.issues.Milestone;
 import io.github.piotr_janczukowicz.testsupport.UnitTest;
@@ -34,8 +35,8 @@ class RepositoryLabelsTest {
 
     private final GitHub github = mock(GitHub.class, RETURNS_DEEP_STUBS);
     private final Repository sut = GitHubSdk.of(github).repository(OWNER, NAME);
-    private final GitHubLabel label = RepositoryContentFixtures.label();
-    private final GitHubMilestone milestone = RepositoryContentFixtures.milestone();
+    private final GitHubLabel label = SdkFixtures.label();
+    private final GitHubMilestone milestone = SdkFixtures.milestone();
 
     @Test
     void label_shouldReturnTheLabel_whenGitHubHasIt() throws IOException {
@@ -94,7 +95,10 @@ class RepositoryLabelsTest {
 
     @Test
     void createLabel_shouldSendThePayload_whenCalledWithAPayload() throws IOException {
-        final GitHubCreateLabelPayload payload = new GitHubCreateLabelPayload("bug", null, "Something broke");
+        final GitHubCreateLabelPayload payload = GitHubCreateLabelPayloadBuilder.builder()
+                .name("bug")
+                .description("Something broke")
+                .build();
         when(github.issues().labels().createLabel(OWNER, NAME, payload)).thenReturn(label);
 
         final Label created = sut.createLabel(payload);
@@ -166,7 +170,10 @@ class RepositoryLabelsTest {
 
     @Test
     void createMilestone_shouldSendThePayload_whenCalledWithAPayload() throws IOException {
-        final GitHubCreateMilestonePayload payload = new GitHubCreateMilestonePayload("v1.0", null, "First", null);
+        final GitHubCreateMilestonePayload payload = GitHubCreateMilestonePayloadBuilder.builder()
+                .title("v1.0")
+                .description("First")
+                .build();
         when(github.issues().milestones().createMilestone(OWNER, NAME, payload)).thenReturn(milestone);
 
         final Milestone created = sut.createMilestone(payload);

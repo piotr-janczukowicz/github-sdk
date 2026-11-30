@@ -1,13 +1,15 @@
 package io.github.piotr_janczukowicz.github.sdk.actions;
 
+import static io.github.piotr_janczukowicz.github.sdk.internal.Resources.requirePresent;
 import static io.github.piotr_janczukowicz.util.ValidationUtils.requireNonNull;
 
 import io.github.piotr_janczukowicz.github.api.GitHub;
-import io.github.piotr_janczukowicz.github.api.actions.GitHubUpdateRepoVariablePayload;
+import io.github.piotr_janczukowicz.github.api.actions.GitHubUpdateRepoVariablePayloadBuilder;
 import io.github.piotr_janczukowicz.github.api.common.GitHubActionsVariable;
 import io.github.piotr_janczukowicz.github.sdk.Repository;
 import io.github.piotr_janczukowicz.github.sdk.internal.Internals;
 import java.io.IOException;
+import java.time.Instant;
 
 /**
  * An Actions variable of a {@link Repository}, as GitHub returned it. The object is immutable, and {@link #response()}
@@ -63,15 +65,16 @@ public final class Variable {
      * changed.
      *
      * @return the variable as GitHub holds it now
-     * @throws IOException if the transport fails
      * @throws IllegalStateException if the variable is gone
+     * @throws IOException if the transport fails
      */
     public Variable refresh() throws IOException {
-        return github().actions()
-                .variables()
-                .getRepoVariable(repository.owner(), repository.name(), name())
-                .map(reloaded -> new Variable(repository, reloaded))
-                .orElseThrow(() -> new IllegalStateException("Variable " + name() + " is gone"));
+        return requirePresent(
+                github().actions()
+                        .variables()
+                        .getRepoVariable(repository.owner(), repository.name(), name())
+                        .map(reloaded -> new Variable(repository, reloaded)),
+                "Variable " + name());
     }
 
     /**
@@ -80,8 +83,8 @@ public final class Variable {
      * @param value the new value
      * @return the variable as GitHub holds it afterwards
      * @throws NullPointerException if {@code value} is {@code null}
-     * @throws IOException if the transport fails
      * @throws IllegalStateException if the variable is gone
+     * @throws IOException if the transport fails
      */
     public Variable update(final String value) throws IOException {
         github().actions()
@@ -90,7 +93,10 @@ public final class Variable {
                         repository.owner(),
                         repository.name(),
                         name(),
-                        new GitHubUpdateRepoVariablePayload(name(), requireNonNull(value, "value")));
+                        GitHubUpdateRepoVariablePayloadBuilder.builder()
+                                .name(name())
+                                .value(requireNonNull(value, "value"))
+                                .build());
         return refresh();
     }
 
@@ -101,6 +107,24 @@ public final class Variable {
      */
     public void delete() throws IOException {
         github().actions().variables().deleteRepoVariable(repository.owner(), repository.name(), name());
+    }
+
+    /**
+     * Returns the time the variable was created.
+     *
+     * @return the creation time
+     */
+    public Instant createdAt() {
+        return response.createdAt();
+    }
+
+    /**
+     * Returns the time the variable was last updated.
+     *
+     * @return the time of the last update
+     */
+    public Instant updatedAt() {
+        return response.updatedAt();
     }
 
     /**

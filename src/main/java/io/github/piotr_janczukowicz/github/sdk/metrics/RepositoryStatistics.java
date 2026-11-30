@@ -22,37 +22,44 @@ public final class RepositoryStatistics {
 
     private final Repository repository;
 
+    private RepositoryStatistics(final Repository repository) {
+        this.repository = requireNonNull(repository, "repository");
+    }
+
     /**
-     * Creates the handle. Applications normally get it from the object it belongs to. Nothing is requested until a
-     * method is called.
+     * Returns the handle. Nothing is requested until a method is called.
      *
      * @param repository the repository the object belongs to
-     * @throws NullPointerException if an argument is {@code null}
+     * @return the handle
+     * @throws NullPointerException if {@code repository} is {@code null}
      */
-    public RepositoryStatistics(final Repository repository) {
-        this.repository = requireNonNull(repository, "repository");
+    public static RepositoryStatistics forRepository(final Repository repository) {
+        return new RepositoryStatistics(repository);
     }
 
     /**
      * Returns the commits, additions and deletions of each contributor per week ({@code GET
      * /repos/{owner}/{repo}/stats/contributors}).
      *
-     * @return the contributors, or an empty list while GitHub is still computing them
+     * @return the contributors, or empty while GitHub is still computing them
      * @throws IOException if the transport fails
      */
-    public List<GitHubContributorActivity> contributors() throws IOException {
-        return github().metrics().statistics().getContributorsStats(repository.owner(), repository.name());
+    public Optional<List<GitHubContributorActivity>> contributors() throws IOException {
+        return Optional.of(github().metrics().statistics().getContributorsStats(repository.owner(), repository.name()))
+                .filter(activity -> !activity.isEmpty());
     }
 
     /**
      * Returns the number of commits per day for the last year, grouped by week ({@code GET
      * /repos/{owner}/{repo}/stats/commit_activity}).
      *
-     * @return the weeks, or an empty list while GitHub is still computing them
+     * @return the weeks, or empty while GitHub is still computing them
      * @throws IOException if the transport fails
      */
-    public List<GitHubCommitActivity> commitActivity() throws IOException {
-        return github().metrics().statistics().getCommitActivityStats(repository.owner(), repository.name());
+    public Optional<List<GitHubCommitActivity>> commitActivity() throws IOException {
+        return Optional.of(
+                        github().metrics().statistics().getCommitActivityStats(repository.owner(), repository.name()))
+                .filter(weeks -> !weeks.isEmpty());
     }
 
     /**

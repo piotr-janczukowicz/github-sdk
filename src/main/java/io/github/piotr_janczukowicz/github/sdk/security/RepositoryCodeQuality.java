@@ -8,7 +8,6 @@ import io.github.piotr_janczukowicz.github.api.codequality.GitHubCodeQualitySetu
 import io.github.piotr_janczukowicz.github.api.codequality.GitHubListFindingsForRepoFilter;
 import io.github.piotr_janczukowicz.github.api.codequality.GitHubListFindingsForRepoState;
 import io.github.piotr_janczukowicz.github.client.exception.GitHubNotFoundException;
-import io.github.piotr_janczukowicz.github.pagination.GitHubPageRequest;
 import io.github.piotr_janczukowicz.github.sdk.Repository;
 import io.github.piotr_janczukowicz.github.sdk.internal.Internals;
 import java.io.IOException;
@@ -24,15 +23,19 @@ public final class RepositoryCodeQuality {
 
     private final Repository repository;
 
+    private RepositoryCodeQuality(final Repository repository) {
+        this.repository = requireNonNull(repository, "repository");
+    }
+
     /**
-     * Creates the handle. Applications normally get it from the object it belongs to. Nothing is requested until a
-     * method is called.
+     * Returns the handle. Nothing is requested until a method is called.
      *
      * @param repository the repository the object belongs to
-     * @throws NullPointerException if an argument is {@code null}
+     * @return the handle
+     * @throws NullPointerException if {@code repository} is {@code null}
      */
-    public RepositoryCodeQuality(final Repository repository) {
-        this.repository = requireNonNull(repository, "repository");
+    public static RepositoryCodeQuality forRepository(final Repository repository) {
+        return new RepositoryCodeQuality(repository);
     }
 
     /**
@@ -47,7 +50,7 @@ public final class RepositoryCodeQuality {
     }
 
     /**
-     * Lists the findings in one state, open or dismissed.
+     * Lists the findings in one state, open or dismissed. The stream is lazy and can be used once.
      *
      * @param state the state to list
      * @return the findings
@@ -85,10 +88,7 @@ public final class RepositoryCodeQuality {
 
     private Stream<GitHubCodeQualityFinding> listFindings(final GitHubListFindingsForRepoFilter filter)
             throws IOException {
-        return github()
-                .codeQuality()
-                .listFindingsForRepo(repository.owner(), repository.name(), filter, GitHubPageRequest.byCursor())
-                .stream();
+        return github().codeQuality().listFindingsForRepo(repository.owner(), repository.name(), filter).stream();
     }
 
     private GitHub github() {

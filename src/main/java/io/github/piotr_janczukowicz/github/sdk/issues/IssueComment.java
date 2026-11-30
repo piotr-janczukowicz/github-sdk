@@ -1,19 +1,21 @@
 package io.github.piotr_janczukowicz.github.sdk.issues;
 
+import static io.github.piotr_janczukowicz.github.sdk.internal.Resources.requirePresent;
 import static io.github.piotr_janczukowicz.util.ValidationUtils.requireNonNull;
 import static io.github.piotr_janczukowicz.util.ValidationUtils.requireNotBlank;
 
 import io.github.piotr_janczukowicz.github.api.GitHub;
 import io.github.piotr_janczukowicz.github.api.common.GitHubIssueComment;
-import io.github.piotr_janczukowicz.github.api.common.GitHubSimpleUser;
 import io.github.piotr_janczukowicz.github.api.issues.GitHubUpdateCommentPayload;
-import io.github.piotr_janczukowicz.github.api.reactions.GitHubCreateForCommitCommentPayload;
-import io.github.piotr_janczukowicz.github.api.reactions.GitHubReaction;
+import io.github.piotr_janczukowicz.github.api.reactions.GitHubCreateReactionPayload;
 import io.github.piotr_janczukowicz.github.api.reactions.GitHubReactionContent;
 import io.github.piotr_janczukowicz.github.sdk.Repository;
+import io.github.piotr_janczukowicz.github.sdk.User;
+import io.github.piotr_janczukowicz.github.sdk.internal.Handles;
 import io.github.piotr_janczukowicz.github.sdk.internal.Internals;
 import io.github.piotr_janczukowicz.github.sdk.reactions.Reaction;
 import java.io.IOException;
+import java.time.Instant;
 import java.util.Optional;
 import java.util.stream.Stream;
 
@@ -69,10 +71,10 @@ public final class IssueComment {
     /**
      * Returns the user who wrote the comment.
      *
-     * @return the author, or empty when GitHub does not return one
+     * @return a handle of the author, or empty when GitHub does not return one
      */
-    public Optional<GitHubSimpleUser> author() {
-        return Optional.ofNullable(response.user());
+    public Optional<User> author() {
+        return Handles.user(Internals.sdk(issue.repository()), response.user());
     }
 
     /**
@@ -85,7 +87,7 @@ public final class IssueComment {
      * @throws IllegalArgumentException if {@code body} is blank
      * @throws IOException if the transport fails
      */
-    public IssueComment edit(final String body) throws IOException {
+    public IssueComment update(final String body) throws IOException {
         final GitHubUpdateCommentPayload payload = new GitHubUpdateCommentPayload(requireNotBlank(body, "body"));
         final Repository repository = issue.repository();
         final GitHub github = Internals.github(repository);
@@ -109,17 +111,18 @@ public final class IssueComment {
      * changed.
      *
      * @return the comment as GitHub holds it now
-     * @throws IOException if the transport fails
      * @throws IllegalStateException if the comment is gone
+     * @throws IOException if the transport fails
      */
     public IssueComment refresh() throws IOException {
         final Repository repository = issue.repository();
-        return Internals.github(repository)
-                .issues()
-                .comments()
-                .getComment(repository.owner(), repository.name(), id())
-                .map(reloaded -> new IssueComment(issue, reloaded))
-                .orElseThrow(() -> new IllegalStateException("Comment " + id() + " is gone"));
+        return requirePresent(
+                Internals.github(repository)
+                        .issues()
+                        .comments()
+                        .getComment(repository.owner(), repository.name(), id())
+                        .map(reloaded -> new IssueComment(issue, reloaded)),
+                "Comment " + id());
     }
 
     /**
@@ -132,18 +135,18 @@ public final class IssueComment {
      * @throws IOException if the transport fails
      */
     public Reaction react(final GitHubReactionContent content) throws IOException {
-        final GitHubCreateForCommitCommentPayload payload =
-                new GitHubCreateForCommitCommentPayload(requireNonNull(content, "content"));
+        final GitHubCreateReactionPayload payload = new GitHubCreateReactionPayload(requireNonNull(content, "content"));
         final Repository repository = issue.repository();
-        return reaction(Internals.github(repository)
-                .reactions()
-                .createForIssueComment(repository.owner(), repository.name(), id(), payload));
+        return new Reaction(
+                this,
+                Internals.github(repository)
+                        .reactions()
+                        .createForIssueComment(repository.owner(), repository.name(), id(), payload));
     }
 
     /**
      * Lists the reactions to the comment ({@code GET /repos/{owner}/{repo}/issues/comments/{comment_id}/reactions}).
-     * Pages are fetched only as the stream is consumed; transport failures during iteration are
-     * {@link java.io.UncheckedIOException}.
+     * The stream is lazy and can be used once.
      *
      * @return the reactions
      * @throws IOException if the first page cannot be loaded
@@ -154,7 +157,7 @@ public final class IssueComment {
                 .reactions()
                 .listForIssueComment(repository.owner(), repository.name(), id())
                 .stream()
-                .map(this::reaction);
+                .map(reaction -> new Reaction(this, reaction));
     }
 
     /**
@@ -185,20 +188,29 @@ public final class IssueComment {
     }
 
     /**
+     * Returns the time the issue comment was created.
+     *
+     * @return the creation time
+     */
+    public Instant createdAt() {
+        return response.createdAt();
+    }
+
+    /**
+     * Returns the time the issue comment was last updated.
+     *
+     * @return the time of the last update
+     */
+    public Instant updatedAt() {
+        return response.updatedAt();
+    }
+
+    /**
      * Returns the complete response this object was built from.
      *
      * @return the response record
      */
     public GitHubIssueComment response() {
         return response;
-    }
-
-    private Reaction reaction(final GitHubReaction listed) {
-        final Repository repository = issue.repository();
-        return new Reaction(
-                listed,
-                reactionId -> Internals.github(repository)
-                        .reactions()
-                        .deleteForIssueComment(repository.owner(), repository.name(), id(), reactionId));
     }
 }

@@ -4,7 +4,6 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.catchThrowable;
 import static org.assertj.core.api.SoftAssertions.assertSoftly;
 import static org.mockito.Mockito.RETURNS_DEEP_STUBS;
-import static org.mockito.Mockito.doReturn;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
@@ -12,11 +11,9 @@ import static org.mockito.Mockito.when;
 import io.github.piotr_janczukowicz.github.api.GitHub;
 import io.github.piotr_janczukowicz.github.api.common.GitHubFullRepository;
 import io.github.piotr_janczukowicz.github.api.common.GitHubSimpleUser;
-import io.github.piotr_janczukowicz.github.api.organizations.GitHubOrganizationFull;
 import io.github.piotr_janczukowicz.github.api.ratelimit.GitHubRateLimitOverview;
-import io.github.piotr_janczukowicz.github.api.repositories.GitHubCreateForAuthenticatedUserPayload;
+import io.github.piotr_janczukowicz.github.api.repositories.GitHubCreateRepositoryForAuthenticatedUserPayload;
 import io.github.piotr_janczukowicz.github.api.users.GitHubUser;
-import io.github.piotr_janczukowicz.github.api.users.GitHubUserApi;
 import io.github.piotr_janczukowicz.github.api.users.GitHubUserView;
 import io.github.piotr_janczukowicz.github.client.GitHubCaller;
 import io.github.piotr_janczukowicz.github.client.GitHubClient;
@@ -125,19 +122,6 @@ class GitHubSdkTest {
     }
 
     @Test
-    void currentUser_shouldReturnTheAuthenticatedUser_whenCalled() throws IOException {
-        final GitHub github = mock(GitHub.class, RETURNS_DEEP_STUBS);
-        final GitHubUserView response = mock(GitHubUser.class);
-        final GitHubUserApi userApi = github.users().user();
-        doReturn(response).when(userApi).getAuthenticated();
-        final GitHubSdk sut = GitHubSdk.of(github);
-
-        final User user = sut.currentUser();
-
-        assertThat(user.response()).isSameAs(response);
-    }
-
-    @Test
     void user_shouldReturnTheUser_whenGitHubHasTheLogin() throws IOException {
         final GitHub github = mock(GitHub.class, RETURNS_DEEP_STUBS);
         final GitHubUserView response = mock(GitHubUser.class);
@@ -179,26 +163,14 @@ class GitHubSdkTest {
     }
 
     @Test
-    void organization_shouldReturnTheOrganization_whenGitHubHasTheLogin() throws IOException {
-        final GitHub github = mock(GitHub.class, RETURNS_DEEP_STUBS);
-        final GitHubOrganizationFull response = mock(GitHubOrganizationFull.class);
-        when(github.organizations().organization().get("octo-org")).thenReturn(Optional.of(response));
+    void organization_shouldReturnHandleWithoutRequest_whenLoginIsValid() {
+        final GitHub github = mock(GitHub.class);
         final GitHubSdk sut = GitHubSdk.of(github);
 
-        final Optional<Organization> organization = sut.organization("octo-org");
+        final Organization organization = sut.organization("octo-org");
 
-        assertThat(organization).map(Organization::response).containsSame(response);
-    }
-
-    @Test
-    void organization_shouldReturnEmpty_whenGitHubAnswersNotFound() throws IOException {
-        final GitHub github = mock(GitHub.class, RETURNS_DEEP_STUBS);
-        when(github.organizations().organization().get("ghost-org")).thenReturn(Optional.empty());
-        final GitHubSdk sut = GitHubSdk.of(github);
-
-        final Optional<Organization> organization = sut.organization("ghost-org");
-
-        assertThat(organization).isEmpty();
+        assertThat(organization.login()).isEqualTo("octo-org");
+        verifyNoInteractions(github);
     }
 
     @Test
@@ -254,7 +226,8 @@ class GitHubSdkTest {
     @Test
     void createRepository_shouldReturnTheLoadedRepository_whenGitHubCreatesIt() throws IOException {
         final GitHub github = mock(GitHub.class, RETURNS_DEEP_STUBS);
-        final GitHubCreateForAuthenticatedUserPayload payload = mock(GitHubCreateForAuthenticatedUserPayload.class);
+        final GitHubCreateRepositoryForAuthenticatedUserPayload payload =
+                mock(GitHubCreateRepositoryForAuthenticatedUserPayload.class);
         final GitHubSimpleUser owner = mock(GitHubSimpleUser.class);
         when(owner.login()).thenReturn("octocat");
         final GitHubFullRepository created = mock(GitHubFullRepository.class);

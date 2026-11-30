@@ -1,16 +1,19 @@
 package io.github.piotr_janczukowicz.github.sdk.apps;
 
+import static io.github.piotr_janczukowicz.github.sdk.internal.Resources.requirePresent;
+import static io.github.piotr_janczukowicz.util.ValidationUtils.requireNonEmpty;
 import static io.github.piotr_janczukowicz.util.ValidationUtils.requireNonNull;
+import static io.github.piotr_janczukowicz.util.ValidationUtils.requireNotBlankElements;
 
 import io.github.piotr_janczukowicz.github.api.GitHub;
-import io.github.piotr_janczukowicz.github.api.apps.GitHubCreateInstallationAccessTokenPayload;
+import io.github.piotr_janczukowicz.github.api.apps.GitHubCreateInstallationAccessTokenPayloadBuilder;
 import io.github.piotr_janczukowicz.github.api.apps.GitHubInstallationToken;
 import io.github.piotr_janczukowicz.github.api.common.GitHubInstallation;
 import io.github.piotr_janczukowicz.github.sdk.GitHubSdk;
-import io.github.piotr_janczukowicz.github.sdk.internal.Arguments;
 import io.github.piotr_janczukowicz.github.sdk.internal.Internals;
 import java.io.IOException;
-import java.util.List;
+import java.time.Instant;
+import java.util.Collection;
 
 /**
  * An installation of an {@link App} on an organization or user account. All methods need the App JWT of the app that
@@ -83,15 +86,13 @@ public final class Installation {
      * Loads the installation again ({@code GET /app/installations/{installation_id}}). This object is not changed.
      *
      * @return the installation as GitHub holds it now
-     * @throws IOException if the transport fails
      * @throws IllegalStateException if the installation is gone
+     * @throws IOException if the transport fails
      */
     public Installation refresh() throws IOException {
-        return github().apps()
-                .app()
-                .getInstallation(id())
-                .map(loaded -> new Installation(sdk, loaded))
-                .orElseThrow(() -> new IllegalStateException("Installation " + id() + " is gone"));
+        return requirePresent(
+                github().apps().app().getInstallation(id()).map(loaded -> new Installation(sdk, loaded)),
+                "Installation " + id());
     }
 
     /**
@@ -99,8 +100,8 @@ public final class Installation {
      * acting on the account. This object is not changed.
      *
      * @return the installation as GitHub holds it afterwards
-     * @throws IOException if the transport fails
      * @throws IllegalStateException if the installation is gone
+     * @throws IOException if the transport fails
      */
     public Installation suspend() throws IOException {
         github().apps().app().suspendInstallation(id());
@@ -111,8 +112,8 @@ public final class Installation {
      * Lifts the suspension ({@code DELETE /app/installations/{installation_id}/suspended}). This object is not changed.
      *
      * @return the installation as GitHub holds it afterwards
-     * @throws IOException if the transport fails
      * @throws IllegalStateException if the installation is gone
+     * @throws IOException if the transport fails
      */
     public Installation unsuspend() throws IOException {
         github().apps().app().unsuspendInstallation(id());
@@ -136,7 +137,7 @@ public final class Installation {
      * @return the token as GitHub returns it
      * @throws IOException if the transport fails
      */
-    public GitHubInstallationToken accessToken() throws IOException {
+    public GitHubInstallationToken createAccessToken() throws IOException {
         return github().apps().app().createInstallationAccessToken(id());
     }
 
@@ -151,13 +152,33 @@ public final class Installation {
      * @throws IllegalArgumentException if {@code repositoryNames} is empty or a name is blank
      * @throws IOException if the transport fails
      */
-    public GitHubInstallationToken accessToken(final List<String> repositoryNames) throws IOException {
+    public GitHubInstallationToken createAccessToken(final Collection<String> repositoryNames) throws IOException {
         return github().apps()
                 .app()
                 .createInstallationAccessToken(
                         id(),
-                        new GitHubCreateInstallationAccessTokenPayload(
-                                Arguments.requireNotBlankValues(repositoryNames, "repositoryNames"), null, null));
+                        GitHubCreateInstallationAccessTokenPayloadBuilder.builder()
+                                .repositories(requireNonEmpty(
+                                        requireNotBlankElements(repositoryNames, "repositoryNames"), "repositoryNames"))
+                                .build());
+    }
+
+    /**
+     * Returns the time the installation was created.
+     *
+     * @return the creation time
+     */
+    public Instant createdAt() {
+        return response.createdAt();
+    }
+
+    /**
+     * Returns the time the installation was last updated.
+     *
+     * @return the time of the last update
+     */
+    public Instant updatedAt() {
+        return response.updatedAt();
     }
 
     /**

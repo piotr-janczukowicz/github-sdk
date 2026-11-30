@@ -1,5 +1,6 @@
 package io.github.piotr_janczukowicz.github.sdk.security;
 
+import static io.github.piotr_janczukowicz.github.sdk.internal.Resources.requirePresent;
 import static io.github.piotr_janczukowicz.util.ValidationUtils.requireNonNull;
 
 import io.github.piotr_janczukowicz.github.api.GitHub;
@@ -8,11 +9,12 @@ import io.github.piotr_janczukowicz.github.api.codescanning.GitHubCodeScanningAl
 import io.github.piotr_janczukowicz.github.api.codescanning.GitHubCodeScanningAlertInstanceList;
 import io.github.piotr_janczukowicz.github.api.codescanning.GitHubCodeScanningAlertSetState;
 import io.github.piotr_janczukowicz.github.api.codescanning.GitHubCodeScanningAlertState;
-import io.github.piotr_janczukowicz.github.api.codescanning.GitHubUpdateAlertPayload;
+import io.github.piotr_janczukowicz.github.api.codescanning.GitHubUpdateAlertPayloadBuilder;
 import io.github.piotr_janczukowicz.github.sdk.Repository;
 import io.github.piotr_janczukowicz.github.sdk.internal.Internals;
 import io.github.piotr_janczukowicz.json.OptionalNull;
 import java.io.IOException;
+import java.time.Instant;
 import java.util.Optional;
 import java.util.stream.Stream;
 import org.jspecify.annotations.Nullable;
@@ -108,19 +110,17 @@ public final class CodeScanningAlert {
      * changed.
      *
      * @return the alert as GitHub holds it now
-     * @throws IOException if the transport fails
      * @throws IllegalStateException if the alert is gone
+     * @throws IOException if the transport fails
      */
     public CodeScanningAlert refresh() throws IOException {
-        return repository
-                .codeScanningAlert(number())
-                .orElseThrow(() -> new IllegalStateException("Code scanning alert " + number() + " is gone"));
+        return requirePresent(repository.codeScanningAlert(number()), "Code scanning alert " + number());
     }
 
     /**
      * Lists the instances of the alert, one per branch or pull request where it appears ({@code GET
-     * /repos/{owner}/{repo}/code-scanning/alerts/{alert_number}/instances}) as GitHub returns them. Pages are fetched
-     * only as the stream is consumed; transport failures during iteration are {@link java.io.UncheckedIOException}.
+     * /repos/{owner}/{repo}/code-scanning/alerts/{alert_number}/instances}) as GitHub returns them. The stream is lazy
+     * and can be used once.
      *
      * @return the instances
      * @throws IOException if the first page cannot be loaded
@@ -128,7 +128,7 @@ public final class CodeScanningAlert {
     public Stream<GitHubCodeScanningAlertInstanceList> instances() throws IOException {
         return github()
                 .codeScanning()
-                .codeScanning()
+                .alerts()
                 .listAlertInstances(repository.owner(), repository.name(), number())
                 .stream();
     }
@@ -176,6 +176,24 @@ public final class CodeScanningAlert {
     }
 
     /**
+     * Returns the time the code scanning alert was created.
+     *
+     * @return the creation time
+     */
+    public Instant createdAt() {
+        return response.createdAt();
+    }
+
+    /**
+     * Returns the time the code scanning alert was last updated.
+     *
+     * @return the time of the last update, or empty when GitHub gives none
+     */
+    public Optional<Instant> updatedAt() {
+        return Optional.ofNullable(response.updatedAt());
+    }
+
+    /**
      * Returns the complete response this object was built from.
      *
      * @return the response record
@@ -195,12 +213,16 @@ public final class CodeScanningAlert {
         return new CodeScanningAlert(
                 repository,
                 github().codeScanning()
-                        .codeScanning()
+                        .alerts()
                         .updateAlert(
                                 repository.owner(),
                                 repository.name(),
                                 number(),
-                                new GitHubUpdateAlertPayload(state, sentReason, sentComment, null, null)));
+                                GitHubUpdateAlertPayloadBuilder.builder()
+                                        .state(state)
+                                        .dismissedReason(sentReason)
+                                        .dismissedComment(sentComment)
+                                        .build()));
     }
 
     private GitHub github() {

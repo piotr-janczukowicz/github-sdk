@@ -10,6 +10,7 @@ import io.github.piotr_janczukowicz.github.api.common.GitHubDiffEntry;
 import io.github.piotr_janczukowicz.github.sdk.Repository;
 import io.github.piotr_janczukowicz.github.sdk.content.Commit;
 import io.github.piotr_janczukowicz.github.sdk.internal.Internals;
+import io.github.piotr_janczukowicz.util.ListUtils;
 import java.io.IOException;
 import java.util.List;
 import java.util.Optional;
@@ -107,7 +108,7 @@ public final class Comparison {
      */
     public List<GitHubDiffEntry> files() {
         final List<GitHubDiffEntry> files = response.files();
-        return files == null ? List.of() : files;
+        return ListUtils.orEmpty(files);
     }
 
     /**

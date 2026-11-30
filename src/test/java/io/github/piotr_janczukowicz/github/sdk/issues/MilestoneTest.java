@@ -17,7 +17,6 @@ import io.github.piotr_janczukowicz.github.api.common.GitHubMilestoneState;
 import io.github.piotr_janczukowicz.github.api.issues.GitHubUpdateMilestonePayload;
 import io.github.piotr_janczukowicz.github.sdk.GitHubSdk;
 import io.github.piotr_janczukowicz.github.sdk.Repository;
-import io.github.piotr_janczukowicz.github.sdk.fixtures.RepositoryContentFixtures;
 import io.github.piotr_janczukowicz.testsupport.UnitTest;
 import java.io.IOException;
 import java.util.Optional;
@@ -29,7 +28,7 @@ class MilestoneTest {
 
     private final GitHub github = mock(GitHub.class, RETURNS_DEEP_STUBS);
     private final Repository repository = GitHubSdk.of(github).repository("octocat", "hello-world");
-    private final GitHubMilestone response = RepositoryContentFixtures.milestone();
+    private final GitHubMilestone response = IssuesFixtures.milestone();
     private final Milestone sut = new Milestone(repository, response);
 
     @Test

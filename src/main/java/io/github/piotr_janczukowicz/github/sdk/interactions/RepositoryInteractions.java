@@ -21,15 +21,19 @@ public final class RepositoryInteractions {
 
     private final Repository repository;
 
+    private RepositoryInteractions(final Repository repository) {
+        this.repository = requireNonNull(repository, "repository");
+    }
+
     /**
-     * Creates the handle. Applications normally get it from the object it belongs to. Nothing is requested until a
-     * method is called.
+     * Returns the handle. Nothing is requested until a method is called.
      *
      * @param repository the repository the object belongs to
-     * @throws NullPointerException if an argument is {@code null}
+     * @return the handle
+     * @throws NullPointerException if {@code repository} is {@code null}
      */
-    public RepositoryInteractions(final Repository repository) {
-        this.repository = requireNonNull(repository, "repository");
+    public static RepositoryInteractions forRepository(final Repository repository) {
+        return new RepositoryInteractions(repository);
     }
 
     /**
@@ -38,7 +42,7 @@ public final class RepositoryInteractions {
      * @return the limit as GitHub returns it, or empty when none is active
      * @throws IOException if the transport fails
      */
-    public Optional<GitHubInteractionLimitResponse> current() throws IOException {
+    public Optional<GitHubInteractionLimitResponse> limit() throws IOException {
         return github().interactions().repos().getRestrictionsForRepo(repository.owner(), repository.name());
     }
 
@@ -76,7 +80,7 @@ public final class RepositoryInteractions {
      *
      * @throws IOException if the transport fails
      */
-    public void remove() throws IOException {
+    public void removeLimit() throws IOException {
         github().interactions().repos().removeRestrictionsForRepo(repository.owner(), repository.name());
     }
 

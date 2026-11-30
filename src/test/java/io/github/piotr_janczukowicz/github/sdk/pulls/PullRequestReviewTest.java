@@ -17,15 +17,15 @@ import io.github.piotr_janczukowicz.github.api.pullrequests.GitHubDismissReviewP
 import io.github.piotr_janczukowicz.github.api.pullrequests.GitHubPullRequestReview;
 import io.github.piotr_janczukowicz.github.api.pullrequests.GitHubPullRequestReviewBuilder;
 import io.github.piotr_janczukowicz.github.api.pullrequests.GitHubPullRequestReviewEvent;
-import io.github.piotr_janczukowicz.github.api.pullrequests.GitHubPullsCommentsApi;
-import io.github.piotr_janczukowicz.github.api.pullrequests.GitHubPullsReviewsApi;
+import io.github.piotr_janczukowicz.github.api.pullrequests.GitHubPullRequestReviewState;
+import io.github.piotr_janczukowicz.github.api.pullrequests.GitHubPullRequestsCommentsApi;
+import io.github.piotr_janczukowicz.github.api.pullrequests.GitHubPullRequestsReviewsApi;
 import io.github.piotr_janczukowicz.github.api.pullrequests.GitHubReviewComment;
 import io.github.piotr_janczukowicz.github.api.pullrequests.GitHubSubmitReviewPayload;
 import io.github.piotr_janczukowicz.github.api.pullrequests.GitHubUpdateReviewPayload;
 import io.github.piotr_janczukowicz.github.sdk.GitHubSdk;
 import io.github.piotr_janczukowicz.github.sdk.Repository;
-import io.github.piotr_janczukowicz.github.sdk.fixtures.PullRequestsFixtures;
-import io.github.piotr_janczukowicz.github.sdk.fixtures.ReviewsFixtures;
+import io.github.piotr_janczukowicz.github.sdk.User;
 import io.github.piotr_janczukowicz.testsupport.UnitTest;
 import java.io.IOException;
 import java.util.List;
@@ -53,9 +53,10 @@ class PullRequestReviewTest {
         assertSoftly(softly -> {
             softly.assertThat(sut.pullRequest()).isSameAs(pullRequest);
             softly.assertThat(sut.id()).isEqualTo(ID);
-            softly.assertThat(sut.state()).isEqualTo("APPROVED");
+            softly.assertThat(sut.state()).isEqualTo(GitHubPullRequestReviewState.APPROVED);
             softly.assertThat(sut.body()).isEqualTo("Looks good");
-            softly.assertThat(sut.author()).containsSame(response.user());
+            softly.assertThat(sut.author().map(User::login))
+                    .contains(response.user().login());
             softly.assertThat(sut.response()).isSameAs(response);
         });
     }
@@ -78,7 +79,7 @@ class PullRequestReviewTest {
 
     @Test
     void isApproved_shouldBeFalse_whenTheStateIsDismissed() {
-        final PullRequestReview dismissed = review("DISMISSED");
+        final PullRequestReview dismissed = review(GitHubPullRequestReviewState.DISMISSED);
 
         final boolean result = dismissed.isApproved();
 
@@ -87,7 +88,7 @@ class PullRequestReviewTest {
 
     @Test
     void isDismissed_shouldBeTrue_whenTheStateIsDismissed() {
-        final PullRequestReview dismissed = review("DISMISSED");
+        final PullRequestReview dismissed = review(GitHubPullRequestReviewState.DISMISSED);
 
         final boolean result = dismissed.isDismissed();
 
@@ -103,7 +104,7 @@ class PullRequestReviewTest {
 
     @Test
     void isPending_shouldBeTrue_whenTheStateIsPending() {
-        final PullRequestReview pending = review("PENDING");
+        final PullRequestReview pending = review(GitHubPullRequestReviewState.PENDING);
 
         final boolean result = pending.isPending();
 
@@ -118,14 +119,15 @@ class PullRequestReviewTest {
     }
 
     @Test
-    void edit_shouldSendTheBodyAndReturnTheUpdatedReview_whenCalled() throws IOException {
-        final GitHubPullRequestReview updated = review("PENDING").response();
+    void update_shouldSendTheBodyAndReturnTheUpdatedReview_whenCalled() throws IOException {
+        final GitHubPullRequestReview updated =
+                review(GitHubPullRequestReviewState.PENDING).response();
         when(github.pullRequests().reviews().updateReview(eq(OWNER), eq(NAME), eq(NUMBER), eq(ID), any()))
                 .thenReturn(updated);
         final ArgumentCaptor<GitHubUpdateReviewPayload> payload =
                 ArgumentCaptor.forClass(GitHubUpdateReviewPayload.class);
 
-        final PullRequestReview result = sut.edit("Needs work");
+        final PullRequestReview result = sut.update("Needs work");
 
         verify(github.pullRequests().reviews())
                 .updateReview(eq(OWNER), eq(NAME), eq(NUMBER), eq(ID), payload.capture());
@@ -137,15 +139,16 @@ class PullRequestReviewTest {
     }
 
     @Test
-    void edit_shouldThrowNullPointerException_whenBodyIsNull() {
-        final Throwable thrown = catchThrowable(() -> sut.edit(null));
+    void update_shouldThrowNullPointerException_whenBodyIsNull() {
+        final Throwable thrown = catchThrowable(() -> sut.update(null));
 
         assertThat(thrown).isInstanceOf(NullPointerException.class).hasMessageContaining("body");
     }
 
     @Test
     void submit_shouldSendTheEventAndBody_whenBothAreGiven() throws IOException {
-        final GitHubPullRequestReview submitted = review("CHANGES_REQUESTED").response();
+        final GitHubPullRequestReview submitted =
+                review(GitHubPullRequestReviewState.CHANGES_REQUESTED).response();
         when(github.pullRequests().reviews().submitReview(eq(OWNER), eq(NAME), eq(NUMBER), eq(ID), any()))
                 .thenReturn(submitted);
         final ArgumentCaptor<GitHubSubmitReviewPayload> payload =
@@ -189,7 +192,8 @@ class PullRequestReviewTest {
 
     @Test
     void dismiss_shouldSendTheMessageAndReturnTheDismissedReview_whenCalled() throws IOException {
-        final GitHubPullRequestReview dismissed = review("DISMISSED").response();
+        final GitHubPullRequestReview dismissed =
+                review(GitHubPullRequestReviewState.DISMISSED).response();
         when(github.pullRequests().reviews().dismissReview(eq(OWNER), eq(NAME), eq(NUMBER), eq(ID), any()))
                 .thenReturn(dismissed);
         final ArgumentCaptor<GitHubDismissReviewPayload> payload =
@@ -227,7 +231,7 @@ class PullRequestReviewTest {
         final GitHubPullRequestReviewComment loaded = ReviewsFixtures.comment();
         when(github.pullRequests().reviews().listCommentsForReview(OWNER, NAME, NUMBER, ID).stream())
                 .thenReturn(Stream.of(listed));
-        final GitHubPullsCommentsApi comments = github.pullRequests().comments();
+        final GitHubPullRequestsCommentsApi comments = github.pullRequests().comments();
         doReturn(Optional.of(loaded)).when(comments).getReviewComment(OWNER, NAME, ReviewsFixtures.COMMENT_ID);
 
         final List<PullRequestReviewComment> result = sut.comments().toList();
@@ -246,7 +250,7 @@ class PullRequestReviewTest {
         when(listed.id()).thenReturn(ReviewsFixtures.COMMENT_ID);
         when(github.pullRequests().reviews().listCommentsForReview(OWNER, NAME, NUMBER, ID).stream())
                 .thenReturn(Stream.of(listed));
-        final GitHubPullsCommentsApi comments = github.pullRequests().comments();
+        final GitHubPullRequestsCommentsApi comments = github.pullRequests().comments();
         doReturn(Optional.empty()).when(comments).getReviewComment(OWNER, NAME, ReviewsFixtures.COMMENT_ID);
 
         final long count = sut.comments().count();
@@ -256,8 +260,9 @@ class PullRequestReviewTest {
 
     @Test
     void refresh_shouldReturnTheReloadedReview_whenItExists() throws IOException {
-        final GitHubPullRequestReview reloaded = review("DISMISSED").response();
-        final GitHubPullsReviewsApi reviews = github.pullRequests().reviews();
+        final GitHubPullRequestReview reloaded =
+                review(GitHubPullRequestReviewState.DISMISSED).response();
+        final GitHubPullRequestsReviewsApi reviews = github.pullRequests().reviews();
         doReturn(Optional.of(reloaded)).when(reviews).getReview(OWNER, NAME, NUMBER, ID);
 
         final PullRequestReview result = sut.refresh();
@@ -271,7 +276,7 @@ class PullRequestReviewTest {
 
     @Test
     void refresh_shouldThrowIllegalStateException_whenTheReviewIsGone() throws IOException {
-        final GitHubPullsReviewsApi reviews = github.pullRequests().reviews();
+        final GitHubPullRequestsReviewsApi reviews = github.pullRequests().reviews();
         doReturn(Optional.empty()).when(reviews).getReview(OWNER, NAME, NUMBER, ID);
 
         final Throwable thrown = catchThrowable(sut::refresh);
@@ -279,13 +284,13 @@ class PullRequestReviewTest {
         assertThat(thrown).isInstanceOf(IllegalStateException.class).hasMessageContaining("is gone");
     }
 
-    private PullRequestReview review(final String state) {
+    private PullRequestReview review(final GitHubPullRequestReviewState state) {
         return new PullRequestReview(pullRequest, ReviewsFixtures.reviewInState(state));
     }
 
     @Test
-    void edit_shouldThrowIllegalArgumentException_whenBodyIsBlank() {
-        final Throwable thrown = catchThrowable(() -> sut.edit(" "));
+    void update_shouldThrowIllegalArgumentException_whenBodyIsBlank() {
+        final Throwable thrown = catchThrowable(() -> sut.update(" "));
 
         assertThat(thrown).isInstanceOf(IllegalArgumentException.class).hasMessageContaining("body");
     }

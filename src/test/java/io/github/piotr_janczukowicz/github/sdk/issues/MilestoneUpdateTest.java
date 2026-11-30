@@ -16,7 +16,6 @@ import io.github.piotr_janczukowicz.github.api.common.GitHubMilestone;
 import io.github.piotr_janczukowicz.github.api.common.GitHubMilestoneBuilder;
 import io.github.piotr_janczukowicz.github.api.issues.GitHubUpdateMilestonePayload;
 import io.github.piotr_janczukowicz.github.sdk.GitHubSdk;
-import io.github.piotr_janczukowicz.github.sdk.fixtures.RepositoryContentFixtures;
 import io.github.piotr_janczukowicz.testsupport.UnitTest;
 import java.io.IOException;
 import java.time.Instant;
@@ -31,7 +30,7 @@ class MilestoneUpdateTest {
     private static final long NUMBER = 3;
 
     private final GitHub github = mock(GitHub.class, RETURNS_DEEP_STUBS);
-    private final GitHubMilestone response = RepositoryContentFixtures.milestone();
+    private final GitHubMilestone response = IssuesFixtures.milestone();
     private final Milestone milestone = new Milestone(GitHubSdk.of(github).repository(OWNER, NAME), response);
 
     @Test

@@ -14,14 +14,12 @@ import static org.mockito.Mockito.when;
 import io.github.piotr_janczukowicz.github.api.GitHub;
 import io.github.piotr_janczukowicz.github.api.common.GitHubPullRequestReviewComment;
 import io.github.piotr_janczukowicz.github.api.common.GitHubPullRequestReviewCommentBuilder;
-import io.github.piotr_janczukowicz.github.api.common.GitHubSimpleUser;
 import io.github.piotr_janczukowicz.github.api.pullrequests.GitHubCreateReviewCommentReplyPayload;
-import io.github.piotr_janczukowicz.github.api.pullrequests.GitHubPullsCommentsApi;
+import io.github.piotr_janczukowicz.github.api.pullrequests.GitHubPullRequestsCommentsApi;
 import io.github.piotr_janczukowicz.github.api.pullrequests.GitHubUpdateReviewCommentPayload;
 import io.github.piotr_janczukowicz.github.sdk.GitHubSdk;
 import io.github.piotr_janczukowicz.github.sdk.Repository;
-import io.github.piotr_janczukowicz.github.sdk.fixtures.PullRequestsFixtures;
-import io.github.piotr_janczukowicz.github.sdk.fixtures.ReviewsFixtures;
+import io.github.piotr_janczukowicz.github.sdk.User;
 import io.github.piotr_janczukowicz.testsupport.UnitTest;
 import java.io.IOException;
 import java.util.Optional;
@@ -51,7 +49,8 @@ class PullRequestReviewCommentTest {
             softly.assertThat(sut.body()).isEqualTo("Rename this");
             softly.assertThat(sut.path()).isEqualTo("src/Main.java");
             softly.assertThat(sut.line()).hasValue(12);
-            softly.assertThat(sut.author()).containsSame(response.user());
+            softly.assertThat(sut.author().map(User::login))
+                    .contains(response.user().login());
             softly.assertThat(sut.response()).isSameAs(response);
         });
     }
@@ -63,7 +62,7 @@ class PullRequestReviewCommentTest {
                 .build();
         final PullRequestReviewComment comment = new PullRequestReviewComment(pullRequest, withoutUser);
 
-        final Optional<GitHubSimpleUser> author = comment.author();
+        final Optional<User> author = comment.author();
 
         assertThat(author).isEmpty();
     }
@@ -75,7 +74,7 @@ class PullRequestReviewCommentTest {
                 .build();
         final PullRequestReviewComment comment = new PullRequestReviewComment(pullRequest, withNullUser);
 
-        final Optional<GitHubSimpleUser> author = comment.author();
+        final Optional<User> author = comment.author();
 
         assertThat(author).isEmpty();
     }
@@ -93,7 +92,7 @@ class PullRequestReviewCommentTest {
     }
 
     @Test
-    void edit_shouldSendTheBodyAndReturnTheUpdatedComment() throws IOException {
+    void update_shouldSendTheBodyAndReturnTheUpdatedComment_whenCalled() throws IOException {
         final GitHubPullRequestReviewComment updated = GitHubPullRequestReviewCommentBuilder.builder(response)
                 .body("Fixed")
                 .build();
@@ -102,7 +101,7 @@ class PullRequestReviewCommentTest {
         final ArgumentCaptor<GitHubUpdateReviewCommentPayload> payload =
                 ArgumentCaptor.forClass(GitHubUpdateReviewCommentPayload.class);
 
-        final PullRequestReviewComment result = sut.edit("Fixed");
+        final PullRequestReviewComment result = sut.update("Fixed");
 
         verify(github.pullRequests().comments()).updateReviewComment(eq(OWNER), eq(NAME), eq(ID), payload.capture());
         assertSoftly(softly -> {
@@ -113,14 +112,14 @@ class PullRequestReviewCommentTest {
     }
 
     @Test
-    void edit_shouldThrowNullPointerException_whenBodyIsNull() {
-        final Throwable thrown = catchThrowable(() -> sut.edit(null));
+    void update_shouldThrowNullPointerException_whenBodyIsNull() {
+        final Throwable thrown = catchThrowable(() -> sut.update(null));
 
         assertThat(thrown).isInstanceOf(NullPointerException.class).hasMessageContaining("body");
     }
 
     @Test
-    void reply_shouldSendTheBodyAndReturnTheReply() throws IOException {
+    void reply_shouldSendTheBodyAndReturnTheReply_whenCalled() throws IOException {
         final GitHubPullRequestReviewComment reply = GitHubPullRequestReviewCommentBuilder.builder(response)
                 .id(92L)
                 .body("Done")
@@ -151,7 +150,7 @@ class PullRequestReviewCommentTest {
     }
 
     @Test
-    void delete_shouldDeleteTheComment() throws IOException {
+    void delete_shouldDeleteTheComment_whenCalled() throws IOException {
         sut.delete();
 
         verify(github.pullRequests().comments()).deleteReviewComment(OWNER, NAME, ID);
@@ -162,7 +161,7 @@ class PullRequestReviewCommentTest {
         final GitHubPullRequestReviewComment reloaded = GitHubPullRequestReviewCommentBuilder.builder(response)
                 .body("Edited elsewhere")
                 .build();
-        final GitHubPullsCommentsApi comments = github.pullRequests().comments();
+        final GitHubPullRequestsCommentsApi comments = github.pullRequests().comments();
         doReturn(Optional.of(reloaded)).when(comments).getReviewComment(OWNER, NAME, ID);
 
         final PullRequestReviewComment result = sut.refresh();
@@ -176,7 +175,7 @@ class PullRequestReviewCommentTest {
 
     @Test
     void refresh_shouldThrowIllegalStateException_whenTheCommentIsGone() throws IOException {
-        final GitHubPullsCommentsApi comments = github.pullRequests().comments();
+        final GitHubPullRequestsCommentsApi comments = github.pullRequests().comments();
         doReturn(Optional.empty()).when(comments).getReviewComment(OWNER, NAME, ID);
 
         final Throwable thrown = catchThrowable(sut::refresh);
@@ -185,8 +184,8 @@ class PullRequestReviewCommentTest {
     }
 
     @Test
-    void edit_shouldThrowIllegalArgumentException_whenBodyIsBlank() {
-        final Throwable thrown = catchThrowable(() -> sut.edit(" "));
+    void update_shouldThrowIllegalArgumentException_whenBodyIsBlank() {
+        final Throwable thrown = catchThrowable(() -> sut.update(" "));
 
         assertThat(thrown).isInstanceOf(IllegalArgumentException.class).hasMessageContaining("body");
     }

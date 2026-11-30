@@ -2,18 +2,19 @@ package io.github.piotr_janczukowicz.github.sdk.content;
 
 import static io.github.piotr_janczukowicz.util.ValidationUtils.requireNonNull;
 
-import io.github.piotr_janczukowicz.github.api.GitHub;
 import io.github.piotr_janczukowicz.github.api.branches.GitHubBranchProtection;
 import io.github.piotr_janczukowicz.github.api.branches.GitHubBranchProtectionSetting;
-import io.github.piotr_janczukowicz.github.sdk.internal.Internals;
+import io.github.piotr_janczukowicz.github.api.branches.GitHubBranchRestrictionPolicy;
+import io.github.piotr_janczukowicz.github.api.branches.GitHubProtectedBranchRequiredStatusCheck;
 import java.io.IOException;
+import java.util.Optional;
 import java.util.OptionalInt;
 import org.jspecify.annotations.Nullable;
 
 /**
  * The protection rule of a {@link Branch}, as GitHub returned it. The object is immutable, and {@link #response()}
  * gives the complete response for every field the accessors here do not cover. Change a rule with
- * {@link Branch#protect()}.
+ * {@link Branch#updateProtection()}.
  */
 public final class BranchProtection {
 
@@ -96,8 +97,8 @@ public final class BranchProtection {
      * changed.
      *
      * @return the rule as GitHub holds it now
-     * @throws IOException if the transport fails
      * @throws IllegalStateException if the branch has no rule any more
+     * @throws IOException if the transport fails
      */
     public BranchProtection refresh() throws IOException {
         return branch.protection()
@@ -105,16 +106,87 @@ public final class BranchProtection {
     }
 
     /**
-     * Removes the rule ({@code DELETE /repos/{owner}/{repo}/branches/{branch}/protection}). The branch stays.
+     * Returns the required status checks.
      *
-     * @throws IOException if the transport fails
+     * @return the required status checks, or empty when the rule has none
      */
-    public void remove() throws IOException {
-        final GitHub github = Internals.github(branch.repository());
-        github.branches()
-                .branchProtection()
-                .deleteBranchProtection(
-                        branch.repository().owner(), branch.repository().name(), branch.name());
+    public Optional<GitHubProtectedBranchRequiredStatusCheck> requiredStatusChecks() {
+        return Optional.ofNullable(response.requiredStatusChecks());
+    }
+
+    /**
+     * Returns the push restrictions.
+     *
+     * @return the push restrictions, or empty when the rule has none
+     */
+    public Optional<GitHubBranchRestrictionPolicy> restrictions() {
+        return Optional.ofNullable(response.restrictions());
+    }
+
+    /**
+     * Tells whether new commits dismiss approving reviews that became stale.
+     *
+     * @return {@code true} when new commits dismiss approving reviews that became stale
+     */
+    public boolean isStaleReviewDismissed() {
+        return response.requiredPullRequestReviews() != null
+                && response.requiredPullRequestReviews().dismissStaleReviews();
+    }
+
+    /**
+     * Tells whether a review from a code owner is required.
+     *
+     * @return {@code true} when a review from a code owner is required
+     */
+    public boolean isCodeOwnerReviewRequired() {
+        return response.requiredPullRequestReviews() != null
+                && response.requiredPullRequestReviews().requireCodeOwnerReviews();
+    }
+
+    /**
+     * Tells whether the most recent push must be approved by someone other than its pusher.
+     *
+     * @return {@code true} when the most recent push must be approved by someone other than its pusher
+     */
+    public boolean isLastPushApprovalRequired() {
+        return response.requiredPullRequestReviews() != null
+                && Boolean.TRUE.equals(response.requiredPullRequestReviews().requireLastPushApproval());
+    }
+
+    /**
+     * Tells whether creating a matching branch is refused.
+     *
+     * @return {@code true} when creating a matching branch is refused
+     */
+    public boolean blocksCreations() {
+        return isEnabled(response.blockCreations());
+    }
+
+    /**
+     * Tells whether every review conversation must be resolved before merging.
+     *
+     * @return {@code true} when every review conversation must be resolved before merging
+     */
+    public boolean isConversationResolutionRequired() {
+        return isEnabled(response.requiredConversationResolution());
+    }
+
+    /**
+     * Tells whether the branch is read-only.
+     *
+     * @return {@code true} when the branch is read-only
+     */
+    public boolean isLocked() {
+        return isEnabled(response.lockBranch());
+    }
+
+    /**
+     * Tells whether forks may sync the branch.
+     *
+     * @return {@code true} when forks may sync the branch
+     */
+    public boolean allowsForkSyncing() {
+        return isEnabled(response.allowForkSyncing());
     }
 
     /**

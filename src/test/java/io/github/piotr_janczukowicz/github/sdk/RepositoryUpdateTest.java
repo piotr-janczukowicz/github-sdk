@@ -13,9 +13,9 @@ import static org.mockito.Mockito.when;
 
 import io.github.piotr_janczukowicz.github.api.GitHub;
 import io.github.piotr_janczukowicz.github.api.common.GitHubFullRepository;
+import io.github.piotr_janczukowicz.github.api.common.GitHubRepositoryVisibility;
 import io.github.piotr_janczukowicz.github.api.repositories.GitHubRepositoryApi;
-import io.github.piotr_janczukowicz.github.api.repositories.GitHubRepositoryVisibility;
-import io.github.piotr_janczukowicz.github.api.repositories.GitHubUpdatePayload;
+import io.github.piotr_janczukowicz.github.api.repositories.GitHubUpdateRepositoryPayload;
 import io.github.piotr_janczukowicz.testsupport.UnitTest;
 import java.io.IOException;
 import org.junit.jupiter.api.Test;
@@ -35,11 +35,13 @@ class RepositoryUpdateTest {
         final GitHubFullRepository updated = mock(GitHubFullRepository.class);
         when(updated.name()).thenReturn(NAME);
         final GitHubRepositoryApi api = github.repositories().repository();
-        when(api.update(eq(OWNER), eq(NAME), any(GitHubUpdatePayload.class))).thenReturn(updated);
-        final ArgumentCaptor<GitHubUpdatePayload> payload = ArgumentCaptor.forClass(GitHubUpdatePayload.class);
+        when(api.update(eq(OWNER), eq(NAME), any(GitHubUpdateRepositoryPayload.class)))
+                .thenReturn(updated);
+        final ArgumentCaptor<GitHubUpdateRepositoryPayload> payload =
+                ArgumentCaptor.forClass(GitHubUpdateRepositoryPayload.class);
 
         final Repository result =
-                repository.update().description("A greeting").wiki(false).send();
+                repository.update().description("A greeting").hasWiki(false).send();
 
         verify(api).update(eq(OWNER), eq(NAME), payload.capture());
         assertSoftly(softly -> {
@@ -58,8 +60,10 @@ class RepositoryUpdateTest {
         final GitHubFullRepository updated = mock(GitHubFullRepository.class);
         when(updated.name()).thenReturn("renamed");
         final GitHubRepositoryApi api = github.repositories().repository();
-        when(api.update(eq(OWNER), eq(NAME), any(GitHubUpdatePayload.class))).thenReturn(updated);
-        final ArgumentCaptor<GitHubUpdatePayload> payload = ArgumentCaptor.forClass(GitHubUpdatePayload.class);
+        when(api.update(eq(OWNER), eq(NAME), any(GitHubUpdateRepositoryPayload.class)))
+                .thenReturn(updated);
+        final ArgumentCaptor<GitHubUpdateRepositoryPayload> payload =
+                ArgumentCaptor.forClass(GitHubUpdateRepositoryPayload.class);
 
         final Repository result = repository
                 .update()
@@ -68,10 +72,10 @@ class RepositoryUpdateTest {
                 .homepage("https://example.com")
                 .visibility(GitHubRepositoryVisibility.PRIVATE)
                 .defaultBranch("trunk")
-                .issues(true)
-                .projects(false)
-                .wiki(false)
-                .template(true)
+                .hasIssues(true)
+                .hasProjects(false)
+                .hasWiki(false)
+                .isTemplate(true)
                 .allowSquashMerge(true)
                 .allowMergeCommit(false)
                 .allowRebaseMerge(true)
@@ -83,7 +87,7 @@ class RepositoryUpdateTest {
                 .send();
 
         verify(api).update(eq(OWNER), eq(NAME), payload.capture());
-        final GitHubUpdatePayload sent = payload.getValue();
+        final GitHubUpdateRepositoryPayload sent = payload.getValue();
         assertSoftly(softly -> {
             softly.assertThat(sent.name()).isEqualTo("renamed");
             softly.assertThat(sent.description()).isEqualTo("A greeting");

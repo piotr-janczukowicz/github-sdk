@@ -1,5 +1,6 @@
 package io.github.piotr_janczukowicz.github.sdk.apps;
 
+import static io.github.piotr_janczukowicz.github.sdk.internal.Resources.requirePresent;
 import static io.github.piotr_janczukowicz.util.ValidationUtils.requireNonNull;
 import static io.github.piotr_janczukowicz.util.ValidationUtils.requireNotBlank;
 
@@ -15,6 +16,7 @@ import io.github.piotr_janczukowicz.github.sdk.GitHubSdk;
 import io.github.piotr_janczukowicz.github.sdk.Repository;
 import io.github.piotr_janczukowicz.github.sdk.internal.Internals;
 import java.io.IOException;
+import java.time.Instant;
 import java.util.Optional;
 import java.util.stream.Stream;
 
@@ -35,12 +37,11 @@ public final class App {
      *
      * @param sdk the SDK that makes the calls
      * @param response the response record the object is built from
-     * @throws NullPointerException if an argument or the slug of the response is {@code null}
+     * @throws NullPointerException if an argument is {@code null}
      */
     public App(final GitHubSdk sdk, final GitHubIntegration response) {
         this.sdk = requireNonNull(sdk, "sdk");
         this.response = requireNonNull(response, "response");
-        requireNonNull(response.slug(), "response.slug");
     }
 
     /**
@@ -75,11 +76,11 @@ public final class App {
      * Loads the app again ({@code GET /apps/{app_slug}}). This object is not changed.
      *
      * @return the app as GitHub holds it now
-     * @throws IOException if the transport fails
      * @throws IllegalStateException if the app is gone
+     * @throws IOException if the transport fails
      */
     public App refresh() throws IOException {
-        return sdk.app(slug()).orElseThrow(() -> new IllegalStateException("App " + slug() + " is gone"));
+        return requirePresent(sdk.app(slug()), "App " + slug());
     }
 
     /**
@@ -108,13 +109,13 @@ public final class App {
      *
      * @param login the organization login
      * @return the installation, or empty when the app is not installed there
-     * @throws IllegalArgumentException if {@code login} is blank
      * @throws NullPointerException if {@code login} is {@code null}
+     * @throws IllegalArgumentException if {@code login} is blank
      * @throws IOException if the transport fails
      */
     public Optional<Installation> organizationInstallation(final String login) throws IOException {
         final String organization = requireNotBlank(login, "login");
-        return found(() -> github().apps().app().getOrgInstallation(organization));
+        return findInstallation(() -> github().apps().app().getOrgInstallation(organization));
     }
 
     /**
@@ -127,7 +128,7 @@ public final class App {
      */
     public Optional<Installation> repositoryInstallation(final Repository repository) throws IOException {
         requireNonNull(repository, "repository");
-        return found(() -> github().apps().app().getRepoInstallation(repository.owner(), repository.name()));
+        return findInstallation(() -> github().apps().app().getRepoInstallation(repository.owner(), repository.name()));
     }
 
     /**
@@ -135,8 +136,8 @@ public final class App {
      *
      * @param login the user login
      * @return the installation, or empty when the app is not installed there
-     * @throws IllegalArgumentException if {@code login} is blank
      * @throws NullPointerException if {@code login} is {@code null}
+     * @throws IllegalArgumentException if {@code login} is blank
      * @throws IOException if the transport fails
      */
     public Optional<Installation> userInstallation(final String login) throws IOException {
@@ -200,6 +201,24 @@ public final class App {
     }
 
     /**
+     * Returns the time the app was created.
+     *
+     * @return the creation time
+     */
+    public Instant createdAt() {
+        return response.createdAt();
+    }
+
+    /**
+     * Returns the time the app was last updated.
+     *
+     * @return the time of the last update
+     */
+    public Instant updatedAt() {
+        return response.updatedAt();
+    }
+
+    /**
      * Returns the complete response this object was built from.
      *
      * @return the response record
@@ -208,7 +227,7 @@ public final class App {
         return response;
     }
 
-    private Optional<Installation> found(final InstallationLookup lookup) throws IOException {
+    private Optional<Installation> findInstallation(final InstallationLookup lookup) throws IOException {
         try {
             return Optional.of(new Installation(sdk, lookup.find()));
         } catch (final GitHubNotFoundException e) {

@@ -20,7 +20,6 @@ import io.github.piotr_janczukowicz.github.api.dependabot.GitHubDependabotAlerts
 import io.github.piotr_janczukowicz.github.api.dependabot.GitHubUpdateAlertPayload;
 import io.github.piotr_janczukowicz.github.sdk.GitHubSdk;
 import io.github.piotr_janczukowicz.github.sdk.Repository;
-import io.github.piotr_janczukowicz.github.sdk.fixtures.SecurityFixtures;
 import io.github.piotr_janczukowicz.testsupport.UnitTest;
 import java.io.IOException;
 import java.util.Optional;

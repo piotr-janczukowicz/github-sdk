@@ -3,8 +3,12 @@ package io.github.piotr_janczukowicz.github.sdk.checks;
 import static io.github.piotr_janczukowicz.util.ValidationUtils.requireNonNull;
 
 import io.github.piotr_janczukowicz.github.api.commits.GitHubCommitStatus;
-import io.github.piotr_janczukowicz.github.api.common.GitHubSimpleUser;
+import io.github.piotr_janczukowicz.github.api.commits.GitHubCommitStatusState;
+import io.github.piotr_janczukowicz.github.sdk.User;
 import io.github.piotr_janczukowicz.github.sdk.content.Commit;
+import io.github.piotr_janczukowicz.github.sdk.internal.Handles;
+import io.github.piotr_janczukowicz.github.sdk.internal.Internals;
+import java.time.Instant;
 import java.util.Optional;
 
 /**
@@ -12,8 +16,6 @@ import java.util.Optional;
  * {@link #response()} gives the complete response for every field the accessors here do not cover.
  */
 public final class CommitStatus {
-
-    private static final String SUCCESS = "success";
 
     private final Commit commit;
     private final GitHubCommitStatus response;
@@ -59,12 +61,12 @@ public final class CommitStatus {
     }
 
     /**
-     * Returns the state exactly as GitHub reports it: {@code error}, {@code failure}, {@code pending} or
-     * {@code success}. GitHub's specification types the field as text, so the SDK does not turn it into an enum.
+     * Returns the state as the client decoded it. The client maps a state it does not know to its own
+     * {@code UNRECOGNIZED} constant.
      *
      * @return the state
      */
-    public String state() {
+    public GitHubCommitStatusState state() {
         return response.state();
     }
 
@@ -73,8 +75,8 @@ public final class CommitStatus {
      *
      * @return {@code true} when the state is {@code success}
      */
-    public boolean isSuccess() {
-        return SUCCESS.equals(response.state());
+    public boolean isSuccessful() {
+        return response.state() == GitHubCommitStatusState.SUCCESS;
     }
 
     /**
@@ -98,10 +100,28 @@ public final class CommitStatus {
     /**
      * Returns the user who reported the status.
      *
-     * @return the creator, or empty when GitHub does not return one
+     * @return a handle of the creator, or empty when GitHub does not return one
      */
-    public Optional<GitHubSimpleUser> creator() {
-        return Optional.ofNullable(response.creator());
+    public Optional<User> creator() {
+        return Handles.user(Internals.sdk(commit.repository()), response.creator());
+    }
+
+    /**
+     * Returns the time the commit status was created.
+     *
+     * @return the creation time
+     */
+    public Instant createdAt() {
+        return response.createdAt();
+    }
+
+    /**
+     * Returns the time the commit status was last updated.
+     *
+     * @return the time of the last update
+     */
+    public Instant updatedAt() {
+        return response.updatedAt();
     }
 
     /**
