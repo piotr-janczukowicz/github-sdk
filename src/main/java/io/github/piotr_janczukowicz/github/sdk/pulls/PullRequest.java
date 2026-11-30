@@ -41,6 +41,7 @@ import org.jspecify.annotations.Nullable;
 public final class PullRequest {
 
     private static final int MINIMUM_LINE = 1;
+    private static final String METHOD_PARAMETER = "method";
 
     private final Repository repository;
     private final GitHubPullRequest response;
@@ -204,7 +205,7 @@ public final class PullRequest {
      * @throws IllegalStateException if the pull request is gone after the merge
      */
     public PullRequest merge(final GitHubPullRequestMergeMethod method) throws IOException {
-        return sendMerge(new GitHubMergePullRequestPayload(null, null, null, requireNonNull(method, "method")));
+        return sendMerge(new GitHubMergePullRequestPayload(null, null, null, requireNonNull(method, METHOD_PARAMETER)));
     }
 
     /**
@@ -220,7 +221,7 @@ public final class PullRequest {
      */
     public PullRequest merge(final GitHubPullRequestMergeMethod method, final String commitMessage) throws IOException {
         return sendMerge(new GitHubMergePullRequestPayload(
-                null, requireNonNull(commitMessage, "commitMessage"), null, requireNonNull(method, "method")));
+                null, requireNonNull(commitMessage, "commitMessage"), null, requireNonNull(method, METHOD_PARAMETER)));
     }
 
     /**
@@ -479,8 +480,8 @@ public final class PullRequest {
      * @throws IOException if the transport fails
      */
     public GitHubPullRequestMergeAsyncResult mergeAsync(final GitHubPullRequestMergeMethod method) throws IOException {
-        return mergeAsync(
-                new GitHubMergePullRequestAsyncPayload(null, null, null, requireNonNull(method, "method"), null, null));
+        return mergeAsync(new GitHubMergePullRequestAsyncPayload(
+                null, null, null, requireNonNull(method, METHOD_PARAMETER), null, null));
     }
 
     /**

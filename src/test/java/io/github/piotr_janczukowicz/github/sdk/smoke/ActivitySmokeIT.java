@@ -83,7 +83,9 @@ class ActivitySmokeIT {
 
         final List<GitHubSimpleUser> watchers = repository.watchers().limit(5).toList();
 
-        assertThat(watchers).allSatisfy(watcher -> assertThat(watcher.login()).isNotBlank());
+        assertThat(watchers)
+                .isNotEmpty()
+                .allSatisfy(watcher -> assertThat(watcher.login()).isNotBlank());
     }
 
     @Test
@@ -92,7 +94,9 @@ class ActivitySmokeIT {
 
         final List<Repository> forks = repository.forks().limit(5).toList();
 
-        assertThat(forks).allSatisfy(fork -> assertThat(fork.name()).isNotBlank());
+        assertThat(forks)
+                .isNotEmpty()
+                .allSatisfy(fork -> assertThat(fork.name()).isNotBlank());
     }
 
     private static boolean readStarred(final Repository repository) throws IOException {

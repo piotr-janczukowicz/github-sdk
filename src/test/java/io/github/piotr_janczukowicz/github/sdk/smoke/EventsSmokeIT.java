@@ -28,7 +28,9 @@ class EventsSmokeIT {
 
         final List<GitHubEvent> events = repository.events().limit(LIMIT).toList();
 
-        assertThat(events).allSatisfy(event -> assertThat(event.id()).isNotBlank());
+        assertThat(events)
+                .isNotEmpty()
+                .allSatisfy(event -> assertThat(event.id()).isNotBlank());
     }
 
     @Test
@@ -37,7 +39,9 @@ class EventsSmokeIT {
 
         final List<GitHubEvent> events = repository.networkEvents().limit(LIMIT).toList();
 
-        assertThat(events).allSatisfy(event -> assertThat(event.id()).isNotBlank());
+        assertThat(events)
+                .isNotEmpty()
+                .allSatisfy(event -> assertThat(event.id()).isNotBlank());
     }
 
     @Test
@@ -55,6 +59,8 @@ class EventsSmokeIT {
 
         final List<GitHubEvent> events = owner.events().limit(LIMIT).toList();
 
-        assertThat(events).allSatisfy(event -> assertThat(event.id()).isNotBlank());
+        assertThat(events)
+                .isNotEmpty()
+                .allSatisfy(event -> assertThat(event.id()).isNotBlank());
     }
 }

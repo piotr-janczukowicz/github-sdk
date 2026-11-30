@@ -65,6 +65,7 @@ class AdvisoriesAndDependenciesSmokeIT {
                     repository.advisories().all().limit(LIMIT).toList();
 
             assertThat(advisories)
+                    .isNotEmpty()
                     .allSatisfy(advisory -> assertThat(advisory.ghsaId()).isNotBlank());
         } catch (final GitHubForbiddenException e) {
             Assumptions.abort("GitHub refuses repository advisories here: the token needs the Repository security"

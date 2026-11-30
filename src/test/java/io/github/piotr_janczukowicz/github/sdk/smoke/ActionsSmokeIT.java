@@ -70,6 +70,7 @@ class ActionsSmokeIT {
         final List<Workflow> workflows = listWorkflows(repository);
 
         assertThat(workflows)
+                .isNotEmpty()
                 .extracting(Workflow::path)
                 .allSatisfy(path -> assertThat(path).startsWith(".github/workflows/"));
     }
@@ -101,7 +102,7 @@ class ActionsSmokeIT {
 
         final List<WorkflowJob> jobs = run.jobs().toList();
 
-        assertThat(jobs).allSatisfy(job -> assertThat(job.runId()).isEqualTo(run.id()));
+        assertThat(jobs).isNotEmpty().allSatisfy(job -> assertThat(job.runId()).isEqualTo(run.id()));
     }
 
     @Test
