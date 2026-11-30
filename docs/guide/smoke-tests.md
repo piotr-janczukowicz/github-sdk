@@ -92,9 +92,9 @@ Every resource a test creates is named `smoke-<runId>-...` and is removed in a `
 nothing behind. Two exceptions: GitHub's REST API cannot delete issues, so closed `smoke-` issues stay in the sandbox,
 and a merged pull request stays in its history.
 
-Not covered: Actions, creating check runs, Git data objects beyond what the tests need, gists, projects, packages, deploy keys,
-reactions on releases and commit comments, reviewer requests on a pull request (they need a second user), GitHub Enterprise Server, and the organization
-operations on a personal-account sandbox.
+Not covered: Git data objects beyond what the tests need, publishing or deleting packages (they are only listed),
+reviewer requests on a pull request (they need a second user), GitHub Enterprise Server, and the organization operations
+on a personal-account sandbox. Creating check runs runs only with a GitHub App credential.
 
 ## Not yet verified live
 
