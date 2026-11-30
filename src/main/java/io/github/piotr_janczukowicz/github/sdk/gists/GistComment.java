@@ -3,9 +3,9 @@ package io.github.piotr_janczukowicz.github.sdk.gists;
 import static io.github.piotr_janczukowicz.util.ValidationUtils.requireNonNull;
 import static io.github.piotr_janczukowicz.util.ValidationUtils.requireNotBlank;
 
+import io.github.piotr_janczukowicz.github.api.common.GitHubSimpleUser;
 import io.github.piotr_janczukowicz.github.api.gists.GitHubGistComment;
 import io.github.piotr_janczukowicz.github.api.gists.GitHubUpdateCommentPayload;
-import io.github.piotr_janczukowicz.github.api.users.GitHubSimpleUser;
 import java.io.IOException;
 import java.util.Optional;
 

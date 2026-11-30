@@ -3,16 +3,16 @@ package io.github.piotr_janczukowicz.github.sdk.fixtures;
 import static org.mockito.Mockito.lenient;
 import static org.mockito.Mockito.mock;
 
-import io.github.piotr_janczukowicz.github.api.gists.GitHubBaseGist;
-import io.github.piotr_janczukowicz.github.api.gists.GitHubBaseGistBuilder;
+import io.github.piotr_janczukowicz.github.api.common.GitHubAuthorAssociation;
+import io.github.piotr_janczukowicz.github.api.common.GitHubBaseGist;
+import io.github.piotr_janczukowicz.github.api.common.GitHubBaseGistBuilder;
+import io.github.piotr_janczukowicz.github.api.common.GitHubSimpleUser;
 import io.github.piotr_janczukowicz.github.api.gists.GitHubGistComment;
 import io.github.piotr_janczukowicz.github.api.gists.GitHubGistCommentBuilder;
 import io.github.piotr_janczukowicz.github.api.gists.GitHubGistSimple;
 import io.github.piotr_janczukowicz.github.api.gists.GitHubGistSimpleBuilder;
 import io.github.piotr_janczukowicz.github.api.gists.GitHubGistSimpleFile;
 import io.github.piotr_janczukowicz.github.api.gists.GitHubGistSimpleFileBuilder;
-import io.github.piotr_janczukowicz.github.api.search.GitHubAuthorAssociation;
-import io.github.piotr_janczukowicz.github.api.users.GitHubSimpleUser;
 import java.time.Instant;
 import java.util.Map;
 

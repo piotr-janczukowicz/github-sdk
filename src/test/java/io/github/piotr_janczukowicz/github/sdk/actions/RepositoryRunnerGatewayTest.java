@@ -95,10 +95,7 @@ class RepositoryRunnerGatewayTest {
     void addLabels_shouldReturnTheLabels_whenCalled() throws IOException {
         final GitHubRunnerLabels labels = mock(GitHubRunnerLabels.class);
         when(api.addCustomLabelsToSelfHostedRunnerForRepo(
-                        eq(OWNER),
-                        eq(NAME),
-                        eq(ID),
-                        eq(new GitHubAddCustomLabelsToSelfHostedRunnerForRepoPayload(List.of("gpu")))))
+                        OWNER, NAME, ID, new GitHubAddCustomLabelsToSelfHostedRunnerForRepoPayload(List.of("gpu"))))
                 .thenReturn(labels);
 
         final GitHubRunnerLabels result = sut.addLabels(ID, List.of("gpu"));
@@ -109,11 +106,8 @@ class RepositoryRunnerGatewayTest {
     @Test
     void replaceLabels_shouldReturnTheLabels_whenCalled() throws IOException {
         final GitHubRunnerLabels labels = mock(GitHubRunnerLabels.class);
-        when(api.replaceCustomLabelsForSelfHostedRunnerForRepo(
-                        eq(OWNER),
-                        eq(NAME),
-                        eq(ID),
-                        eq(new GitHubSetCustomLabelsForSelfHostedRunnerForRepoPayload(List.of("gpu")))))
+        when(api.setCustomLabelsForSelfHostedRunnerForRepo(
+                        OWNER, NAME, ID, new GitHubSetCustomLabelsForSelfHostedRunnerForRepoPayload(List.of("gpu"))))
                 .thenReturn(labels);
 
         final GitHubRunnerLabels result = sut.replaceLabels(ID, List.of("gpu"));

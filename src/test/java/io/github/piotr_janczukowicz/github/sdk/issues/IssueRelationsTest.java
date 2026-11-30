@@ -11,10 +11,10 @@ import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 import io.github.piotr_janczukowicz.github.api.GitHub;
+import io.github.piotr_janczukowicz.github.api.common.GitHubIssue;
+import io.github.piotr_janczukowicz.github.api.common.GitHubIssueBuilder;
 import io.github.piotr_janczukowicz.github.api.issues.GitHubAddBlockedByDependencyPayload;
 import io.github.piotr_janczukowicz.github.api.issues.GitHubAddSubIssuePayload;
-import io.github.piotr_janczukowicz.github.api.issues.GitHubIssue;
-import io.github.piotr_janczukowicz.github.api.issues.GitHubIssueBuilder;
 import io.github.piotr_janczukowicz.github.api.issues.GitHubRemoveSubIssuePayload;
 import io.github.piotr_janczukowicz.github.api.issues.GitHubReprioritizeSubIssuePayload;
 import io.github.piotr_janczukowicz.github.sdk.GitHubSdk;
@@ -33,7 +33,7 @@ class IssueRelationsTest {
 
     private static final String OWNER = "octocat";
     private static final String NAME = "hello-world";
-    private static final int NUMBER = 42;
+    private static final long NUMBER = 42;
 
     private final GitHub github = mock(GitHub.class, RETURNS_DEEP_STUBS);
     private final Repository repository = GitHubSdk.of(github).repository(OWNER, NAME);

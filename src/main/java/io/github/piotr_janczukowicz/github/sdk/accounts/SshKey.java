@@ -85,7 +85,7 @@ public final class SshKey {
     public SshKey refresh() throws IOException {
         return github().users()
                 .keys()
-                .getPublicKey(id())
+                .getPublicSshKeyForAuthenticatedUser(id())
                 .map(reloaded -> new SshKey(sdk, reloaded))
                 .orElseThrow(() -> new IllegalStateException("SSH key " + id() + " is gone"));
     }
@@ -96,7 +96,7 @@ public final class SshKey {
      * @throws IOException if the transport fails
      */
     public void delete() throws IOException {
-        github().users().keys().deletePublicKey(id());
+        github().users().keys().deletePublicSshKeyForAuthenticatedUser(id());
     }
 
     /**

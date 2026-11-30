@@ -6,9 +6,9 @@ import static org.assertj.core.api.SoftAssertions.assertSoftly;
 import static org.mockito.Mockito.mock;
 
 import io.github.piotr_janczukowicz.github.api.GitHub;
-import io.github.piotr_janczukowicz.github.api.repositories.GitHubCommit;
-import io.github.piotr_janczukowicz.github.api.repositories.GitHubCommitBuilder;
-import io.github.piotr_janczukowicz.github.api.users.GitHubSimpleUser;
+import io.github.piotr_janczukowicz.github.api.common.GitHubCommit;
+import io.github.piotr_janczukowicz.github.api.common.GitHubCommitBuilder;
+import io.github.piotr_janczukowicz.github.api.common.GitHubSimpleUser;
 import io.github.piotr_janczukowicz.github.sdk.GitHubSdk;
 import io.github.piotr_janczukowicz.github.sdk.Repository;
 import io.github.piotr_janczukowicz.github.sdk.fixtures.RepositoryContentFixtures;

@@ -12,7 +12,11 @@ import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 import io.github.piotr_janczukowicz.github.api.GitHub;
-import io.github.piotr_janczukowicz.github.api.issues.GitHubIssue;
+import io.github.piotr_janczukowicz.github.api.common.GitHubCommit;
+import io.github.piotr_janczukowicz.github.api.common.GitHubDiffEntry;
+import io.github.piotr_janczukowicz.github.api.common.GitHubIssue;
+import io.github.piotr_janczukowicz.github.api.common.GitHubPullRequestReviewComment;
+import io.github.piotr_janczukowicz.github.api.common.GitHubPullRequestUpdateState;
 import io.github.piotr_janczukowicz.github.api.pullrequests.GitHubCreateReviewCommentPayload;
 import io.github.piotr_janczukowicz.github.api.pullrequests.GitHubCreateReviewPayload;
 import io.github.piotr_janczukowicz.github.api.pullrequests.GitHubMergePullRequestPayload;
@@ -20,16 +24,12 @@ import io.github.piotr_janczukowicz.github.api.pullrequests.GitHubPullRequest;
 import io.github.piotr_janczukowicz.github.api.pullrequests.GitHubPullRequestBuilder;
 import io.github.piotr_janczukowicz.github.api.pullrequests.GitHubPullRequestMergeMethod;
 import io.github.piotr_janczukowicz.github.api.pullrequests.GitHubPullRequestReview;
-import io.github.piotr_janczukowicz.github.api.pullrequests.GitHubPullRequestReviewComment;
 import io.github.piotr_janczukowicz.github.api.pullrequests.GitHubPullRequestReviewEvent;
 import io.github.piotr_janczukowicz.github.api.pullrequests.GitHubPullRequestReviewRequest;
-import io.github.piotr_janczukowicz.github.api.pullrequests.GitHubPullRequestUpdateState;
 import io.github.piotr_janczukowicz.github.api.pullrequests.GitHubPullsReviewsApi;
 import io.github.piotr_janczukowicz.github.api.pullrequests.GitHubRemoveReviewersPayload;
 import io.github.piotr_janczukowicz.github.api.pullrequests.GitHubRequestReviewersPayload;
 import io.github.piotr_janczukowicz.github.api.pullrequests.GitHubUpdatePullRequestPayload;
-import io.github.piotr_janczukowicz.github.api.repositories.GitHubCommit;
-import io.github.piotr_janczukowicz.github.api.repositories.GitHubDiffEntry;
 import io.github.piotr_janczukowicz.github.sdk.GitHubSdk;
 import io.github.piotr_janczukowicz.github.sdk.Repository;
 import io.github.piotr_janczukowicz.github.sdk.fixtures.IssuesFixtures;
@@ -49,7 +49,7 @@ class PullRequestTest {
 
     private static final String OWNER = "octocat";
     private static final String NAME = "hello-world";
-    private static final int NUMBER = 7;
+    private static final long NUMBER = 7;
 
     private final GitHub github = mock(GitHub.class, RETURNS_DEEP_STUBS);
     private final Repository repository = GitHubSdk.of(github).repository(OWNER, NAME);
@@ -206,7 +206,8 @@ class PullRequestTest {
     @Test
     void reviews_shouldStreamTheReviews_whenTheyExist() throws IOException {
         final GitHubPullRequestReview listed = ReviewsFixtures.review();
-        when(github.pullRequests().reviews().list(OWNER, NAME, NUMBER).stream()).thenReturn(Stream.of(listed));
+        when(github.pullRequests().reviews().listReviews(OWNER, NAME, NUMBER).stream())
+                .thenReturn(Stream.of(listed));
 
         final List<PullRequestReview> reviews = sut.reviews().toList();
 
@@ -222,7 +223,7 @@ class PullRequestTest {
     void review_shouldReturnTheReview_whenTheIdExists() throws IOException {
         final GitHubPullRequestReview loaded = ReviewsFixtures.review();
         final GitHubPullsReviewsApi reviews = github.pullRequests().reviews();
-        doReturn(Optional.of(loaded)).when(reviews).get(OWNER, NAME, NUMBER, ReviewsFixtures.REVIEW_ID);
+        doReturn(Optional.of(loaded)).when(reviews).getReview(OWNER, NAME, NUMBER, ReviewsFixtures.REVIEW_ID);
 
         final Optional<PullRequestReview> review = sut.review(ReviewsFixtures.REVIEW_ID);
 
@@ -232,7 +233,7 @@ class PullRequestTest {
     @Test
     void review_shouldBeEmpty_whenTheIdDoesNotExist() throws IOException {
         final GitHubPullsReviewsApi reviews = github.pullRequests().reviews();
-        doReturn(Optional.empty()).when(reviews).get(OWNER, NAME, NUMBER, ReviewsFixtures.REVIEW_ID);
+        doReturn(Optional.empty()).when(reviews).getReview(OWNER, NAME, NUMBER, ReviewsFixtures.REVIEW_ID);
 
         final Optional<PullRequestReview> review = sut.review(ReviewsFixtures.REVIEW_ID);
 
@@ -242,14 +243,14 @@ class PullRequestTest {
     @Test
     void review_shouldSubmitTheReviewWithTheEventAndBody_whenBothAreGiven() throws IOException {
         final GitHubPullRequestReview created = ReviewsFixtures.review();
-        when(github.pullRequests().reviews().create(eq(OWNER), eq(NAME), eq(NUMBER), any()))
+        when(github.pullRequests().reviews().createReview(eq(OWNER), eq(NAME), eq(NUMBER), any()))
                 .thenReturn(created);
         final ArgumentCaptor<GitHubCreateReviewPayload> payload =
                 ArgumentCaptor.forClass(GitHubCreateReviewPayload.class);
 
         final PullRequestReview review = sut.review(GitHubPullRequestReviewEvent.COMMENT, "Thoughts");
 
-        verify(github.pullRequests().reviews()).create(eq(OWNER), eq(NAME), eq(NUMBER), payload.capture());
+        verify(github.pullRequests().reviews()).createReview(eq(OWNER), eq(NAME), eq(NUMBER), payload.capture());
         assertSoftly(softly -> {
             softly.assertThat(payload.getValue().event()).isEqualTo(GitHubPullRequestReviewEvent.COMMENT);
             softly.assertThat(payload.getValue().body()).isEqualTo("Thoughts");
@@ -260,14 +261,14 @@ class PullRequestTest {
 
     @Test
     void review_shouldSendNoBody_whenOnlyTheEventIsGiven() throws IOException {
-        when(github.pullRequests().reviews().create(eq(OWNER), eq(NAME), eq(NUMBER), any()))
+        when(github.pullRequests().reviews().createReview(eq(OWNER), eq(NAME), eq(NUMBER), any()))
                 .thenReturn(ReviewsFixtures.review());
         final ArgumentCaptor<GitHubCreateReviewPayload> payload =
                 ArgumentCaptor.forClass(GitHubCreateReviewPayload.class);
 
         sut.review(GitHubPullRequestReviewEvent.APPROVE);
 
-        verify(github.pullRequests().reviews()).create(eq(OWNER), eq(NAME), eq(NUMBER), payload.capture());
+        verify(github.pullRequests().reviews()).createReview(eq(OWNER), eq(NAME), eq(NUMBER), payload.capture());
         assertSoftly(softly -> {
             softly.assertThat(payload.getValue().event()).isEqualTo(GitHubPullRequestReviewEvent.APPROVE);
             softly.assertThat(payload.getValue().body()).isNull();
@@ -283,14 +284,14 @@ class PullRequestTest {
 
     @Test
     void draftReview_shouldCreateAReviewWithoutEvent_whenCalled() throws IOException {
-        when(github.pullRequests().reviews().create(eq(OWNER), eq(NAME), eq(NUMBER), any()))
+        when(github.pullRequests().reviews().createReview(eq(OWNER), eq(NAME), eq(NUMBER), any()))
                 .thenReturn(ReviewsFixtures.reviewInState("PENDING"));
         final ArgumentCaptor<GitHubCreateReviewPayload> payload =
                 ArgumentCaptor.forClass(GitHubCreateReviewPayload.class);
 
         final PullRequestReview review = sut.draftReview("Work in progress");
 
-        verify(github.pullRequests().reviews()).create(eq(OWNER), eq(NAME), eq(NUMBER), payload.capture());
+        verify(github.pullRequests().reviews()).createReview(eq(OWNER), eq(NAME), eq(NUMBER), payload.capture());
         assertSoftly(softly -> {
             softly.assertThat(payload.getValue().event()).isNull();
             softly.assertThat(payload.getValue().body()).isEqualTo("Work in progress");
@@ -301,7 +302,7 @@ class PullRequestTest {
     @Test
     void reviewComments_shouldStreamTheComments_whenTheyExist() throws IOException {
         final GitHubPullRequestReviewComment listed = ReviewsFixtures.comment();
-        when(github.pullRequests().comments().list(OWNER, NAME, NUMBER).stream())
+        when(github.pullRequests().comments().listReviewComments(OWNER, NAME, NUMBER).stream())
                 .thenReturn(Stream.of(listed));
 
         final List<PullRequestReviewComment> comments = sut.reviewComments().toList();
@@ -317,14 +318,15 @@ class PullRequestTest {
     @Test
     void commentOnLine_shouldSendTheLocationAndBody_whenCalled() throws IOException {
         final GitHubPullRequestReviewComment created = ReviewsFixtures.comment();
-        when(github.pullRequests().comments().create(eq(OWNER), eq(NAME), eq(NUMBER), any()))
+        when(github.pullRequests().comments().createReviewComment(eq(OWNER), eq(NAME), eq(NUMBER), any()))
                 .thenReturn(created);
         final ArgumentCaptor<GitHubCreateReviewCommentPayload> payload =
                 ArgumentCaptor.forClass(GitHubCreateReviewCommentPayload.class);
 
         final PullRequestReviewComment comment = sut.commentOnLine("abc123", "src/Main.java", 12, "Rename this");
 
-        verify(github.pullRequests().comments()).create(eq(OWNER), eq(NAME), eq(NUMBER), payload.capture());
+        verify(github.pullRequests().comments())
+                .createReviewComment(eq(OWNER), eq(NAME), eq(NUMBER), payload.capture());
         assertSoftly(softly -> {
             softly.assertThat(payload.getValue().commitId()).isEqualTo("abc123");
             softly.assertThat(payload.getValue().path()).isEqualTo("src/Main.java");
@@ -359,7 +361,8 @@ class PullRequestTest {
     @Test
     void reviewRequests_shouldReturnTheClientRecord_whenCalled() throws IOException {
         final GitHubPullRequestReviewRequest requests = mock(GitHubPullRequestReviewRequest.class);
-        when(github.pullRequests().reviewRequests().list(OWNER, NAME, NUMBER)).thenReturn(requests);
+        when(github.pullRequests().reviewRequests().listRequestedReviewers(OWNER, NAME, NUMBER))
+                .thenReturn(requests);
 
         final GitHubPullRequestReviewRequest result = sut.reviewRequests();
 
@@ -376,7 +379,8 @@ class PullRequestTest {
 
         final PullRequest result = sut.requestReviewers("hubot", "octocat");
 
-        verify(github.pullRequests().reviewRequests()).request(eq(OWNER), eq(NAME), eq(NUMBER), payload.capture());
+        verify(github.pullRequests().reviewRequests())
+                .requestReviewers(eq(OWNER), eq(NAME), eq(NUMBER), payload.capture());
         assertSoftly(softly -> {
             softly.assertThat(payload.getValue().reviewers()).containsExactly("hubot", "octocat");
             softly.assertThat(payload.getValue().teamReviewers()).isNullOrEmpty();
@@ -399,7 +403,8 @@ class PullRequestTest {
 
         final PullRequest result = sut.removeReviewers("hubot");
 
-        verify(github.pullRequests().reviewRequests()).remove(eq(OWNER), eq(NAME), eq(NUMBER), payload.capture());
+        verify(github.pullRequests().reviewRequests())
+                .removeRequestedReviewers(eq(OWNER), eq(NAME), eq(NUMBER), payload.capture());
         assertSoftly(softly -> {
             softly.assertThat(payload.getValue().reviewers()).containsExactly("hubot");
             softly.assertThat(result.response()).isSameAs(response);

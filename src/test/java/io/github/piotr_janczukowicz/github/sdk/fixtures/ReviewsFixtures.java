@@ -2,15 +2,14 @@ package io.github.piotr_janczukowicz.github.sdk.fixtures;
 
 import static org.mockito.Mockito.mock;
 
+import io.github.piotr_janczukowicz.github.api.common.GitHubAuthorAssociation;
+import io.github.piotr_janczukowicz.github.api.common.GitHubPullRequestReviewComment;
+import io.github.piotr_janczukowicz.github.api.common.GitHubPullRequestReviewCommentBuilder;
+import io.github.piotr_janczukowicz.github.api.common.GitHubPullRequestReviewCommentLinks;
+import io.github.piotr_janczukowicz.github.api.common.GitHubSimpleUser;
 import io.github.piotr_janczukowicz.github.api.pullrequests.GitHubPullRequestReview;
 import io.github.piotr_janczukowicz.github.api.pullrequests.GitHubPullRequestReviewBuilder;
-import io.github.piotr_janczukowicz.github.api.pullrequests.GitHubPullRequestReviewComment;
-import io.github.piotr_janczukowicz.github.api.pullrequests.GitHubPullRequestReviewCommentBuilder;
-import io.github.piotr_janczukowicz.github.api.pullrequests.GitHubPullRequestReviewCommentLinks;
 import io.github.piotr_janczukowicz.github.api.pullrequests.GitHubPullRequestReviewLinks;
-import io.github.piotr_janczukowicz.github.api.search.GitHubAuthorAssociation;
-import io.github.piotr_janczukowicz.github.api.users.GitHubSimpleUser;
-import io.github.piotr_janczukowicz.json.OptionalNull;
 import java.time.Instant;
 
 public final class ReviewsFixtures {
@@ -55,7 +54,7 @@ public final class ReviewsFixtures {
                 .path("src/Main.java")
                 .commitId("abc123")
                 .originalCommitId("abc123")
-                .user(OptionalNull.of(mock(GitHubSimpleUser.class)))
+                .user(mock(GitHubSimpleUser.class))
                 .body("Rename this")
                 .createdAt(CREATED_AT)
                 .updatedAt(CREATED_AT)

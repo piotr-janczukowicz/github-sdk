@@ -9,11 +9,16 @@ import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
 import io.github.piotr_janczukowicz.github.api.GitHub;
-import io.github.piotr_janczukowicz.github.api.issues.GitHubIssue;
+import io.github.piotr_janczukowicz.github.api.common.GitHubIssue;
 import io.github.piotr_janczukowicz.github.api.search.GitHubCodeSearchResultItem;
 import io.github.piotr_janczukowicz.github.api.search.GitHubCommitSearchResultItem;
 import io.github.piotr_janczukowicz.github.api.search.GitHubIssueSearchResultItem;
 import io.github.piotr_janczukowicz.github.api.search.GitHubRepoSearchResultItem;
+import io.github.piotr_janczukowicz.github.api.search.GitHubSearchCodeFilter;
+import io.github.piotr_janczukowicz.github.api.search.GitHubSearchCommitsFilter;
+import io.github.piotr_janczukowicz.github.api.search.GitHubSearchIssuesFilter;
+import io.github.piotr_janczukowicz.github.api.search.GitHubSearchReposFilter;
+import io.github.piotr_janczukowicz.github.api.search.GitHubSearchUsersFilter;
 import io.github.piotr_janczukowicz.github.api.search.GitHubUserSearchResultItem;
 import io.github.piotr_janczukowicz.github.api.users.GitHubUser;
 import io.github.piotr_janczukowicz.github.api.users.GitHubUserApi;
@@ -45,7 +50,8 @@ class SearchTest {
     void issues_shouldLoadEachFoundIssue_whenTheQueryMatches() throws IOException {
         final GitHubIssueSearchResultItem item = foundIssue("https://api.github.com/repos/octocat/hello-world", 42);
         final GitHubIssue response = IssuesFixtures.issue();
-        when(github.search().searchIssues("is:open bug").stream()).thenReturn(Stream.of(item));
+        when(github.search().issuesAndPullRequests(GitHubSearchIssuesFilter.of("is:open bug")).stream())
+                .thenReturn(Stream.of(item));
         when(github.issues().issue().get("octocat", "hello-world", 42)).thenReturn(Optional.of(response));
 
         final List<Issue> issues = sut.issues("is:open bug").toList();
@@ -62,7 +68,8 @@ class SearchTest {
     void issues_shouldReadTheRepositoryFromTheLastTwoSegments_whenTheServerIsGhes() throws IOException {
         final GitHubIssueSearchResultItem item =
                 foundIssue("https://ghe.example.com/api/v3/repos/octocat/hello-world/", 7);
-        when(github.search().searchIssues("bug").stream()).thenReturn(Stream.of(item));
+        when(github.search().issuesAndPullRequests(GitHubSearchIssuesFilter.of("bug")).stream())
+                .thenReturn(Stream.of(item));
         when(github.issues().issue().get("octocat", "hello-world", 7)).thenReturn(Optional.of(IssuesFixtures.issue()));
 
         final List<Issue> issues = sut.issues("bug").toList();
@@ -73,7 +80,8 @@ class SearchTest {
     @Test
     void issues_shouldSkipTheItem_whenAFoundIssueIsGone() throws IOException {
         final GitHubIssueSearchResultItem item = foundIssue("https://api.github.com/repos/octocat/hello-world", 42);
-        when(github.search().searchIssues("bug").stream()).thenReturn(Stream.of(item));
+        when(github.search().issuesAndPullRequests(GitHubSearchIssuesFilter.of("bug")).stream())
+                .thenReturn(Stream.of(item));
         when(github.issues().issue().get("octocat", "hello-world", 42)).thenReturn(Optional.empty());
         final Stream<Issue> issues = sut.issues("bug");
 
@@ -85,7 +93,8 @@ class SearchTest {
     @Test
     void issues_shouldThrowUncheckedIoException_whenLoadingAFoundIssueFails() throws IOException {
         final GitHubIssueSearchResultItem item = foundIssue("https://api.github.com/repos/octocat/hello-world", 42);
-        when(github.search().searchIssues("bug").stream()).thenReturn(Stream.of(item));
+        when(github.search().issuesAndPullRequests(GitHubSearchIssuesFilter.of("bug")).stream())
+                .thenReturn(Stream.of(item));
         when(github.issues().issue().get("octocat", "hello-world", 42)).thenThrow(new IOException("transport failed"));
         final Stream<Issue> issues = sut.issues("bug");
 
@@ -98,7 +107,8 @@ class SearchTest {
     void repositories_shouldReturnHandlesOfTheFoundRepositories_whenTheQueryMatches() throws IOException {
         final GitHubRepoSearchResultItem item = mock(GitHubRepoSearchResultItem.class);
         when(item.fullName()).thenReturn("octocat/hello-world");
-        when(github.search().searchRepos("hello").stream()).thenReturn(Stream.of(item));
+        when(github.search().repos(GitHubSearchReposFilter.of("hello")).stream())
+                .thenReturn(Stream.of(item));
 
         final List<Repository> repositories = sut.repositories("hello").toList();
 
@@ -113,7 +123,8 @@ class SearchTest {
     void issues_shouldThrowIllegalArgumentException_whenTheRepositoryUrlHasNoOwner() throws IOException {
         final GitHubIssueSearchResultItem item = mock(GitHubIssueSearchResultItem.class);
         when(item.repositoryUrl()).thenReturn("octocat");
-        when(github.search().searchIssues("bug").stream()).thenReturn(Stream.of(item));
+        when(github.search().issuesAndPullRequests(GitHubSearchIssuesFilter.of("bug")).stream())
+                .thenReturn(Stream.of(item));
         final Stream<Issue> issues = sut.issues("bug");
 
         final Throwable thrown = catchThrowable(issues::toList);
@@ -125,7 +136,8 @@ class SearchTest {
     void repositories_shouldThrowIllegalArgumentException_whenTheFullNameHasNoSlash() throws IOException {
         final GitHubRepoSearchResultItem item = mock(GitHubRepoSearchResultItem.class);
         when(item.fullName()).thenReturn("hello");
-        when(github.search().searchRepos("hello").stream()).thenReturn(Stream.of(item));
+        when(github.search().repos(GitHubSearchReposFilter.of("hello")).stream())
+                .thenReturn(Stream.of(item));
         final Stream<Repository> repositories = sut.repositories("hello");
 
         final Throwable thrown = catchThrowable(repositories::toList);
@@ -137,7 +149,8 @@ class SearchTest {
     void repositories_shouldThrowIllegalArgumentException_whenTheFullNameHasNoOwner() throws IOException {
         final GitHubRepoSearchResultItem item = mock(GitHubRepoSearchResultItem.class);
         when(item.fullName()).thenReturn("/hello");
-        when(github.search().searchRepos("hello").stream()).thenReturn(Stream.of(item));
+        when(github.search().repos(GitHubSearchReposFilter.of("hello")).stream())
+                .thenReturn(Stream.of(item));
         final Stream<Repository> repositories = sut.repositories("hello");
 
         final Throwable thrown = catchThrowable(repositories::toList);
@@ -150,9 +163,9 @@ class SearchTest {
         final GitHubUserSearchResultItem item = mock(GitHubUserSearchResultItem.class);
         when(item.login()).thenReturn("octocat");
         final GitHubUserView response = mock(GitHubUser.class);
-        when(github.search().searchUsers("octo").stream()).thenReturn(Stream.of(item));
+        when(github.search().users(GitHubSearchUsersFilter.of("octo")).stream()).thenReturn(Stream.of(item));
         final GitHubUserApi userApi = github.users().user();
-        doReturn(Optional.of(response)).when(userApi).getByLogin("octocat");
+        doReturn(Optional.of(response)).when(userApi).getByUsername("octocat");
 
         final List<User> users = sut.users("octo").toList();
 
@@ -163,8 +176,8 @@ class SearchTest {
     void users_shouldSkipTheItem_whenAFoundUserIsGone() throws IOException {
         final GitHubUserSearchResultItem item = mock(GitHubUserSearchResultItem.class);
         when(item.login()).thenReturn("octocat");
-        when(github.search().searchUsers("octo").stream()).thenReturn(Stream.of(item));
-        when(github.users().user().getByLogin("octocat")).thenReturn(Optional.empty());
+        when(github.search().users(GitHubSearchUsersFilter.of("octo")).stream()).thenReturn(Stream.of(item));
+        when(github.users().user().getByUsername("octocat")).thenReturn(Optional.empty());
         final Stream<User> users = sut.users("octo");
 
         final long count = users.count();
@@ -176,8 +189,8 @@ class SearchTest {
     void users_shouldThrowUncheckedIoException_whenLoadingAFoundUserFails() throws IOException {
         final GitHubUserSearchResultItem item = mock(GitHubUserSearchResultItem.class);
         when(item.login()).thenReturn("octocat");
-        when(github.search().searchUsers("octo").stream()).thenReturn(Stream.of(item));
-        when(github.users().user().getByLogin("octocat")).thenThrow(new IOException("transport failed"));
+        when(github.search().users(GitHubSearchUsersFilter.of("octo")).stream()).thenReturn(Stream.of(item));
+        when(github.users().user().getByUsername("octocat")).thenThrow(new IOException("transport failed"));
         final Stream<User> users = sut.users("octo");
 
         final Throwable thrown = catchThrowable(users::toList);
@@ -188,7 +201,8 @@ class SearchTest {
     @Test
     void code_shouldStreamTheFoundItems_whenTheQueryMatches() throws IOException {
         final GitHubCodeSearchResultItem item = mock(GitHubCodeSearchResultItem.class);
-        when(github.search().searchCode("addClass").stream()).thenReturn(Stream.of(item));
+        when(github.search().code(GitHubSearchCodeFilter.of("addClass")).stream())
+                .thenReturn(Stream.of(item));
 
         final List<GitHubCodeSearchResultItem> found = sut.code("addClass").toList();
 
@@ -198,7 +212,8 @@ class SearchTest {
     @Test
     void commits_shouldStreamTheFoundItems_whenTheQueryMatches() throws IOException {
         final GitHubCommitSearchResultItem item = mock(GitHubCommitSearchResultItem.class);
-        when(github.search().searchCommits("fix").stream()).thenReturn(Stream.of(item));
+        when(github.search().commits(GitHubSearchCommitsFilter.of("fix")).stream())
+                .thenReturn(Stream.of(item));
 
         final List<GitHubCommitSearchResultItem> found = sut.commits("fix").toList();
 

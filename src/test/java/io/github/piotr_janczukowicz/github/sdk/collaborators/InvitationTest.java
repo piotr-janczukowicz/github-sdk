@@ -16,7 +16,7 @@ import io.github.piotr_janczukowicz.github.api.collaborators.GitHubRepositoryInv
 import io.github.piotr_janczukowicz.github.api.collaborators.GitHubRepositoryInvitationPermission;
 import io.github.piotr_janczukowicz.github.api.collaborators.GitHubUpdateRepositoryInvitationPayload;
 import io.github.piotr_janczukowicz.github.api.collaborators.GitHubUpdateRepositoryInvitationPermission;
-import io.github.piotr_janczukowicz.github.api.users.GitHubSimpleUser;
+import io.github.piotr_janczukowicz.github.api.common.GitHubSimpleUser;
 import io.github.piotr_janczukowicz.github.sdk.GitHubSdk;
 import io.github.piotr_janczukowicz.github.sdk.Repository;
 import io.github.piotr_janczukowicz.github.sdk.fixtures.CollaboratorsFixtures;

@@ -32,7 +32,7 @@ class DependabotAlertTest {
 
     private static final String OWNER = "octocat";
     private static final String NAME = "hello-world";
-    private static final int NUMBER = SecurityFixtures.DEPENDABOT_NUMBER;
+    private static final long NUMBER = SecurityFixtures.DEPENDABOT_NUMBER;
 
     private final GitHub github = mock(GitHub.class, RETURNS_DEEP_STUBS);
     private final Repository repository = GitHubSdk.of(github).repository(OWNER, NAME);

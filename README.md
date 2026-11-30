@@ -180,7 +180,7 @@ exactly like the same call on the client.
 ```java
 GitHubClientConfiguration configuration = GitHubClientConfiguration.builder()
         .retry(RetryConfiguration.builder().maxRateLimitAttempts(5).build())
-        .conditionalCacheMaxEntries(500)
+        .conditionalCache(ConditionalCacheConfiguration.builder().maxEntries(500).build())
         .pagination(PaginationConfiguration.builder().perPage(100).maxPages(5).build())
         .build();
 

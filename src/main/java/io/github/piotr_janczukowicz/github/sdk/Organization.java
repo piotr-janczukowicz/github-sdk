@@ -11,20 +11,20 @@ import io.github.piotr_janczukowicz.github.api.actions.GitHubOidcCustomPropertyI
 import io.github.piotr_janczukowicz.github.api.actions.GitHubOidcCustomSub;
 import io.github.piotr_janczukowicz.github.api.actions.GitHubUpdateOidcCustomSubTemplateForOrgPayload;
 import io.github.piotr_janczukowicz.github.api.activity.GitHubEvent;
+import io.github.piotr_janczukowicz.github.api.common.GitHubFullRepository;
+import io.github.piotr_janczukowicz.github.api.common.GitHubOrganizationActionsSecret;
+import io.github.piotr_janczukowicz.github.api.common.GitHubSimpleUser;
+import io.github.piotr_janczukowicz.github.api.common.GitHubTeam;
 import io.github.piotr_janczukowicz.github.api.organizations.GitHubCreateOrgWebhookPayload;
 import io.github.piotr_janczukowicz.github.api.organizations.GitHubCreateOrganizationInvitationPayload;
 import io.github.piotr_janczukowicz.github.api.organizations.GitHubOrgMembership;
-import io.github.piotr_janczukowicz.github.api.organizations.GitHubOrganizationActionsSecret;
 import io.github.piotr_janczukowicz.github.api.organizations.GitHubOrganizationFull;
 import io.github.piotr_janczukowicz.github.api.organizations.GitHubOrganizationMembershipRole;
 import io.github.piotr_janczukowicz.github.api.organizations.GitHubSetOrganizationMembershipPayload;
 import io.github.piotr_janczukowicz.github.api.packages.GitHubPackageType;
 import io.github.piotr_janczukowicz.github.api.repositories.GitHubCreateInOrgPayload;
-import io.github.piotr_janczukowicz.github.api.repositories.GitHubFullRepository;
 import io.github.piotr_janczukowicz.github.api.securityadvisories.GitHubRepositoryAdvisory;
 import io.github.piotr_janczukowicz.github.api.teams.GitHubCreateTeamPayload;
-import io.github.piotr_janczukowicz.github.api.teams.GitHubTeam;
-import io.github.piotr_janczukowicz.github.api.users.GitHubSimpleUser;
 import io.github.piotr_janczukowicz.github.pagination.GitHubPageRequest;
 import io.github.piotr_janczukowicz.github.sdk.actions.SelfHostedRunners;
 import io.github.piotr_janczukowicz.github.sdk.internal.ClientValues;
@@ -163,7 +163,10 @@ public final class Organization {
      * @throws IOException if the transport fails
      */
     public boolean isMember(final String login) throws IOException {
-        return sdk.github().organizations().members().isMember(this.login(), requireNotBlank(login, LOGIN));
+        return sdk.github()
+                .organizations()
+                .members()
+                .checkMembershipForUser(this.login(), requireNotBlank(login, LOGIN));
     }
 
     /**
@@ -176,7 +179,7 @@ public final class Organization {
      * @throws IOException if the transport fails
      */
     public Optional<GitHubOrgMembership> membership(final String login) throws IOException {
-        return sdk.github().organizations().members().getMembership(this.login(), requireNotBlank(login, LOGIN));
+        return sdk.github().organizations().members().getMembershipForUser(this.login(), requireNotBlank(login, LOGIN));
     }
 
     /**
@@ -195,7 +198,7 @@ public final class Organization {
         return sdk.github()
                 .organizations()
                 .members()
-                .setMembership(
+                .setMembershipForUser(
                         this.login(),
                         requireNotBlank(login, LOGIN),
                         new GitHubSetOrganizationMembershipPayload(requireNonNull(role, "role")));
@@ -485,7 +488,7 @@ public final class Organization {
      * @throws IOException if the transport fails
      */
     public GitHubActionsCacheUsageOrgEnterprise actionsCacheUsage() throws IOException {
-        return sdk.github().actions().cache().getOrgCacheUsage(login());
+        return sdk.github().actions().cache().getActionsCacheUsageForOrg(login());
     }
 
     /**
@@ -496,7 +499,7 @@ public final class Organization {
      * @throws IOException if the first page cannot be loaded
      */
     public Stream<GitHubActionsCacheUsageByRepository> actionsCacheUsageByRepository() throws IOException {
-        return sdk.github().actions().cache().listOrgCacheUsageByRepository(login()).stream();
+        return sdk.github().actions().cache().getActionsCacheUsageByRepoForOrg(login()).stream();
     }
 
     /**

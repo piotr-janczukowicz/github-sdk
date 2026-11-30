@@ -4,28 +4,34 @@ Opt-in tests that call the real api.github.com through the SDK with a fine-grain
 
 ## Setup
 
-Use the sandbox repository of
-[github-rest-client](https://github.com/piotr-janczukowicz/github-rest-client/blob/main/docs/guide/smoke-tests.md): an
-empty repository with a README whose name contains `smoke` (default `piotr-janczukowicz/github-api-smoke`). The tests
-refuse any other repository.
+The tests need a sandbox repository and a token for it.
 
-Create a fine-grained personal access token. Resource owner: the owner of the sandbox. Repository access: only the
-sandbox repository.
+1. Create an empty repository with a README (default `piotr-janczukowicz/github-api-smoke`). Its owner may be a personal
+   account or an organization. Its name must contain `smoke`: the tests refuse any other repository, so they cannot
+   touch a real one.
+2. Create a fine-grained personal access token. Resource owner: the owner of the sandbox. Repository access: only the
+   sandbox repository.
+   - Repository permissions, read and write: Actions, Administration, Commit statuses, Contents, Issues, Pull requests,
+     Variables, Webhooks, Deploy keys, Deployments, Environments, Pages.
+   - Repository permissions, read: Metadata, Dependabot alerts, Secret scanning alerts, Code scanning alerts.
+   - Account permissions, read and write: Email addresses, Git SSH keys, SSH signing keys, and Gists and Starring and
+     Watching when your token form offers them.
+   - Account permission Projects, read and write, for the project test.
 
-- Repository permissions, read and write: Actions, Administration, Commit statuses, Contents, Issues, Pull requests,
-  Variables, Webhooks, Deploy keys, Deployments, Environments, Pages. Account permissions, read and write: Email addresses, Git SSH keys, SSH signing keys. Repository permissions, read: Dependabot alerts, Secret scanning alerts, Code scanning alerts. The Actions, Administration, Deploy keys, Deployments, Environments, Pages and Variables tests are skipped, not failed, when GitHub answers
-  403.
-- Repository permissions, read: Metadata.
-- Account permissions, read and write: Gists, and Starring and Watching, when your token form offers them. The gist,
-  star and watch tests are skipped, not failed, when GitHub answers 403.
+   A test whose permission is missing is skipped, not failed, when GitHub answers 403. The Actions, Administration,
+   Deploy keys, Deployments, Environments, Pages and Variables tests, and the gist, star and watch tests, behave this way.
 
 Reading check runs needs the `checks: read` permission (GitHub names it in the `X-Accepted-GitHub-Permissions` response
 header), but the fine-grained token form does not offer it and no other permission grants it. A classic token with the
 `repo` scope can read them. The check-run test is skipped, not failed, when GitHub answers 403.
 
+3. Export the token and, optionally, the sandbox and the inputs of two tests:
+
 ```bash
 export SMOKE_GITHUB_TOKEN=github_pat_...
-export SMOKE_GITHUB_REPO=piotr-janczukowicz/github-api-smoke   # optional, this is the default
+export SMOKE_GITHUB_REPO=piotr-janczukowicz/github-api-smoke   # optional, owner/name, this is the default
+export SMOKE_GITHUB_WORKFLOW=dispatch.yml                      # optional, see ActionsSmokeIT
+export SMOKE_GITHUB_PROJECT=1                                  # optional, see ProjectsSmokeIT
 ```
 
 ## Run
@@ -86,9 +92,9 @@ Every resource a test creates is named `smoke-<runId>-...` and is removed in a `
 nothing behind. Two exceptions: GitHub's REST API cannot delete issues, so closed `smoke-` issues stay in the sandbox,
 and a merged pull request stays in its history.
 
-Not covered: Actions, creating check runs, Git data objects beyond what the tests need, gists, projects, packages, deploy keys,
-reactions on releases and commit comments, reviewer requests on a pull request (they need a second user), GitHub Enterprise Server, and the organization
-operations on a personal-account sandbox.
+Not covered: Git data objects beyond what the tests need, publishing or deleting packages (they are only listed),
+reviewer requests on a pull request (they need a second user), GitHub Enterprise Server, and the organization operations
+on a personal-account sandbox. Creating check runs runs only with a GitHub App credential.
 
 ## Not yet verified live
 

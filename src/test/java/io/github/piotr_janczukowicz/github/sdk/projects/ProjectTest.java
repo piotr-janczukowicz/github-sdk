@@ -11,14 +11,15 @@ import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 import io.github.piotr_janczukowicz.github.api.GitHub;
-import io.github.piotr_janczukowicz.github.api.projects.GitHubAddProjectFieldPayload;
+import io.github.piotr_janczukowicz.github.api.projects.GitHubAddProjectFieldBasic;
+import io.github.piotr_janczukowicz.github.api.projects.GitHubAddProjectFieldBasicDataType;
+import io.github.piotr_janczukowicz.github.api.projects.GitHubAddProjectFieldSingleSelect;
 import io.github.piotr_janczukowicz.github.api.projects.GitHubAddProjectItemPayload;
 import io.github.piotr_janczukowicz.github.api.projects.GitHubCreateDraftItemPayload;
 import io.github.piotr_janczukowicz.github.api.projects.GitHubCreateProjectViewPayload;
 import io.github.piotr_janczukowicz.github.api.projects.GitHubListProjectItemsFilter;
 import io.github.piotr_janczukowicz.github.api.projects.GitHubProject;
 import io.github.piotr_janczukowicz.github.api.projects.GitHubProjectField;
-import io.github.piotr_janczukowicz.github.api.projects.GitHubProjectFieldDataType;
 import io.github.piotr_janczukowicz.github.api.projects.GitHubProjectFieldSingleSelectOption;
 import io.github.piotr_janczukowicz.github.api.projects.GitHubProjectItem;
 import io.github.piotr_janczukowicz.github.api.projects.GitHubProjectItemContentType;
@@ -311,8 +312,8 @@ class ProjectTest {
     void addTextField_shouldSendTheMatchingDataType() throws IOException {
         final GitHubProjectField created = ProjectFixtures.field();
         when(gateway.addBasicField(eq(NUMBER), any())).thenReturn(created);
-        final ArgumentCaptor<GitHubAddProjectFieldPayload.Basic> payload =
-                ArgumentCaptor.forClass(GitHubAddProjectFieldPayload.Basic.class);
+        final ArgumentCaptor<GitHubAddProjectFieldBasic> payload =
+                ArgumentCaptor.forClass(GitHubAddProjectFieldBasic.class);
 
         final ProjectField result = sut.addTextField("Notes");
 
@@ -320,7 +321,7 @@ class ProjectTest {
         assertSoftly(softly -> {
             softly.assertThat(result.response()).isSameAs(created);
             softly.assertThat(payload.getValue().name()).isEqualTo("Notes");
-            softly.assertThat(payload.getValue().dataType()).isEqualTo(GitHubProjectFieldDataType.TEXT);
+            softly.assertThat(payload.getValue().dataType()).isEqualTo(GitHubAddProjectFieldBasicDataType.TEXT);
         });
     }
 
@@ -328,8 +329,8 @@ class ProjectTest {
     void addNumberField_shouldSendTheMatchingDataType() throws IOException {
         final GitHubProjectField created = ProjectFixtures.field();
         when(gateway.addBasicField(eq(NUMBER), any())).thenReturn(created);
-        final ArgumentCaptor<GitHubAddProjectFieldPayload.Basic> payload =
-                ArgumentCaptor.forClass(GitHubAddProjectFieldPayload.Basic.class);
+        final ArgumentCaptor<GitHubAddProjectFieldBasic> payload =
+                ArgumentCaptor.forClass(GitHubAddProjectFieldBasic.class);
 
         final ProjectField result = sut.addNumberField("Points");
 
@@ -337,7 +338,7 @@ class ProjectTest {
         assertSoftly(softly -> {
             softly.assertThat(result.response()).isSameAs(created);
             softly.assertThat(payload.getValue().name()).isEqualTo("Points");
-            softly.assertThat(payload.getValue().dataType()).isEqualTo(GitHubProjectFieldDataType.NUMBER);
+            softly.assertThat(payload.getValue().dataType()).isEqualTo(GitHubAddProjectFieldBasicDataType.NUMBER);
         });
     }
 
@@ -345,8 +346,8 @@ class ProjectTest {
     void addDateField_shouldSendTheMatchingDataType() throws IOException {
         final GitHubProjectField created = ProjectFixtures.field();
         when(gateway.addBasicField(eq(NUMBER), any())).thenReturn(created);
-        final ArgumentCaptor<GitHubAddProjectFieldPayload.Basic> payload =
-                ArgumentCaptor.forClass(GitHubAddProjectFieldPayload.Basic.class);
+        final ArgumentCaptor<GitHubAddProjectFieldBasic> payload =
+                ArgumentCaptor.forClass(GitHubAddProjectFieldBasic.class);
 
         final ProjectField result = sut.addDateField("Due");
 
@@ -354,7 +355,7 @@ class ProjectTest {
         assertSoftly(softly -> {
             softly.assertThat(result.response()).isSameAs(created);
             softly.assertThat(payload.getValue().name()).isEqualTo("Due");
-            softly.assertThat(payload.getValue().dataType()).isEqualTo(GitHubProjectFieldDataType.DATE);
+            softly.assertThat(payload.getValue().dataType()).isEqualTo(GitHubAddProjectFieldBasicDataType.DATE);
         });
     }
 
@@ -369,8 +370,8 @@ class ProjectTest {
     void addSingleSelectField_shouldSendTheOptions() throws IOException {
         final GitHubProjectField created = ProjectFixtures.field();
         when(gateway.addSingleSelectField(eq(NUMBER), any())).thenReturn(created);
-        final ArgumentCaptor<GitHubAddProjectFieldPayload.SingleSelect> payload =
-                ArgumentCaptor.forClass(GitHubAddProjectFieldPayload.SingleSelect.class);
+        final ArgumentCaptor<GitHubAddProjectFieldSingleSelect> payload =
+                ArgumentCaptor.forClass(GitHubAddProjectFieldSingleSelect.class);
 
         final ProjectField result = sut.addSingleSelectField("Status", List.of("Todo", "Done"));
 

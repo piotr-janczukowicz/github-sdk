@@ -4,11 +4,11 @@ import static io.github.piotr_janczukowicz.util.ValidationUtils.requireNonNull;
 import static io.github.piotr_janczukowicz.util.ValidationUtils.requireNotBlank;
 
 import io.github.piotr_janczukowicz.github.api.GitHub;
-import io.github.piotr_janczukowicz.github.api.repositories.GitHubRepositoryRule;
-import io.github.piotr_janczukowicz.github.api.repositories.GitHubRepositoryRuleEnforcement;
-import io.github.piotr_janczukowicz.github.api.repositories.GitHubRepositoryRulesetConditions;
-import io.github.piotr_janczukowicz.github.api.repositories.GitHubRepositoryRulesetConditionsRefName;
-import io.github.piotr_janczukowicz.github.api.repositories.GitHubRepositoryRulesetTarget;
+import io.github.piotr_janczukowicz.github.api.common.GitHubRepositoryRule;
+import io.github.piotr_janczukowicz.github.api.common.GitHubRepositoryRuleEnforcement;
+import io.github.piotr_janczukowicz.github.api.common.GitHubRepositoryRulesetConditions;
+import io.github.piotr_janczukowicz.github.api.common.GitHubRepositoryRulesetConditionsRefName;
+import io.github.piotr_janczukowicz.github.api.common.GitHubRepositoryRulesetTarget;
 import io.github.piotr_janczukowicz.github.api.repositories.GitHubUpdateRepoRulesetPayload;
 import io.github.piotr_janczukowicz.github.sdk.Repository;
 import io.github.piotr_janczukowicz.github.sdk.internal.Internals;

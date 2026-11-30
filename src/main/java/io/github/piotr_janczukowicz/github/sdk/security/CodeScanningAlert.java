@@ -11,6 +11,7 @@ import io.github.piotr_janczukowicz.github.api.codescanning.GitHubCodeScanningAl
 import io.github.piotr_janczukowicz.github.api.codescanning.GitHubUpdateAlertPayload;
 import io.github.piotr_janczukowicz.github.sdk.Repository;
 import io.github.piotr_janczukowicz.github.sdk.internal.Internals;
+import io.github.piotr_janczukowicz.json.OptionalNull;
 import java.io.IOException;
 import java.util.Optional;
 import java.util.stream.Stream;
@@ -188,6 +189,9 @@ public final class CodeScanningAlert {
             final @Nullable GitHubCodeScanningAlertDismissedReason reason,
             final @Nullable String comment)
             throws IOException {
+        final OptionalNull<GitHubCodeScanningAlertDismissedReason> sentReason =
+                reason == null ? null : OptionalNull.of(reason);
+        final OptionalNull<String> sentComment = comment == null ? null : OptionalNull.of(comment);
         return new CodeScanningAlert(
                 repository,
                 github().codeScanning()
@@ -196,7 +200,7 @@ public final class CodeScanningAlert {
                                 repository.owner(),
                                 repository.name(),
                                 number(),
-                                new GitHubUpdateAlertPayload(state, reason, comment, null, null)));
+                                new GitHubUpdateAlertPayload(state, sentReason, sentComment, null, null)));
     }
 
     private GitHub github() {

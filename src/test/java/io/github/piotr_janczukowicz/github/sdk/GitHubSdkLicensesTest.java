@@ -10,8 +10,8 @@ import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
 
 import io.github.piotr_janczukowicz.github.api.GitHub;
+import io.github.piotr_janczukowicz.github.api.common.GitHubLicenseSimple;
 import io.github.piotr_janczukowicz.github.api.licenses.GitHubLicense;
-import io.github.piotr_janczukowicz.github.api.licenses.GitHubLicenseSimple;
 import io.github.piotr_janczukowicz.github.api.licenses.GitHubLicensesApi;
 import io.github.piotr_janczukowicz.github.pagination.GitHubPageRequest;
 import io.github.piotr_janczukowicz.github.sdk.utilities.Utilities;
@@ -31,7 +31,7 @@ class GitHubSdkLicensesTest {
     @Test
     void licenses_shouldStreamTheCommonlyUsedLicenses_whenTheyExist() throws IOException {
         final GitHubLicenseSimple listed = mock(GitHubLicenseSimple.class);
-        when(github.licenses().listCommonlyUsed(any(GitHubPageRequest.class)).stream())
+        when(github.licenses().getAllCommonlyUsed(any(GitHubPageRequest.class)).stream())
                 .thenReturn(Stream.of(listed));
 
         final List<GitHubLicenseSimple> licenses = sut.licenses().toList();

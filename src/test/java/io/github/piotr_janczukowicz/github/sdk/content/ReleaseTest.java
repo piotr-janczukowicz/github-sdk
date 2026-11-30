@@ -9,12 +9,14 @@ import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 import io.github.piotr_janczukowicz.github.api.GitHub;
-import io.github.piotr_janczukowicz.github.api.releases.GitHubRelease;
-import io.github.piotr_janczukowicz.github.api.releases.GitHubReleaseAsset;
-import io.github.piotr_janczukowicz.github.api.releases.GitHubReleaseBuilder;
+import io.github.piotr_janczukowicz.github.api.common.GitHubRelease;
+import io.github.piotr_janczukowicz.github.api.common.GitHubReleaseAsset;
+import io.github.piotr_janczukowicz.github.api.common.GitHubReleaseBuilder;
+import io.github.piotr_janczukowicz.github.api.releases.GitHubUploadReleaseAssetFilter;
 import io.github.piotr_janczukowicz.github.sdk.GitHubSdk;
 import io.github.piotr_janczukowicz.github.sdk.Repository;
 import io.github.piotr_janczukowicz.github.sdk.fixtures.RepositoryContentFixtures;
+import io.github.piotr_janczukowicz.http.HttpBody;
 import io.github.piotr_janczukowicz.testsupport.UnitTest;
 import java.io.IOException;
 import java.nio.file.Path;
@@ -66,7 +68,13 @@ class ReleaseTest {
         final GitHubReleaseAsset uploaded = RepositoryContentFixtures.releaseAsset();
         when(github.releases()
                         .assets()
-                        .uploadReleaseAsset(response.uploadUrl(), file, "application/zip", "tool.zip", "Tool"))
+                        .uploadReleaseAsset(
+                                OWNER,
+                                NAME,
+                                response.id(),
+                                HttpBody.ofFile(file),
+                                "application/zip",
+                                new GitHubUploadReleaseAssetFilter("tool.zip", "Tool")))
                 .thenReturn(uploaded);
 
         final ReleaseAsset asset = sut.uploadAsset(file, "application/zip", "tool.zip", "Tool");
@@ -81,7 +89,12 @@ class ReleaseTest {
         when(github.releases()
                         .assets()
                         .uploadReleaseAsset(
-                                response.uploadUrl(), file, "application/octet-stream", "payload.unknownext", null))
+                                OWNER,
+                                NAME,
+                                response.id(),
+                                HttpBody.ofFile(file),
+                                "application/octet-stream",
+                                new GitHubUploadReleaseAssetFilter("payload.unknownext", null)))
                 .thenReturn(uploaded);
 
         final ReleaseAsset asset = sut.uploadAsset(file);

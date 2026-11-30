@@ -11,11 +11,12 @@ import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
 
 import io.github.piotr_janczukowicz.github.api.GitHub;
-import io.github.piotr_janczukowicz.github.api.issues.GitHubIssue;
-import io.github.piotr_janczukowicz.github.api.issues.GitHubIssueBuilder;
+import io.github.piotr_janczukowicz.github.api.common.GitHubIssue;
+import io.github.piotr_janczukowicz.github.api.common.GitHubIssueBuilder;
 import io.github.piotr_janczukowicz.github.api.issues.GitHubIssueMilestoneReference;
 import io.github.piotr_janczukowicz.github.api.issues.GitHubUpdateIssueAssignee;
 import io.github.piotr_janczukowicz.github.api.issues.GitHubUpdateIssueLabel;
+import io.github.piotr_janczukowicz.github.api.issues.GitHubUpdateIssueTitle;
 import io.github.piotr_janczukowicz.github.api.issues.GitHubUpdatePayload;
 import io.github.piotr_janczukowicz.github.sdk.GitHubSdk;
 import io.github.piotr_janczukowicz.github.sdk.fixtures.IssuesFixtures;
@@ -32,7 +33,7 @@ class IssueUpdateTest {
 
     private static final String OWNER = "octocat";
     private static final String NAME = "hello-world";
-    private static final int NUMBER = 42;
+    private static final long NUMBER = 42;
 
     private final GitHub github = mock(GitHub.class, RETURNS_DEEP_STUBS);
     private final GitHubIssue response = IssuesFixtures.issue();
@@ -47,8 +48,9 @@ class IssueUpdateTest {
 
         verify(github.issues().issue()).update(eq(OWNER), eq(NAME), eq(NUMBER), payload.capture());
         assertSoftly(softly -> {
-            softly.assertThat(payload.getValue().title()).isEqualTo(OptionalNull.of("New title"));
-            softly.assertThat(payload.getValue().labels()).containsExactly(GitHubUpdateIssueLabel.ofName("bug"));
+            softly.assertThat(payload.getValue().title())
+                    .isEqualTo(OptionalNull.of(GitHubUpdateIssueTitle.of("New title")));
+            softly.assertThat(payload.getValue().labels()).containsExactly(GitHubUpdateIssueLabel.of("bug"));
             softly.assertThat(payload.getValue().body()).isNull();
             softly.assertThat(payload.getValue().assignees()).isNull();
             softly.assertThat(payload.getValue().milestone()).isNull();
@@ -64,10 +66,9 @@ class IssueUpdateTest {
 
         verify(github.issues().issue()).update(eq(OWNER), eq(NAME), eq(NUMBER), payload.capture());
         assertSoftly(softly -> {
-            softly.assertThat(payload.getValue().assignees())
-                    .containsExactly(GitHubUpdateIssueAssignee.ofLogin("hubot"));
+            softly.assertThat(payload.getValue().assignees()).containsExactly(GitHubUpdateIssueAssignee.of("hubot"));
             softly.assertThat(payload.getValue().milestone())
-                    .isEqualTo(OptionalNull.of(GitHubIssueMilestoneReference.ofNumber(7)));
+                    .isEqualTo(OptionalNull.of(GitHubIssueMilestoneReference.of(7)));
             softly.assertThat(payload.getValue().body()).isEqualTo(OptionalNull.of("Details"));
         });
     }

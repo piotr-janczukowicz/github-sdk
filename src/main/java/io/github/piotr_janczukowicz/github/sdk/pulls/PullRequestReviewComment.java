@@ -4,17 +4,16 @@ import static io.github.piotr_janczukowicz.util.ValidationUtils.requireNonNull;
 import static io.github.piotr_janczukowicz.util.ValidationUtils.requireNotBlank;
 
 import io.github.piotr_janczukowicz.github.api.GitHub;
+import io.github.piotr_janczukowicz.github.api.common.GitHubPullRequestReviewComment;
+import io.github.piotr_janczukowicz.github.api.common.GitHubSimpleUser;
 import io.github.piotr_janczukowicz.github.api.pullrequests.GitHubCreateReviewCommentReplyPayload;
-import io.github.piotr_janczukowicz.github.api.pullrequests.GitHubPullRequestReviewComment;
 import io.github.piotr_janczukowicz.github.api.pullrequests.GitHubUpdateReviewCommentPayload;
 import io.github.piotr_janczukowicz.github.api.reactions.GitHubCreateForCommitCommentPayload;
 import io.github.piotr_janczukowicz.github.api.reactions.GitHubReaction;
 import io.github.piotr_janczukowicz.github.api.reactions.GitHubReactionContent;
-import io.github.piotr_janczukowicz.github.api.users.GitHubSimpleUser;
 import io.github.piotr_janczukowicz.github.sdk.Repository;
 import io.github.piotr_janczukowicz.github.sdk.internal.Internals;
 import io.github.piotr_janczukowicz.github.sdk.reactions.Reaction;
-import io.github.piotr_janczukowicz.json.OptionalNull;
 import java.io.IOException;
 import java.util.Optional;
 import java.util.OptionalInt;
@@ -94,7 +93,7 @@ public final class PullRequestReviewComment {
      * @return the author, or empty when GitHub does not return one
      */
     public Optional<GitHubSimpleUser> author() {
-        return Optional.ofNullable(response.user()).map(OptionalNull::value);
+        return Optional.ofNullable(response.user());
     }
 
     /**
@@ -114,7 +113,9 @@ public final class PullRequestReviewComment {
         final GitHub github = Internals.github(repository);
         return new PullRequestReviewComment(
                 pullRequest,
-                github.pullRequests().comments().update(repository.owner(), repository.name(), id(), payload));
+                github.pullRequests()
+                        .comments()
+                        .updateReviewComment(repository.owner(), repository.name(), id(), payload));
     }
 
     /**
@@ -136,7 +137,8 @@ public final class PullRequestReviewComment {
                 pullRequest,
                 github.pullRequests()
                         .comments()
-                        .createReply(repository.owner(), repository.name(), pullRequest.number(), id(), payload));
+                        .createReplyForReviewComment(
+                                repository.owner(), repository.name(), pullRequest.number(), id(), payload));
     }
 
     /**
@@ -147,7 +149,7 @@ public final class PullRequestReviewComment {
     public void delete() throws IOException {
         final Repository repository = pullRequest.repository();
         final GitHub github = Internals.github(repository);
-        github.pullRequests().comments().delete(repository.owner(), repository.name(), id());
+        github.pullRequests().comments().deleteReviewComment(repository.owner(), repository.name(), id());
     }
 
     /**
@@ -163,7 +165,7 @@ public final class PullRequestReviewComment {
         return Internals.github(repository)
                 .pullRequests()
                 .comments()
-                .get(repository.owner(), repository.name(), id())
+                .getReviewComment(repository.owner(), repository.name(), id())
                 .map(reloaded -> new PullRequestReviewComment(pullRequest, reloaded))
                 .orElseThrow(() -> new IllegalStateException("Review comment " + id() + " is gone"));
     }

@@ -3,11 +3,9 @@ package io.github.piotr_janczukowicz.github.sdk.metrics;
 import static io.github.piotr_janczukowicz.util.ValidationUtils.requireNonNull;
 
 import io.github.piotr_janczukowicz.github.api.GitHub;
-import io.github.piotr_janczukowicz.github.api.metrics.GitHubCodeFrequencyStats;
 import io.github.piotr_janczukowicz.github.api.metrics.GitHubCommitActivity;
 import io.github.piotr_janczukowicz.github.api.metrics.GitHubContributorActivity;
 import io.github.piotr_janczukowicz.github.api.metrics.GitHubParticipationStats;
-import io.github.piotr_janczukowicz.github.api.metrics.GitHubPunchCardStats;
 import io.github.piotr_janczukowicz.github.sdk.Repository;
 import io.github.piotr_janczukowicz.github.sdk.internal.Internals;
 import java.io.IOException;
@@ -60,11 +58,13 @@ public final class RepositoryStatistics {
     /**
      * Returns the additions and deletions per week ({@code GET /repos/{owner}/{repo}/stats/code_frequency}).
      *
-     * @return the weeks, or empty while GitHub is still computing them
+     * @return the weeks, each as a list of timestamp, additions and deletions, or empty while GitHub is still computing
+     *     them
      * @throws IOException if the transport fails
      */
-    public Optional<GitHubCodeFrequencyStats> codeFrequency() throws IOException {
-        return github().metrics().statistics().getCodeFrequencyStats(repository.owner(), repository.name());
+    public Optional<List<List<Integer>>> codeFrequency() throws IOException {
+        return Optional.of(github().metrics().statistics().getCodeFrequencyStats(repository.owner(), repository.name()))
+                .filter(weeks -> !weeks.isEmpty());
     }
 
     /**
@@ -81,11 +81,13 @@ public final class RepositoryStatistics {
     /**
      * Returns the number of commits for each hour of each weekday ({@code GET /repos/{owner}/{repo}/stats/punch_card}).
      *
-     * @return the punch card, or empty while GitHub is still computing it
+     * @return the punch card, each entry as a list of weekday, hour and commit count, or empty while GitHub is still
+     *     computing it
      * @throws IOException if the transport fails
      */
-    public Optional<GitHubPunchCardStats> punchCard() throws IOException {
-        return github().metrics().statistics().getPunchCardStats(repository.owner(), repository.name());
+    public Optional<List<List<Integer>>> punchCard() throws IOException {
+        return Optional.of(github().metrics().statistics().getPunchCardStats(repository.owner(), repository.name()))
+                .filter(entries -> !entries.isEmpty());
     }
 
     private GitHub github() {

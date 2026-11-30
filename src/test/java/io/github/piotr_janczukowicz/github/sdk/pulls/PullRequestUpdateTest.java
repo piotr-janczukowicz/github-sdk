@@ -27,7 +27,7 @@ class PullRequestUpdateTest {
 
     private static final String OWNER = "octocat";
     private static final String NAME = "hello-world";
-    private static final int NUMBER = 7;
+    private static final long NUMBER = 7;
 
     private final GitHub github = mock(GitHub.class, RETURNS_DEEP_STUBS);
     private final GitHubPullRequest response = PullRequestsFixtures.pullRequest();

@@ -4,7 +4,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.SoftAssertions.assertSoftly;
 
 import io.github.piotr_janczukowicz.github.api.commits.GitHubCommitComparisonStatus;
-import io.github.piotr_janczukowicz.github.api.repositories.GitHubDiffEntry;
+import io.github.piotr_janczukowicz.github.api.common.GitHubDiffEntry;
 import io.github.piotr_janczukowicz.github.sdk.Repository;
 import io.github.piotr_janczukowicz.github.sdk.content.Branch;
 import io.github.piotr_janczukowicz.github.sdk.content.Commit;

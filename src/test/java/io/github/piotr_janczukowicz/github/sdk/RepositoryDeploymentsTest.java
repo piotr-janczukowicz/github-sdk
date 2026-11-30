@@ -13,10 +13,10 @@ import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 import io.github.piotr_janczukowicz.github.api.GitHub;
+import io.github.piotr_janczukowicz.github.api.common.GitHubDeployment;
 import io.github.piotr_janczukowicz.github.api.deployments.GitHubCreateDeploymentPayload;
 import io.github.piotr_janczukowicz.github.api.deployments.GitHubCreateDeploymentResult;
 import io.github.piotr_janczukowicz.github.api.deployments.GitHubCreateOrUpdateEnvironmentPayload;
-import io.github.piotr_janczukowicz.github.api.deployments.GitHubDeployment;
 import io.github.piotr_janczukowicz.github.api.deployments.GitHubDeploymentApi;
 import io.github.piotr_janczukowicz.github.api.deployments.GitHubDeploymentMergedBranch;
 import io.github.piotr_janczukowicz.github.api.deployments.GitHubDeploymentsEnvironmentsApi;
@@ -108,7 +108,7 @@ class RepositoryDeploymentsTest {
     void deploy_shouldSwitchAutoMergeOff_whenOnlyRefAndEnvironmentAreGiven() throws IOException {
         final GitHubDeployment created = DeploymentFixtures.deployment();
         final GitHubDeploymentApi api = github.deployments().deployment();
-        doReturn(GitHubCreateDeploymentResult.ofCreated(created))
+        doReturn(new GitHubCreateDeploymentResult.Created(created))
                 .when(api)
                 .createDeployment(eq(OWNER), eq(NAME), any(GitHubCreateDeploymentPayload.class));
         final ArgumentCaptor<GitHubCreateDeploymentPayload> payload =
@@ -130,7 +130,7 @@ class RepositoryDeploymentsTest {
     @Test
     void deploy_shouldThrowIllegalStateException_whenGitHubMergesInsteadOfDeploying() throws IOException {
         final GitHubDeploymentApi api = github.deployments().deployment();
-        doReturn(GitHubCreateDeploymentResult.ofMergedBranch(new GitHubDeploymentMergedBranch("Auto-merged main")))
+        doReturn(new GitHubCreateDeploymentResult.Accepted(new GitHubDeploymentMergedBranch("Auto-merged main")))
                 .when(api)
                 .createDeployment(eq(OWNER), eq(NAME), any(GitHubCreateDeploymentPayload.class));
         final GitHubCreateDeploymentPayload payload = mock(GitHubCreateDeploymentPayload.class);
@@ -230,7 +230,7 @@ class RepositoryDeploymentsTest {
         verify(api).createOrUpdateEnvironment(eq(OWNER), eq(NAME), eq("staging"), payload.capture());
         assertSoftly(softly -> {
             softly.assertThat(payload.getValue().waitTimer()).isNull();
-            softly.assertThat(payload.getValue().reviewers()).isNullOrEmpty();
+            softly.assertThat(payload.getValue().reviewers()).isNull();
             softly.assertThat(environment.response()).isSameAs(saved);
         });
     }

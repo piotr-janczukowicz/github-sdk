@@ -67,7 +67,7 @@ class AuthenticatedPackageGatewayTest {
     @Test
     void versions_shouldStreamTheVersions_whenTheyExist() throws IOException {
         final GitHubPackageVersion version = PackageFixtures.version();
-        when(github.packages().listPackageVersionsForAuthenticatedUser(TYPE, NAME).stream())
+        when(github.packages().getAllPackageVersionsForPackageOwnedByAuthenticatedUser(TYPE, NAME).stream())
                 .thenReturn(Stream.of(version));
 
         final List<GitHubPackageVersion> versions = sut.versions(TYPE, NAME).toList();

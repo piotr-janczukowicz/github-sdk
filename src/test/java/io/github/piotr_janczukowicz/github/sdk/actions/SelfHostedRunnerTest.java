@@ -90,10 +90,10 @@ class SelfHostedRunnerTest {
         when(github.actions()
                         .selfHostedRunners()
                         .addCustomLabelsToSelfHostedRunnerForRepo(
-                                eq(OWNER),
-                                eq(NAME),
-                                eq(ID),
-                                eq(new GitHubAddCustomLabelsToSelfHostedRunnerForRepoPayload(List.of("gpu")))))
+                                OWNER,
+                                NAME,
+                                ID,
+                                new GitHubAddCustomLabelsToSelfHostedRunnerForRepoPayload(List.of("gpu"))))
                 .thenReturn(labels);
 
         final GitHubRunnerLabels result = sut.addLabels(List.of("gpu"));
@@ -106,11 +106,11 @@ class SelfHostedRunnerTest {
         final GitHubRunnerLabels labels = mock(GitHubRunnerLabels.class);
         when(github.actions()
                         .selfHostedRunners()
-                        .replaceCustomLabelsForSelfHostedRunnerForRepo(
-                                eq(OWNER),
-                                eq(NAME),
-                                eq(ID),
-                                eq(new GitHubSetCustomLabelsForSelfHostedRunnerForRepoPayload(List.of("gpu")))))
+                        .setCustomLabelsForSelfHostedRunnerForRepo(
+                                OWNER,
+                                NAME,
+                                ID,
+                                new GitHubSetCustomLabelsForSelfHostedRunnerForRepoPayload(List.of("gpu"))))
                 .thenReturn(labels);
 
         final GitHubRunnerLabels result = sut.replaceLabels(List.of("gpu"));
@@ -123,11 +123,8 @@ class SelfHostedRunnerTest {
         final GitHubRunnerLabels labels = mock(GitHubRunnerLabels.class);
         when(github.actions()
                         .selfHostedRunners()
-                        .replaceCustomLabelsForSelfHostedRunnerForRepo(
-                                eq(OWNER),
-                                eq(NAME),
-                                eq(ID),
-                                eq(new GitHubSetCustomLabelsForSelfHostedRunnerForRepoPayload(List.of()))))
+                        .setCustomLabelsForSelfHostedRunnerForRepo(
+                                OWNER, NAME, ID, new GitHubSetCustomLabelsForSelfHostedRunnerForRepoPayload(List.of())))
                 .thenReturn(labels);
 
         final GitHubRunnerLabels result = sut.replaceLabels(List.of());

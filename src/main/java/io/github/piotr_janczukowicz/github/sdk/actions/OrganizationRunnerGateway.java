@@ -62,7 +62,7 @@ final class OrganizationRunnerGateway implements RunnerGateway {
 
     @Override
     public GitHubRunnerLabels replaceLabels(final long id, final List<String> labels) throws IOException {
-        return api().replaceCustomLabelsForSelfHostedRunnerForOrg(
+        return api().setCustomLabelsForSelfHostedRunnerForOrg(
                         login, id, new GitHubSetCustomLabelsForSelfHostedRunnerForOrgPayload(labels));
     }
 

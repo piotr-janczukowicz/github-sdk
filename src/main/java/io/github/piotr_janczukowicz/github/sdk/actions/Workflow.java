@@ -169,8 +169,7 @@ public final class Workflow {
         final long runId = github().actions()
                 .workflows()
                 .createWorkflowDispatch(repository.owner(), repository.name(), key(), payload)
-                .workflowRunId()
-                .value();
+                .workflowRunId();
         return github().actions()
                 .workflowRuns()
                 .getWorkflowRun(repository.owner(), repository.name(), runId)

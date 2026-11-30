@@ -2,8 +2,8 @@ package io.github.piotr_janczukowicz.github.sdk.smoke;
 
 import static org.assertj.core.api.SoftAssertions.assertSoftly;
 
-import io.github.piotr_janczukowicz.github.api.repositories.GitHubRepositoryRuleEnforcement;
-import io.github.piotr_janczukowicz.github.api.repositories.GitHubRepositoryRuleRequiredLinearHistory;
+import io.github.piotr_janczukowicz.github.api.common.GitHubRepositoryRuleEnforcement;
+import io.github.piotr_janczukowicz.github.api.common.GitHubRepositoryRuleRequiredLinearHistory;
 import io.github.piotr_janczukowicz.github.api.repositories.GitHubRepositoryRulesetPayloadTarget;
 import io.github.piotr_janczukowicz.github.client.exception.GitHubForbiddenException;
 import io.github.piotr_janczukowicz.github.sdk.Repository;

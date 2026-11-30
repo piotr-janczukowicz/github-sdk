@@ -11,13 +11,13 @@ import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 import io.github.piotr_janczukowicz.github.api.GitHub;
+import io.github.piotr_janczukowicz.github.api.activity.GitHubRepositorySubscription;
 import io.github.piotr_janczukowicz.github.api.activity.GitHubSetRepoSubscriptionPayload;
+import io.github.piotr_janczukowicz.github.api.common.GitHubFullRepository;
+import io.github.piotr_janczukowicz.github.api.common.GitHubMinimalRepository;
+import io.github.piotr_janczukowicz.github.api.common.GitHubSimpleUser;
 import io.github.piotr_janczukowicz.github.api.repositories.GitHubCreateForkPayload;
-import io.github.piotr_janczukowicz.github.api.repositories.GitHubFullRepository;
 import io.github.piotr_janczukowicz.github.api.repositories.GitHubListForksFilter;
-import io.github.piotr_janczukowicz.github.api.repositories.GitHubMinimalRepository;
-import io.github.piotr_janczukowicz.github.api.repositories.GitHubRepositorySubscription;
-import io.github.piotr_janczukowicz.github.api.users.GitHubSimpleUser;
 import io.github.piotr_janczukowicz.testsupport.UnitTest;
 import java.io.IOException;
 import java.util.List;

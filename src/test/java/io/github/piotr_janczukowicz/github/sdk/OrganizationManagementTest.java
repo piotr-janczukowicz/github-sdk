@@ -17,11 +17,13 @@ import io.github.piotr_janczukowicz.github.api.actions.GitHubActionsSecretsApi;
 import io.github.piotr_janczukowicz.github.api.actions.GitHubActionsVariablesApi;
 import io.github.piotr_janczukowicz.github.api.actions.GitHubCreateOrgVariablePayload;
 import io.github.piotr_janczukowicz.github.api.actions.GitHubOrgVariableVisibility;
+import io.github.piotr_janczukowicz.github.api.common.GitHubOrganizationActionsSecret;
+import io.github.piotr_janczukowicz.github.api.common.GitHubOrganizationInvitation;
+import io.github.piotr_janczukowicz.github.api.common.GitHubSimpleUser;
 import io.github.piotr_janczukowicz.github.api.organizations.GitHubCreateOrgWebhookPayload;
 import io.github.piotr_janczukowicz.github.api.organizations.GitHubCreateOrganizationInvitationPayload;
 import io.github.piotr_janczukowicz.github.api.organizations.GitHubOrgHook;
 import io.github.piotr_janczukowicz.github.api.organizations.GitHubOrgMembership;
-import io.github.piotr_janczukowicz.github.api.organizations.GitHubOrganizationActionsSecret;
 import io.github.piotr_janczukowicz.github.api.organizations.GitHubOrganizationFull;
 import io.github.piotr_janczukowicz.github.api.organizations.GitHubOrganizationInvitationRole;
 import io.github.piotr_janczukowicz.github.api.organizations.GitHubOrganizationMembershipRole;
@@ -29,10 +31,8 @@ import io.github.piotr_janczukowicz.github.api.organizations.GitHubOrganizations
 import io.github.piotr_janczukowicz.github.api.organizations.GitHubOrganizationsWebhooksApi;
 import io.github.piotr_janczukowicz.github.api.organizations.GitHubSetOrganizationMembershipPayload;
 import io.github.piotr_janczukowicz.github.api.teams.GitHubCreateTeamPayload;
-import io.github.piotr_janczukowicz.github.api.teams.GitHubOrganizationInvitation;
 import io.github.piotr_janczukowicz.github.api.teams.GitHubTeamApi;
 import io.github.piotr_janczukowicz.github.api.teams.GitHubTeamFull;
-import io.github.piotr_janczukowicz.github.api.users.GitHubSimpleUser;
 import io.github.piotr_janczukowicz.github.pagination.GitHubPageRequest;
 import io.github.piotr_janczukowicz.github.sdk.fixtures.OrganizationFixtures;
 import io.github.piotr_janczukowicz.github.sdk.organizations.InvitationRole;
@@ -60,7 +60,7 @@ class OrganizationManagementTest {
     @Test
     void isMember_shouldReportGitHubsAnswer_whenCalled() throws IOException {
         final GitHubOrganizationsMembersApi api = github.organizations().members();
-        doReturn(true).when(api).isMember(ORG, "hubot");
+        doReturn(true).when(api).checkMembershipForUser(ORG, "hubot");
 
         final boolean isMember = sut.isMember("hubot");
 
@@ -71,7 +71,7 @@ class OrganizationManagementTest {
     void membership_shouldReturnTheMembership_whenTheUserHasOne() throws IOException {
         final GitHubOrgMembership membership = mock(GitHubOrgMembership.class);
         final GitHubOrganizationsMembersApi api = github.organizations().members();
-        doReturn(Optional.of(membership)).when(api).getMembership(ORG, "hubot");
+        doReturn(Optional.of(membership)).when(api).getMembershipForUser(ORG, "hubot");
 
         final Optional<GitHubOrgMembership> found = sut.membership("hubot");
 
@@ -81,7 +81,7 @@ class OrganizationManagementTest {
     @Test
     void membership_shouldBeEmpty_whenTheUserHasNone() throws IOException {
         final GitHubOrganizationsMembersApi api = github.organizations().members();
-        doReturn(Optional.empty()).when(api).getMembership(ORG, "hubot");
+        doReturn(Optional.empty()).when(api).getMembershipForUser(ORG, "hubot");
 
         final Optional<GitHubOrgMembership> found = sut.membership("hubot");
 
@@ -94,13 +94,13 @@ class OrganizationManagementTest {
         final GitHubOrganizationsMembersApi api = github.organizations().members();
         doReturn(membership)
                 .when(api)
-                .setMembership(eq(ORG), eq("hubot"), any(GitHubSetOrganizationMembershipPayload.class));
+                .setMembershipForUser(eq(ORG), eq("hubot"), any(GitHubSetOrganizationMembershipPayload.class));
         final ArgumentCaptor<GitHubSetOrganizationMembershipPayload> payload =
                 ArgumentCaptor.forClass(GitHubSetOrganizationMembershipPayload.class);
 
         final GitHubOrgMembership result = sut.changeMembership("hubot", GitHubOrganizationMembershipRole.ADMIN);
 
-        verify(api).setMembership(eq(ORG), eq("hubot"), payload.capture());
+        verify(api).setMembershipForUser(eq(ORG), eq("hubot"), payload.capture());
         assertSoftly(softly -> {
             softly.assertThat(payload.getValue().role()).isEqualTo(GitHubOrganizationMembershipRole.ADMIN);
             softly.assertThat(result).isSameAs(membership);

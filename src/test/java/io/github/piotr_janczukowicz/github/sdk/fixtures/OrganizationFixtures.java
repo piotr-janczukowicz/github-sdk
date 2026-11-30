@@ -3,12 +3,12 @@ package io.github.piotr_janczukowicz.github.sdk.fixtures;
 import static org.mockito.Mockito.lenient;
 import static org.mockito.Mockito.mock;
 
+import io.github.piotr_janczukowicz.github.api.common.GitHubOrganizationActionsVariable;
+import io.github.piotr_janczukowicz.github.api.common.GitHubOrganizationActionsVariableVisibility;
+import io.github.piotr_janczukowicz.github.api.common.GitHubOrganizationInvitation;
+import io.github.piotr_janczukowicz.github.api.common.GitHubSimpleUser;
+import io.github.piotr_janczukowicz.github.api.common.GitHubTeam;
 import io.github.piotr_janczukowicz.github.api.organizations.GitHubOrgHook;
-import io.github.piotr_janczukowicz.github.api.organizations.GitHubOrganizationActionsVariable;
-import io.github.piotr_janczukowicz.github.api.organizations.GitHubOrganizationActionsVariableVisibility;
-import io.github.piotr_janczukowicz.github.api.teams.GitHubOrganizationInvitation;
-import io.github.piotr_janczukowicz.github.api.teams.GitHubTeam;
-import io.github.piotr_janczukowicz.github.api.users.GitHubSimpleUser;
 import java.time.Instant;
 import java.util.List;
 
@@ -41,7 +41,7 @@ public final class OrganizationFixtures {
                 null,
                 null,
                 mock(GitHubSimpleUser.class),
-                0L,
+                0,
                 "OI_kwDOA",
                 "https://api.github.com/orgs/acme/invitations/51/teams",
                 "member");
@@ -54,10 +54,10 @@ public final class OrganizationFixtures {
                 "new@example.com",
                 "admin",
                 Instant.parse("2026-11-05T10:00:00Z"),
-                "2026-11-05T11:00:00Z",
+                Instant.parse("2026-11-05T11:00:00Z"),
                 "bounced",
                 mock(GitHubSimpleUser.class),
-                0L,
+                0,
                 "OI_kwDOA",
                 "https://api.github.com/orgs/acme/invitations/51/teams",
                 "member");

@@ -4,9 +4,9 @@ import static io.github.piotr_janczukowicz.util.ValidationUtils.requireNonNull;
 import static io.github.piotr_janczukowicz.util.ValidationUtils.requireNotBlank;
 
 import io.github.piotr_janczukowicz.github.api.GitHub;
+import io.github.piotr_janczukowicz.github.api.common.GitHubHookDeliveryItem;
 import io.github.piotr_janczukowicz.github.api.organizations.GitHubOrgHook;
 import io.github.piotr_janczukowicz.github.api.organizations.GitHubUpdateOrgWebhookPayload;
-import io.github.piotr_janczukowicz.github.api.repositories.GitHubHookDeliveryItem;
 import io.github.piotr_janczukowicz.github.sdk.GitHubSdk;
 import io.github.piotr_janczukowicz.github.sdk.internal.Internals;
 import java.io.IOException;

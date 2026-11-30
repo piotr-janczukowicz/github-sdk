@@ -3,7 +3,7 @@ package io.github.piotr_janczukowicz.github.sdk.smoke;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.SoftAssertions.assertSoftly;
 
-import io.github.piotr_janczukowicz.github.api.issues.GitHubIssueEvent;
+import io.github.piotr_janczukowicz.github.api.issues.GitHubIssueEventForIssue;
 import io.github.piotr_janczukowicz.github.api.issues.GitHubTimelineEvent;
 import io.github.piotr_janczukowicz.github.api.reactions.GitHubReactionContent;
 import io.github.piotr_janczukowicz.github.api.releases.GitHubCreateReleasePayloadBuilder;
@@ -119,7 +119,8 @@ class ReactionsSmokeIT {
 
         issue.comment("smoke comment");
         final Issue closed = issue.close();
-        final List<String> events = closed.events().map(GitHubIssueEvent::event).toList();
+        final List<String> events =
+                closed.events().map(GitHubIssueEventForIssue::event).toList();
         final List<String> timeline =
                 closed.timeline().map(GitHubTimelineEvent::event).toList();
 

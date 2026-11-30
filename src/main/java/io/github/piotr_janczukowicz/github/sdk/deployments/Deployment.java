@@ -3,11 +3,11 @@ package io.github.piotr_janczukowicz.github.sdk.deployments;
 import static io.github.piotr_janczukowicz.util.ValidationUtils.requireNonNull;
 
 import io.github.piotr_janczukowicz.github.api.GitHub;
+import io.github.piotr_janczukowicz.github.api.common.GitHubDeployment;
+import io.github.piotr_janczukowicz.github.api.common.GitHubSimpleUser;
 import io.github.piotr_janczukowicz.github.api.deployments.GitHubCreateDeploymentStatusPayload;
-import io.github.piotr_janczukowicz.github.api.deployments.GitHubDeployment;
 import io.github.piotr_janczukowicz.github.api.deployments.GitHubDeploymentStatus;
 import io.github.piotr_janczukowicz.github.api.deployments.GitHubDeploymentStatusState;
-import io.github.piotr_janczukowicz.github.api.users.GitHubSimpleUser;
 import io.github.piotr_janczukowicz.github.pagination.GitHubPageRequest;
 import io.github.piotr_janczukowicz.github.sdk.Repository;
 import io.github.piotr_janczukowicz.github.sdk.internal.Internals;
@@ -159,6 +159,7 @@ public final class Deployment {
      * @param description a short description of the state
      * @return the new status
      * @throws NullPointerException if {@code state} or {@code description} is {@code null}
+     * @throws IllegalArgumentException if {@code description} is longer than 140 characters
      * @throws IOException if the transport fails
      */
     public GitHubDeploymentStatus createStatus(final GitHubDeploymentStatusState state, final String description)

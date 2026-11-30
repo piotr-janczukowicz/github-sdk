@@ -12,8 +12,8 @@ import io.github.piotr_janczukowicz.github.api.commits.GitHubCombinedCommitStatu
 import io.github.piotr_janczukowicz.github.api.commits.GitHubCommitStatus;
 import io.github.piotr_janczukowicz.github.api.commits.GitHubCommitStatusBuilder;
 import io.github.piotr_janczukowicz.github.api.commits.GitHubSimpleCommitStatus;
-import io.github.piotr_janczukowicz.github.api.repositories.GitHubMinimalRepository;
-import io.github.piotr_janczukowicz.github.api.users.GitHubSimpleUser;
+import io.github.piotr_janczukowicz.github.api.common.GitHubMinimalRepository;
+import io.github.piotr_janczukowicz.github.api.common.GitHubSimpleUser;
 import java.time.Instant;
 import java.util.List;
 

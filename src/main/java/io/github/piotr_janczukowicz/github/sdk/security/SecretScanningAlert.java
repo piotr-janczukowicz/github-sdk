@@ -142,7 +142,7 @@ public final class SecretScanningAlert {
         return github()
                 .secretScanning()
                 .alerts()
-                .listAlertLocations(repository.owner(), repository.name(), number(), GitHubPageRequest.byPage())
+                .listLocationsForAlert(repository.owner(), repository.name(), number(), GitHubPageRequest.byPage())
                 .stream();
     }
 
@@ -203,6 +203,8 @@ public final class SecretScanningAlert {
             final @Nullable GitHubSecretScanningAlertResolution resolution,
             final @Nullable String comment)
             throws IOException {
+        final OptionalNull<GitHubSecretScanningAlertResolution> sentResolution =
+                resolution == null ? null : OptionalNull.of(resolution);
         final OptionalNull<String> sentComment = comment == null ? null : OptionalNull.of(comment);
         return new SecretScanningAlert(
                 repository,
@@ -213,7 +215,7 @@ public final class SecretScanningAlert {
                                 repository.name(),
                                 number(),
                                 new GitHubUpdateSecretScanningAlertPayload(
-                                        state, resolution, sentComment, null, null)));
+                                        state, sentResolution, sentComment, null, null)));
     }
 
     private GitHub github() {

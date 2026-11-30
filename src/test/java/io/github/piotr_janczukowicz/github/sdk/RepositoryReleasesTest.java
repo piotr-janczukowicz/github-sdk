@@ -11,11 +11,11 @@ import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 import io.github.piotr_janczukowicz.github.api.GitHub;
+import io.github.piotr_janczukowicz.github.api.common.GitHubRelease;
+import io.github.piotr_janczukowicz.github.api.common.GitHubReleaseAsset;
 import io.github.piotr_janczukowicz.github.api.releases.GitHubCreateReleasePayload;
 import io.github.piotr_janczukowicz.github.api.releases.GitHubCreateReleasePayloadBuilder;
 import io.github.piotr_janczukowicz.github.api.releases.GitHubGenerateReleaseNotesPayload;
-import io.github.piotr_janczukowicz.github.api.releases.GitHubRelease;
-import io.github.piotr_janczukowicz.github.api.releases.GitHubReleaseAsset;
 import io.github.piotr_janczukowicz.github.api.releases.GitHubReleaseNotesContent;
 import io.github.piotr_janczukowicz.github.api.repositories.GitHubRepositoryTag;
 import io.github.piotr_janczukowicz.github.sdk.content.Release;

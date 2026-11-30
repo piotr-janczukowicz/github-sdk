@@ -10,11 +10,11 @@ import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
 
 import io.github.piotr_janczukowicz.github.api.GitHub;
+import io.github.piotr_janczukowicz.github.api.common.GitHubFullRepository;
+import io.github.piotr_janczukowicz.github.api.common.GitHubSimpleUser;
 import io.github.piotr_janczukowicz.github.api.organizations.GitHubOrganizationFull;
 import io.github.piotr_janczukowicz.github.api.ratelimit.GitHubRateLimitOverview;
 import io.github.piotr_janczukowicz.github.api.repositories.GitHubCreateForAuthenticatedUserPayload;
-import io.github.piotr_janczukowicz.github.api.repositories.GitHubFullRepository;
-import io.github.piotr_janczukowicz.github.api.users.GitHubSimpleUser;
 import io.github.piotr_janczukowicz.github.api.users.GitHubUser;
 import io.github.piotr_janczukowicz.github.api.users.GitHubUserApi;
 import io.github.piotr_janczukowicz.github.api.users.GitHubUserView;
@@ -129,7 +129,7 @@ class GitHubSdkTest {
         final GitHub github = mock(GitHub.class, RETURNS_DEEP_STUBS);
         final GitHubUserView response = mock(GitHubUser.class);
         final GitHubUserApi userApi = github.users().user();
-        doReturn(response).when(userApi).getAuthenticatedUser();
+        doReturn(response).when(userApi).getAuthenticated();
         final GitHubSdk sut = GitHubSdk.of(github);
 
         final User user = sut.currentUser();
@@ -141,7 +141,7 @@ class GitHubSdkTest {
     void user_shouldReturnTheUser_whenGitHubHasTheLogin() throws IOException {
         final GitHub github = mock(GitHub.class, RETURNS_DEEP_STUBS);
         final GitHubUserView response = mock(GitHubUser.class);
-        when(github.users().user().getByLogin("octocat")).thenReturn(Optional.of(response));
+        when(github.users().user().getByUsername("octocat")).thenReturn(Optional.of(response));
         final GitHubSdk sut = GitHubSdk.of(github);
 
         final Optional<User> user = sut.user("octocat");
@@ -152,7 +152,7 @@ class GitHubSdkTest {
     @Test
     void user_shouldReturnEmpty_whenGitHubAnswersNotFound() throws IOException {
         final GitHub github = mock(GitHub.class, RETURNS_DEEP_STUBS);
-        when(github.users().user().getByLogin("ghost")).thenReturn(Optional.empty());
+        when(github.users().user().getByUsername("ghost")).thenReturn(Optional.empty());
         final GitHubSdk sut = GitHubSdk.of(github);
 
         final Optional<User> user = sut.user("ghost");

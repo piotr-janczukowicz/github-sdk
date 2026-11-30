@@ -38,8 +38,7 @@ class CheckRunUpdateTest {
     @Test
     void send_shouldSendTheSetFields_whenSeveralAreSet() throws IOException {
         final GitHubCheckRun updated = ChecksFixtures.checkRun();
-        when(github.checks().runs().updateCheckRun(eq(OWNER), eq(NAME), eq(ID), any()))
-                .thenReturn(updated);
+        when(github.checks().runs().update(eq(OWNER), eq(NAME), eq(ID), any())).thenReturn(updated);
         final ArgumentCaptor<GitHubUpdateCheckRunPayload> payload =
                 ArgumentCaptor.forClass(GitHubUpdateCheckRunPayload.class);
         final Instant start = Instant.parse("2026-03-04T05:06:07Z");
@@ -56,7 +55,7 @@ class CheckRunUpdateTest {
                 .output("Title", "Summary")
                 .send();
 
-        verify(github.checks().runs()).updateCheckRun(eq(OWNER), eq(NAME), eq(ID), payload.capture());
+        verify(github.checks().runs()).update(eq(OWNER), eq(NAME), eq(ID), payload.capture());
         assertSoftly(softly -> {
             softly.assertThat(result.response()).isSameAs(updated);
             softly.assertThat(payload.getValue().name()).isEqualTo("build");

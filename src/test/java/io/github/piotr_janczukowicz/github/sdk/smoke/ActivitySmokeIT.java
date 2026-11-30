@@ -3,8 +3,8 @@ package io.github.piotr_janczukowicz.github.sdk.smoke;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.SoftAssertions.assertSoftly;
 
-import io.github.piotr_janczukowicz.github.api.repositories.GitHubRepositorySubscription;
-import io.github.piotr_janczukowicz.github.api.users.GitHubSimpleUser;
+import io.github.piotr_janczukowicz.github.api.activity.GitHubRepositorySubscription;
+import io.github.piotr_janczukowicz.github.api.common.GitHubSimpleUser;
 import io.github.piotr_janczukowicz.github.client.exception.GitHubForbiddenException;
 import io.github.piotr_janczukowicz.github.sdk.Repository;
 import io.github.piotr_janczukowicz.github.sdk.User;
@@ -83,7 +83,9 @@ class ActivitySmokeIT {
 
         final List<GitHubSimpleUser> watchers = repository.watchers().limit(5).toList();
 
-        assertThat(watchers).allSatisfy(watcher -> assertThat(watcher.login()).isNotBlank());
+        assertThat(watchers)
+                .isNotEmpty()
+                .allSatisfy(watcher -> assertThat(watcher.login()).isNotBlank());
     }
 
     @Test
@@ -92,7 +94,9 @@ class ActivitySmokeIT {
 
         final List<Repository> forks = repository.forks().limit(5).toList();
 
-        assertThat(forks).allSatisfy(fork -> assertThat(fork.name()).isNotBlank());
+        assertThat(forks)
+                .isNotEmpty()
+                .allSatisfy(fork -> assertThat(fork.name()).isNotBlank());
     }
 
     private static boolean readStarred(final Repository repository) throws IOException {

@@ -12,8 +12,8 @@ import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
 
 import io.github.piotr_janczukowicz.github.api.GitHub;
-import io.github.piotr_janczukowicz.github.api.issues.GitHubLabel;
-import io.github.piotr_janczukowicz.github.api.issues.GitHubLabelBuilder;
+import io.github.piotr_janczukowicz.github.api.common.GitHubLabel;
+import io.github.piotr_janczukowicz.github.api.common.GitHubLabelBuilder;
 import io.github.piotr_janczukowicz.github.api.issues.GitHubUpdateLabelPayload;
 import io.github.piotr_janczukowicz.github.sdk.GitHubSdk;
 import io.github.piotr_janczukowicz.github.sdk.fixtures.RepositoryContentFixtures;

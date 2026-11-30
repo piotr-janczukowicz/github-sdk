@@ -4,13 +4,13 @@ import static io.github.piotr_janczukowicz.util.ValidationUtils.requireNonNull;
 import static io.github.piotr_janczukowicz.util.ValidationUtils.requireNotBlank;
 
 import io.github.piotr_janczukowicz.github.api.GitHub;
+import io.github.piotr_janczukowicz.github.api.common.GitHubSimpleUser;
 import io.github.piotr_janczukowicz.github.api.pullrequests.GitHubDismissReviewPayload;
 import io.github.piotr_janczukowicz.github.api.pullrequests.GitHubPullRequestReview;
 import io.github.piotr_janczukowicz.github.api.pullrequests.GitHubPullRequestReviewEvent;
 import io.github.piotr_janczukowicz.github.api.pullrequests.GitHubReviewComment;
 import io.github.piotr_janczukowicz.github.api.pullrequests.GitHubSubmitReviewPayload;
 import io.github.piotr_janczukowicz.github.api.pullrequests.GitHubUpdateReviewPayload;
-import io.github.piotr_janczukowicz.github.api.users.GitHubSimpleUser;
 import io.github.piotr_janczukowicz.github.sdk.Repository;
 import io.github.piotr_janczukowicz.github.sdk.internal.Internals;
 import io.github.piotr_janczukowicz.github.sdk.internal.Lookups;
@@ -137,7 +137,7 @@ public final class PullRequestReview {
                 pullRequest,
                 github.pullRequests()
                         .reviews()
-                        .update(repository.owner(), repository.name(), pullRequest.number(), id(), payload));
+                        .updateReview(repository.owner(), repository.name(), pullRequest.number(), id(), payload));
     }
 
     /**
@@ -172,7 +172,7 @@ public final class PullRequestReview {
                 pullRequest,
                 github.pullRequests()
                         .reviews()
-                        .submit(repository.owner(), repository.name(), pullRequest.number(), id(), payload));
+                        .submitReview(repository.owner(), repository.name(), pullRequest.number(), id(), payload));
     }
 
     /**
@@ -194,7 +194,7 @@ public final class PullRequestReview {
                 pullRequest,
                 github.pullRequests()
                         .reviews()
-                        .dismiss(repository.owner(), repository.name(), pullRequest.number(), id(), payload));
+                        .dismissReview(repository.owner(), repository.name(), pullRequest.number(), id(), payload));
     }
 
     /**
@@ -208,7 +208,7 @@ public final class PullRequestReview {
         final GitHub github = Internals.github(repository);
         github.pullRequests()
                 .reviews()
-                .deletePending(repository.owner(), repository.name(), pullRequest.number(), id());
+                .deletePendingReview(repository.owner(), repository.name(), pullRequest.number(), id());
     }
 
     /**
@@ -227,7 +227,7 @@ public final class PullRequestReview {
         return github
                 .pullRequests()
                 .reviews()
-                .listComments(repository.owner(), repository.name(), pullRequest.number(), id())
+                .listCommentsForReview(repository.owner(), repository.name(), pullRequest.number(), id())
                 .stream()
                 .map(this::loadComment)
                 .flatMap(Optional::stream);
@@ -246,7 +246,7 @@ public final class PullRequestReview {
         return Internals.github(repository)
                 .pullRequests()
                 .reviews()
-                .get(repository.owner(), repository.name(), pullRequest.number(), id())
+                .getReview(repository.owner(), repository.name(), pullRequest.number(), id())
                 .map(reloaded -> new PullRequestReview(pullRequest, reloaded))
                 .orElseThrow(() -> new IllegalStateException("Review " + id() + " is gone"));
     }
@@ -265,7 +265,7 @@ public final class PullRequestReview {
         final GitHub github = Internals.github(repository);
         return Lookups.find(() -> github.pullRequests()
                 .comments()
-                .get(repository.owner(), repository.name(), listed.id())
+                .getReviewComment(repository.owner(), repository.name(), listed.id())
                 .map(loaded -> new PullRequestReviewComment(pullRequest, loaded)));
     }
 }

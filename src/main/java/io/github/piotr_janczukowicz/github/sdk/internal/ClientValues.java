@@ -26,8 +26,8 @@ public final class ClientValues {
      * @param content the emoji
      * @return the release value of the same name
      * @throws NullPointerException if {@code content} is {@code null}
-     * @throws IllegalArgumentException if the emoji is {@code MINUS_ONE} or {@code CONFUSED}, which GitHub does not
-     *     accept on a release
+     * @throws IllegalArgumentException if the emoji is {@code MINUS_ONE}, {@code CONFUSED} or {@code UNRECOGNIZED},
+     *     which GitHub does not accept on a release
      */
     public static GitHubReleaseReactionContent releaseReactionToClient(final GitHubReactionContent content) {
         return switch (content) {
@@ -37,7 +37,7 @@ public final class ClientValues {
             case HOORAY -> GitHubReleaseReactionContent.HOORAY;
             case ROCKET -> GitHubReleaseReactionContent.ROCKET;
             case EYES -> GitHubReleaseReactionContent.EYES;
-            case MINUS_ONE, CONFUSED ->
+            case MINUS_ONE, CONFUSED, UNRECOGNIZED ->
                 throw new IllegalArgumentException("A release does not accept the reaction " + content);
         };
     }

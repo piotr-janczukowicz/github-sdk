@@ -67,7 +67,7 @@ public final class SigningKey {
     public SigningKey refresh() throws IOException {
         return github().users()
                 .sshSigningKeys()
-                .getSshSigningKey(id())
+                .getSshSigningKeyForAuthenticatedUser(id())
                 .map(reloaded -> new SigningKey(sdk, reloaded))
                 .orElseThrow(() -> new IllegalStateException("Signing key " + id() + " is gone"));
     }
@@ -78,7 +78,7 @@ public final class SigningKey {
      * @throws IOException if the transport fails
      */
     public void delete() throws IOException {
-        github().users().sshSigningKeys().deleteSshSigningKey(id());
+        github().users().sshSigningKeys().deleteSshSigningKeyForAuthenticatedUser(id());
     }
 
     /**

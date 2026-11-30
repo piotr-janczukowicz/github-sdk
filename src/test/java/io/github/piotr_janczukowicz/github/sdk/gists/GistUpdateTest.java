@@ -16,6 +16,7 @@ import io.github.piotr_janczukowicz.github.api.gists.GitHubGistSimple;
 import io.github.piotr_janczukowicz.github.api.gists.GitHubUpdatePayload;
 import io.github.piotr_janczukowicz.github.sdk.GitHubSdk;
 import io.github.piotr_janczukowicz.github.sdk.fixtures.GistFixtures;
+import io.github.piotr_janczukowicz.json.OptionalNull;
 import io.github.piotr_janczukowicz.testsupport.UnitTest;
 import java.io.IOException;
 import java.util.concurrent.atomic.AtomicReference;
@@ -39,7 +40,7 @@ class GistUpdateTest {
                     return updated;
                 })
                 .when(api)
-                .updateGist(eq(ID), any(GitHubUpdatePayload.class));
+                .update(eq(ID), any(GitHubUpdatePayload.class));
 
         final Gist result = gist.update().description("New").send();
 
@@ -59,7 +60,7 @@ class GistUpdateTest {
                     return GistFixtures.gist();
                 })
                 .when(api)
-                .updateGist(eq(ID), any(GitHubUpdatePayload.class));
+                .update(eq(ID), any(GitHubUpdatePayload.class));
 
         gist.update()
                 .write("a.txt", "new text")
@@ -71,7 +72,7 @@ class GistUpdateTest {
             softly.assertThat(payload.get().description()).isNull();
             softly.assertThat(payload.get().files()).containsOnlyKeys("a.txt", "b.txt", "d.txt");
             softly.assertThat(payload.get().files().get("a.txt").content()).isEqualTo("new text");
-            softly.assertThat(payload.get().files().get("b.txt").filename()).isEqualTo("c.txt");
+            softly.assertThat(payload.get().files().get("b.txt").filename()).isEqualTo(OptionalNull.of("c.txt"));
             softly.assertThat(payload.get().files().get("b.txt").content()).isNull();
             softly.assertThat(payload.get().files().get("d.txt")).isNull();
         });

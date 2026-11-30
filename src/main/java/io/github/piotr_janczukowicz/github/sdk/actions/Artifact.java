@@ -4,6 +4,7 @@ import static io.github.piotr_janczukowicz.util.ValidationUtils.requireNonNull;
 
 import io.github.piotr_janczukowicz.github.api.GitHub;
 import io.github.piotr_janczukowicz.github.api.actions.GitHubArtifact;
+import io.github.piotr_janczukowicz.github.api.actions.GitHubDownloadArtifactArchiveFormat;
 import io.github.piotr_janczukowicz.github.sdk.Repository;
 import io.github.piotr_janczukowicz.github.sdk.internal.Internals;
 import java.io.IOException;
@@ -63,7 +64,7 @@ public final class Artifact {
      *
      * @return the size in bytes
      */
-    public int sizeInBytes() {
+    public long sizeInBytes() {
         return response.sizeInBytes();
     }
 
@@ -102,7 +103,9 @@ public final class Artifact {
      * @throws IOException if the transport fails
      */
     public URI downloadUrl() throws IOException {
-        return github().actions().artifacts().downloadArtifact(repository.owner(), repository.name(), id());
+        return github().actions()
+                .artifacts()
+                .downloadArtifact(repository.owner(), repository.name(), id(), GitHubDownloadArtifactArchiveFormat.ZIP);
     }
 
     /**

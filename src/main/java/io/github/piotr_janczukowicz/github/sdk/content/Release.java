@@ -4,15 +4,17 @@ import static io.github.piotr_janczukowicz.util.ValidationUtils.requireNonNull;
 import static io.github.piotr_janczukowicz.util.ValidationUtils.requireNotBlank;
 
 import io.github.piotr_janczukowicz.github.api.GitHub;
+import io.github.piotr_janczukowicz.github.api.common.GitHubRelease;
 import io.github.piotr_janczukowicz.github.api.reactions.GitHubCreateForReleasePayload;
 import io.github.piotr_janczukowicz.github.api.reactions.GitHubReaction;
 import io.github.piotr_janczukowicz.github.api.reactions.GitHubReactionContent;
-import io.github.piotr_janczukowicz.github.api.releases.GitHubRelease;
 import io.github.piotr_janczukowicz.github.api.releases.GitHubUpdateReleasePayload;
+import io.github.piotr_janczukowicz.github.api.releases.GitHubUploadReleaseAssetFilter;
 import io.github.piotr_janczukowicz.github.sdk.Repository;
 import io.github.piotr_janczukowicz.github.sdk.internal.ClientValues;
 import io.github.piotr_janczukowicz.github.sdk.internal.Internals;
 import io.github.piotr_janczukowicz.github.sdk.reactions.Reaction;
+import io.github.piotr_janczukowicz.http.HttpBody;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -128,8 +130,8 @@ public final class Release {
     }
 
     /**
-     * Attaches a file to the release ({@code POST} to the {@code upload_url} of the release, on GitHub's upload host).
-     * GitHub rejects a name that the release already has an asset for.
+     * Attaches a file to the release ({@code POST /repos/{owner}/{repo}/releases/{release_id}/assets}, on GitHub's
+     * upload host). GitHub rejects a name that the release already has an asset for.
      *
      * @param file the file to upload
      * @param contentType the media type of the file
@@ -148,11 +150,12 @@ public final class Release {
                 github().releases()
                         .assets()
                         .uploadReleaseAsset(
-                                response.uploadUrl(),
-                                requireNonNull(file, "file"),
+                                repository.owner(),
+                                repository.name(),
+                                response.id(),
+                                HttpBody.ofFile(requireNonNull(file, "file")),
                                 requireNotBlank(contentType, "contentType"),
-                                requireNotBlank(name, "name"),
-                                label));
+                                new GitHubUploadReleaseAssetFilter(requireNotBlank(name, "name"), label)));
     }
 
     /**

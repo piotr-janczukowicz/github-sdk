@@ -6,12 +6,12 @@ import static io.github.piotr_janczukowicz.util.ValidationUtils.requireNotBlank;
 import io.github.piotr_janczukowicz.github.api.GitHub;
 import io.github.piotr_janczukowicz.github.api.activity.GitHubEvent;
 import io.github.piotr_janczukowicz.github.api.activity.GitHubListNotificationsForAuthenticatedUserFilter;
-import io.github.piotr_janczukowicz.github.api.gists.GitHubBaseGist;
+import io.github.piotr_janczukowicz.github.api.common.GitHubBaseGist;
+import io.github.piotr_janczukowicz.github.api.common.GitHubFullRepository;
+import io.github.piotr_janczukowicz.github.api.common.GitHubLicenseSimple;
 import io.github.piotr_janczukowicz.github.api.licenses.GitHubLicense;
-import io.github.piotr_janczukowicz.github.api.licenses.GitHubLicenseSimple;
 import io.github.piotr_janczukowicz.github.api.repositories.GitHubCreateForAuthenticatedUserPayload;
 import io.github.piotr_janczukowicz.github.api.repositories.GitHubCreateInOrgPayload;
-import io.github.piotr_janczukowicz.github.api.repositories.GitHubFullRepository;
 import io.github.piotr_janczukowicz.github.api.securityadvisories.GitHubGlobalAdvisory;
 import io.github.piotr_janczukowicz.github.api.securityadvisories.GitHubListGlobalAdvisoriesFilter;
 import io.github.piotr_janczukowicz.github.client.GitHubCaller;
@@ -101,7 +101,7 @@ public final class GitHubSdk {
      * @throws IOException if the transport fails
      */
     public User currentUser() throws IOException {
-        return new User(this, github.users().user().getAuthenticatedUser());
+        return new User(this, github.users().user().getAuthenticated());
     }
 
     /**
@@ -139,7 +139,10 @@ public final class GitHubSdk {
      * @throws IOException if the transport fails
      */
     public Optional<User> user(final String login) throws IOException {
-        return github.users().user().getByLogin(requireNotBlank(login, "login")).map(view -> new User(this, view));
+        return github.users()
+                .user()
+                .getByUsername(requireNotBlank(login, "login"))
+                .map(view -> new User(this, view));
     }
 
     /**
@@ -168,7 +171,7 @@ public final class GitHubSdk {
      * @throws IOException if the transport fails
      */
     public Optional<Gist> gist(final String id) throws IOException {
-        return github.gists().gist().getGist(requireNotBlank(id, "id")).map(loaded -> new Gist(this, loaded));
+        return github.gists().gist().get(requireNotBlank(id, "id")).map(loaded -> new Gist(this, loaded));
     }
 
     /**
@@ -181,8 +184,7 @@ public final class GitHubSdk {
      * @throws IOException if the first page cannot be loaded
      */
     public Stream<Gist> gists() throws IOException {
-        return github.gists().gist().listGists(GitHubPageRequest.byPage()).stream()
-                .flatMap(listed -> load(listed).stream());
+        return github.gists().gist().list(GitHubPageRequest.byPage()).stream().flatMap(listed -> load(listed).stream());
     }
 
     /**
@@ -193,7 +195,7 @@ public final class GitHubSdk {
      * @throws IOException if the first page cannot be loaded
      */
     public Stream<Gist> publicGists() throws IOException {
-        return github.gists().gist().listPublicGists(GitHubPageRequest.byPage()).stream()
+        return github.gists().gist().listPublic(GitHubPageRequest.byPage()).stream()
                 .flatMap(listed -> load(listed).stream());
     }
 
@@ -205,7 +207,7 @@ public final class GitHubSdk {
      * @throws IOException if the first page cannot be loaded
      */
     public Stream<Gist> starredGists() throws IOException {
-        return github.gists().gist().listStarredGists(GitHubPageRequest.byPage()).stream()
+        return github.gists().gist().listStarred(GitHubPageRequest.byPage()).stream()
                 .flatMap(listed -> load(listed).stream());
     }
 
@@ -282,7 +284,7 @@ public final class GitHubSdk {
      * @throws IOException if the first page cannot be loaded
      */
     public Stream<GitHubLicenseSimple> licenses() throws IOException {
-        return github.licenses().listCommonlyUsed(GitHubPageRequest.byPage()).stream();
+        return github.licenses().getAllCommonlyUsed(GitHubPageRequest.byPage()).stream();
     }
 
     /**

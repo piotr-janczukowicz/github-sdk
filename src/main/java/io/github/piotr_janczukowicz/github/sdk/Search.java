@@ -6,6 +6,11 @@ import static io.github.piotr_janczukowicz.util.ValidationUtils.requireNotBlank;
 import io.github.piotr_janczukowicz.github.api.search.GitHubCodeSearchResultItem;
 import io.github.piotr_janczukowicz.github.api.search.GitHubCommitSearchResultItem;
 import io.github.piotr_janczukowicz.github.api.search.GitHubIssueSearchResultItem;
+import io.github.piotr_janczukowicz.github.api.search.GitHubSearchCodeFilter;
+import io.github.piotr_janczukowicz.github.api.search.GitHubSearchCommitsFilter;
+import io.github.piotr_janczukowicz.github.api.search.GitHubSearchIssuesFilter;
+import io.github.piotr_janczukowicz.github.api.search.GitHubSearchReposFilter;
+import io.github.piotr_janczukowicz.github.api.search.GitHubSearchUsersFilter;
 import io.github.piotr_janczukowicz.github.api.search.GitHubUserSearchResultItem;
 import io.github.piotr_janczukowicz.github.sdk.internal.Lookups;
 import io.github.piotr_janczukowicz.github.sdk.internal.RepositoryUrls;
@@ -41,7 +46,11 @@ public final class Search {
      * @throws IOException if the first page cannot be loaded
      */
     public Stream<Issue> issues(final String query) throws IOException {
-        return sdk.github().search().searchIssues(requireNotBlank(query, QUERY)).stream()
+        return sdk
+                .github()
+                .search()
+                .issuesAndPullRequests(GitHubSearchIssuesFilter.of(requireNotBlank(query, QUERY)))
+                .stream()
                 .map(this::loadIssue)
                 .flatMap(Optional::stream);
     }
@@ -58,7 +67,7 @@ public final class Search {
      * @throws IOException if the first page cannot be loaded
      */
     public Stream<Repository> repositories(final String query) throws IOException {
-        return sdk.github().search().searchRepos(requireNotBlank(query, QUERY)).stream()
+        return sdk.github().search().repos(GitHubSearchReposFilter.of(requireNotBlank(query, QUERY))).stream()
                 .map(hit -> {
                     final String fullName = hit.fullName();
                     final int slash = fullName.indexOf('/');
@@ -81,7 +90,7 @@ public final class Search {
      * @throws IOException if the first page cannot be loaded
      */
     public Stream<User> users(final String query) throws IOException {
-        return sdk.github().search().searchUsers(requireNotBlank(query, QUERY)).stream()
+        return sdk.github().search().users(GitHubSearchUsersFilter.of(requireNotBlank(query, QUERY))).stream()
                 .map(this::loadUser)
                 .flatMap(Optional::stream);
     }
@@ -96,7 +105,7 @@ public final class Search {
      * @throws IOException if the first page cannot be loaded
      */
     public Stream<GitHubCodeSearchResultItem> code(final String query) throws IOException {
-        return sdk.github().search().searchCode(requireNotBlank(query, QUERY)).stream();
+        return sdk.github().search().code(GitHubSearchCodeFilter.of(requireNotBlank(query, QUERY))).stream();
     }
 
     /**
@@ -109,7 +118,7 @@ public final class Search {
      * @throws IOException if the first page cannot be loaded
      */
     public Stream<GitHubCommitSearchResultItem> commits(final String query) throws IOException {
-        return sdk.github().search().searchCommits(requireNotBlank(query, QUERY)).stream();
+        return sdk.github().search().commits(GitHubSearchCommitsFilter.of(requireNotBlank(query, QUERY))).stream();
     }
 
     private Optional<Issue> loadIssue(final GitHubIssueSearchResultItem hit) {

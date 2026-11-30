@@ -31,13 +31,13 @@ class MeUpdateTest {
     void send_shouldSendOnlyTheSetFieldsAndReturnTheAnsweredProfile_whenSomeFieldsAreSet() throws IOException {
         final GitHubAuthenticatedUser reloaded = mock(GitHubAuthenticatedUser.class);
         final GitHubUserApi api = github.users().user();
-        doReturn(reloaded).when(api).updateAuthenticatedUser(any(GitHubUpdateAuthenticatedUserPayload.class));
+        doReturn(reloaded).when(api).updateAuthenticated(any(GitHubUpdateAuthenticatedUserPayload.class));
         final ArgumentCaptor<GitHubUpdateAuthenticatedUserPayload> payload =
                 ArgumentCaptor.forClass(GitHubUpdateAuthenticatedUserPayload.class);
 
         final User profile = me.update().name("Octo Cat").bio("Hello").send();
 
-        verify(api).updateAuthenticatedUser(payload.capture());
+        verify(api).updateAuthenticated(payload.capture());
         assertSoftly(softly -> {
             softly.assertThat(payload.getValue().name()).isEqualTo("Octo Cat");
             softly.assertThat(payload.getValue().bio()).isEqualTo("Hello");
@@ -50,7 +50,7 @@ class MeUpdateTest {
     void send_shouldSendEveryField_whenAllAreSet() throws IOException {
         final GitHubUserApi api = github.users().user();
         final GitHubAuthenticatedUser updated = mock(GitHubAuthenticatedUser.class);
-        doReturn(updated).when(api).updateAuthenticatedUser(any(GitHubUpdateAuthenticatedUserPayload.class));
+        doReturn(updated).when(api).updateAuthenticated(any(GitHubUpdateAuthenticatedUserPayload.class));
         final ArgumentCaptor<GitHubUpdateAuthenticatedUserPayload> payload =
                 ArgumentCaptor.forClass(GitHubUpdateAuthenticatedUserPayload.class);
 
@@ -64,7 +64,7 @@ class MeUpdateTest {
                 .hireable(true)
                 .send();
 
-        verify(api).updateAuthenticatedUser(payload.capture());
+        verify(api).updateAuthenticated(payload.capture());
         final GitHubUpdateAuthenticatedUserPayload sent = payload.getValue();
         assertSoftly(softly -> {
             softly.assertThat(sent.name()).isEqualTo("Octo Cat");

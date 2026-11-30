@@ -16,6 +16,7 @@ import static org.mockito.Mockito.when;
 
 import io.github.piotr_janczukowicz.github.api.GitHub;
 import io.github.piotr_janczukowicz.github.api.commits.GitHubCommitApi;
+import io.github.piotr_janczukowicz.github.api.common.GitHubCommit;
 import io.github.piotr_janczukowicz.github.api.gitdatabase.GitHubCreateBlobPayload;
 import io.github.piotr_janczukowicz.github.api.gitdatabase.GitHubCreateCommitPayload;
 import io.github.piotr_janczukowicz.github.api.gitdatabase.GitHubCreateTreeEntry;
@@ -32,7 +33,6 @@ import io.github.piotr_janczukowicz.github.api.gitdatabase.GitHubGitTreeEntry;
 import io.github.piotr_janczukowicz.github.api.gitdatabase.GitHubGitTreesApi;
 import io.github.piotr_janczukowicz.github.api.gitdatabase.GitHubShortBlob;
 import io.github.piotr_janczukowicz.github.api.gitdatabase.GitHubUpdateRefPayload;
-import io.github.piotr_janczukowicz.github.api.repositories.GitHubCommit;
 import io.github.piotr_janczukowicz.github.sdk.GitHubSdk;
 import io.github.piotr_janczukowicz.github.sdk.Repository;
 import io.github.piotr_janczukowicz.github.sdk.content.Commit;
@@ -313,13 +313,13 @@ class FileChangesTest {
 
     private void arrangeBranch() throws IOException {
         arrangeHead();
-        final GitHubGitTreeEntry script = new GitHubGitTreeEntry("run.sh", "100755", "blob", BLOB, 10, URL);
-        final GitHubGitTreeEntry link = new GitHubGitTreeEntry("link", "120000", "blob", BLOB, 10, URL);
+        final GitHubGitTreeEntry script = new GitHubGitTreeEntry("run.sh", "100755", "blob", BLOB, 10L, URL);
+        final GitHubGitTreeEntry link = new GitHubGitTreeEntry("link", "120000", "blob", BLOB, 10L, URL);
         final GitHubGitTreeEntry docs = new GitHubGitTreeEntry("docs", "040000", "tree", DOCS_TREE, null, URL);
         doReturn(Optional.of(new GitHubGitTree(TREE, URL, false, List.of(script, link, docs))))
                 .when(trees)
                 .getTree(OWNER, NAME, TREE);
-        final GitHubGitTreeEntry old = new GitHubGitTreeEntry("old.md", "100644", "blob", BLOB, 10, URL);
+        final GitHubGitTreeEntry old = new GitHubGitTreeEntry("old.md", "100644", "blob", BLOB, 10L, URL);
         doReturn(Optional.of(new GitHubGitTree(DOCS_TREE, URL, false, List.of(old))))
                 .when(trees)
                 .getTree(OWNER, NAME, DOCS_TREE);

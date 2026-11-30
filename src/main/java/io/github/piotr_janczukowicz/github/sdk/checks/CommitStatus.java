@@ -3,7 +3,7 @@ package io.github.piotr_janczukowicz.github.sdk.checks;
 import static io.github.piotr_janczukowicz.util.ValidationUtils.requireNonNull;
 
 import io.github.piotr_janczukowicz.github.api.commits.GitHubCommitStatus;
-import io.github.piotr_janczukowicz.github.api.users.GitHubSimpleUser;
+import io.github.piotr_janczukowicz.github.api.common.GitHubSimpleUser;
 import io.github.piotr_janczukowicz.github.sdk.content.Commit;
 import java.util.Optional;
 

@@ -26,6 +26,7 @@ import io.github.piotr_janczukowicz.github.sdk.checks.CombinedStatus;
 import io.github.piotr_janczukowicz.github.sdk.checks.CommitStatus;
 import io.github.piotr_janczukowicz.github.sdk.fixtures.ChecksFixtures;
 import io.github.piotr_janczukowicz.github.sdk.fixtures.RepositoryContentFixtures;
+import io.github.piotr_janczukowicz.json.OptionalNull;
 import io.github.piotr_janczukowicz.testsupport.UnitTest;
 import java.io.IOException;
 import java.util.List;
@@ -164,8 +165,8 @@ class CommitChecksTest {
         verify(github.commits().statuses()).createCommitStatus(eq(OWNER), eq(NAME), eq(SHA), payload.capture());
         assertSoftly(softly -> {
             softly.assertThat(payload.getValue().state()).isEqualTo(GitHubCommitStatusState.PENDING);
-            softly.assertThat(payload.getValue().description()).isEqualTo("Running");
-            softly.assertThat(payload.getValue().targetUrl()).isEqualTo("https://ci.example.com/1");
+            softly.assertThat(payload.getValue().description()).isEqualTo(OptionalNull.of("Running"));
+            softly.assertThat(payload.getValue().targetUrl()).isEqualTo(OptionalNull.of("https://ci.example.com/1"));
         });
     }
 

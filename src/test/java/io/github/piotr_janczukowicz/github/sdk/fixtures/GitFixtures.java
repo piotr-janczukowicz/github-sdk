@@ -5,10 +5,10 @@ import static org.mockito.Mockito.mock;
 
 import io.github.piotr_janczukowicz.github.api.commits.GitHubCommitComparison;
 import io.github.piotr_janczukowicz.github.api.commits.GitHubCommitComparisonStatus;
+import io.github.piotr_janczukowicz.github.api.common.GitHubCommit;
+import io.github.piotr_janczukowicz.github.api.common.GitHubDiffEntry;
 import io.github.piotr_janczukowicz.github.api.gitdatabase.GitHubGitRef;
 import io.github.piotr_janczukowicz.github.api.gitdatabase.GitHubGitRefObject;
-import io.github.piotr_janczukowicz.github.api.repositories.GitHubCommit;
-import io.github.piotr_janczukowicz.github.api.repositories.GitHubDiffEntry;
 import java.util.List;
 
 public final class GitFixtures {

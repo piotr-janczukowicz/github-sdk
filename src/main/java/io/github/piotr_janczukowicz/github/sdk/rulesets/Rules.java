@@ -2,26 +2,26 @@ package io.github.piotr_janczukowicz.github.sdk.rulesets;
 
 import static io.github.piotr_janczukowicz.util.ValidationUtils.requireBetween;
 
-import io.github.piotr_janczukowicz.github.api.repositories.GitHubRepositoryRule;
-import io.github.piotr_janczukowicz.github.api.repositories.GitHubRepositoryRuleCreation;
-import io.github.piotr_janczukowicz.github.api.repositories.GitHubRepositoryRuleCreationType;
-import io.github.piotr_janczukowicz.github.api.repositories.GitHubRepositoryRuleDeletion;
-import io.github.piotr_janczukowicz.github.api.repositories.GitHubRepositoryRuleDeletionType;
-import io.github.piotr_janczukowicz.github.api.repositories.GitHubRepositoryRuleNonFastForward;
-import io.github.piotr_janczukowicz.github.api.repositories.GitHubRepositoryRuleNonFastForwardType;
-import io.github.piotr_janczukowicz.github.api.repositories.GitHubRepositoryRuleParamsStatusCheckConfiguration;
-import io.github.piotr_janczukowicz.github.api.repositories.GitHubRepositoryRulePullRequest;
-import io.github.piotr_janczukowicz.github.api.repositories.GitHubRepositoryRulePullRequestParameters;
-import io.github.piotr_janczukowicz.github.api.repositories.GitHubRepositoryRulePullRequestType;
-import io.github.piotr_janczukowicz.github.api.repositories.GitHubRepositoryRuleRequiredLinearHistory;
-import io.github.piotr_janczukowicz.github.api.repositories.GitHubRepositoryRuleRequiredLinearHistoryType;
-import io.github.piotr_janczukowicz.github.api.repositories.GitHubRepositoryRuleRequiredSignatures;
-import io.github.piotr_janczukowicz.github.api.repositories.GitHubRepositoryRuleRequiredSignaturesType;
-import io.github.piotr_janczukowicz.github.api.repositories.GitHubRepositoryRuleRequiredStatusChecks;
-import io.github.piotr_janczukowicz.github.api.repositories.GitHubRepositoryRuleRequiredStatusChecksParameters;
-import io.github.piotr_janczukowicz.github.api.repositories.GitHubRepositoryRuleRequiredStatusChecksType;
-import io.github.piotr_janczukowicz.github.api.repositories.GitHubRepositoryRuleUpdate;
-import io.github.piotr_janczukowicz.github.api.repositories.GitHubRepositoryRuleUpdateType;
+import io.github.piotr_janczukowicz.github.api.common.GitHubRepositoryRule;
+import io.github.piotr_janczukowicz.github.api.common.GitHubRepositoryRuleCreation;
+import io.github.piotr_janczukowicz.github.api.common.GitHubRepositoryRuleCreationType;
+import io.github.piotr_janczukowicz.github.api.common.GitHubRepositoryRuleDeletion;
+import io.github.piotr_janczukowicz.github.api.common.GitHubRepositoryRuleDeletionType;
+import io.github.piotr_janczukowicz.github.api.common.GitHubRepositoryRuleNonFastForward;
+import io.github.piotr_janczukowicz.github.api.common.GitHubRepositoryRuleNonFastForwardType;
+import io.github.piotr_janczukowicz.github.api.common.GitHubRepositoryRuleParamsStatusCheckConfiguration;
+import io.github.piotr_janczukowicz.github.api.common.GitHubRepositoryRulePullRequest;
+import io.github.piotr_janczukowicz.github.api.common.GitHubRepositoryRulePullRequestParameters;
+import io.github.piotr_janczukowicz.github.api.common.GitHubRepositoryRulePullRequestType;
+import io.github.piotr_janczukowicz.github.api.common.GitHubRepositoryRuleRequiredLinearHistory;
+import io.github.piotr_janczukowicz.github.api.common.GitHubRepositoryRuleRequiredLinearHistoryType;
+import io.github.piotr_janczukowicz.github.api.common.GitHubRepositoryRuleRequiredSignatures;
+import io.github.piotr_janczukowicz.github.api.common.GitHubRepositoryRuleRequiredSignaturesType;
+import io.github.piotr_janczukowicz.github.api.common.GitHubRepositoryRuleRequiredStatusChecks;
+import io.github.piotr_janczukowicz.github.api.common.GitHubRepositoryRuleRequiredStatusChecksParameters;
+import io.github.piotr_janczukowicz.github.api.common.GitHubRepositoryRuleRequiredStatusChecksType;
+import io.github.piotr_janczukowicz.github.api.common.GitHubRepositoryRuleUpdate;
+import io.github.piotr_janczukowicz.github.api.common.GitHubRepositoryRuleUpdateType;
 import io.github.piotr_janczukowicz.util.ValidationUtils;
 import java.util.List;
 
@@ -130,10 +130,10 @@ public final class Rules {
                         isStaleDismissed,
                         null,
                         isCodeOwnerRequired,
+                        null,
                         isLastPushApprovalRequired,
                         approvals,
                         isConversationResolutionRequired,
-                        null,
                         null));
     }
 

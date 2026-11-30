@@ -22,8 +22,9 @@ import io.github.piotr_janczukowicz.github.api.actions.GitHubCreateRepoVariableP
 import io.github.piotr_janczukowicz.github.api.actions.GitHubListWorkflowRunsForRepoFilter;
 import io.github.piotr_janczukowicz.github.api.actions.GitHubWorkflow;
 import io.github.piotr_janczukowicz.github.api.actions.GitHubWorkflowRun;
-import io.github.piotr_janczukowicz.github.api.agents.GitHubActionsSecret;
-import io.github.piotr_janczukowicz.github.api.agents.GitHubActionsVariable;
+import io.github.piotr_janczukowicz.github.api.common.GitHubActionsSecret;
+import io.github.piotr_janczukowicz.github.api.common.GitHubActionsVariable;
+import io.github.piotr_janczukowicz.github.pagination.GitHubPageRequest;
 import io.github.piotr_janczukowicz.github.sdk.actions.Artifact;
 import io.github.piotr_janczukowicz.github.sdk.actions.Variable;
 import io.github.piotr_janczukowicz.github.sdk.actions.Workflow;
@@ -154,7 +155,11 @@ class RepositoryActionsTest {
 
     @Test
     void artifacts_shouldStreamTheArtifacts_whenTheyExist() throws IOException {
-        when(github.actions().artifacts().listArtifactsForRepo(eq(OWNER), eq(NAME), any()).stream())
+        when(github
+                        .actions()
+                        .artifacts()
+                        .listArtifactsForRepo(eq(OWNER), eq(NAME), any(GitHubPageRequest.class))
+                        .stream())
                 .thenReturn(Stream.of(ActionsFixtures.artifact()));
 
         final List<Artifact> artifacts = sut.artifacts().toList();

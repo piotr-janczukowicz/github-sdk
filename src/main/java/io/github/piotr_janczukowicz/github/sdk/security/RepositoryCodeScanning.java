@@ -18,7 +18,8 @@ import io.github.piotr_janczukowicz.github.pagination.GitHubPageRequest;
 import io.github.piotr_janczukowicz.github.sdk.Repository;
 import io.github.piotr_janczukowicz.github.sdk.internal.Internals;
 import java.io.IOException;
-import java.net.URI;
+import java.io.OutputStream;
+import java.nio.file.Path;
 import java.util.List;
 import java.util.Optional;
 import java.util.stream.Stream;
@@ -29,6 +30,8 @@ import java.util.stream.Stream;
  * a method is called, and reading needs the Code scanning alerts permission.
  */
 public final class RepositoryCodeScanning {
+
+    private static final String LANGUAGE = "language";
 
     private final Repository repository;
 
@@ -170,24 +173,48 @@ public final class RepositoryCodeScanning {
     public Optional<GitHubCodeScanningCodeqlDatabase> database(final String language) throws IOException {
         return github().codeScanning()
                 .codeScanning()
-                .getCodeqlDatabase(repository.owner(), repository.name(), requireNotBlank(language, "language"));
+                .getCodeqlDatabase(repository.owner(), repository.name(), requireNotBlank(language, LANGUAGE));
     }
 
     /**
-     * Returns the location the CodeQL database of a language can be downloaded from. The location is short lived and
-     * this library does not download it.
+     * Downloads the CodeQL database of a language as a zip file ({@code GET
+     * /repos/{owner}/{repo}/code-scanning/codeql/databases/{language}}).
      *
      * @param language the language, for example {@code java}
-     * @return the download location
-     * @throws NullPointerException if {@code language} is {@code null}
+     * @param target the destination file; its directory must exist and an existing file is replaced
+     * @return {@code target}
+     * @throws NullPointerException if {@code language} or {@code target} is {@code null}
      * @throws IllegalArgumentException if {@code language} is blank
-     * @throws IOException if the transport fails
+     * @throws IOException if the transport fails or the file cannot be written
      */
-    public URI databaseDownloadLocation(final String language) throws IOException {
+    public Path downloadDatabase(final String language, final Path target) throws IOException {
         return github().codeScanning()
                 .codeScanning()
-                .getCodeqlDatabaseDownloadLocation(
-                        repository.owner(), repository.name(), requireNotBlank(language, "language"));
+                .getCodeqlDatabaseZip(
+                        repository.owner(),
+                        repository.name(),
+                        requireNotBlank(language, LANGUAGE),
+                        requireNonNull(target, "target"));
+    }
+
+    /**
+     * Downloads the CodeQL database of a language as a zip file into a stream. The stream is not closed.
+     *
+     * @param language the language, for example {@code java}
+     * @param out the destination
+     * @return the number of bytes written
+     * @throws NullPointerException if {@code language} or {@code out} is {@code null}
+     * @throws IllegalArgumentException if {@code language} is blank
+     * @throws IOException if the transport fails or the stream cannot be written
+     */
+    public long downloadDatabase(final String language, final OutputStream out) throws IOException {
+        return github().codeScanning()
+                .codeScanning()
+                .getCodeqlDatabaseZip(
+                        repository.owner(),
+                        repository.name(),
+                        requireNotBlank(language, LANGUAGE),
+                        requireNonNull(out, "out"));
     }
 
     /**
@@ -202,7 +229,7 @@ public final class RepositoryCodeScanning {
     public void deleteDatabase(final String language) throws IOException {
         github().codeScanning()
                 .codeScanning()
-                .deleteCodeqlDatabase(repository.owner(), repository.name(), requireNotBlank(language, "language"));
+                .deleteCodeqlDatabase(repository.owner(), repository.name(), requireNotBlank(language, LANGUAGE));
     }
 
     /**

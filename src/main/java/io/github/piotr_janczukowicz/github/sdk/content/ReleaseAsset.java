@@ -3,8 +3,8 @@ package io.github.piotr_janczukowicz.github.sdk.content;
 import static io.github.piotr_janczukowicz.util.ValidationUtils.requireNonNull;
 
 import io.github.piotr_janczukowicz.github.api.GitHub;
-import io.github.piotr_janczukowicz.github.api.releases.GitHubReleaseAsset;
-import io.github.piotr_janczukowicz.github.api.releases.GitHubReleaseAssetState;
+import io.github.piotr_janczukowicz.github.api.common.GitHubReleaseAsset;
+import io.github.piotr_janczukowicz.github.api.common.GitHubReleaseAssetState;
 import io.github.piotr_janczukowicz.github.api.releases.GitHubUpdateReleaseAssetPayload;
 import io.github.piotr_janczukowicz.github.sdk.Repository;
 import io.github.piotr_janczukowicz.github.sdk.internal.Internals;
@@ -161,7 +161,8 @@ public final class ReleaseAsset {
     public Path download(final Path target) throws IOException {
         return github().releases()
                 .assets()
-                .downloadReleaseAsset(repository.owner(), repository.name(), id(), requireNonNull(target, "target"));
+                .getReleaseAssetOctetStream(
+                        repository.owner(), repository.name(), id(), requireNonNull(target, "target"));
     }
 
     /**
@@ -175,7 +176,7 @@ public final class ReleaseAsset {
     public long download(final OutputStream out) throws IOException {
         return github().releases()
                 .assets()
-                .downloadReleaseAsset(repository.owner(), repository.name(), id(), requireNonNull(out, "out"));
+                .getReleaseAssetOctetStream(repository.owner(), repository.name(), id(), requireNonNull(out, "out"));
     }
 
     /**

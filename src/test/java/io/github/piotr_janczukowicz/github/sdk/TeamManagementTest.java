@@ -13,8 +13,8 @@ import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 import io.github.piotr_janczukowicz.github.api.GitHub;
+import io.github.piotr_janczukowicz.github.api.common.GitHubTeam;
 import io.github.piotr_janczukowicz.github.api.organizations.GitHubOrganizationFull;
-import io.github.piotr_janczukowicz.github.api.teams.GitHubTeam;
 import io.github.piotr_janczukowicz.github.api.teams.GitHubTeamApi;
 import io.github.piotr_janczukowicz.github.api.teams.GitHubTeamFull;
 import io.github.piotr_janczukowicz.github.api.teams.GitHubTeamMembership;
@@ -49,7 +49,7 @@ class TeamManagementTest {
     void childTeams_shouldLoadEachListedTeam_whenTheyExist() throws IOException {
         final GitHubTeam listed = OrganizationFixtures.listedTeam("backend");
         final GitHubTeamFull loaded = mock(GitHubTeamFull.class);
-        when(github.teams().team().listChildTeams(ORG, SLUG).stream()).thenReturn(Stream.of(listed));
+        when(github.teams().team().listChildInOrg(ORG, SLUG).stream()).thenReturn(Stream.of(listed));
         final GitHubTeamApi api = github.teams().team();
         doReturn(Optional.of(loaded)).when(api).getByName(ORG, "backend");
 
@@ -63,7 +63,7 @@ class TeamManagementTest {
     @Test
     void childTeams_shouldSkipTheTeam_whenAListedTeamIsGone() throws IOException {
         final GitHubTeam listed = OrganizationFixtures.listedTeam("backend");
-        when(github.teams().team().listChildTeams(ORG, SLUG).stream()).thenReturn(Stream.of(listed));
+        when(github.teams().team().listChildInOrg(ORG, SLUG).stream()).thenReturn(Stream.of(listed));
         final GitHubTeamApi api = github.teams().team();
         doReturn(Optional.empty()).when(api).getByName(ORG, "backend");
 
@@ -77,7 +77,7 @@ class TeamManagementTest {
         final GitHubUpdateTeamPayload payload = mock(GitHubUpdateTeamPayload.class);
         final GitHubTeamFull updated = mock(GitHubTeamFull.class);
         final GitHubTeamApi api = github.teams().team();
-        doReturn(updated).when(api).update(ORG, SLUG, payload);
+        doReturn(updated).when(api).updateInOrg(ORG, SLUG, payload);
 
         final Team result = sut.update(payload);
 
@@ -100,14 +100,14 @@ class TeamManagementTest {
 
         sut.delete();
 
-        verify(api).delete(ORG, SLUG);
+        verify(api).deleteInOrg(ORG, SLUG);
     }
 
     @Test
     void addMember_shouldAddAsRegularMember_whenNoRoleIsGiven() throws IOException {
         final GitHubTeamMembership membership = mock(GitHubTeamMembership.class);
         final GitHubTeamsMembersApi api = github.teams().members();
-        doReturn(membership).when(api).upsertMembership(ORG, SLUG, "hubot");
+        doReturn(membership).when(api).addOrUpdateMembershipForUserInOrg(ORG, SLUG, "hubot");
 
         final GitHubTeamMembership result = sut.addMember("hubot");
 
@@ -119,13 +119,14 @@ class TeamManagementTest {
         final GitHubTeamsMembersApi api = github.teams().members();
         doReturn(mock(GitHubTeamMembership.class))
                 .when(api)
-                .upsertMembership(eq(ORG), eq(SLUG), eq("hubot"), any(GitHubUpsertTeamMembershipPayload.class));
+                .addOrUpdateMembershipForUserInOrg(
+                        eq(ORG), eq(SLUG), eq("hubot"), any(GitHubUpsertTeamMembershipPayload.class));
         final ArgumentCaptor<GitHubUpsertTeamMembershipPayload> payload =
                 ArgumentCaptor.forClass(GitHubUpsertTeamMembershipPayload.class);
 
         sut.addMember("hubot", GitHubTeamRole.MAINTAINER);
 
-        verify(api).upsertMembership(eq(ORG), eq(SLUG), eq("hubot"), payload.capture());
+        verify(api).addOrUpdateMembershipForUserInOrg(eq(ORG), eq(SLUG), eq("hubot"), payload.capture());
         assertThat(payload.getValue().role()).isEqualTo(GitHubTeamRole.MAINTAINER);
     }
 
@@ -149,14 +150,14 @@ class TeamManagementTest {
 
         sut.removeMember("hubot");
 
-        verify(api).removeMembership(ORG, SLUG, "hubot");
+        verify(api).removeMembershipForUserInOrg(ORG, SLUG, "hubot");
     }
 
     @Test
     void membership_shouldReturnTheMembership_whenTheUserHasOne() throws IOException {
         final GitHubTeamMembership membership = mock(GitHubTeamMembership.class);
         final GitHubTeamsMembersApi api = github.teams().members();
-        doReturn(Optional.of(membership)).when(api).getMembership(ORG, SLUG, "hubot");
+        doReturn(Optional.of(membership)).when(api).getMembershipForUserInOrg(ORG, SLUG, "hubot");
 
         final Optional<GitHubTeamMembership> found = sut.membership("hubot");
 
@@ -166,7 +167,7 @@ class TeamManagementTest {
     @Test
     void membership_shouldBeEmpty_whenTheUserHasNone() throws IOException {
         final GitHubTeamsMembersApi api = github.teams().members();
-        doReturn(Optional.empty()).when(api).getMembership(ORG, SLUG, "hubot");
+        doReturn(Optional.empty()).when(api).getMembershipForUserInOrg(ORG, SLUG, "hubot");
 
         final Optional<GitHubTeamMembership> found = sut.membership("hubot");
 
@@ -179,7 +180,7 @@ class TeamManagementTest {
 
         sut.addRepository(repository);
 
-        verify(api).upsertRepositoryPermission(ORG, SLUG, "octocat", "hello-world");
+        verify(api).addOrUpdateRepoPermissionsInOrg(ORG, SLUG, "octocat", "hello-world");
     }
 
     @Test
@@ -190,7 +191,9 @@ class TeamManagementTest {
 
         sut.addRepository(repository, RepositoryPermission.MAINTAIN);
 
-        verify(api).upsertRepositoryPermission(eq(ORG), eq(SLUG), eq("octocat"), eq("hello-world"), payload.capture());
+        verify(api)
+                .addOrUpdateRepoPermissionsInOrg(
+                        eq(ORG), eq(SLUG), eq("octocat"), eq("hello-world"), payload.capture());
         assertThat(payload.getValue().permission()).isEqualTo("maintain");
     }
 
@@ -214,7 +217,7 @@ class TeamManagementTest {
 
         sut.removeRepository(repository);
 
-        verify(api).removeRepository(ORG, SLUG, "octocat", "hello-world");
+        verify(api).removeRepoInOrg(ORG, SLUG, "octocat", "hello-world");
     }
 
     @Test

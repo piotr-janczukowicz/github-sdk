@@ -6,6 +6,7 @@ import static io.github.piotr_janczukowicz.util.ValidationUtils.requireNotBlank;
 import io.github.piotr_janczukowicz.github.api.GitHub;
 import io.github.piotr_janczukowicz.github.api.activity.GitHubEvent;
 import io.github.piotr_janczukowicz.github.api.apps.GitHubUserMarketplacePurchase;
+import io.github.piotr_janczukowicz.github.api.common.GitHubSimpleUser;
 import io.github.piotr_janczukowicz.github.api.packages.GitHubPackageType;
 import io.github.piotr_janczukowicz.github.api.repositories.GitHubListForAuthenticatedUserFilter;
 import io.github.piotr_janczukowicz.github.api.users.GitHubCreateGpgKeyPayload;
@@ -14,7 +15,6 @@ import io.github.piotr_janczukowicz.github.api.users.GitHubCreateSshSigningKeyPa
 import io.github.piotr_janczukowicz.github.api.users.GitHubEmail;
 import io.github.piotr_janczukowicz.github.api.users.GitHubEmailVisibility;
 import io.github.piotr_janczukowicz.github.api.users.GitHubSetPrimaryEmailVisibilityPayload;
-import io.github.piotr_janczukowicz.github.api.users.GitHubSimpleUser;
 import io.github.piotr_janczukowicz.github.api.users.GitHubSocialAccount;
 import io.github.piotr_janczukowicz.github.api.users.GitHubUpdateAuthenticatedUserPayload;
 import io.github.piotr_janczukowicz.github.api.users.GitHubUpdateEmailsPayload;
@@ -115,7 +115,7 @@ public final class Me {
      * @throws IOException if the first page cannot be loaded
      */
     public Stream<GitHubEmail> emails() throws IOException {
-        return github().users().emails().listEmails(GitHubPageRequest.byPage()).stream();
+        return github().users().emails().listEmailsForAuthenticatedUser(GitHubPageRequest.byPage()).stream();
     }
 
     /**
@@ -130,7 +130,8 @@ public final class Me {
     public List<GitHubEmail> addEmail(final String address) throws IOException {
         return github().users()
                 .emails()
-                .addEmails(new GitHubUpdateEmailsPayload(List.of(requireNotBlank(address, "address"))));
+                .addEmailForAuthenticatedUser(
+                        new GitHubUpdateEmailsPayload(List.of(requireNotBlank(address, "address"))));
     }
 
     /**
@@ -144,7 +145,8 @@ public final class Me {
     public void removeEmail(final String address) throws IOException {
         github().users()
                 .emails()
-                .deleteEmails(new GitHubUpdateEmailsPayload(List.of(requireNotBlank(address, "address"))));
+                .deleteEmailForAuthenticatedUser(
+                        new GitHubUpdateEmailsPayload(List.of(requireNotBlank(address, "address"))));
     }
 
     /**
@@ -158,7 +160,7 @@ public final class Me {
     public List<GitHubEmail> changeEmailVisibility(final GitHubEmailVisibility visibility) throws IOException {
         return github().users()
                 .emails()
-                .setPrimaryEmailVisibility(
+                .setPrimaryEmailVisibilityForAuthenticatedUser(
                         new GitHubSetPrimaryEmailVisibilityPayload(requireNonNull(visibility, "visibility")));
     }
 
@@ -170,7 +172,7 @@ public final class Me {
      * @throws IOException if the first page cannot be loaded
      */
     public Stream<SshKey> sshKeys() throws IOException {
-        return github().users().keys().listPublicKeys(GitHubPageRequest.byPage()).stream()
+        return github().users().keys().listPublicSshKeysForAuthenticatedUser(GitHubPageRequest.byPage()).stream()
                 .map(listed -> new SshKey(sdk, listed));
     }
 
@@ -182,7 +184,7 @@ public final class Me {
      * @throws IOException if the transport fails
      */
     public Optional<SshKey> sshKey(final long id) throws IOException {
-        return github().users().keys().getPublicKey(id).map(loaded -> new SshKey(sdk, loaded));
+        return github().users().keys().getPublicSshKeyForAuthenticatedUser(id).map(loaded -> new SshKey(sdk, loaded));
     }
 
     /**
@@ -200,7 +202,7 @@ public final class Me {
                 sdk,
                 github().users()
                         .keys()
-                        .createPublicSshKey(new GitHubCreatePublicSshKeyPayload(
+                        .createPublicSshKeyForAuthenticatedUser(new GitHubCreatePublicSshKeyPayload(
                                 requireNotBlank(title, TITLE), requireNotBlank(key, KEY))));
     }
 
@@ -212,7 +214,7 @@ public final class Me {
      * @throws IOException if the first page cannot be loaded
      */
     public Stream<GpgKey> gpgKeys() throws IOException {
-        return github().users().gpgKeys().listGpgKeys(GitHubPageRequest.byPage()).stream()
+        return github().users().gpgKeys().listGpgKeysForAuthenticatedUser(GitHubPageRequest.byPage()).stream()
                 .map(listed -> new GpgKey(sdk, listed));
     }
 
@@ -224,7 +226,7 @@ public final class Me {
      * @throws IOException if the transport fails
      */
     public Optional<GpgKey> gpgKey(final long id) throws IOException {
-        return github().users().gpgKeys().getGpgKey(id).map(loaded -> new GpgKey(sdk, loaded));
+        return github().users().gpgKeys().getGpgKeyForAuthenticatedUser(id).map(loaded -> new GpgKey(sdk, loaded));
     }
 
     /**
@@ -262,7 +264,11 @@ public final class Me {
      * @throws IOException if the first page cannot be loaded
      */
     public Stream<SigningKey> signingKeys() throws IOException {
-        return github().users().sshSigningKeys().listSshSigningKeys(GitHubPageRequest.byPage()).stream()
+        return github()
+                .users()
+                .sshSigningKeys()
+                .listSshSigningKeysForAuthenticatedUser(GitHubPageRequest.byPage())
+                .stream()
                 .map(listed -> new SigningKey(sdk, listed));
     }
 
@@ -274,7 +280,10 @@ public final class Me {
      * @throws IOException if the transport fails
      */
     public Optional<SigningKey> signingKey(final long id) throws IOException {
-        return github().users().sshSigningKeys().getSshSigningKey(id).map(loaded -> new SigningKey(sdk, loaded));
+        return github().users()
+                .sshSigningKeys()
+                .getSshSigningKeyForAuthenticatedUser(id)
+                .map(loaded -> new SigningKey(sdk, loaded));
     }
 
     /**
@@ -292,7 +301,7 @@ public final class Me {
                 sdk,
                 github().users()
                         .sshSigningKeys()
-                        .createSshSigningKey(new GitHubCreateSshSigningKeyPayload(
+                        .createSshSigningKeyForAuthenticatedUser(new GitHubCreateSshSigningKeyPayload(
                                 requireNotBlank(title, TITLE), requireNotBlank(key, KEY))));
     }
 
@@ -305,7 +314,7 @@ public final class Me {
      * @throws IOException if the first page cannot be loaded
      */
     public Stream<GitHubSimpleUser> followers() throws IOException {
-        return github().users().followers().listFollowers(GitHubPageRequest.byPage()).stream();
+        return github().users().followers().listFollowersForAuthenticatedUser(GitHubPageRequest.byPage()).stream();
     }
 
     /**
@@ -316,7 +325,7 @@ public final class Me {
      * @throws IOException if the first page cannot be loaded
      */
     public Stream<GitHubSimpleUser> following() throws IOException {
-        return github().users().followers().listFollowing(GitHubPageRequest.byPage()).stream();
+        return github().users().followers().listFollowedByAuthenticatedUser(GitHubPageRequest.byPage()).stream();
     }
 
     /**
@@ -329,7 +338,7 @@ public final class Me {
      * @throws IOException if the transport fails
      */
     public boolean isFollowing(final String login) throws IOException {
-        return github().users().followers().isFollowing(requireNotBlank(login, LOGIN));
+        return github().users().followers().checkPersonIsFollowedByAuthenticated(requireNotBlank(login, LOGIN));
     }
 
     /**
@@ -364,7 +373,7 @@ public final class Me {
      * @throws IOException if the first page cannot be loaded
      */
     public Stream<GitHubSimpleUser> blocked() throws IOException {
-        return github().users().blocking().listBlocked(GitHubPageRequest.byPage()).stream();
+        return github().users().blocking().listBlockedByAuthenticatedUser(GitHubPageRequest.byPage()).stream();
     }
 
     /**
@@ -377,7 +386,7 @@ public final class Me {
      * @throws IOException if the transport fails
      */
     public boolean isBlocked(final String login) throws IOException {
-        return github().users().blocking().isBlocked(requireNotBlank(login, LOGIN));
+        return github().users().blocking().checkBlocked(requireNotBlank(login, LOGIN));
     }
 
     /**
@@ -413,7 +422,11 @@ public final class Me {
      * @throws IOException if the first page cannot be loaded
      */
     public Stream<GitHubSocialAccount> socialAccounts() throws IOException {
-        return github().users().socialAccounts().listSocialAccounts(GitHubPageRequest.byPage()).stream();
+        return github()
+                .users()
+                .socialAccounts()
+                .listSocialAccountsForAuthenticatedUser(GitHubPageRequest.byPage())
+                .stream();
     }
 
     /**
@@ -428,7 +441,7 @@ public final class Me {
     public List<GitHubSocialAccount> addSocialAccounts(final List<String> urls) throws IOException {
         return github().users()
                 .socialAccounts()
-                .addSocialAccounts(
+                .addSocialAccountForAuthenticatedUser(
                         new GitHubUpdateSocialAccountsPayload(Arguments.requireNotBlankValues(urls, "urls")));
     }
 
@@ -443,7 +456,7 @@ public final class Me {
     public void removeSocialAccounts(final List<String> urls) throws IOException {
         github().users()
                 .socialAccounts()
-                .deleteSocialAccounts(
+                .deleteSocialAccountForAuthenticatedUser(
                         new GitHubUpdateSocialAccountsPayload(Arguments.requireNotBlankValues(urls, "urls")));
     }
 
@@ -519,7 +532,7 @@ public final class Me {
     }
 
     User apply(final GitHubUpdateAuthenticatedUserPayload payload) throws IOException {
-        return new User(sdk, github().users().user().updateAuthenticatedUser(payload));
+        return new User(sdk, github().users().user().updateAuthenticated(payload));
     }
 
     private GpgKey createGpgKey(final @Nullable String name, final String armoredPublicKey) throws IOException {
@@ -527,7 +540,8 @@ public final class Me {
                 sdk,
                 github().users()
                         .gpgKeys()
-                        .createGpgKey(new GitHubCreateGpgKeyPayload(name, requireNotBlank(armoredPublicKey, KEY))));
+                        .createGpgKeyForAuthenticatedUser(
+                                new GitHubCreateGpgKeyPayload(name, requireNotBlank(armoredPublicKey, KEY))));
     }
 
     private GitHub github() {

@@ -3,13 +3,15 @@ package io.github.piotr_janczukowicz.github.sdk.projects;
 import static io.github.piotr_janczukowicz.util.ValidationUtils.requireNonNull;
 import static io.github.piotr_janczukowicz.util.ValidationUtils.requireNotBlank;
 
-import io.github.piotr_janczukowicz.github.api.projects.GitHubAddProjectFieldPayload;
+import io.github.piotr_janczukowicz.github.api.projects.GitHubAddProjectFieldBasic;
+import io.github.piotr_janczukowicz.github.api.projects.GitHubAddProjectFieldBasicDataType;
+import io.github.piotr_janczukowicz.github.api.projects.GitHubAddProjectFieldSingleSelect;
+import io.github.piotr_janczukowicz.github.api.projects.GitHubAddProjectFieldSingleSelectDataType;
 import io.github.piotr_janczukowicz.github.api.projects.GitHubAddProjectItemPayload;
 import io.github.piotr_janczukowicz.github.api.projects.GitHubCreateDraftItemPayload;
 import io.github.piotr_janczukowicz.github.api.projects.GitHubCreateProjectViewPayload;
 import io.github.piotr_janczukowicz.github.api.projects.GitHubListProjectItemsFilter;
 import io.github.piotr_janczukowicz.github.api.projects.GitHubProject;
-import io.github.piotr_janczukowicz.github.api.projects.GitHubProjectFieldDataType;
 import io.github.piotr_janczukowicz.github.api.projects.GitHubProjectFieldSingleSelectColor;
 import io.github.piotr_janczukowicz.github.api.projects.GitHubProjectFieldSingleSelectOption;
 import io.github.piotr_janczukowicz.github.api.projects.GitHubProjectItemContentType;
@@ -154,8 +156,9 @@ public final class Project {
      */
     public ProjectItem addIssue(final Issue issue) throws IOException {
         requireNonNull(issue, "issue");
-        return add(GitHubAddProjectItemPayload.byRepository(
+        return add(new GitHubAddProjectItemPayload(
                 GitHubProjectItemContentType.ISSUE,
+                null,
                 issue.repository().owner(),
                 issue.repository().name(),
                 issue.number()));
@@ -172,8 +175,9 @@ public final class Project {
      */
     public ProjectItem addPullRequest(final PullRequest pullRequest) throws IOException {
         requireNonNull(pullRequest, "pullRequest");
-        return add(GitHubAddProjectItemPayload.byRepository(
+        return add(new GitHubAddProjectItemPayload(
                 GitHubProjectItemContentType.PULL_REQUEST,
+                null,
                 pullRequest.repository().owner(),
                 pullRequest.repository().name(),
                 pullRequest.number()));
@@ -230,7 +234,7 @@ public final class Project {
      * @throws IOException if the transport fails
      */
     public ProjectField addTextField(final String name) throws IOException {
-        return addBasicField(name, GitHubProjectFieldDataType.TEXT);
+        return addBasicField(name, GitHubAddProjectFieldBasicDataType.TEXT);
     }
 
     /**
@@ -243,7 +247,7 @@ public final class Project {
      * @throws IOException if the transport fails
      */
     public ProjectField addNumberField(final String name) throws IOException {
-        return addBasicField(name, GitHubProjectFieldDataType.NUMBER);
+        return addBasicField(name, GitHubAddProjectFieldBasicDataType.NUMBER);
     }
 
     /**
@@ -256,7 +260,7 @@ public final class Project {
      * @throws IOException if the transport fails
      */
     public ProjectField addDateField(final String name) throws IOException {
-        return addBasicField(name, GitHubProjectFieldDataType.DATE);
+        return addBasicField(name, GitHubAddProjectFieldBasicDataType.DATE);
     }
 
     /**
@@ -278,7 +282,11 @@ public final class Project {
         return new ProjectField(
                 this,
                 gateway.addSingleSelectField(
-                        number(), GitHubAddProjectFieldPayload.singleSelect(requireNotBlank(name, "name"), choices)));
+                        number(),
+                        new GitHubAddProjectFieldSingleSelect(
+                                requireNotBlank(name, "name"),
+                                GitHubAddProjectFieldSingleSelectDataType.SINGLE_SELECT,
+                                choices)));
     }
 
     /**
@@ -332,10 +340,10 @@ public final class Project {
         return item(id).orElseThrow(() -> new IllegalStateException("Item " + id + " was added but is not found"));
     }
 
-    private ProjectField addBasicField(final String name, final GitHubProjectFieldDataType type) throws IOException {
+    private ProjectField addBasicField(final String name, final GitHubAddProjectFieldBasicDataType type)
+            throws IOException {
         return new ProjectField(
                 this,
-                gateway.addBasicField(
-                        number(), GitHubAddProjectFieldPayload.basic(requireNotBlank(name, "name"), type)));
+                gateway.addBasicField(number(), new GitHubAddProjectFieldBasic(requireNotBlank(name, "name"), type)));
     }
 }

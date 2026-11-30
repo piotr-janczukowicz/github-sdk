@@ -131,7 +131,7 @@ class CheckRunTest {
     void refresh_shouldReturnTheReloadedCheckRun_whenItExists() throws IOException {
         final GitHubCheckRun reloaded = ChecksFixtures.checkRunWith(GitHubCheckRunStatus.COMPLETED, null);
         final GitHubChecksRunsApi runs = github.checks().runs();
-        doReturn(Optional.of(reloaded)).when(runs).getCheckRun(OWNER, NAME, ID);
+        doReturn(Optional.of(reloaded)).when(runs).get(OWNER, NAME, ID);
 
         final CheckRun result = sut.refresh();
 
@@ -145,7 +145,7 @@ class CheckRunTest {
     @Test
     void refresh_shouldThrowIllegalStateException_whenTheCheckRunIsGone() throws IOException {
         final GitHubChecksRunsApi runs = github.checks().runs();
-        doReturn(Optional.empty()).when(runs).getCheckRun(OWNER, NAME, ID);
+        doReturn(Optional.empty()).when(runs).get(OWNER, NAME, ID);
 
         final Throwable thrown = catchThrowable(sut::refresh);
 
@@ -170,7 +170,7 @@ class CheckRunTest {
         final GitHubUpdateCheckRunPayload payload =
                 new GitHubUpdateCheckRunPayload("build", null, null, null, null, null, null, null, null);
         final GitHubCheckRun updated = ChecksFixtures.checkRun();
-        when(github.checks().runs().updateCheckRun(OWNER, NAME, ID, payload)).thenReturn(updated);
+        when(github.checks().runs().update(OWNER, NAME, ID, payload)).thenReturn(updated);
 
         final CheckRun result = sut.update(payload);
 
@@ -187,14 +187,13 @@ class CheckRunTest {
     @Test
     void complete_shouldSendCompletedWithTheConclusion_whenCalled() throws IOException {
         final GitHubCheckRun updated = ChecksFixtures.checkRun();
-        when(github.checks().runs().updateCheckRun(eq(OWNER), eq(NAME), eq(ID), any()))
-                .thenReturn(updated);
+        when(github.checks().runs().update(eq(OWNER), eq(NAME), eq(ID), any())).thenReturn(updated);
         final ArgumentCaptor<GitHubUpdateCheckRunPayload> payload =
                 ArgumentCaptor.forClass(GitHubUpdateCheckRunPayload.class);
 
         final CheckRun result = sut.complete(GitHubUpdateCheckRunConclusion.FAILURE);
 
-        verify(github.checks().runs()).updateCheckRun(eq(OWNER), eq(NAME), eq(ID), payload.capture());
+        verify(github.checks().runs()).update(eq(OWNER), eq(NAME), eq(ID), payload.capture());
         assertSoftly(softly -> {
             softly.assertThat(result.response()).isSameAs(updated);
             softly.assertThat(payload.getValue().status()).isEqualTo(GitHubUpdateCheckRunStatus.COMPLETED);

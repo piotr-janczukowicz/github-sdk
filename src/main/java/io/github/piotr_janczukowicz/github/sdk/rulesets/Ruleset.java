@@ -3,12 +3,12 @@ package io.github.piotr_janczukowicz.github.sdk.rulesets;
 import static io.github.piotr_janczukowicz.util.ValidationUtils.requireNonNull;
 
 import io.github.piotr_janczukowicz.github.api.GitHub;
-import io.github.piotr_janczukowicz.github.api.repositories.GitHubRepositoryRule;
-import io.github.piotr_janczukowicz.github.api.repositories.GitHubRepositoryRuleEnforcement;
-import io.github.piotr_janczukowicz.github.api.repositories.GitHubRepositoryRuleset;
-import io.github.piotr_janczukowicz.github.api.repositories.GitHubRepositoryRulesetBypassActor;
-import io.github.piotr_janczukowicz.github.api.repositories.GitHubRepositoryRulesetTarget;
-import io.github.piotr_janczukowicz.github.api.repositories.GitHubRulesetVersion;
+import io.github.piotr_janczukowicz.github.api.common.GitHubRepositoryRule;
+import io.github.piotr_janczukowicz.github.api.common.GitHubRepositoryRuleEnforcement;
+import io.github.piotr_janczukowicz.github.api.common.GitHubRepositoryRuleset;
+import io.github.piotr_janczukowicz.github.api.common.GitHubRepositoryRulesetBypassActor;
+import io.github.piotr_janczukowicz.github.api.common.GitHubRepositoryRulesetTarget;
+import io.github.piotr_janczukowicz.github.api.common.GitHubRulesetVersion;
 import io.github.piotr_janczukowicz.github.sdk.Repository;
 import io.github.piotr_janczukowicz.github.sdk.internal.Internals;
 import java.io.IOException;

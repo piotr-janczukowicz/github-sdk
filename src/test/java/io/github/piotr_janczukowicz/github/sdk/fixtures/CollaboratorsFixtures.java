@@ -7,8 +7,8 @@ import io.github.piotr_janczukowicz.github.api.collaborators.GitHubCollaboratorB
 import io.github.piotr_janczukowicz.github.api.collaborators.GitHubRepositoryInvitation;
 import io.github.piotr_janczukowicz.github.api.collaborators.GitHubRepositoryInvitationBuilder;
 import io.github.piotr_janczukowicz.github.api.collaborators.GitHubRepositoryInvitationPermission;
-import io.github.piotr_janczukowicz.github.api.repositories.GitHubMinimalRepository;
-import io.github.piotr_janczukowicz.github.api.users.GitHubSimpleUser;
+import io.github.piotr_janczukowicz.github.api.common.GitHubMinimalRepository;
+import io.github.piotr_janczukowicz.github.api.common.GitHubSimpleUser;
 import java.time.Instant;
 
 public final class CollaboratorsFixtures {

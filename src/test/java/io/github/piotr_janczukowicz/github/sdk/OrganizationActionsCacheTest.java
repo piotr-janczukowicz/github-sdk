@@ -25,7 +25,7 @@ class OrganizationActionsCacheTest {
     @Test
     void actionsCacheUsage_shouldReturnTheUsage_whenCalled() throws IOException {
         final GitHubActionsCacheUsageOrgEnterprise usage = mock(GitHubActionsCacheUsageOrgEnterprise.class);
-        when(github.actions().cache().getOrgCacheUsage("acme")).thenReturn(usage);
+        when(github.actions().cache().getActionsCacheUsageForOrg("acme")).thenReturn(usage);
 
         final GitHubActionsCacheUsageOrgEnterprise result = organization().actionsCacheUsage();
 
@@ -35,7 +35,7 @@ class OrganizationActionsCacheTest {
     @Test
     void actionsCacheUsageByRepository_shouldStreamTheUsage_whenItExists() throws IOException {
         final GitHubActionsCacheUsageByRepository usage = mock(GitHubActionsCacheUsageByRepository.class);
-        when(github.actions().cache().listOrgCacheUsageByRepository("acme").stream())
+        when(github.actions().cache().getActionsCacheUsageByRepoForOrg("acme").stream())
                 .thenReturn(Stream.of(usage));
 
         final List<GitHubActionsCacheUsageByRepository> result =

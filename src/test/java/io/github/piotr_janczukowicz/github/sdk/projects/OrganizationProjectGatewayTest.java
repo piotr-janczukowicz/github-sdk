@@ -8,7 +8,8 @@ import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 import io.github.piotr_janczukowicz.github.api.GitHub;
-import io.github.piotr_janczukowicz.github.api.projects.GitHubAddProjectFieldPayload;
+import io.github.piotr_janczukowicz.github.api.projects.GitHubAddProjectFieldBasic;
+import io.github.piotr_janczukowicz.github.api.projects.GitHubAddProjectFieldSingleSelect;
 import io.github.piotr_janczukowicz.github.api.projects.GitHubAddProjectItemPayload;
 import io.github.piotr_janczukowicz.github.api.projects.GitHubCreateDraftItemPayload;
 import io.github.piotr_janczukowicz.github.api.projects.GitHubCreateProjectViewPayload;
@@ -65,7 +66,7 @@ class OrganizationProjectGatewayTest {
         when(github
                         .projects()
                         .items()
-                        .listForOrg(eq(LOGIN), eq(NUMBER), eq(filter), eq(GitHubPageRequest.byCursor()))
+                        .listItemsForOrg(eq(LOGIN), eq(NUMBER), eq(filter), eq(GitHubPageRequest.byCursor()))
                         .stream())
                 .thenReturn(Stream.of(item));
 
@@ -77,7 +78,7 @@ class OrganizationProjectGatewayTest {
     @Test
     void item_shouldReturnTheItem_whenItExists() throws IOException {
         final GitHubProjectItem item = ProjectFixtures.item();
-        when(github.projects().items().getForOrg(LOGIN, NUMBER, ID)).thenReturn(Optional.of(item));
+        when(github.projects().items().getOrgItem(LOGIN, NUMBER, ID)).thenReturn(Optional.of(item));
 
         final Optional<GitHubProjectItem> found = sut.item(NUMBER, ID);
 
@@ -88,7 +89,7 @@ class OrganizationProjectGatewayTest {
     void addItem_shouldReturnTheAddedItem() throws IOException {
         final GitHubAddProjectItemPayload payload = mock(GitHubAddProjectItemPayload.class);
         final GitHubProjectItemSimple added = ProjectFixtures.itemSimple();
-        when(github.projects().items().addForOrg(LOGIN, NUMBER, payload)).thenReturn(added);
+        when(github.projects().items().addItemForOrg(LOGIN, NUMBER, payload)).thenReturn(added);
 
         final GitHubProjectItemSimple result = sut.addItem(NUMBER, payload);
 
@@ -99,7 +100,8 @@ class OrganizationProjectGatewayTest {
     void updateItem_shouldReturnTheUpdatedItem() throws IOException {
         final GitHubUpdateProjectItemPayload payload = mock(GitHubUpdateProjectItemPayload.class);
         final GitHubProjectItem updated = ProjectFixtures.item();
-        when(github.projects().items().updateForOrg(LOGIN, NUMBER, ID, payload)).thenReturn(updated);
+        when(github.projects().items().updateItemForOrg(LOGIN, NUMBER, ID, payload))
+                .thenReturn(updated);
 
         final GitHubProjectItem result = sut.updateItem(NUMBER, ID, payload);
 
@@ -110,7 +112,7 @@ class OrganizationProjectGatewayTest {
     void deleteItem_shouldDeleteTheItem() throws IOException {
         sut.deleteItem(NUMBER, ID);
 
-        verify(github.projects().items()).deleteForOrg(LOGIN, NUMBER, ID);
+        verify(github.projects().items()).deleteItemForOrg(LOGIN, NUMBER, ID);
     }
 
     @Test
@@ -129,7 +131,8 @@ class OrganizationProjectGatewayTest {
         final GitHubCreateDraftItemPayload payload = new GitHubCreateDraftItemPayload("Idea", null);
         final GitHubProjectItemSimple added = ProjectFixtures.itemSimple();
         final GitHubProject project = ProjectFixtures.project();
-        when(github.projects().drafts().createForOrg(LOGIN, NUMBER, payload)).thenReturn(added);
+        when(github.projects().drafts().createDraftItemForOrg(LOGIN, NUMBER, payload))
+                .thenReturn(added);
 
         final GitHubProjectItemSimple result = sut.addDraft(project, payload);
 
@@ -139,7 +142,8 @@ class OrganizationProjectGatewayTest {
     @Test
     void fields_shouldStreamTheFields_whenTheyExist() throws IOException {
         final GitHubProjectField field = ProjectFixtures.field();
-        when(github.projects().fields().listForOrg(LOGIN, NUMBER).stream()).thenReturn(Stream.of(field));
+        when(github.projects().fields().listFieldsForOrg(LOGIN, NUMBER).stream())
+                .thenReturn(Stream.of(field));
 
         final List<GitHubProjectField> fields = sut.fields(NUMBER).toList();
 
@@ -149,7 +153,7 @@ class OrganizationProjectGatewayTest {
     @Test
     void field_shouldReturnTheField_whenItExists() throws IOException {
         final GitHubProjectField field = ProjectFixtures.field();
-        when(github.projects().fields().getForOrg(LOGIN, NUMBER, ProjectFixtures.FIELD_ID))
+        when(github.projects().fields().getFieldForOrg(LOGIN, NUMBER, ProjectFixtures.FIELD_ID))
                 .thenReturn(Optional.of(field));
 
         final Optional<GitHubProjectField> found = sut.field(NUMBER, ProjectFixtures.FIELD_ID);
@@ -159,9 +163,9 @@ class OrganizationProjectGatewayTest {
 
     @Test
     void addBasicField_shouldReturnTheField() throws IOException {
-        final GitHubAddProjectFieldPayload.Basic payload = mock(GitHubAddProjectFieldPayload.Basic.class);
+        final GitHubAddProjectFieldBasic payload = mock(GitHubAddProjectFieldBasic.class);
         final GitHubProjectField field = ProjectFixtures.field();
-        when(github.projects().fields().addForOrg(LOGIN, NUMBER, payload)).thenReturn(field);
+        when(github.projects().fields().addFieldForOrg(LOGIN, NUMBER, payload)).thenReturn(field);
 
         final GitHubProjectField result = sut.addBasicField(NUMBER, payload);
 
@@ -170,9 +174,9 @@ class OrganizationProjectGatewayTest {
 
     @Test
     void addSingleSelectField_shouldReturnTheField() throws IOException {
-        final GitHubAddProjectFieldPayload.SingleSelect payload = mock(GitHubAddProjectFieldPayload.SingleSelect.class);
+        final GitHubAddProjectFieldSingleSelect payload = mock(GitHubAddProjectFieldSingleSelect.class);
         final GitHubProjectField field = ProjectFixtures.field();
-        when(github.projects().fields().addForOrg(LOGIN, NUMBER, payload)).thenReturn(field);
+        when(github.projects().fields().addFieldForOrg(LOGIN, NUMBER, payload)).thenReturn(field);
 
         final GitHubProjectField result = sut.addSingleSelectField(NUMBER, payload);
 
@@ -183,7 +187,7 @@ class OrganizationProjectGatewayTest {
     void createView_shouldReturnTheView() throws IOException {
         final GitHubCreateProjectViewPayload payload = mock(GitHubCreateProjectViewPayload.class);
         final GitHubProjectView view = ProjectFixtures.view();
-        when(github.projects().views().createForOrg(LOGIN, NUMBER, payload)).thenReturn(view);
+        when(github.projects().views().createViewForOrg(LOGIN, NUMBER, payload)).thenReturn(view);
 
         final GitHubProjectView result = sut.createView(NUMBER, payload);
 

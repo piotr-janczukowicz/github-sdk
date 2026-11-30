@@ -25,8 +25,10 @@ import io.github.piotr_janczukowicz.github.pagination.GitHubPageRequest;
 import io.github.piotr_janczukowicz.github.sdk.GitHubSdk;
 import io.github.piotr_janczukowicz.github.sdk.Repository;
 import io.github.piotr_janczukowicz.testsupport.UnitTest;
+import java.io.ByteArrayOutputStream;
 import java.io.IOException;
-import java.net.URI;
+import java.io.OutputStream;
+import java.nio.file.Path;
 import java.util.List;
 import java.util.Optional;
 import java.util.stream.Stream;
@@ -164,13 +166,23 @@ class RepositoryCodeScanningTest {
     }
 
     @Test
-    void databaseDownloadLocation_shouldReturnTheLocation_whenCalled() throws IOException {
-        final URI location = URI.create("https://example.com/db.zip");
-        when(api.getCodeqlDatabaseDownloadLocation(OWNER, NAME, "java")).thenReturn(location);
+    void downloadDatabase_shouldDownloadIntoTheFile_whenCalledWithAPath() throws IOException {
+        final Path target = Path.of("db.zip");
+        when(api.getCodeqlDatabaseZip(OWNER, NAME, "java", target)).thenReturn(target);
 
-        final URI result = sut.databaseDownloadLocation("java");
+        final Path result = sut.downloadDatabase("java", target);
 
-        assertThat(result).isEqualTo(location);
+        assertThat(result).isEqualTo(target);
+    }
+
+    @Test
+    void downloadDatabase_shouldDownloadIntoTheStream_whenCalledWithAStream() throws IOException {
+        final OutputStream out = new ByteArrayOutputStream();
+        when(api.getCodeqlDatabaseZip(OWNER, NAME, "java", out)).thenReturn(12L);
+
+        final long result = sut.downloadDatabase("java", out);
+
+        assertThat(result).isEqualTo(12L);
     }
 
     @Test
@@ -217,8 +229,8 @@ class RepositoryCodeScanningTest {
     }
 
     @Test
-    void databaseDownloadLocation_shouldThrowIllegalArgumentException_whenLanguageIsBlank() {
-        final Throwable thrown = catchThrowable(() -> sut.databaseDownloadLocation(" "));
+    void downloadDatabase_shouldThrowIllegalArgumentException_whenLanguageIsBlank() {
+        final Throwable thrown = catchThrowable(() -> sut.downloadDatabase(" ", Path.of("db.zip")));
 
         assertThat(thrown).isInstanceOf(IllegalArgumentException.class).hasMessageContaining("language");
     }

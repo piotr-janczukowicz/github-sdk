@@ -9,9 +9,9 @@ import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.verify;
 
 import io.github.piotr_janczukowicz.github.api.GitHub;
-import io.github.piotr_janczukowicz.github.api.commits.GitHubCommitComment;
 import io.github.piotr_janczukowicz.github.api.commits.GitHubCommitsCommentsApi;
 import io.github.piotr_janczukowicz.github.api.commits.GitHubUpdateCommitCommentPayload;
+import io.github.piotr_janczukowicz.github.api.common.GitHubCommitComment;
 import io.github.piotr_janczukowicz.github.sdk.GitHubSdk;
 import io.github.piotr_janczukowicz.github.sdk.Repository;
 import io.github.piotr_janczukowicz.github.sdk.fixtures.ExtrasFixtures;
