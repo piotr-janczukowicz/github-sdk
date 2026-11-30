@@ -10,7 +10,6 @@ import io.github.piotr_janczukowicz.github.api.actions.GitHubActionsCacheStorage
 import io.github.piotr_janczukowicz.github.api.actions.GitHubActionsCacheUsageByRepository;
 import io.github.piotr_janczukowicz.github.api.actions.GitHubDeleteActionsCacheByKeyFilter;
 import io.github.piotr_janczukowicz.github.api.actions.GitHubGetActionsCacheListFilter;
-import io.github.piotr_janczukowicz.github.pagination.GitHubPageRequest;
 import io.github.piotr_janczukowicz.github.sdk.Repository;
 import io.github.piotr_janczukowicz.github.sdk.internal.Internals;
 import java.io.IOException;
@@ -63,11 +62,7 @@ public final class RepositoryActionsCache {
         return github()
                 .actions()
                 .cache()
-                .getActionsCacheList(
-                        repository.owner(),
-                        repository.name(),
-                        requireNonNull(filter, "filter"),
-                        GitHubPageRequest.byPage())
+                .getActionsCacheList(repository.owner(), repository.name(), requireNonNull(filter, "filter"))
                 .stream()
                 .map(listed -> new ActionsCache(this, listed));
     }

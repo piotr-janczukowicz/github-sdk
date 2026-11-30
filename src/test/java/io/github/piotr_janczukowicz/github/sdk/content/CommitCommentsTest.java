@@ -16,7 +16,6 @@ import io.github.piotr_janczukowicz.github.api.checks.GitHubCheckSuite;
 import io.github.piotr_janczukowicz.github.api.commits.GitHubCommitsCommentsApi;
 import io.github.piotr_janczukowicz.github.api.commits.GitHubCreateCommitCommentPayload;
 import io.github.piotr_janczukowicz.github.api.common.GitHubCommitComment;
-import io.github.piotr_janczukowicz.github.pagination.GitHubPageRequest;
 import io.github.piotr_janczukowicz.github.sdk.GitHubSdk;
 import io.github.piotr_janczukowicz.github.sdk.Repository;
 import io.github.piotr_janczukowicz.github.sdk.checks.CheckSuite;
@@ -44,11 +43,7 @@ class CommitCommentsTest {
     @Test
     void comments_shouldStreamTheComments_whenTheyExist() throws IOException {
         final GitHubCommitComment listed = ExtrasFixtures.commitComment();
-        when(github
-                        .commits()
-                        .comments()
-                        .listCommentsForCommit(eq(OWNER), eq(NAME), eq(SHA), any(GitHubPageRequest.class))
-                        .stream())
+        when(github.commits().comments().listCommentsForCommit(eq(OWNER), eq(NAME), eq(SHA)).stream())
                 .thenReturn(Stream.of(listed));
 
         final List<CommitComment> comments = sut.comments().toList();

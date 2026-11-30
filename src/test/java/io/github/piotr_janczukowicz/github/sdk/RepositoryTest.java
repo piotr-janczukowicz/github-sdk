@@ -25,7 +25,6 @@ import io.github.piotr_janczukowicz.github.api.pullrequests.GitHubCreatePullRequ
 import io.github.piotr_janczukowicz.github.api.pullrequests.GitHubListPullRequestsFilter;
 import io.github.piotr_janczukowicz.github.api.pullrequests.GitHubListPullRequestsFilterBuilder;
 import io.github.piotr_janczukowicz.github.api.pullrequests.GitHubPullRequest;
-import io.github.piotr_janczukowicz.github.pagination.GitHubPageRequest;
 import io.github.piotr_janczukowicz.github.sdk.fixtures.IssuesFixtures;
 import io.github.piotr_janczukowicz.github.sdk.fixtures.PullRequestsFixtures;
 import io.github.piotr_janczukowicz.github.sdk.issues.Issue;
@@ -111,11 +110,7 @@ class RepositoryTest {
         final GitHubIssue response = IssuesFixtures.issue();
         final GitHubListForRepoFilter filter =
                 GitHubListForRepoFilterBuilder.builder().labels("bug").build();
-        when(github
-                        .issues()
-                        .issue()
-                        .listForRepo(eq(OWNER), eq(NAME), eq(filter), any(GitHubPageRequest.class))
-                        .stream())
+        when(github.issues().issue().listForRepo(eq(OWNER), eq(NAME), eq(filter)).stream())
                 .thenReturn(Stream.of(response));
 
         final List<Issue> issues = sut.issues(filter).toList();
@@ -130,12 +125,7 @@ class RepositoryTest {
     @Test
     void issues_shouldListWithAnEmptyFilter_whenCalledWithoutOne() throws IOException {
         final GitHubIssue response = IssuesFixtures.issue();
-        when(github
-                        .issues()
-                        .issue()
-                        .listForRepo(
-                                eq(OWNER), eq(NAME), eq(GitHubListForRepoFilter.empty()), any(GitHubPageRequest.class))
-                        .stream())
+        when(github.issues().issue().listForRepo(eq(OWNER), eq(NAME), eq(GitHubListForRepoFilter.empty())).stream())
                 .thenReturn(Stream.of(response));
 
         final List<Issue> issues = sut.issues().toList();
@@ -225,11 +215,7 @@ class RepositoryTest {
         final GitHubPullRequest response = PullRequestsFixtures.pullRequest();
         final GitHubListPullRequestsFilter filter =
                 GitHubListPullRequestsFilterBuilder.builder().base("main").build();
-        when(github
-                        .pullRequests()
-                        .pullRequest()
-                        .list(eq(OWNER), eq(NAME), eq(filter), any(GitHubPageRequest.class))
-                        .stream())
+        when(github.pullRequests().pullRequest().list(eq(OWNER), eq(NAME), eq(filter)).stream())
                 .thenReturn(Stream.of(listed));
         when(github.pullRequests().pullRequest().get(OWNER, NAME, 7)).thenReturn(Optional.of(response));
 
@@ -246,11 +232,7 @@ class RepositoryTest {
         when(github
                         .pullRequests()
                         .pullRequest()
-                        .list(
-                                eq(OWNER),
-                                eq(NAME),
-                                eq(GitHubListPullRequestsFilter.empty()),
-                                any(GitHubPageRequest.class))
+                        .list(eq(OWNER), eq(NAME), eq(GitHubListPullRequestsFilter.empty()))
                         .stream())
                 .thenReturn(Stream.of(listed));
         when(github.pullRequests().pullRequest().get(OWNER, NAME, 7)).thenReturn(Optional.of(response));
@@ -267,11 +249,7 @@ class RepositoryTest {
         when(github
                         .pullRequests()
                         .pullRequest()
-                        .list(
-                                eq(OWNER),
-                                eq(NAME),
-                                any(GitHubListPullRequestsFilter.class),
-                                any(GitHubPageRequest.class))
+                        .list(eq(OWNER), eq(NAME), any(GitHubListPullRequestsFilter.class))
                         .stream())
                 .thenReturn(Stream.of(listed));
         when(github.pullRequests().pullRequest().get(OWNER, NAME, 7)).thenReturn(Optional.empty());
@@ -289,11 +267,7 @@ class RepositoryTest {
         when(github
                         .pullRequests()
                         .pullRequest()
-                        .list(
-                                eq(OWNER),
-                                eq(NAME),
-                                any(GitHubListPullRequestsFilter.class),
-                                any(GitHubPageRequest.class))
+                        .list(eq(OWNER), eq(NAME), any(GitHubListPullRequestsFilter.class))
                         .stream())
                 .thenReturn(Stream.of(listed));
         when(github.pullRequests().pullRequest().get(OWNER, NAME, 7)).thenThrow(new IOException("transport failed"));

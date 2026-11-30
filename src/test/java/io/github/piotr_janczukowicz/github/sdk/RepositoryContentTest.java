@@ -15,7 +15,6 @@ import io.github.piotr_janczukowicz.github.api.branches.GitHubListBranchesFilter
 import io.github.piotr_janczukowicz.github.api.branches.GitHubShortBranch;
 import io.github.piotr_janczukowicz.github.api.commits.GitHubListCommitsFilter;
 import io.github.piotr_janczukowicz.github.api.common.GitHubCommit;
-import io.github.piotr_janczukowicz.github.pagination.GitHubPageRequest;
 import io.github.piotr_janczukowicz.github.sdk.content.Branch;
 import io.github.piotr_janczukowicz.github.sdk.content.Commit;
 import io.github.piotr_janczukowicz.github.sdk.fixtures.RepositoryContentFixtures;
@@ -72,11 +71,7 @@ class RepositoryContentTest {
         final GitHubShortBranch listed = mock(GitHubShortBranch.class);
         when(listed.name()).thenReturn("main");
         final GitHubBranchWithProtection response = RepositoryContentFixtures.branch();
-        when(github
-                        .branches()
-                        .branch()
-                        .listBranches(eq(OWNER), eq(NAME), eq(filter), any(GitHubPageRequest.class))
-                        .stream())
+        when(github.branches().branch().listBranches(eq(OWNER), eq(NAME), eq(filter)).stream())
                 .thenReturn(Stream.of(listed));
         when(github.branches().branch().getBranch(OWNER, NAME, "main")).thenReturn(Optional.of(response));
 
@@ -90,12 +85,7 @@ class RepositoryContentTest {
         final GitHubShortBranch listed = mock(GitHubShortBranch.class);
         when(listed.name()).thenReturn("main");
         final GitHubBranchWithProtection response = RepositoryContentFixtures.branch();
-        when(github
-                        .branches()
-                        .branch()
-                        .listBranches(
-                                eq(OWNER), eq(NAME), any(GitHubListBranchesFilter.class), any(GitHubPageRequest.class))
-                        .stream())
+        when(github.branches().branch().listBranches(eq(OWNER), eq(NAME), any(GitHubListBranchesFilter.class)).stream())
                 .thenReturn(Stream.of(listed));
         when(github.branches().branch().getBranch(OWNER, NAME, "main")).thenReturn(Optional.of(response));
 
@@ -108,12 +98,7 @@ class RepositoryContentTest {
     void branches_shouldSkipTheItem_whenAListedBranchIsGone() throws IOException {
         final GitHubShortBranch listed = mock(GitHubShortBranch.class);
         when(listed.name()).thenReturn("main");
-        when(github
-                        .branches()
-                        .branch()
-                        .listBranches(
-                                eq(OWNER), eq(NAME), any(GitHubListBranchesFilter.class), any(GitHubPageRequest.class))
-                        .stream())
+        when(github.branches().branch().listBranches(eq(OWNER), eq(NAME), any(GitHubListBranchesFilter.class)).stream())
                 .thenReturn(Stream.of(listed));
         when(github.branches().branch().getBranch(OWNER, NAME, "main")).thenReturn(Optional.empty());
 
@@ -126,12 +111,7 @@ class RepositoryContentTest {
     void branches_shouldThrowUncheckedIoException_whenLoadingAListedBranchFails() throws IOException {
         final GitHubShortBranch listed = mock(GitHubShortBranch.class);
         when(listed.name()).thenReturn("main");
-        when(github
-                        .branches()
-                        .branch()
-                        .listBranches(
-                                eq(OWNER), eq(NAME), any(GitHubListBranchesFilter.class), any(GitHubPageRequest.class))
-                        .stream())
+        when(github.branches().branch().listBranches(eq(OWNER), eq(NAME), any(GitHubListBranchesFilter.class)).stream())
                 .thenReturn(Stream.of(listed));
         when(github.branches().branch().getBranch(OWNER, NAME, "main")).thenThrow(new IOException("transport failed"));
         final Stream<Branch> branches = sut.branches();
@@ -175,11 +155,7 @@ class RepositoryContentTest {
     void commits_shouldWrapEachCommit_whenCalledWithAFilter() throws IOException {
         final GitHubListCommitsFilter filter = mock(GitHubListCommitsFilter.class);
         final GitHubCommit response = RepositoryContentFixtures.commit();
-        when(github
-                        .commits()
-                        .commit()
-                        .listCommits(eq(OWNER), eq(NAME), eq(filter), any(GitHubPageRequest.class))
-                        .stream())
+        when(github.commits().commit().listCommits(eq(OWNER), eq(NAME), eq(filter)).stream())
                 .thenReturn(Stream.of(response));
 
         final List<Commit> commits = sut.commits(filter).toList();
@@ -190,12 +166,7 @@ class RepositoryContentTest {
     @Test
     void commits_shouldListWithAnEmptyFilter_whenCalledWithoutOne() throws IOException {
         final GitHubCommit response = RepositoryContentFixtures.commit();
-        when(github
-                        .commits()
-                        .commit()
-                        .listCommits(
-                                eq(OWNER), eq(NAME), any(GitHubListCommitsFilter.class), any(GitHubPageRequest.class))
-                        .stream())
+        when(github.commits().commit().listCommits(eq(OWNER), eq(NAME), any(GitHubListCommitsFilter.class)).stream())
                 .thenReturn(Stream.of(response));
 
         final List<Commit> commits = sut.commits().toList();

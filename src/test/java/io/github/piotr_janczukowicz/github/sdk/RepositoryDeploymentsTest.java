@@ -26,7 +26,6 @@ import io.github.piotr_janczukowicz.github.api.pages.GitHubCreatePagesSitePayloa
 import io.github.piotr_janczukowicz.github.api.pages.GitHubPagesApi;
 import io.github.piotr_janczukowicz.github.api.pages.GitHubPagesSite;
 import io.github.piotr_janczukowicz.github.api.pages.GitHubPagesSourcePath;
-import io.github.piotr_janczukowicz.github.pagination.GitHubPageRequest;
 import io.github.piotr_janczukowicz.github.sdk.deployments.Deployment;
 import io.github.piotr_janczukowicz.github.sdk.deployments.Environment;
 import io.github.piotr_janczukowicz.github.sdk.fixtures.DeploymentFixtures;
@@ -54,11 +53,7 @@ class RepositoryDeploymentsTest {
         when(github
                         .deployments()
                         .deployment()
-                        .listDeployments(
-                                eq(OWNER),
-                                eq(NAME),
-                                any(GitHubListDeploymentsFilter.class),
-                                any(GitHubPageRequest.class))
+                        .listDeployments(eq(OWNER), eq(NAME), any(GitHubListDeploymentsFilter.class))
                         .stream())
                 .thenReturn(Stream.of(listed));
 
@@ -164,11 +159,7 @@ class RepositoryDeploymentsTest {
     @Test
     void environments_shouldStreamTheEnvironments_whenTheyExist() throws IOException {
         final GitHubEnvironment listed = DeploymentFixtures.environment();
-        when(github
-                        .deployments()
-                        .environments()
-                        .getAllEnvironments(eq(OWNER), eq(NAME), any(GitHubPageRequest.class))
-                        .stream())
+        when(github.deployments().environments().getAllEnvironments(eq(OWNER), eq(NAME)).stream())
                 .thenReturn(Stream.of(listed));
 
         final List<Environment> environments = sut.environments().toList();

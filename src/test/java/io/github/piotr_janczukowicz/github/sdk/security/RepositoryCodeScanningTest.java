@@ -2,7 +2,6 @@ package io.github.piotr_janczukowicz.github.sdk.security;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.catchThrowable;
-import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.RETURNS_DEEP_STUBS;
 import static org.mockito.Mockito.mock;
@@ -21,7 +20,6 @@ import io.github.piotr_janczukowicz.github.api.codescanning.GitHubCodeScanningSa
 import io.github.piotr_janczukowicz.github.api.codescanning.GitHubCodeScanningSarifsStatus;
 import io.github.piotr_janczukowicz.github.api.codescanning.GitHubListRecentAnalysesFilter;
 import io.github.piotr_janczukowicz.github.api.codescanning.GitHubUploadSarifPayload;
-import io.github.piotr_janczukowicz.github.pagination.GitHubPageRequest;
 import io.github.piotr_janczukowicz.github.sdk.GitHubSdk;
 import io.github.piotr_janczukowicz.github.sdk.Repository;
 import io.github.piotr_janczukowicz.testsupport.UnitTest;
@@ -59,8 +57,7 @@ class RepositoryCodeScanningTest {
     void analyses_shouldStreamTheMatches_whenAFilterIsGiven() throws IOException {
         final GitHubCodeScanningAnalysis analysis = mock(GitHubCodeScanningAnalysis.class);
         final GitHubListRecentAnalysesFilter filter = mock(GitHubListRecentAnalysesFilter.class);
-        when(api.listRecentAnalyses(eq(OWNER), eq(NAME), eq(filter), any(GitHubPageRequest.class)).stream())
-                .thenReturn(Stream.of(analysis));
+        when(api.listRecentAnalyses(eq(OWNER), eq(NAME), eq(filter)).stream()).thenReturn(Stream.of(analysis));
 
         final List<GitHubCodeScanningAnalysis> analyses = sut.analyses(filter).toList();
 

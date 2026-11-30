@@ -16,7 +16,6 @@ import io.github.piotr_janczukowicz.github.api.activity.GitHubActivityNotificati
 import io.github.piotr_janczukowicz.github.api.activity.GitHubListNotificationsForAuthenticatedUserFilter;
 import io.github.piotr_janczukowicz.github.api.activity.GitHubListNotificationsForAuthenticatedUserFilterBuilder;
 import io.github.piotr_janczukowicz.github.api.activity.GitHubThread;
-import io.github.piotr_janczukowicz.github.pagination.GitHubPageRequest;
 import io.github.piotr_janczukowicz.github.sdk.fixtures.NotificationFixtures;
 import io.github.piotr_janczukowicz.github.sdk.notifications.Notification;
 import io.github.piotr_janczukowicz.testsupport.UnitTest;
@@ -39,8 +38,7 @@ class GitHubSdkNotificationsTest {
                         .activity()
                         .notifications()
                         .listNotificationsForAuthenticatedUser(
-                                any(GitHubListNotificationsForAuthenticatedUserFilter.class),
-                                any(GitHubPageRequest.class))
+                                any(GitHubListNotificationsForAuthenticatedUserFilter.class))
                         .stream())
                 .thenReturn(Stream.of(listed));
 
@@ -112,11 +110,7 @@ class GitHubSdkNotificationsTest {
                         .participating(true)
                         .build();
         final GitHubThread listed = NotificationFixtures.thread();
-        when(github
-                        .activity()
-                        .notifications()
-                        .listNotificationsForAuthenticatedUser(eq(filter), any(GitHubPageRequest.class))
-                        .stream())
+        when(github.activity().notifications().listNotificationsForAuthenticatedUser(eq(filter)).stream())
                 .thenReturn(Stream.of(listed));
 
         final List<Notification> notifications = sut.notifications(filter).toList();
@@ -131,8 +125,7 @@ class GitHubSdkNotificationsTest {
                         .activity()
                         .notifications()
                         .listNotificationsForAuthenticatedUser(
-                                eq(GitHubListNotificationsForAuthenticatedUserFilter.empty()),
-                                any(GitHubPageRequest.class))
+                                eq(GitHubListNotificationsForAuthenticatedUserFilter.empty()))
                         .stream())
                 .thenReturn(Stream.of(listed));
 

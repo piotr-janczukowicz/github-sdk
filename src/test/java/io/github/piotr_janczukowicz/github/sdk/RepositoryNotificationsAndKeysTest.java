@@ -18,7 +18,6 @@ import io.github.piotr_janczukowicz.github.api.activity.GitHubThread;
 import io.github.piotr_janczukowicz.github.api.deploykeys.GitHubCreateDeployKeyPayload;
 import io.github.piotr_janczukowicz.github.api.deploykeys.GitHubDeployKey;
 import io.github.piotr_janczukowicz.github.api.deploykeys.GitHubDeployKeysApi;
-import io.github.piotr_janczukowicz.github.pagination.GitHubPageRequest;
 import io.github.piotr_janczukowicz.github.sdk.deploykeys.DeployKey;
 import io.github.piotr_janczukowicz.github.sdk.fixtures.NotificationFixtures;
 import io.github.piotr_janczukowicz.github.sdk.notifications.Notification;
@@ -46,10 +45,7 @@ class RepositoryNotificationsAndKeysTest {
                         .activity()
                         .notifications()
                         .listRepoNotificationsForAuthenticatedUser(
-                                eq(OWNER),
-                                eq(NAME),
-                                any(GitHubListRepoNotificationsForAuthenticatedUserFilter.class),
-                                any(GitHubPageRequest.class))
+                                eq(OWNER), eq(NAME), any(GitHubListRepoNotificationsForAuthenticatedUserFilter.class))
                         .stream())
                 .thenReturn(Stream.of(listed));
 
@@ -82,8 +78,7 @@ class RepositoryNotificationsAndKeysTest {
     @Test
     void deployKeys_shouldStreamTheKeys_whenTheyExist() throws IOException {
         final GitHubDeployKey listed = NotificationFixtures.deployKey();
-        when(github.deployKeys().listDeployKeys(eq(OWNER), eq(NAME), any(GitHubPageRequest.class)).stream())
-                .thenReturn(Stream.of(listed));
+        when(github.deployKeys().listDeployKeys(eq(OWNER), eq(NAME)).stream()).thenReturn(Stream.of(listed));
 
         final List<DeployKey> keys = sut.deployKeys().toList();
 

@@ -25,7 +25,6 @@ import io.github.piotr_janczukowicz.github.api.repositories.GitHubRepositoryApi;
 import io.github.piotr_janczukowicz.github.api.repositories.GitHubRepositoryTopics;
 import io.github.piotr_janczukowicz.github.api.repositories.GitHubTransferPayload;
 import io.github.piotr_janczukowicz.github.api.repositories.GitHubUpdatePayload;
-import io.github.piotr_janczukowicz.github.pagination.GitHubPageRequest;
 import io.github.piotr_janczukowicz.github.sdk.deployments.Environment;
 import io.github.piotr_janczukowicz.testsupport.UnitTest;
 import java.io.IOException;
@@ -199,11 +198,7 @@ class RepositoryManagementTest {
     @Test
     void contributors_shouldStreamTheContributors_whenTheyExist() throws IOException {
         final GitHubContributor contributor = mock(GitHubContributor.class);
-        when(github
-                        .repositories()
-                        .repository()
-                        .listContributors(eq(OWNER), eq(NAME), any(GitHubPageRequest.class))
-                        .stream())
+        when(github.repositories().repository().listContributors(eq(OWNER), eq(NAME)).stream())
                 .thenReturn(Stream.of(contributor));
 
         final List<GitHubContributor> contributors = sut.contributors().toList();

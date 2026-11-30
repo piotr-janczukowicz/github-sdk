@@ -24,7 +24,6 @@ import io.github.piotr_janczukowicz.github.api.metrics.GitHubMetricsCommunityApi
 import io.github.piotr_janczukowicz.github.api.repositories.GitHubAutolink;
 import io.github.piotr_janczukowicz.github.api.repositories.GitHubCreateAutolinkPayload;
 import io.github.piotr_janczukowicz.github.api.repositories.GitHubRepositoriesAutolinksApi;
-import io.github.piotr_janczukowicz.github.pagination.GitHubPageRequest;
 import io.github.piotr_janczukowicz.github.sdk.checks.CheckSuite;
 import io.github.piotr_janczukowicz.github.sdk.content.Autolink;
 import io.github.piotr_janczukowicz.github.sdk.content.CommitComment;
@@ -78,11 +77,7 @@ class RepositoryExtrasTest {
     @Test
     void commitComments_shouldStreamTheComments_whenTheyExist() throws IOException {
         final GitHubCommitComment listed = ExtrasFixtures.commitComment();
-        when(github
-                        .commits()
-                        .comments()
-                        .listCommitCommentsForRepo(eq(OWNER), eq(NAME), any(GitHubPageRequest.class))
-                        .stream())
+        when(github.commits().comments().listCommitCommentsForRepo(eq(OWNER), eq(NAME)).stream())
                 .thenReturn(Stream.of(listed));
 
         final List<CommitComment> comments = sut.commitComments().toList();

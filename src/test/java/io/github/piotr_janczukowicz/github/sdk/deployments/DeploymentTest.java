@@ -20,7 +20,6 @@ import io.github.piotr_janczukowicz.github.api.deployments.GitHubDeploymentStatu
 import io.github.piotr_janczukowicz.github.api.deployments.GitHubDeploymentStatusBuilder;
 import io.github.piotr_janczukowicz.github.api.deployments.GitHubDeploymentStatusState;
 import io.github.piotr_janczukowicz.github.api.deployments.GitHubDeploymentsStatusesApi;
-import io.github.piotr_janczukowicz.github.pagination.GitHubPageRequest;
 import io.github.piotr_janczukowicz.github.sdk.GitHubSdk;
 import io.github.piotr_janczukowicz.github.sdk.Repository;
 import io.github.piotr_janczukowicz.github.sdk.fixtures.DeploymentFixtures;
@@ -73,11 +72,7 @@ class DeploymentTest {
     @Test
     void statuses_shouldStreamTheStatuses_whenTheyExist() throws IOException {
         final GitHubDeploymentStatus listed = DeploymentFixtures.status();
-        when(github
-                        .deployments()
-                        .statuses()
-                        .listDeploymentStatuses(eq(OWNER), eq(NAME), eq(ID), any(GitHubPageRequest.class))
-                        .stream())
+        when(github.deployments().statuses().listDeploymentStatuses(eq(OWNER), eq(NAME), eq(ID)).stream())
                 .thenReturn(Stream.of(listed));
 
         final List<GitHubDeploymentStatus> statuses = sut.statuses().toList();
@@ -91,11 +86,7 @@ class DeploymentTest {
         final GitHubDeploymentStatus older = GitHubDeploymentStatusBuilder.builder(newest)
                 .state(GitHubDeploymentStatusState.IN_PROGRESS)
                 .build();
-        when(github
-                        .deployments()
-                        .statuses()
-                        .listDeploymentStatuses(eq(OWNER), eq(NAME), eq(ID), any(GitHubPageRequest.class))
-                        .stream())
+        when(github.deployments().statuses().listDeploymentStatuses(eq(OWNER), eq(NAME), eq(ID)).stream())
                 .thenReturn(Stream.of(newest, older));
 
         final Optional<GitHubDeploymentStatus> latest = sut.latestStatus();
@@ -105,11 +96,7 @@ class DeploymentTest {
 
     @Test
     void latestStatus_shouldBeEmpty_whenTheDeploymentHasNoStatus() throws IOException {
-        when(github
-                        .deployments()
-                        .statuses()
-                        .listDeploymentStatuses(eq(OWNER), eq(NAME), eq(ID), any(GitHubPageRequest.class))
-                        .stream())
+        when(github.deployments().statuses().listDeploymentStatuses(eq(OWNER), eq(NAME), eq(ID)).stream())
                 .thenReturn(Stream.empty());
 
         final Optional<GitHubDeploymentStatus> latest = sut.latestStatus();

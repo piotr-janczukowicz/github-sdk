@@ -14,7 +14,6 @@ import io.github.piotr_janczukowicz.github.api.codescanning.GitHubCodeScanningSa
 import io.github.piotr_janczukowicz.github.api.codescanning.GitHubCodeScanningSarifsStatus;
 import io.github.piotr_janczukowicz.github.api.codescanning.GitHubListRecentAnalysesFilter;
 import io.github.piotr_janczukowicz.github.api.codescanning.GitHubUploadSarifPayload;
-import io.github.piotr_janczukowicz.github.pagination.GitHubPageRequest;
 import io.github.piotr_janczukowicz.github.sdk.Repository;
 import io.github.piotr_janczukowicz.github.sdk.internal.Internals;
 import java.io.IOException;
@@ -75,11 +74,7 @@ public final class RepositoryCodeScanning {
         return github()
                 .codeScanning()
                 .codeScanning()
-                .listRecentAnalyses(
-                        repository.owner(),
-                        repository.name(),
-                        requireNonNull(filter, "filter"),
-                        GitHubPageRequest.byPage())
+                .listRecentAnalyses(repository.owner(), repository.name(), requireNonNull(filter, "filter"))
                 .stream();
     }
 

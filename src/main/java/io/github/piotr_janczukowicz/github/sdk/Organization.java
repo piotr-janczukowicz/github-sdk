@@ -25,7 +25,6 @@ import io.github.piotr_janczukowicz.github.api.packages.GitHubPackageType;
 import io.github.piotr_janczukowicz.github.api.repositories.GitHubCreateInOrgPayload;
 import io.github.piotr_janczukowicz.github.api.securityadvisories.GitHubRepositoryAdvisory;
 import io.github.piotr_janczukowicz.github.api.teams.GitHubCreateTeamPayload;
-import io.github.piotr_janczukowicz.github.pagination.GitHubPageRequest;
 import io.github.piotr_janczukowicz.github.sdk.actions.SelfHostedRunners;
 import io.github.piotr_janczukowicz.github.sdk.internal.ClientValues;
 import io.github.piotr_janczukowicz.github.sdk.internal.Lookups;
@@ -225,12 +224,7 @@ public final class Organization {
      * @throws IOException if the first page cannot be loaded
      */
     public Stream<GitHubSimpleUser> outsideCollaborators() throws IOException {
-        return sdk
-                .github()
-                .organizations()
-                .outsideCollaborators()
-                .listOutsideCollaborators(login(), GitHubPageRequest.byPage())
-                .stream();
+        return sdk.github().organizations().outsideCollaborators().listOutsideCollaborators(login()).stream();
     }
 
     /**
@@ -312,7 +306,7 @@ public final class Organization {
      * @throws IOException if the first page cannot be loaded
      */
     public Stream<OrganizationWebhook> webhooks() throws IOException {
-        return sdk.github().organizations().webhooks().listWebhooks(login(), GitHubPageRequest.byPage()).stream()
+        return sdk.github().organizations().webhooks().listWebhooks(login()).stream()
                 .map(listed -> new OrganizationWebhook(sdk, login(), listed));
     }
 
@@ -354,7 +348,7 @@ public final class Organization {
      * @throws IOException if the first page cannot be loaded
      */
     public Stream<OrganizationVariable> variables() throws IOException {
-        return sdk.github().actions().variables().listOrgVariables(login(), GitHubPageRequest.byPage()).stream()
+        return sdk.github().actions().variables().listOrgVariables(login()).stream()
                 .map(listed -> new OrganizationVariable(sdk, login(), listed));
     }
 
@@ -414,7 +408,7 @@ public final class Organization {
      * @throws IOException if the first page cannot be loaded
      */
     public Stream<GitHubOrganizationActionsSecret> secrets() throws IOException {
-        return sdk.github().actions().secrets().listOrgSecrets(login(), GitHubPageRequest.byPage()).stream();
+        return sdk.github().actions().secrets().listOrgSecrets(login()).stream();
     }
 
     /**

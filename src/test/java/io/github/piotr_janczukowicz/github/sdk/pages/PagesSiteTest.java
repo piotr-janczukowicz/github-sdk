@@ -18,7 +18,6 @@ import io.github.piotr_janczukowicz.github.api.pages.GitHubPagesBuildType;
 import io.github.piotr_janczukowicz.github.api.pages.GitHubPagesSite;
 import io.github.piotr_janczukowicz.github.api.pages.GitHubPagesSiteStatus;
 import io.github.piotr_janczukowicz.github.api.pages.GitHubUpdatePagesSitePayload;
-import io.github.piotr_janczukowicz.github.pagination.GitHubPageRequest;
 import io.github.piotr_janczukowicz.github.sdk.GitHubSdk;
 import io.github.piotr_janczukowicz.github.sdk.Repository;
 import io.github.piotr_janczukowicz.github.sdk.fixtures.DeploymentFixtures;
@@ -128,8 +127,7 @@ class PagesSiteTest {
     @Test
     void builds_shouldStreamTheBuilds_whenTheyExist() throws IOException {
         final GitHubPageBuild listed = DeploymentFixtures.pageBuild();
-        when(github.pages().listPagesBuilds(eq(OWNER), eq(NAME), eq(GitHubPageRequest.byPage())).stream())
-                .thenReturn(Stream.of(listed));
+        when(github.pages().listPagesBuilds(eq(OWNER), eq(NAME)).stream()).thenReturn(Stream.of(listed));
 
         final List<GitHubPageBuild> builds = sut.builds().toList();
 

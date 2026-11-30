@@ -9,6 +9,7 @@ import io.github.piotr_janczukowicz.github.api.activity.GitHubListNotificationsF
 import io.github.piotr_janczukowicz.github.api.common.GitHubBaseGist;
 import io.github.piotr_janczukowicz.github.api.common.GitHubFullRepository;
 import io.github.piotr_janczukowicz.github.api.common.GitHubLicenseSimple;
+import io.github.piotr_janczukowicz.github.api.licenses.GitHubGetAllCommonlyUsedFilter;
 import io.github.piotr_janczukowicz.github.api.licenses.GitHubLicense;
 import io.github.piotr_janczukowicz.github.api.repositories.GitHubCreateForAuthenticatedUserPayload;
 import io.github.piotr_janczukowicz.github.api.repositories.GitHubCreateInOrgPayload;
@@ -16,7 +17,6 @@ import io.github.piotr_janczukowicz.github.api.securityadvisories.GitHubGlobalAd
 import io.github.piotr_janczukowicz.github.api.securityadvisories.GitHubListGlobalAdvisoriesFilter;
 import io.github.piotr_janczukowicz.github.client.GitHubCaller;
 import io.github.piotr_janczukowicz.github.client.GitHubClient;
-import io.github.piotr_janczukowicz.github.pagination.GitHubPageRequest;
 import io.github.piotr_janczukowicz.github.sdk.accounts.Me;
 import io.github.piotr_janczukowicz.github.sdk.apps.App;
 import io.github.piotr_janczukowicz.github.sdk.apps.Marketplace;
@@ -184,8 +184,7 @@ public final class GitHubSdk {
      * @throws IOException if the first page cannot be loaded
      */
     public Stream<Gist> gists() throws IOException {
-        return github.gists().gist().list(GitHubPageRequest.bySince()).stream()
-                .flatMap(listed -> load(listed).stream());
+        return github.gists().gist().list().stream().flatMap(listed -> load(listed).stream());
     }
 
     /**
@@ -196,8 +195,7 @@ public final class GitHubSdk {
      * @throws IOException if the first page cannot be loaded
      */
     public Stream<Gist> publicGists() throws IOException {
-        return github.gists().gist().listPublic(GitHubPageRequest.bySince()).stream()
-                .flatMap(listed -> load(listed).stream());
+        return github.gists().gist().listPublic().stream().flatMap(listed -> load(listed).stream());
     }
 
     /**
@@ -208,8 +206,7 @@ public final class GitHubSdk {
      * @throws IOException if the first page cannot be loaded
      */
     public Stream<Gist> starredGists() throws IOException {
-        return github.gists().gist().listStarred(GitHubPageRequest.bySince()).stream()
-                .flatMap(listed -> load(listed).stream());
+        return github.gists().gist().listStarred().stream().flatMap(listed -> load(listed).stream());
     }
 
     /**
@@ -245,11 +242,7 @@ public final class GitHubSdk {
     public Stream<Notification> notifications(final GitHubListNotificationsForAuthenticatedUserFilter filter)
             throws IOException {
         requireNonNull(filter, "filter");
-        return github
-                .activity()
-                .notifications()
-                .listNotificationsForAuthenticatedUser(filter, GitHubPageRequest.byCursor())
-                .stream()
+        return github.activity().notifications().listNotificationsForAuthenticatedUser(filter).stream()
                 .map(listed -> new Notification(this, listed));
     }
 
@@ -285,7 +278,7 @@ public final class GitHubSdk {
      * @throws IOException if the first page cannot be loaded
      */
     public Stream<GitHubLicenseSimple> licenses() throws IOException {
-        return github.licenses().getAllCommonlyUsed(GitHubPageRequest.byPage()).stream();
+        return github.licenses().getAllCommonlyUsed(GitHubGetAllCommonlyUsedFilter.empty()).stream();
     }
 
     /**

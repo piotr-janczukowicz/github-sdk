@@ -1,7 +1,6 @@
 package io.github.piotr_janczukowicz.github.sdk.accounts;
 
 import static org.assertj.core.api.Assertions.assertThat;
-import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.RETURNS_DEEP_STUBS;
 import static org.mockito.Mockito.doReturn;
 import static org.mockito.Mockito.lenient;
@@ -13,7 +12,6 @@ import io.github.piotr_janczukowicz.github.api.activity.GitHubEvent;
 import io.github.piotr_janczukowicz.github.api.apps.GitHubUserMarketplacePurchase;
 import io.github.piotr_janczukowicz.github.api.users.GitHubUser;
 import io.github.piotr_janczukowicz.github.api.users.GitHubUserApi;
-import io.github.piotr_janczukowicz.github.pagination.GitHubPageRequest;
 import io.github.piotr_janczukowicz.github.sdk.GitHubSdk;
 import io.github.piotr_janczukowicz.testsupport.UnitTest;
 import java.io.IOException;
@@ -55,7 +53,7 @@ class MeEventsTest {
     @Test
     void marketplaceSubscriptions_shouldStreamTheSubscriptions_whenTheyExist() throws IOException {
         final GitHubUserMarketplacePurchase purchase = mock(GitHubUserMarketplacePurchase.class);
-        when(github.apps().marketplace().listSubscriptionsForAuthenticatedUser(any(GitHubPageRequest.class)).stream())
+        when(github.apps().marketplace().listSubscriptionsForAuthenticatedUser().stream())
                 .thenReturn(Stream.of(purchase));
 
         final List<GitHubUserMarketplacePurchase> purchases =

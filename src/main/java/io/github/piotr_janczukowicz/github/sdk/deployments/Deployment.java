@@ -8,7 +8,6 @@ import io.github.piotr_janczukowicz.github.api.common.GitHubSimpleUser;
 import io.github.piotr_janczukowicz.github.api.deployments.GitHubCreateDeploymentStatusPayload;
 import io.github.piotr_janczukowicz.github.api.deployments.GitHubDeploymentStatus;
 import io.github.piotr_janczukowicz.github.api.deployments.GitHubDeploymentStatusState;
-import io.github.piotr_janczukowicz.github.pagination.GitHubPageRequest;
 import io.github.piotr_janczukowicz.github.sdk.Repository;
 import io.github.piotr_janczukowicz.github.sdk.internal.Internals;
 import java.io.IOException;
@@ -122,7 +121,7 @@ public final class Deployment {
         return github()
                 .deployments()
                 .statuses()
-                .listDeploymentStatuses(repository.owner(), repository.name(), id(), GitHubPageRequest.byPage())
+                .listDeploymentStatuses(repository.owner(), repository.name(), id())
                 .stream();
     }
 

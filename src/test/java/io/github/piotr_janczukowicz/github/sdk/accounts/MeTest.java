@@ -35,7 +35,6 @@ import io.github.piotr_janczukowicz.github.api.users.GitHubUsersGpgKeysApi;
 import io.github.piotr_janczukowicz.github.api.users.GitHubUsersKeysApi;
 import io.github.piotr_janczukowicz.github.api.users.GitHubUsersSocialAccountsApi;
 import io.github.piotr_janczukowicz.github.api.users.GitHubUsersSshSigningKeysApi;
-import io.github.piotr_janczukowicz.github.pagination.GitHubPageRequest;
 import io.github.piotr_janczukowicz.github.sdk.GitHubSdk;
 import io.github.piotr_janczukowicz.github.sdk.User;
 import io.github.piotr_janczukowicz.github.sdk.fixtures.AccountsFixtures;
@@ -71,8 +70,7 @@ class MeTest {
     @Test
     void emails_shouldStreamTheEmails_whenTheyExist() throws IOException {
         final GitHubEmail email = AccountsFixtures.email();
-        when(github.users().emails().listEmailsForAuthenticatedUser(any(GitHubPageRequest.class)).stream())
-                .thenReturn(Stream.of(email));
+        when(github.users().emails().listEmailsForAuthenticatedUser().stream()).thenReturn(Stream.of(email));
 
         final List<GitHubEmail> emails = sut.emails().toList();
 
@@ -146,7 +144,7 @@ class MeTest {
 
     @Test
     void sshKeys_shouldStreamTheKeys_whenTheyExist() throws IOException {
-        when(github.users().keys().listPublicSshKeysForAuthenticatedUser(any(GitHubPageRequest.class)).stream())
+        when(github.users().keys().listPublicSshKeysForAuthenticatedUser().stream())
                 .thenReturn(Stream.of(AccountsFixtures.sshKey()));
 
         final List<SshKey> keys = sut.sshKeys().toList();
@@ -205,7 +203,7 @@ class MeTest {
     @Test
     void gpgKeys_shouldStreamTheKeys_whenTheyExist() throws IOException {
         final GitHubGpgKey listed = AccountsFixtures.gpgKey();
-        when(github.users().gpgKeys().listGpgKeysForAuthenticatedUser(any(GitHubPageRequest.class)).stream())
+        when(github.users().gpgKeys().listGpgKeysForAuthenticatedUser().stream())
                 .thenReturn(Stream.of(listed));
 
         final List<GpgKey> keys = sut.gpgKeys().toList();
@@ -283,11 +281,7 @@ class MeTest {
 
     @Test
     void signingKeys_shouldStreamTheKeys_whenTheyExist() throws IOException {
-        when(github
-                        .users()
-                        .sshSigningKeys()
-                        .listSshSigningKeysForAuthenticatedUser(any(GitHubPageRequest.class))
-                        .stream())
+        when(github.users().sshSigningKeys().listSshSigningKeysForAuthenticatedUser().stream())
                 .thenReturn(Stream.of(AccountsFixtures.signingKey()));
 
         final List<SigningKey> keys = sut.signingKeys().toList();
@@ -339,7 +333,7 @@ class MeTest {
     @Test
     void followers_shouldStreamTheFollowers_whenTheyExist() throws IOException {
         final GitHubSimpleUser follower = mock(GitHubSimpleUser.class);
-        when(github.users().followers().listFollowersForAuthenticatedUser(any(GitHubPageRequest.class)).stream())
+        when(github.users().followers().listFollowersForAuthenticatedUser().stream())
                 .thenReturn(Stream.of(follower));
 
         final List<GitHubSimpleUser> followers = sut.followers().toList();
@@ -350,7 +344,7 @@ class MeTest {
     @Test
     void following_shouldStreamTheFollowedAccounts_whenTheyExist() throws IOException {
         final GitHubSimpleUser followed = mock(GitHubSimpleUser.class);
-        when(github.users().followers().listFollowedByAuthenticatedUser(any(GitHubPageRequest.class)).stream())
+        when(github.users().followers().listFollowedByAuthenticatedUser().stream())
                 .thenReturn(Stream.of(followed));
 
         final List<GitHubSimpleUser> following = sut.following().toList();
@@ -396,7 +390,7 @@ class MeTest {
     @Test
     void blocked_shouldStreamTheBlockedUsers_whenTheyExist() throws IOException {
         final GitHubSimpleUser blocked = mock(GitHubSimpleUser.class);
-        when(github.users().blocking().listBlockedByAuthenticatedUser(any(GitHubPageRequest.class)).stream())
+        when(github.users().blocking().listBlockedByAuthenticatedUser().stream())
                 .thenReturn(Stream.of(blocked));
 
         final List<GitHubSimpleUser> users = sut.blocked().toList();
@@ -435,11 +429,7 @@ class MeTest {
     @Test
     void socialAccounts_shouldStreamTheAccounts_whenTheyExist() throws IOException {
         final GitHubSocialAccount account = AccountsFixtures.socialAccount();
-        when(github
-                        .users()
-                        .socialAccounts()
-                        .listSocialAccountsForAuthenticatedUser(any(GitHubPageRequest.class))
-                        .stream())
+        when(github.users().socialAccounts().listSocialAccountsForAuthenticatedUser().stream())
                 .thenReturn(Stream.of(account));
 
         final List<GitHubSocialAccount> accounts = sut.socialAccounts().toList();

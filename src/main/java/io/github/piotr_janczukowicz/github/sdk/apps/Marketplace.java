@@ -6,7 +6,6 @@ import io.github.piotr_janczukowicz.github.api.GitHub;
 import io.github.piotr_janczukowicz.github.api.apps.GitHubListAccountsForPlanFilter;
 import io.github.piotr_janczukowicz.github.api.apps.GitHubMarketplaceListingPlan;
 import io.github.piotr_janczukowicz.github.api.apps.GitHubMarketplacePurchase;
-import io.github.piotr_janczukowicz.github.pagination.GitHubPageRequest;
 import io.github.piotr_janczukowicz.github.sdk.GitHubSdk;
 import io.github.piotr_janczukowicz.github.sdk.internal.Internals;
 import java.io.IOException;
@@ -41,7 +40,7 @@ public final class Marketplace {
      * @throws IOException if the first page cannot be loaded
      */
     public Stream<GitHubMarketplaceListingPlan> plans() throws IOException {
-        return github().apps().marketplace().listPlans(GitHubPageRequest.byPage()).stream();
+        return github().apps().marketplace().listPlans().stream();
     }
 
     /**
@@ -56,8 +55,7 @@ public final class Marketplace {
         return github()
                 .apps()
                 .marketplace()
-                .listAccountsForPlan(
-                        planId, new GitHubListAccountsForPlanFilter(null, null), GitHubPageRequest.byPage())
+                .listAccountsForPlan(planId, new GitHubListAccountsForPlanFilter(null, null))
                 .stream();
     }
 

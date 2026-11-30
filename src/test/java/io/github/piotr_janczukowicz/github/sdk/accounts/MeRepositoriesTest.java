@@ -13,7 +13,6 @@ import io.github.piotr_janczukowicz.github.api.GitHub;
 import io.github.piotr_janczukowicz.github.api.common.GitHubRepository;
 import io.github.piotr_janczukowicz.github.api.common.GitHubSimpleUser;
 import io.github.piotr_janczukowicz.github.api.repositories.GitHubListForAuthenticatedUserFilter;
-import io.github.piotr_janczukowicz.github.pagination.GitHubPageRequest;
 import io.github.piotr_janczukowicz.github.sdk.GitHubSdk;
 import io.github.piotr_janczukowicz.github.sdk.Repository;
 import io.github.piotr_janczukowicz.testsupport.UnitTest;
@@ -38,8 +37,7 @@ class MeRepositoriesTest {
         when(github
                         .repositories()
                         .repository()
-                        .listForAuthenticatedUser(
-                                any(GitHubListForAuthenticatedUserFilter.class), any(GitHubPageRequest.class))
+                        .listForAuthenticatedUser(any(GitHubListForAuthenticatedUserFilter.class))
                         .stream())
                 .thenReturn(Stream.of(listed));
 
@@ -62,11 +60,7 @@ class MeRepositoriesTest {
         final GitHubRepository listed = mock(GitHubRepository.class);
         when(listed.owner()).thenReturn(owner);
         when(listed.name()).thenReturn("private-notes");
-        when(github
-                        .repositories()
-                        .repository()
-                        .listForAuthenticatedUser(eq(filter), any(GitHubPageRequest.class))
-                        .stream())
+        when(github.repositories().repository().listForAuthenticatedUser(eq(filter)).stream())
                 .thenReturn(Stream.of(listed));
 
         final List<Repository> repositories = sut.repositories(filter).toList();

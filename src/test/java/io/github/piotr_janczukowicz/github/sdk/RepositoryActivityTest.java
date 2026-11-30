@@ -146,7 +146,7 @@ class RepositoryActivityTest {
     @Test
     void forks_shouldReturnTheRepositories_whenTheyExist() throws IOException {
         final GitHubMinimalRepository listed = listedFork();
-        when(github.repositories().forks().listForks(eq(OWNER), eq(NAME), any(), any()).stream())
+        when(github.repositories().forks().listForks(eq(OWNER), eq(NAME), any(GitHubListForksFilter.class)).stream())
                 .thenReturn(Stream.of(listed));
 
         final List<Repository> forks = sut.forks().toList();
@@ -163,7 +163,7 @@ class RepositoryActivityTest {
     void forks_shouldPassTheFilterOn_whenOneIsGiven() throws IOException {
         final GitHubListForksFilter filter = mock(GitHubListForksFilter.class);
         final GitHubMinimalRepository listed = listedFork();
-        when(github.repositories().forks().listForks(eq(OWNER), eq(NAME), eq(filter), any()).stream())
+        when(github.repositories().forks().listForks(eq(OWNER), eq(NAME), eq(filter)).stream())
                 .thenReturn(Stream.of(listed));
 
         final List<Repository> forks = sut.forks(filter).toList();

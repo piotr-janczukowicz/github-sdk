@@ -8,7 +8,6 @@ import io.github.piotr_janczukowicz.github.api.secretscanning.GitHubSecretScanni
 import io.github.piotr_janczukowicz.github.api.secretscanning.GitHubSecretScanningAlertWithMetadata;
 import io.github.piotr_janczukowicz.github.api.secretscanning.GitHubSecretScanningLocation;
 import io.github.piotr_janczukowicz.github.api.secretscanning.GitHubUpdateSecretScanningAlertPayload;
-import io.github.piotr_janczukowicz.github.pagination.GitHubPageRequest;
 import io.github.piotr_janczukowicz.github.sdk.Repository;
 import io.github.piotr_janczukowicz.github.sdk.internal.Internals;
 import io.github.piotr_janczukowicz.json.OptionalNull;
@@ -142,7 +141,7 @@ public final class SecretScanningAlert {
         return github()
                 .secretScanning()
                 .alerts()
-                .listLocationsForAlert(repository.owner(), repository.name(), number(), GitHubPageRequest.byPage())
+                .listLocationsForAlert(repository.owner(), repository.name(), number())
                 .stream();
     }
 

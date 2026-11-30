@@ -9,7 +9,6 @@ import io.github.piotr_janczukowicz.github.api.pages.GitHubPagesBuildType;
 import io.github.piotr_janczukowicz.github.api.pages.GitHubPagesSite;
 import io.github.piotr_janczukowicz.github.api.pages.GitHubPagesSiteStatus;
 import io.github.piotr_janczukowicz.github.api.pages.GitHubUpdatePagesSitePayload;
-import io.github.piotr_janczukowicz.github.pagination.GitHubPageRequest;
 import io.github.piotr_janczukowicz.github.sdk.Repository;
 import io.github.piotr_janczukowicz.github.sdk.internal.Internals;
 import java.io.IOException;
@@ -147,10 +146,7 @@ public final class PagesSite {
      * @throws IOException if the first page cannot be loaded
      */
     public Stream<GitHubPageBuild> builds() throws IOException {
-        return github()
-                .pages()
-                .listPagesBuilds(repository.owner(), repository.name(), GitHubPageRequest.byPage())
-                .stream();
+        return github().pages().listPagesBuilds(repository.owner(), repository.name()).stream();
     }
 
     /**

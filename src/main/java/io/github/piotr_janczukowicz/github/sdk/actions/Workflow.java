@@ -8,7 +8,6 @@ import io.github.piotr_janczukowicz.github.api.actions.GitHubCreateWorkflowDispa
 import io.github.piotr_janczukowicz.github.api.actions.GitHubListWorkflowRunsFilter;
 import io.github.piotr_janczukowicz.github.api.actions.GitHubWorkflow;
 import io.github.piotr_janczukowicz.github.api.actions.GitHubWorkflowState;
-import io.github.piotr_janczukowicz.github.pagination.GitHubPageRequest;
 import io.github.piotr_janczukowicz.github.sdk.Repository;
 import io.github.piotr_janczukowicz.github.sdk.internal.Internals;
 import java.io.IOException;
@@ -201,12 +200,7 @@ public final class Workflow {
         return github()
                 .actions()
                 .workflowRuns()
-                .listWorkflowRuns(
-                        repository.owner(),
-                        repository.name(),
-                        key(),
-                        requireNonNull(filter, "filter"),
-                        GitHubPageRequest.byPage())
+                .listWorkflowRuns(repository.owner(), repository.name(), key(), requireNonNull(filter, "filter"))
                 .stream()
                 .map(listed -> new WorkflowRun(repository, listed));
     }

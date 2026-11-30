@@ -8,7 +8,6 @@ import io.github.piotr_janczukowicz.github.api.codequality.GitHubCodeQualitySetu
 import io.github.piotr_janczukowicz.github.api.codequality.GitHubListFindingsForRepoFilter;
 import io.github.piotr_janczukowicz.github.api.codequality.GitHubListFindingsForRepoState;
 import io.github.piotr_janczukowicz.github.client.exception.GitHubNotFoundException;
-import io.github.piotr_janczukowicz.github.pagination.GitHubPageRequest;
 import io.github.piotr_janczukowicz.github.sdk.Repository;
 import io.github.piotr_janczukowicz.github.sdk.internal.Internals;
 import java.io.IOException;
@@ -85,10 +84,7 @@ public final class RepositoryCodeQuality {
 
     private Stream<GitHubCodeQualityFinding> listFindings(final GitHubListFindingsForRepoFilter filter)
             throws IOException {
-        return github()
-                .codeQuality()
-                .listFindingsForRepo(repository.owner(), repository.name(), filter, GitHubPageRequest.byCursor())
-                .stream();
+        return github().codeQuality().listFindingsForRepo(repository.owner(), repository.name(), filter).stream();
     }
 
     private GitHub github() {

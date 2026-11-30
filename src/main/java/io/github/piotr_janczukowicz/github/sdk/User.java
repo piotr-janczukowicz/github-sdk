@@ -13,7 +13,6 @@ import io.github.piotr_janczukowicz.github.api.users.GitHubSocialAccount;
 import io.github.piotr_janczukowicz.github.api.users.GitHubSshSigningKey;
 import io.github.piotr_janczukowicz.github.api.users.GitHubUser;
 import io.github.piotr_janczukowicz.github.api.users.GitHubUserView;
-import io.github.piotr_janczukowicz.github.pagination.GitHubPageRequest;
 import io.github.piotr_janczukowicz.github.sdk.gists.Gist;
 import io.github.piotr_janczukowicz.github.sdk.internal.Lookups;
 import io.github.piotr_janczukowicz.github.sdk.packages.RegistryPackage;
@@ -80,7 +79,7 @@ public final class User {
      * @throws IOException if the first page cannot be loaded
      */
     public Stream<GitHubSimpleUser> followers() throws IOException {
-        return sdk.github().users().followers().listFollowersForUser(login(), GitHubPageRequest.byPage()).stream();
+        return sdk.github().users().followers().listFollowersForUser(login()).stream();
     }
 
     /**
@@ -92,7 +91,7 @@ public final class User {
      * @throws IOException if the first page cannot be loaded
      */
     public Stream<GitHubSimpleUser> following() throws IOException {
-        return sdk.github().users().followers().listFollowingForUser(login(), GitHubPageRequest.byPage()).stream();
+        return sdk.github().users().followers().listFollowingForUser(login()).stream();
     }
 
     /**
@@ -104,7 +103,7 @@ public final class User {
      * @throws IOException if the first page cannot be loaded
      */
     public Stream<GitHubKeySimple> sshKeys() throws IOException {
-        return sdk.github().users().keys().listPublicKeysForUser(login(), GitHubPageRequest.byPage()).stream();
+        return sdk.github().users().keys().listPublicKeysForUser(login()).stream();
     }
 
     /**
@@ -116,7 +115,7 @@ public final class User {
      * @throws IOException if the first page cannot be loaded
      */
     public Stream<GitHubGpgKey> gpgKeys() throws IOException {
-        return sdk.github().users().gpgKeys().listGpgKeysForUser(login(), GitHubPageRequest.byPage()).stream();
+        return sdk.github().users().gpgKeys().listGpgKeysForUser(login()).stream();
     }
 
     /**
@@ -128,12 +127,7 @@ public final class User {
      * @throws IOException if the first page cannot be loaded
      */
     public Stream<GitHubSshSigningKey> signingKeys() throws IOException {
-        return sdk
-                .github()
-                .users()
-                .sshSigningKeys()
-                .listSshSigningKeysForUser(login(), GitHubPageRequest.byPage())
-                .stream();
+        return sdk.github().users().sshSigningKeys().listSshSigningKeysForUser(login()).stream();
     }
 
     /**
@@ -145,12 +139,7 @@ public final class User {
      * @throws IOException if the first page cannot be loaded
      */
     public Stream<GitHubSocialAccount> socialAccounts() throws IOException {
-        return sdk
-                .github()
-                .users()
-                .socialAccounts()
-                .listSocialAccountsForUser(login(), GitHubPageRequest.byPage())
-                .stream();
+        return sdk.github().users().socialAccounts().listSocialAccountsForUser(login()).stream();
     }
 
     /**
@@ -163,8 +152,7 @@ public final class User {
      * @throws IOException if the first page cannot be loaded
      */
     public Stream<Gist> gists() throws IOException {
-        return sdk.github().gists().gist().listForUser(login(), GitHubPageRequest.bySince()).stream()
-                .flatMap(listed -> sdk.load(listed).stream());
+        return sdk.github().gists().gist().listForUser(login()).stream().flatMap(listed -> sdk.load(listed).stream());
     }
 
     /**

@@ -24,7 +24,6 @@ import io.github.piotr_janczukowicz.github.api.actions.GitHubWorkflow;
 import io.github.piotr_janczukowicz.github.api.actions.GitHubWorkflowRun;
 import io.github.piotr_janczukowicz.github.api.common.GitHubActionsSecret;
 import io.github.piotr_janczukowicz.github.api.common.GitHubActionsVariable;
-import io.github.piotr_janczukowicz.github.pagination.GitHubPageRequest;
 import io.github.piotr_janczukowicz.github.sdk.actions.Artifact;
 import io.github.piotr_janczukowicz.github.sdk.actions.Variable;
 import io.github.piotr_janczukowicz.github.sdk.actions.Workflow;
@@ -50,7 +49,7 @@ class RepositoryActionsTest {
     @Test
     void workflows_shouldStreamTheWorkflows_whenTheyExist() throws IOException {
         final GitHubWorkflow listed = ActionsFixtures.workflow();
-        when(github.actions().workflows().listRepoWorkflows(eq(OWNER), eq(NAME), any()).stream())
+        when(github.actions().workflows().listRepoWorkflows(eq(OWNER), eq(NAME)).stream())
                 .thenReturn(Stream.of(listed));
 
         final List<Workflow> workflows = sut.workflows().toList();
@@ -97,7 +96,11 @@ class RepositoryActionsTest {
     @Test
     void workflowRuns_shouldStreamTheRuns_whenTheyExist() throws IOException {
         final GitHubWorkflowRun listed = ActionsFixtures.workflowRun();
-        when(github.actions().workflowRuns().listWorkflowRunsForRepo(eq(OWNER), eq(NAME), any(), any()).stream())
+        when(github
+                        .actions()
+                        .workflowRuns()
+                        .listWorkflowRunsForRepo(eq(OWNER), eq(NAME), any(GitHubListWorkflowRunsForRepoFilter.class))
+                        .stream())
                 .thenReturn(Stream.of(listed));
 
         final List<WorkflowRun> runs = sut.workflowRuns().toList();
@@ -114,7 +117,7 @@ class RepositoryActionsTest {
     void workflowRuns_shouldPassTheFilterOn_whenOneIsGiven() throws IOException {
         final GitHubListWorkflowRunsForRepoFilter filter = mock(GitHubListWorkflowRunsForRepoFilter.class);
         final GitHubWorkflowRun listed = ActionsFixtures.workflowRun();
-        when(github.actions().workflowRuns().listWorkflowRunsForRepo(eq(OWNER), eq(NAME), eq(filter), any()).stream())
+        when(github.actions().workflowRuns().listWorkflowRunsForRepo(eq(OWNER), eq(NAME), eq(filter)).stream())
                 .thenReturn(Stream.of(listed));
 
         final List<WorkflowRun> runs = sut.workflowRuns(filter).toList();
@@ -155,11 +158,7 @@ class RepositoryActionsTest {
 
     @Test
     void artifacts_shouldStreamTheArtifacts_whenTheyExist() throws IOException {
-        when(github
-                        .actions()
-                        .artifacts()
-                        .listArtifactsForRepo(eq(OWNER), eq(NAME), any(GitHubPageRequest.class))
-                        .stream())
+        when(github.actions().artifacts().listArtifactsForRepo(eq(OWNER), eq(NAME)).stream())
                 .thenReturn(Stream.of(ActionsFixtures.artifact()));
 
         final List<Artifact> artifacts = sut.artifacts().toList();
@@ -199,7 +198,7 @@ class RepositoryActionsTest {
 
     @Test
     void variables_shouldStreamTheVariables_whenTheyExist() throws IOException {
-        when(github.actions().variables().listRepoVariables(eq(OWNER), eq(NAME), any()).stream())
+        when(github.actions().variables().listRepoVariables(eq(OWNER), eq(NAME)).stream())
                 .thenReturn(Stream.of(ActionsFixtures.variable()));
 
         final List<Variable> variables = sut.variables().toList();
@@ -293,7 +292,7 @@ class RepositoryActionsTest {
     @Test
     void secrets_shouldStreamTheSecrets_whenTheyExist() throws IOException {
         final GitHubActionsSecret secret = mock(GitHubActionsSecret.class);
-        when(github.actions().secrets().listRepoSecrets(eq(OWNER), eq(NAME), any()).stream())
+        when(github.actions().secrets().listRepoSecrets(eq(OWNER), eq(NAME)).stream())
                 .thenReturn(Stream.of(secret));
 
         final List<GitHubActionsSecret> secrets = sut.secrets().toList();

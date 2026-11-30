@@ -9,7 +9,6 @@ import io.github.piotr_janczukowicz.github.api.actions.GitHubListJobsForWorkflow
 import io.github.piotr_janczukowicz.github.api.actions.GitHubReRunWorkflowFailedJobsPayload;
 import io.github.piotr_janczukowicz.github.api.actions.GitHubReRunWorkflowPayload;
 import io.github.piotr_janczukowicz.github.api.actions.GitHubWorkflowRun;
-import io.github.piotr_janczukowicz.github.pagination.GitHubPageRequest;
 import io.github.piotr_janczukowicz.github.sdk.Repository;
 import io.github.piotr_janczukowicz.github.sdk.internal.Internals;
 import java.io.IOException;
@@ -317,8 +316,7 @@ public final class WorkflowRun {
                         repository.owner(),
                         repository.name(),
                         id(),
-                        new GitHubListJobsForWorkflowRunFilter(GitHubJobFilterMode.LATEST),
-                        GitHubPageRequest.byPage())
+                        new GitHubListJobsForWorkflowRunFilter(GitHubJobFilterMode.LATEST))
                 .stream()
                 .map(listed -> new WorkflowJob(repository, listed));
     }
@@ -338,8 +336,7 @@ public final class WorkflowRun {
         return github()
                 .actions()
                 .workflowJobs()
-                .listJobsForWorkflowRunAttempt(
-                        repository.owner(), repository.name(), id(), attempt, GitHubPageRequest.byPage())
+                .listJobsForWorkflowRunAttempt(repository.owner(), repository.name(), id(), attempt)
                 .stream()
                 .map(listed -> new WorkflowJob(repository, listed));
     }
@@ -356,7 +353,7 @@ public final class WorkflowRun {
         return github()
                 .actions()
                 .artifacts()
-                .listWorkflowRunArtifacts(repository.owner(), repository.name(), id(), GitHubPageRequest.byPage())
+                .listWorkflowRunArtifacts(repository.owner(), repository.name(), id())
                 .stream()
                 .map(listed -> new Artifact(repository, listed));
     }

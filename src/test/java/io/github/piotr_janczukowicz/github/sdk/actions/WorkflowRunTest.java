@@ -3,7 +3,6 @@ package io.github.piotr_janczukowicz.github.sdk.actions;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.catchThrowable;
 import static org.assertj.core.api.SoftAssertions.assertSoftly;
-import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.RETURNS_DEEP_STUBS;
 import static org.mockito.Mockito.doReturn;
@@ -21,7 +20,6 @@ import io.github.piotr_janczukowicz.github.api.actions.GitHubReRunWorkflowFailed
 import io.github.piotr_janczukowicz.github.api.actions.GitHubReRunWorkflowPayload;
 import io.github.piotr_janczukowicz.github.api.actions.GitHubWorkflowRun;
 import io.github.piotr_janczukowicz.github.api.actions.GitHubWorkflowRunBuilder;
-import io.github.piotr_janczukowicz.github.pagination.GitHubPageRequest;
 import io.github.piotr_janczukowicz.github.sdk.GitHubSdk;
 import io.github.piotr_janczukowicz.github.sdk.Repository;
 import io.github.piotr_janczukowicz.github.sdk.fixtures.ActionsFixtures;
@@ -299,8 +297,7 @@ class WorkflowRunTest {
                                 eq(OWNER),
                                 eq(NAME),
                                 eq(ID),
-                                eq(new GitHubListJobsForWorkflowRunFilter(GitHubJobFilterMode.LATEST)),
-                                any())
+                                eq(new GitHubListJobsForWorkflowRunFilter(GitHubJobFilterMode.LATEST)))
                         .stream())
                 .thenReturn(Stream.of(listed));
 
@@ -320,7 +317,7 @@ class WorkflowRunTest {
         when(github
                         .actions()
                         .workflowJobs()
-                        .listJobsForWorkflowRunAttempt(eq(OWNER), eq(NAME), eq(ID), eq(2L), any())
+                        .listJobsForWorkflowRunAttempt(eq(OWNER), eq(NAME), eq(ID), eq(2L))
                         .stream())
                 .thenReturn(Stream.of(listed));
 
@@ -334,11 +331,7 @@ class WorkflowRunTest {
     @Test
     void artifacts_shouldStreamTheArtifacts_whenTheyExist() throws IOException {
         final GitHubArtifact listed = ActionsFixtures.artifact();
-        when(github
-                        .actions()
-                        .artifacts()
-                        .listWorkflowRunArtifacts(eq(OWNER), eq(NAME), eq(ID), any(GitHubPageRequest.class))
-                        .stream())
+        when(github.actions().artifacts().listWorkflowRunArtifacts(eq(OWNER), eq(NAME), eq(ID)).stream())
                 .thenReturn(Stream.of(listed));
 
         final List<Artifact> artifacts = sut.artifacts().toList();

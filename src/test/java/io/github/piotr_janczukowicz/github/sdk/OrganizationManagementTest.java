@@ -33,7 +33,6 @@ import io.github.piotr_janczukowicz.github.api.organizations.GitHubSetOrganizati
 import io.github.piotr_janczukowicz.github.api.teams.GitHubCreateTeamPayload;
 import io.github.piotr_janczukowicz.github.api.teams.GitHubTeamApi;
 import io.github.piotr_janczukowicz.github.api.teams.GitHubTeamFull;
-import io.github.piotr_janczukowicz.github.pagination.GitHubPageRequest;
 import io.github.piotr_janczukowicz.github.sdk.fixtures.OrganizationFixtures;
 import io.github.piotr_janczukowicz.github.sdk.organizations.InvitationRole;
 import io.github.piotr_janczukowicz.github.sdk.organizations.OrganizationInvitation;
@@ -133,11 +132,7 @@ class OrganizationManagementTest {
     @Test
     void outsideCollaborators_shouldStreamTheCollaborators_whenTheyExist() throws IOException {
         final GitHubSimpleUser collaborator = mock(GitHubSimpleUser.class);
-        when(github
-                        .organizations()
-                        .outsideCollaborators()
-                        .listOutsideCollaborators(eq(ORG), any(GitHubPageRequest.class))
-                        .stream())
+        when(github.organizations().outsideCollaborators().listOutsideCollaborators(eq(ORG)).stream())
                 .thenReturn(Stream.of(collaborator));
 
         final List<GitHubSimpleUser> collaborators = sut.outsideCollaborators().toList();
@@ -249,8 +244,7 @@ class OrganizationManagementTest {
     @Test
     void webhooks_shouldStreamTheWebhooks_whenTheyExist() throws IOException {
         final GitHubOrgHook listed = OrganizationFixtures.hook();
-        when(github.organizations().webhooks().listWebhooks(eq(ORG), any(GitHubPageRequest.class)).stream())
-                .thenReturn(Stream.of(listed));
+        when(github.organizations().webhooks().listWebhooks(eq(ORG)).stream()).thenReturn(Stream.of(listed));
 
         final List<OrganizationWebhook> webhooks = sut.webhooks().toList();
 
@@ -308,7 +302,7 @@ class OrganizationManagementTest {
 
     @Test
     void variables_shouldStreamTheVariables_whenTheyExist() throws IOException {
-        when(github.actions().variables().listOrgVariables(eq(ORG), any(GitHubPageRequest.class)).stream())
+        when(github.actions().variables().listOrgVariables(eq(ORG)).stream())
                 .thenReturn(Stream.of(OrganizationFixtures.variable()));
 
         final List<OrganizationVariable> variables = sut.variables().toList();
@@ -398,8 +392,7 @@ class OrganizationManagementTest {
     @Test
     void secrets_shouldStreamTheSecrets_whenTheyExist() throws IOException {
         final GitHubOrganizationActionsSecret secret = mock(GitHubOrganizationActionsSecret.class);
-        when(github.actions().secrets().listOrgSecrets(eq(ORG), any(GitHubPageRequest.class)).stream())
-                .thenReturn(Stream.of(secret));
+        when(github.actions().secrets().listOrgSecrets(eq(ORG)).stream()).thenReturn(Stream.of(secret));
 
         final List<GitHubOrganizationActionsSecret> secrets = sut.secrets().toList();
 

@@ -40,7 +40,11 @@ class RepositoryCollaboratorsTest {
     @Test
     void collaborators_shouldStreamTheCollaborators_whenTheyExist() throws IOException {
         final GitHubCollaborator listed = CollaboratorsFixtures.collaborator();
-        when(github.collaborators().collaborator().listCollaborators(eq(OWNER), eq(NAME), any(), any()).stream())
+        when(github
+                        .collaborators()
+                        .collaborator()
+                        .listCollaborators(eq(OWNER), eq(NAME), any(GitHubListCollaboratorsFilter.class))
+                        .stream())
                 .thenReturn(Stream.of(listed));
 
         final List<Collaborator> collaborators = sut.collaborators().toList();
@@ -56,7 +60,7 @@ class RepositoryCollaboratorsTest {
     @Test
     void collaborators_shouldPassTheFilterOn_whenOneIsGiven() throws IOException {
         final GitHubListCollaboratorsFilter filter = mock(GitHubListCollaboratorsFilter.class);
-        when(github.collaborators().collaborator().listCollaborators(eq(OWNER), eq(NAME), eq(filter), any()).stream())
+        when(github.collaborators().collaborator().listCollaborators(eq(OWNER), eq(NAME), eq(filter)).stream())
                 .thenReturn(Stream.of(CollaboratorsFixtures.collaborator()));
 
         final List<Collaborator> collaborators = sut.collaborators(filter).toList();

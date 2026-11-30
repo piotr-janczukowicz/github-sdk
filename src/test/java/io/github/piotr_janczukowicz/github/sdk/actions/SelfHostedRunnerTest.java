@@ -3,7 +3,6 @@ package io.github.piotr_janczukowicz.github.sdk.actions;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.catchThrowable;
 import static org.assertj.core.api.SoftAssertions.assertSoftly;
-import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.RETURNS_DEEP_STUBS;
 import static org.mockito.Mockito.mock;
@@ -220,7 +219,7 @@ class SelfHostedRunnerTest {
                         .actions()
                         .selfHostedRunners()
                         .listSelfHostedRunnersForRepo(
-                                eq(OWNER), eq(NAME), eq(new GitHubListSelfHostedRunnersForRepoFilter("build-1")), any())
+                                eq(OWNER), eq(NAME), eq(new GitHubListSelfHostedRunnersForRepoFilter("build-1")))
                         .stream())
                 .thenReturn(Stream.of(listed));
 

@@ -12,7 +12,6 @@ import io.github.piotr_janczukowicz.github.api.commits.GitHubCreateCommitComment
 import io.github.piotr_janczukowicz.github.api.commits.GitHubCreateCommitStatusPayload;
 import io.github.piotr_janczukowicz.github.api.common.GitHubCommit;
 import io.github.piotr_janczukowicz.github.api.common.GitHubSimpleUser;
-import io.github.piotr_janczukowicz.github.pagination.GitHubPageRequest;
 import io.github.piotr_janczukowicz.github.sdk.Repository;
 import io.github.piotr_janczukowicz.github.sdk.checks.CheckRun;
 import io.github.piotr_janczukowicz.github.sdk.checks.CheckSuite;
@@ -111,11 +110,7 @@ public final class Commit {
         final GitHubListForRefFilter filter = GitHubListForRefFilterBuilder.builder()
                 .checkName(requireNotBlank(name, "name"))
                 .build();
-        return github()
-                .checks()
-                .runs()
-                .listForRef(repository.owner(), repository.name(), sha(), filter, GitHubPageRequest.byPage())
-                .stream()
+        return github().checks().runs().listForRef(repository.owner(), repository.name(), sha(), filter).stream()
                 .map(listed -> new CheckRun(repository, listed));
     }
 
@@ -206,7 +201,7 @@ public final class Commit {
         return github()
                 .commits()
                 .comments()
-                .listCommentsForCommit(repository.owner(), repository.name(), sha(), GitHubPageRequest.byPage())
+                .listCommentsForCommit(repository.owner(), repository.name(), sha())
                 .stream()
                 .map(listed -> new CommitComment(repository, listed));
     }

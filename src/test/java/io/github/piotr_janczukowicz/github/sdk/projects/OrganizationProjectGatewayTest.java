@@ -20,7 +20,6 @@ import io.github.piotr_janczukowicz.github.api.projects.GitHubProjectItem;
 import io.github.piotr_janczukowicz.github.api.projects.GitHubProjectItemSimple;
 import io.github.piotr_janczukowicz.github.api.projects.GitHubProjectView;
 import io.github.piotr_janczukowicz.github.api.projects.GitHubUpdateProjectItemPayload;
-import io.github.piotr_janczukowicz.github.pagination.GitHubPageRequest;
 import io.github.piotr_janczukowicz.github.sdk.fixtures.ProjectFixtures;
 import io.github.piotr_janczukowicz.testsupport.UnitTest;
 import java.io.IOException;
@@ -63,11 +62,7 @@ class OrganizationProjectGatewayTest {
     void items_shouldStreamTheItems_whenTheyExist() throws IOException {
         final GitHubProjectItem item = ProjectFixtures.item();
         final GitHubListProjectItemsFilter filter = GitHubListProjectItemsFilter.empty();
-        when(github
-                        .projects()
-                        .items()
-                        .listItemsForOrg(eq(LOGIN), eq(NUMBER), eq(filter), eq(GitHubPageRequest.byCursor()))
-                        .stream())
+        when(github.projects().items().listItemsForOrg(eq(LOGIN), eq(NUMBER), eq(filter)).stream())
                 .thenReturn(Stream.of(item));
 
         final List<GitHubProjectItem> items = sut.items(NUMBER, filter).toList();

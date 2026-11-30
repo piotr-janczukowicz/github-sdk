@@ -9,7 +9,6 @@ import io.github.piotr_janczukowicz.github.api.gists.GitHubCreateCommentPayload;
 import io.github.piotr_janczukowicz.github.api.gists.GitHubGistCommit;
 import io.github.piotr_janczukowicz.github.api.gists.GitHubGistSimple;
 import io.github.piotr_janczukowicz.github.api.gists.GitHubGistSimpleFile;
-import io.github.piotr_janczukowicz.github.pagination.GitHubPageRequest;
 import io.github.piotr_janczukowicz.github.sdk.GitHubSdk;
 import io.github.piotr_janczukowicz.github.sdk.internal.Internals;
 import java.io.IOException;
@@ -192,8 +191,7 @@ public final class Gist {
      * @throws IOException if the first page cannot be loaded
      */
     public Stream<Gist> forks() throws IOException {
-        return github().gists().gist().listForks(id(), GitHubPageRequest.byPage()).stream()
-                .map(listed -> new Gist(sdk, listed));
+        return github().gists().gist().listForks(id()).stream().map(listed -> new Gist(sdk, listed));
     }
 
     /**
@@ -204,7 +202,7 @@ public final class Gist {
      * @throws IOException if the first page cannot be loaded
      */
     public Stream<GitHubGistCommit> commits() throws IOException {
-        return github().gists().gist().listCommits(id(), GitHubPageRequest.byPage()).stream();
+        return github().gists().gist().listCommits(id()).stream();
     }
 
     /**
@@ -231,8 +229,7 @@ public final class Gist {
      * @throws IOException if the first page cannot be loaded
      */
     public Stream<GistComment> comments() throws IOException {
-        return github().gists().comments().listComments(id(), GitHubPageRequest.byPage()).stream()
-                .map(listed -> new GistComment(this, listed));
+        return github().gists().comments().listComments(id()).stream().map(listed -> new GistComment(this, listed));
     }
 
     /**

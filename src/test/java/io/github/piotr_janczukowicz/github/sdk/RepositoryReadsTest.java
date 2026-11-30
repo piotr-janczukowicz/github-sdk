@@ -22,7 +22,6 @@ import io.github.piotr_janczukowicz.github.api.repositories.GitHubContentFile;
 import io.github.piotr_janczukowicz.github.api.repositories.GitHubListActivitiesFilter;
 import io.github.piotr_janczukowicz.github.api.repositories.GitHubRepositoryActivity;
 import io.github.piotr_janczukowicz.github.api.repositories.GitHubRepositoryApi;
-import io.github.piotr_janczukowicz.github.pagination.GitHubPageRequest;
 import io.github.piotr_janczukowicz.github.sdk.content.RepositoryFile;
 import io.github.piotr_janczukowicz.github.sdk.fixtures.GitFixtures;
 import io.github.piotr_janczukowicz.github.sdk.fixtures.RepositoryContentFixtures;
@@ -109,11 +108,7 @@ class RepositoryReadsTest {
     void activities_shouldPassTheFilter_whenCalledWithOne() throws IOException {
         final GitHubListActivitiesFilter filter = GitHubListActivitiesFilter.empty();
         final GitHubRepositoryActivity activity = mock(GitHubRepositoryActivity.class);
-        when(github
-                        .repositories()
-                        .repository()
-                        .listActivities(eq(OWNER), eq(NAME), eq(filter), any(GitHubPageRequest.class))
-                        .stream())
+        when(github.repositories().repository().listActivities(eq(OWNER), eq(NAME), eq(filter)).stream())
                 .thenReturn(Stream.of(activity));
 
         final List<GitHubRepositoryActivity> activities = sut.activities(filter).toList();

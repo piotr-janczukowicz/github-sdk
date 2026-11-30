@@ -19,7 +19,6 @@ import io.github.piotr_janczukowicz.github.api.users.GitHubSocialAccount;
 import io.github.piotr_janczukowicz.github.api.users.GitHubUpdateAuthenticatedUserPayload;
 import io.github.piotr_janczukowicz.github.api.users.GitHubUpdateEmailsPayload;
 import io.github.piotr_janczukowicz.github.api.users.GitHubUpdateSocialAccountsPayload;
-import io.github.piotr_janczukowicz.github.pagination.GitHubPageRequest;
 import io.github.piotr_janczukowicz.github.sdk.GitHubSdk;
 import io.github.piotr_janczukowicz.github.sdk.Repository;
 import io.github.piotr_janczukowicz.github.sdk.User;
@@ -99,11 +98,7 @@ public final class Me {
      * @throws IOException if the first page cannot be loaded
      */
     public Stream<Repository> repositories(final GitHubListForAuthenticatedUserFilter filter) throws IOException {
-        return github()
-                .repositories()
-                .repository()
-                .listForAuthenticatedUser(requireNonNull(filter, "filter"), GitHubPageRequest.byCursor())
-                .stream()
+        return github().repositories().repository().listForAuthenticatedUser(requireNonNull(filter, "filter")).stream()
                 .map(listed -> sdk.repository(listed.owner().login(), listed.name()));
     }
 
@@ -115,7 +110,7 @@ public final class Me {
      * @throws IOException if the first page cannot be loaded
      */
     public Stream<GitHubEmail> emails() throws IOException {
-        return github().users().emails().listEmailsForAuthenticatedUser(GitHubPageRequest.byPage()).stream();
+        return github().users().emails().listEmailsForAuthenticatedUser().stream();
     }
 
     /**
@@ -172,7 +167,7 @@ public final class Me {
      * @throws IOException if the first page cannot be loaded
      */
     public Stream<SshKey> sshKeys() throws IOException {
-        return github().users().keys().listPublicSshKeysForAuthenticatedUser(GitHubPageRequest.byPage()).stream()
+        return github().users().keys().listPublicSshKeysForAuthenticatedUser().stream()
                 .map(listed -> new SshKey(sdk, listed));
     }
 
@@ -214,7 +209,7 @@ public final class Me {
      * @throws IOException if the first page cannot be loaded
      */
     public Stream<GpgKey> gpgKeys() throws IOException {
-        return github().users().gpgKeys().listGpgKeysForAuthenticatedUser(GitHubPageRequest.byPage()).stream()
+        return github().users().gpgKeys().listGpgKeysForAuthenticatedUser().stream()
                 .map(listed -> new GpgKey(sdk, listed));
     }
 
@@ -264,11 +259,7 @@ public final class Me {
      * @throws IOException if the first page cannot be loaded
      */
     public Stream<SigningKey> signingKeys() throws IOException {
-        return github()
-                .users()
-                .sshSigningKeys()
-                .listSshSigningKeysForAuthenticatedUser(GitHubPageRequest.byPage())
-                .stream()
+        return github().users().sshSigningKeys().listSshSigningKeysForAuthenticatedUser().stream()
                 .map(listed -> new SigningKey(sdk, listed));
     }
 
@@ -314,7 +305,7 @@ public final class Me {
      * @throws IOException if the first page cannot be loaded
      */
     public Stream<GitHubSimpleUser> followers() throws IOException {
-        return github().users().followers().listFollowersForAuthenticatedUser(GitHubPageRequest.byPage()).stream();
+        return github().users().followers().listFollowersForAuthenticatedUser().stream();
     }
 
     /**
@@ -325,7 +316,7 @@ public final class Me {
      * @throws IOException if the first page cannot be loaded
      */
     public Stream<GitHubSimpleUser> following() throws IOException {
-        return github().users().followers().listFollowedByAuthenticatedUser(GitHubPageRequest.byPage()).stream();
+        return github().users().followers().listFollowedByAuthenticatedUser().stream();
     }
 
     /**
@@ -373,7 +364,7 @@ public final class Me {
      * @throws IOException if the first page cannot be loaded
      */
     public Stream<GitHubSimpleUser> blocked() throws IOException {
-        return github().users().blocking().listBlockedByAuthenticatedUser(GitHubPageRequest.byPage()).stream();
+        return github().users().blocking().listBlockedByAuthenticatedUser().stream();
     }
 
     /**
@@ -422,11 +413,7 @@ public final class Me {
      * @throws IOException if the first page cannot be loaded
      */
     public Stream<GitHubSocialAccount> socialAccounts() throws IOException {
-        return github()
-                .users()
-                .socialAccounts()
-                .listSocialAccountsForAuthenticatedUser(GitHubPageRequest.byPage())
-                .stream();
+        return github().users().socialAccounts().listSocialAccountsForAuthenticatedUser().stream();
     }
 
     /**
@@ -528,7 +515,7 @@ public final class Me {
      * @throws IOException if the first page cannot be loaded
      */
     public Stream<GitHubUserMarketplacePurchase> marketplaceSubscriptions() throws IOException {
-        return github().apps().marketplace().listSubscriptionsForAuthenticatedUser(GitHubPageRequest.byPage()).stream();
+        return github().apps().marketplace().listSubscriptionsForAuthenticatedUser().stream();
     }
 
     User apply(final GitHubUpdateAuthenticatedUserPayload payload) throws IOException {

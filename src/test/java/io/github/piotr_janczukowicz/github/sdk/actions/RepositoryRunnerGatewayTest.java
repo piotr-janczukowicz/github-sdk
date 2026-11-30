@@ -1,7 +1,6 @@
 package io.github.piotr_janczukowicz.github.sdk.actions;
 
 import static org.assertj.core.api.Assertions.assertThat;
-import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.RETURNS_DEEP_STUBS;
 import static org.mockito.Mockito.mock;
@@ -17,7 +16,6 @@ import io.github.piotr_janczukowicz.github.api.actions.GitHubRunner;
 import io.github.piotr_janczukowicz.github.api.actions.GitHubRunnerApplication;
 import io.github.piotr_janczukowicz.github.api.actions.GitHubRunnerLabels;
 import io.github.piotr_janczukowicz.github.api.actions.GitHubSetCustomLabelsForSelfHostedRunnerForRepoPayload;
-import io.github.piotr_janczukowicz.github.pagination.GitHubPageRequest;
 import io.github.piotr_janczukowicz.github.sdk.fixtures.RunnerFixtures;
 import io.github.piotr_janczukowicz.testsupport.UnitTest;
 import java.io.IOException;
@@ -52,10 +50,7 @@ class RepositoryRunnerGatewayTest {
         final GitHubRunner runner = RunnerFixtures.runner();
         when(api
                         .listSelfHostedRunnersForRepo(
-                                eq(OWNER),
-                                eq(NAME),
-                                eq(new GitHubListSelfHostedRunnersForRepoFilter("build-1")),
-                                any(GitHubPageRequest.class))
+                                eq(OWNER), eq(NAME), eq(new GitHubListSelfHostedRunnersForRepoFilter("build-1")))
                         .stream())
                 .thenReturn(Stream.of(runner));
 

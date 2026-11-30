@@ -20,7 +20,6 @@ import io.github.piotr_janczukowicz.github.api.actions.GitHubActionsCacheStorage
 import io.github.piotr_janczukowicz.github.api.actions.GitHubActionsCacheUsageByRepository;
 import io.github.piotr_janczukowicz.github.api.actions.GitHubDeleteActionsCacheByKeyFilter;
 import io.github.piotr_janczukowicz.github.api.actions.GitHubGetActionsCacheListFilter;
-import io.github.piotr_janczukowicz.github.pagination.GitHubPageRequest;
 import io.github.piotr_janczukowicz.github.sdk.GitHubSdk;
 import io.github.piotr_janczukowicz.github.sdk.Repository;
 import io.github.piotr_janczukowicz.testsupport.UnitTest;
@@ -64,8 +63,7 @@ class RepositoryActionsCacheTest {
     void caches_shouldPassTheFilter_whenOneIsGiven() throws IOException {
         final GitHubGetActionsCacheListFilter filter = mock(GitHubGetActionsCacheListFilter.class);
         final GitHubActionsCache listed = cache(9L);
-        when(api.getActionsCacheList(eq(OWNER), eq(NAME), eq(filter), any(GitHubPageRequest.class)).stream())
-                .thenReturn(Stream.of(listed));
+        when(api.getActionsCacheList(eq(OWNER), eq(NAME), eq(filter)).stream()).thenReturn(Stream.of(listed));
 
         final List<ActionsCache> caches = sut.caches(filter).toList();
 

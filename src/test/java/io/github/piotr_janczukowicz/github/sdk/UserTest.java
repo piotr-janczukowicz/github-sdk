@@ -3,7 +3,6 @@ package io.github.piotr_janczukowicz.github.sdk;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.catchThrowable;
 import static org.assertj.core.api.SoftAssertions.assertSoftly;
-import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.RETURNS_DEEP_STUBS;
 import static org.mockito.Mockito.doReturn;
@@ -22,7 +21,6 @@ import io.github.piotr_janczukowicz.github.api.organizations.GitHubOrganizationF
 import io.github.piotr_janczukowicz.github.api.users.GitHubAuthenticatedUser;
 import io.github.piotr_janczukowicz.github.api.users.GitHubUser;
 import io.github.piotr_janczukowicz.github.api.users.GitHubUserView;
-import io.github.piotr_janczukowicz.github.pagination.GitHubPageRequest;
 import io.github.piotr_janczukowicz.github.sdk.fixtures.GistFixtures;
 import io.github.piotr_janczukowicz.github.sdk.gists.Gist;
 import io.github.piotr_janczukowicz.testsupport.UnitTest;
@@ -225,8 +223,7 @@ class UserTest {
         final User sut = new User(sdk, response);
         final GitHubBaseGist listed = GistFixtures.baseGist();
         final GitHubGistSimple loaded = GistFixtures.gist();
-        when(github.gists().gist().listForUser(eq("octocat"), any(GitHubPageRequest.class)).stream())
-                .thenReturn(Stream.of(listed));
+        when(github.gists().gist().listForUser(eq("octocat")).stream()).thenReturn(Stream.of(listed));
         final GitHubGistApi api = github.gists().gist();
         doReturn(Optional.of(loaded)).when(api).get(GistFixtures.ID);
 

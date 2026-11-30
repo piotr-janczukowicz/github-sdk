@@ -64,13 +64,17 @@ class CommitChecksTest {
     @Test
     void checkRuns_shouldFilterByName_whenANameIsGiven() throws IOException {
         final GitHubCheckRun listed = ChecksFixtures.checkRun();
-        when(github.checks().runs().listForRef(eq(OWNER), eq(NAME), eq(SHA), any(), any()).stream())
+        when(github
+                        .checks()
+                        .runs()
+                        .listForRef(eq(OWNER), eq(NAME), eq(SHA), any(GitHubListForRefFilter.class))
+                        .stream())
                 .thenReturn(Stream.of(listed));
         final ArgumentCaptor<GitHubListForRefFilter> filter = ArgumentCaptor.forClass(GitHubListForRefFilter.class);
 
         final List<CheckRun> checkRuns = sut.checkRuns("build").toList();
 
-        verify(github.checks().runs()).listForRef(eq(OWNER), eq(NAME), eq(SHA), filter.capture(), any());
+        verify(github.checks().runs()).listForRef(eq(OWNER), eq(NAME), eq(SHA), filter.capture());
         assertSoftly(softly -> {
             softly.assertThat(filter.getValue().checkName()).isEqualTo("build");
             softly.assertThat(checkRuns).hasSize(1);

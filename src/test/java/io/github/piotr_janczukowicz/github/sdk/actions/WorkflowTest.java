@@ -214,7 +214,7 @@ class WorkflowTest {
         when(github
                         .actions()
                         .workflowRuns()
-                        .listWorkflowRuns(eq(OWNER), eq(NAME), eq(KEY), eq(GitHubListWorkflowRunsFilter.empty()), any())
+                        .listWorkflowRuns(eq(OWNER), eq(NAME), eq(KEY), eq(GitHubListWorkflowRunsFilter.empty()))
                         .stream())
                 .thenReturn(Stream.of(listed));
 
@@ -232,7 +232,7 @@ class WorkflowTest {
     void runs_shouldPassTheFilterOn_whenOneIsGiven() throws IOException {
         final GitHubListWorkflowRunsFilter filter = mock(GitHubListWorkflowRunsFilter.class);
         final GitHubWorkflowRun listed = ActionsFixtures.workflowRun();
-        when(github.actions().workflowRuns().listWorkflowRuns(eq(OWNER), eq(NAME), eq(KEY), eq(filter), any()).stream())
+        when(github.actions().workflowRuns().listWorkflowRuns(eq(OWNER), eq(NAME), eq(KEY), eq(filter)).stream())
                 .thenReturn(Stream.of(listed));
 
         final List<WorkflowRun> runs = sut.runs(filter).toList();

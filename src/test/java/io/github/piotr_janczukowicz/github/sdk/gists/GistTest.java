@@ -3,7 +3,6 @@ package io.github.piotr_janczukowicz.github.sdk.gists;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.catchThrowable;
 import static org.assertj.core.api.SoftAssertions.assertSoftly;
-import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.RETURNS_DEEP_STUBS;
 import static org.mockito.Mockito.doReturn;
@@ -269,7 +268,7 @@ class GistTest {
     @Test
     void forks_shouldStreamTheForks_whenTheyExist() throws IOException {
         final GitHubGistSimple listed = GistFixtures.gist();
-        when(github.gists().gist().listForks(eq(ID), any()).stream()).thenReturn(Stream.of(listed));
+        when(github.gists().gist().listForks(eq(ID)).stream()).thenReturn(Stream.of(listed));
 
         final List<Gist> forks = sut.forks().toList();
 
@@ -281,7 +280,7 @@ class GistTest {
     @Test
     void commits_shouldStreamTheRevisions_whenTheyExist() throws IOException {
         final GitHubGistCommit revision = mock(GitHubGistCommit.class);
-        when(github.gists().gist().listCommits(eq(ID), any()).stream()).thenReturn(Stream.of(revision));
+        when(github.gists().gist().listCommits(eq(ID)).stream()).thenReturn(Stream.of(revision));
 
         final List<GitHubGistCommit> commits = sut.commits().toList();
 
@@ -329,7 +328,7 @@ class GistTest {
     @Test
     void comments_shouldStreamTheComments_whenTheyExist() throws IOException {
         final GitHubGistComment listed = GistFixtures.comment();
-        when(github.gists().comments().listComments(eq(ID), any()).stream()).thenReturn(Stream.of(listed));
+        when(github.gists().comments().listComments(eq(ID)).stream()).thenReturn(Stream.of(listed));
 
         final List<GistComment> comments = sut.comments().toList();
 

@@ -18,7 +18,6 @@ import io.github.piotr_janczukowicz.github.api.codequality.GitHubCodeQualitySetu
 import io.github.piotr_janczukowicz.github.api.codequality.GitHubListFindingsForRepoFilter;
 import io.github.piotr_janczukowicz.github.api.codequality.GitHubListFindingsForRepoState;
 import io.github.piotr_janczukowicz.github.client.exception.GitHubNotFoundException;
-import io.github.piotr_janczukowicz.github.pagination.GitHubPageRequest;
 import io.github.piotr_janczukowicz.github.sdk.GitHubSdk;
 import io.github.piotr_janczukowicz.github.sdk.Repository;
 import io.github.piotr_janczukowicz.testsupport.UnitTest;
@@ -43,7 +42,7 @@ class RepositoryCodeQualityTest {
     @Test
     void findings_shouldStreamTheFindings_whenTheyExist() throws IOException {
         final GitHubCodeQualityFinding finding = mock(GitHubCodeQualityFinding.class);
-        when(api.listFindingsForRepo(eq(OWNER), eq(NAME), any(), any(GitHubPageRequest.class)).stream())
+        when(api.listFindingsForRepo(eq(OWNER), eq(NAME), any(GitHubListFindingsForRepoFilter.class)).stream())
                 .thenReturn(Stream.of(finding));
 
         final List<GitHubCodeQualityFinding> findings = sut.findings().toList();
@@ -54,7 +53,7 @@ class RepositoryCodeQualityTest {
     @Test
     void findings_shouldSendTheState_whenOneIsGiven() throws IOException {
         final GitHubCodeQualityFinding finding = mock(GitHubCodeQualityFinding.class);
-        when(api.listFindingsForRepo(eq(OWNER), eq(NAME), any(), any(GitHubPageRequest.class)).stream())
+        when(api.listFindingsForRepo(eq(OWNER), eq(NAME), any(GitHubListFindingsForRepoFilter.class)).stream())
                 .thenReturn(Stream.of(finding));
         final ArgumentCaptor<GitHubListFindingsForRepoFilter> filter =
                 ArgumentCaptor.forClass(GitHubListFindingsForRepoFilter.class);
@@ -62,7 +61,7 @@ class RepositoryCodeQualityTest {
         final List<GitHubCodeQualityFinding> found =
                 sut.findings(GitHubListFindingsForRepoState.DISMISSED).toList();
 
-        verify(api).listFindingsForRepo(eq(OWNER), eq(NAME), filter.capture(), any(GitHubPageRequest.class));
+        verify(api).listFindingsForRepo(eq(OWNER), eq(NAME), filter.capture());
         assertSoftly(softly -> {
             softly.assertThat(filter.getValue().state()).isEqualTo(GitHubListFindingsForRepoState.DISMISSED);
             softly.assertThat(found).containsExactly(finding);

@@ -12,7 +12,6 @@ import io.github.piotr_janczukowicz.github.api.GitHub;
 import io.github.piotr_janczukowicz.github.api.apps.GitHubListAccountsForPlanFilter;
 import io.github.piotr_janczukowicz.github.api.apps.GitHubMarketplaceListingPlan;
 import io.github.piotr_janczukowicz.github.api.apps.GitHubMarketplacePurchase;
-import io.github.piotr_janczukowicz.github.pagination.GitHubPageRequest;
 import io.github.piotr_janczukowicz.github.sdk.GitHubSdk;
 import io.github.piotr_janczukowicz.testsupport.UnitTest;
 import java.io.IOException;
@@ -30,8 +29,7 @@ class MarketplaceTest {
     @Test
     void plans_shouldStreamThePlans_whenTheyExist() throws IOException {
         final GitHubMarketplaceListingPlan plan = mock(GitHubMarketplaceListingPlan.class);
-        when(github.apps().marketplace().listPlans(any(GitHubPageRequest.class)).stream())
-                .thenReturn(Stream.of(plan));
+        when(github.apps().marketplace().listPlans().stream()).thenReturn(Stream.of(plan));
 
         final List<GitHubMarketplaceListingPlan> plans = sut.plans().toList();
 
@@ -44,8 +42,7 @@ class MarketplaceTest {
         when(github
                         .apps()
                         .marketplace()
-                        .listAccountsForPlan(
-                                eq(3L), any(GitHubListAccountsForPlanFilter.class), any(GitHubPageRequest.class))
+                        .listAccountsForPlan(eq(3L), any(GitHubListAccountsForPlanFilter.class))
                         .stream())
                 .thenReturn(Stream.of(purchase));
 

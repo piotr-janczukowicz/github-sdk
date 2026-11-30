@@ -87,7 +87,6 @@ import io.github.piotr_janczukowicz.github.api.repositories.GitHubUpdatePayload;
 import io.github.piotr_janczukowicz.github.api.repositories.GitHubUpdatePayloadBuilder;
 import io.github.piotr_janczukowicz.github.api.secretscanning.GitHubListSecretScanningAlertsFilter;
 import io.github.piotr_janczukowicz.github.api.secretscanning.GitHubSecretScanningAlert;
-import io.github.piotr_janczukowicz.github.pagination.GitHubPageRequest;
 import io.github.piotr_janczukowicz.github.sdk.actions.Artifact;
 import io.github.piotr_janczukowicz.github.sdk.actions.RepositoryActionsCache;
 import io.github.piotr_janczukowicz.github.sdk.actions.SelfHostedRunners;
@@ -280,12 +279,7 @@ public final class Repository {
      * @throws IOException if the first page cannot be loaded
      */
     public Stream<Issue> issues(final GitHubListForRepoFilter filter) throws IOException {
-        return sdk
-                .github()
-                .issues()
-                .issue()
-                .listForRepo(owner, name, requireNonNull(filter, FILTER), GitHubPageRequest.bySince())
-                .stream()
+        return sdk.github().issues().issue().listForRepo(owner, name, requireNonNull(filter, FILTER)).stream()
                 .map(listed -> new Issue(this, listed));
     }
 
@@ -381,12 +375,7 @@ public final class Repository {
      * @throws IOException if the first page cannot be loaded
      */
     public Stream<PullRequest> pullRequests(final GitHubListPullRequestsFilter filter) throws IOException {
-        return sdk
-                .github()
-                .pullRequests()
-                .pullRequest()
-                .list(owner, name, requireNonNull(filter, FILTER), GitHubPageRequest.byPage())
-                .stream()
+        return sdk.github().pullRequests().pullRequest().list(owner, name, requireNonNull(filter, FILTER)).stream()
                 .map(this::loadPullRequest)
                 .flatMap(Optional::stream);
     }
@@ -444,12 +433,7 @@ public final class Repository {
      * @throws IOException if the first page cannot be loaded
      */
     public Stream<Branch> branches(final GitHubListBranchesFilter filter) throws IOException {
-        return sdk
-                .github()
-                .branches()
-                .branch()
-                .listBranches(owner, name, requireNonNull(filter, FILTER), GitHubPageRequest.byPage())
-                .stream()
+        return sdk.github().branches().branch().listBranches(owner, name, requireNonNull(filter, FILTER)).stream()
                 .map(this::loadBranch)
                 .flatMap(Optional::stream);
     }
@@ -564,7 +548,7 @@ public final class Repository {
      * @throws IOException if the first page cannot be loaded
      */
     public Stream<Workflow> workflows() throws IOException {
-        return sdk.github().actions().workflows().listRepoWorkflows(owner, name, GitHubPageRequest.byPage()).stream()
+        return sdk.github().actions().workflows().listRepoWorkflows(owner, name).stream()
                 .map(listed -> new Workflow(this, listed));
     }
 
@@ -610,7 +594,7 @@ public final class Repository {
                 .github()
                 .actions()
                 .workflowRuns()
-                .listWorkflowRunsForRepo(owner, name, requireNonNull(filter, FILTER), GitHubPageRequest.byPage())
+                .listWorkflowRunsForRepo(owner, name, requireNonNull(filter, FILTER))
                 .stream()
                 .map(listed -> new WorkflowRun(this, listed));
     }
@@ -638,7 +622,7 @@ public final class Repository {
      * @throws IOException if the first page cannot be loaded
      */
     public Stream<Artifact> artifacts() throws IOException {
-        return sdk.github().actions().artifacts().listArtifactsForRepo(owner, name, GitHubPageRequest.byPage()).stream()
+        return sdk.github().actions().artifacts().listArtifactsForRepo(owner, name).stream()
                 .map(listed -> new Artifact(this, listed));
     }
 
@@ -666,7 +650,7 @@ public final class Repository {
      * @throws IOException if the first page cannot be loaded
      */
     public Stream<Variable> variables() throws IOException {
-        return sdk.github().actions().variables().listRepoVariables(owner, name, GitHubPageRequest.byPage()).stream()
+        return sdk.github().actions().variables().listRepoVariables(owner, name).stream()
                 .map(listed -> new Variable(this, listed));
     }
 
@@ -718,7 +702,7 @@ public final class Repository {
      * @throws IOException if the first page cannot be loaded
      */
     public Stream<GitHubActionsSecret> secrets() throws IOException {
-        return sdk.github().actions().secrets().listRepoSecrets(owner, name, GitHubPageRequest.byPage()).stream();
+        return sdk.github().actions().secrets().listRepoSecrets(owner, name).stream();
     }
 
     /**
@@ -755,12 +739,7 @@ public final class Repository {
      * @throws IOException if the first page cannot be loaded
      */
     public Stream<Commit> commits(final GitHubListCommitsFilter filter) throws IOException {
-        return sdk
-                .github()
-                .commits()
-                .commit()
-                .listCommits(owner, name, requireNonNull(filter, FILTER), GitHubPageRequest.bySince())
-                .stream()
+        return sdk.github().commits().commit().listCommits(owner, name, requireNonNull(filter, FILTER)).stream()
                 .map(listed -> new Commit(this, listed));
     }
 
@@ -1150,7 +1129,7 @@ public final class Repository {
                 .github()
                 .collaborators()
                 .collaborator()
-                .listCollaborators(owner, name, requireNonNull(filter, FILTER), GitHubPageRequest.byPage())
+                .listCollaborators(owner, name, requireNonNull(filter, FILTER))
                 .stream()
                 .map(listed -> new Collaborator(this, listed));
     }
@@ -1365,12 +1344,7 @@ public final class Repository {
      * @throws IOException if the first page cannot be loaded
      */
     public Stream<Repository> forks(final GitHubListForksFilter filter) throws IOException {
-        return sdk
-                .github()
-                .repositories()
-                .forks()
-                .listForks(owner, name, requireNonNull(filter, FILTER), GitHubPageRequest.byPage())
-                .stream()
+        return sdk.github().repositories().forks().listForks(owner, name, requireNonNull(filter, FILTER)).stream()
                 .map(listed -> sdk.repository(listed.owner().login(), listed.name()));
     }
 
@@ -1508,12 +1482,7 @@ public final class Repository {
      * @throws IOException if the first page cannot be loaded
      */
     public Stream<GitHubContributor> contributors() throws IOException {
-        return sdk
-                .github()
-                .repositories()
-                .repository()
-                .listContributors(owner, name, GitHubPageRequest.byPage())
-                .stream();
+        return sdk.github().repositories().repository().listContributors(owner, name).stream();
     }
 
     /**
@@ -1787,7 +1756,7 @@ public final class Repository {
                 .github()
                 .repositories()
                 .repository()
-                .listActivities(owner, name, requireNonNull(filter, FILTER), GitHubPageRequest.byCursor())
+                .listActivities(owner, name, requireNonNull(filter, FILTER))
                 .stream();
     }
 
@@ -1926,7 +1895,7 @@ public final class Repository {
                 .github()
                 .activity()
                 .notifications()
-                .listRepoNotificationsForAuthenticatedUser(owner, name, filter, GitHubPageRequest.byCursor())
+                .listRepoNotificationsForAuthenticatedUser(owner, name, filter)
                 .stream()
                 .map(listed -> new Notification(sdk, listed));
     }
@@ -1949,7 +1918,7 @@ public final class Repository {
      * @throws IOException if the first page cannot be loaded
      */
     public Stream<DeployKey> deployKeys() throws IOException {
-        return sdk.github().deployKeys().listDeployKeys(owner, name, GitHubPageRequest.byPage()).stream()
+        return sdk.github().deployKeys().listDeployKeys(owner, name).stream()
                 .map(listed -> new DeployKey(this, listed));
     }
 
@@ -2026,7 +1995,7 @@ public final class Repository {
                 .github()
                 .deployments()
                 .deployment()
-                .listDeployments(owner, name, requireNonNull(filter, FILTER), GitHubPageRequest.byPage())
+                .listDeployments(owner, name, requireNonNull(filter, FILTER))
                 .stream()
                 .map(listed -> new Deployment(this, listed));
     }
@@ -2102,12 +2071,7 @@ public final class Repository {
      * @throws IOException if the first page cannot be loaded
      */
     public Stream<Environment> environments() throws IOException {
-        return sdk
-                .github()
-                .deployments()
-                .environments()
-                .getAllEnvironments(owner, name, GitHubPageRequest.byPage())
-                .stream()
+        return sdk.github().deployments().environments().getAllEnvironments(owner, name).stream()
                 .map(listed -> new Environment(this, listed));
     }
 
@@ -2495,12 +2459,7 @@ public final class Repository {
      * @throws IOException if the first page cannot be loaded
      */
     public Stream<CommitComment> commitComments() throws IOException {
-        return sdk
-                .github()
-                .commits()
-                .comments()
-                .listCommitCommentsForRepo(owner, name, GitHubPageRequest.byPage())
-                .stream()
+        return sdk.github().commits().comments().listCommitCommentsForRepo(owner, name).stream()
                 .map(listed -> new CommitComment(this, listed));
     }
 
