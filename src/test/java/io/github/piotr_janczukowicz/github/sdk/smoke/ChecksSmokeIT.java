@@ -14,8 +14,13 @@ import io.github.piotr_janczukowicz.github.sdk.checks.CombinedStatus;
 import io.github.piotr_janczukowicz.github.sdk.checks.CommitStatus;
 import io.github.piotr_janczukowicz.github.sdk.content.Commit;
 import java.io.IOException;
+import java.time.Duration;
+import java.time.Instant;
 import java.util.List;
 import java.util.Optional;
+import java.util.Set;
+import java.util.stream.Collectors;
+import java.util.stream.LongStream;
 import org.junit.jupiter.api.Assumptions;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Tag;
@@ -25,6 +30,8 @@ import org.junit.jupiter.api.Test;
 class ChecksSmokeIT {
 
     private static final SmokeEnvironment ENV = SmokeEnvironment.fromEnv();
+    private static final Duration STATUS_WAIT = Duration.ofSeconds(30);
+    private static final Duration POLL_INTERVAL = Duration.ofSeconds(2);
 
     @BeforeAll
     static void requireToken() {
@@ -46,8 +53,8 @@ class ChecksSmokeIT {
             final CommitStatus pending = commit.createStatus(GitHubCommitStatusState.PENDING, context);
             final CommitStatus success = commit.createStatus(
                     GitHubCommitStatusState.SUCCESS, context, "Smoke passed", "https://example.com/smoke");
-            final List<CommitStatus> statuses = commit.statuses().toList();
-            final CombinedStatus combined = commit.combinedStatus().orElseThrow();
+            final List<CommitStatus> statuses = awaitStatuses(commit, pending.id(), success.id());
+            final CombinedStatus combined = awaitSuccess(commit);
 
             assertSoftly(softly -> {
                 softly.assertThat(pending.state()).isEqualTo("pending");
@@ -139,6 +146,40 @@ class ChecksSmokeIT {
         } catch (final GitHubForbiddenException e) {
             Assumptions.abort("GitHub lets only a GitHub App create check runs, so a token is refused");
             throw e;
+        }
+    }
+
+    private static List<CommitStatus> awaitStatuses(final Commit commit, final long... ids) throws IOException {
+        final Instant deadline = Instant.now().plus(STATUS_WAIT);
+        List<CommitStatus> statuses = commit.statuses().toList();
+        while (!hasAll(statuses, ids) && Instant.now().isBefore(deadline)) {
+            pause();
+            statuses = commit.statuses().toList();
+        }
+        return statuses;
+    }
+
+    private static CombinedStatus awaitSuccess(final Commit commit) throws IOException {
+        final Instant deadline = Instant.now().plus(STATUS_WAIT);
+        CombinedStatus combined = commit.combinedStatus().orElseThrow();
+        while (!combined.isSuccess() && Instant.now().isBefore(deadline)) {
+            pause();
+            combined = commit.combinedStatus().orElseThrow();
+        }
+        return combined;
+    }
+
+    private static boolean hasAll(final List<CommitStatus> statuses, final long... ids) {
+        final Set<Long> listed = statuses.stream().map(CommitStatus::id).collect(Collectors.toSet());
+        return LongStream.of(ids).allMatch(listed::contains);
+    }
+
+    private static void pause() {
+        try {
+            Thread.sleep(POLL_INTERVAL);
+        } catch (final InterruptedException e) {
+            Thread.currentThread().interrupt();
+            throw new IllegalStateException("interrupted while waiting for GitHub to show the statuses", e);
         }
     }
 }
