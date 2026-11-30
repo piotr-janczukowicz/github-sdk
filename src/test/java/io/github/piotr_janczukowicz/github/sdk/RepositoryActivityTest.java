@@ -181,7 +181,7 @@ class RepositoryActivityTest {
     @Test
     void fork_shouldReturnTheFork_whenCalled() throws IOException {
         final GitHubFullRepository created = forked();
-        when(github.repositories().forks().createFork(OWNER, NAME, null)).thenReturn(created);
+        when(github.repositories().forks().createFork(OWNER, NAME)).thenReturn(created);
 
         final Repository fork = sut.fork();
 

@@ -1356,7 +1356,7 @@ public final class Repository {
      * @throws IOException if the transport fails
      */
     public Repository fork() throws IOException {
-        return createFork(null);
+        return forked(sdk.github().repositories().forks().createFork(owner, name));
     }
 
     /**
@@ -1369,7 +1369,7 @@ public final class Repository {
      * @throws IOException if the transport fails
      */
     public Repository fork(final GitHubCreateForkPayload payload) throws IOException {
-        return createFork(requireNonNull(payload, PAYLOAD));
+        return forked(sdk.github().repositories().forks().createFork(owner, name, requireNonNull(payload, PAYLOAD)));
     }
 
     /**
@@ -2692,8 +2692,7 @@ public final class Repository {
         return Lookups.find(() -> branch(listed.name()));
     }
 
-    private Repository createFork(final @Nullable GitHubCreateForkPayload payload) throws IOException {
-        final GitHubFullRepository created = sdk.github().repositories().forks().createFork(owner, name, payload);
+    private Repository forked(final GitHubFullRepository created) {
         return new Repository(sdk, created.owner().login(), created.name(), created);
     }
 
