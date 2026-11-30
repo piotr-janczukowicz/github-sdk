@@ -58,9 +58,9 @@ public final class GistDraft {
      * @throws IllegalArgumentException if {@code name} is blank or {@code content} is empty
      */
     public GistDraft file(final String name, final String content) {
-        files.put(
-                requireNotBlank(name, "name"),
-                new GitHubCreateGistFile(requireMinLength(requireNonNull(content, "content"), 1, "content")));
+        final String fileName = requireNotBlank(name, "name");
+        requireMinLength(requireNonNull(content, "content"), 1, "content");
+        files.put(fileName, new GitHubCreateGistFile(content));
         return this;
     }
 

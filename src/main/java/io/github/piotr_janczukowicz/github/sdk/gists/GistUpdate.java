@@ -4,7 +4,7 @@ import static io.github.piotr_janczukowicz.util.ValidationUtils.requireNonNull;
 import static io.github.piotr_janczukowicz.util.ValidationUtils.requireNotBlank;
 
 import io.github.piotr_janczukowicz.github.api.gists.GitHubUpdateGistFile;
-import io.github.piotr_janczukowicz.github.api.gists.GitHubUpdatePayload;
+import io.github.piotr_janczukowicz.github.api.gists.GitHubUpdatePayloadBuilder;
 import io.github.piotr_janczukowicz.github.sdk.internal.UpdateState;
 import io.github.piotr_janczukowicz.json.OptionalNull;
 import java.io.IOException;
@@ -94,7 +94,15 @@ public final class GistUpdate {
         final Map<String, @Nullable GitHubUpdateGistFile> sentFiles = files.isEmpty() ? null : files;
         return new Gist(
                 gist.sdk(),
-                gist.github().gists().gist().update(gist.id(), new GitHubUpdatePayload(description, sentFiles)));
+                gist.github()
+                        .gists()
+                        .gist()
+                        .update(
+                                gist.id(),
+                                GitHubUpdatePayloadBuilder.builder()
+                                        .description(description)
+                                        .files(sentFiles)
+                                        .build()));
     }
 
     private GistUpdate changed() {
