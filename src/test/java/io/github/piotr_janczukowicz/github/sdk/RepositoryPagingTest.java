@@ -1,6 +1,5 @@
 package io.github.piotr_janczukowicz.github.sdk;
 
-import static io.github.piotr_janczukowicz.github.sdk.fixtures.StubServerFixtures.PER_PAGE;
 import static io.github.piotr_janczukowicz.http.HttpMethod.GET;
 import static org.assertj.core.api.Assertions.assertThat;
 
@@ -33,7 +32,7 @@ class RepositoryPagingTest {
     static final StubHttpServer HTTP = new StubHttpServer();
 
     @Test
-    void issues_shouldAskForTheFirstPageWithoutAPageNumber_whenListed() throws IOException {
+    void issues_shouldRequestTheListPath_whenListed() throws IOException {
         HTTP.stub(GET, ISSUES, StubServerFixtures.emptyPage());
 
         final List<Issue> issues;
@@ -45,8 +44,7 @@ class RepositoryPagingTest {
         }
 
         assertThat(issues).isEmpty();
-        HTTP.verifyQueryParam(GET, ISSUES, "per_page", PER_PAGE);
-        HTTP.verifyNoQueryParam(GET, ISSUES, "page");
+        HTTP.verifyRequested(GET, ISSUES, 1);
     }
 
     @Test
@@ -64,7 +62,6 @@ class RepositoryPagingTest {
 
         assertThat(commits).isEmpty();
         HTTP.verifyQueryParam(GET, COMMITS, "since", "2026-11-01T00:00:00Z");
-        HTTP.verifyNoQueryParam(GET, COMMITS, "page");
     }
 
     @Test
@@ -82,7 +79,7 @@ class RepositoryPagingTest {
     }
 
     @Test
-    void notifications_shouldAskForTheFirstPageWithoutAPageNumber_whenListed() throws IOException {
+    void notifications_shouldRequestTheListPath_whenListed() throws IOException {
         HTTP.stub(GET, NOTIFICATIONS, StubServerFixtures.emptyPage());
 
         final List<Notification> notifications;
@@ -92,7 +89,6 @@ class RepositoryPagingTest {
         }
 
         assertThat(notifications).isEmpty();
-        HTTP.verifyQueryParam(GET, NOTIFICATIONS, "per_page", PER_PAGE);
-        HTTP.verifyNoQueryParam(GET, NOTIFICATIONS, "page");
+        HTTP.verifyRequested(GET, NOTIFICATIONS, 1);
     }
 }

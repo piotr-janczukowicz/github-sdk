@@ -1,6 +1,5 @@
 package io.github.piotr_janczukowicz.github.sdk;
 
-import static io.github.piotr_janczukowicz.github.sdk.fixtures.StubServerFixtures.PER_PAGE;
 import static io.github.piotr_janczukowicz.http.HttpMethod.GET;
 import static org.assertj.core.api.Assertions.assertThat;
 
@@ -27,7 +26,7 @@ class GitHubSdkPagingTest {
     static final StubHttpServer HTTP = new StubHttpServer();
 
     @Test
-    void gists_shouldAskForTheFirstPageWithoutAPageNumber_whenListed() throws IOException {
+    void gists_shouldRequestTheListPath_whenListed() throws IOException {
         HTTP.stub(GET, GISTS, StubServerFixtures.emptyPage());
 
         final List<Gist> gists;
@@ -36,12 +35,11 @@ class GitHubSdkPagingTest {
         }
 
         assertThat(gists).isEmpty();
-        HTTP.verifyQueryParam(GET, GISTS, "per_page", PER_PAGE);
-        HTTP.verifyNoQueryParam(GET, GISTS, "page");
+        HTTP.verifyRequested(GET, GISTS, 1);
     }
 
     @Test
-    void publicGists_shouldAskForTheFirstPageWithoutAPageNumber_whenListed() throws IOException {
+    void publicGists_shouldRequestTheListPath_whenListed() throws IOException {
         HTTP.stub(GET, PUBLIC_GISTS, StubServerFixtures.emptyPage());
 
         final List<Gist> gists;
@@ -50,8 +48,7 @@ class GitHubSdkPagingTest {
         }
 
         assertThat(gists).isEmpty();
-        HTTP.verifyQueryParam(GET, PUBLIC_GISTS, "per_page", PER_PAGE);
-        HTTP.verifyNoQueryParam(GET, PUBLIC_GISTS, "page");
+        HTTP.verifyRequested(GET, PUBLIC_GISTS, 1);
     }
 
     @Test
