@@ -4,6 +4,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.SoftAssertions.assertSoftly;
 
 import io.github.piotr_janczukowicz.github.client.exception.GitHubForbiddenException;
+import io.github.piotr_janczukowicz.github.client.exception.GitHubNotFoundException;
 import io.github.piotr_janczukowicz.github.sdk.Repository;
 import io.github.piotr_janczukowicz.github.sdk.security.CodeScanningAlert;
 import io.github.piotr_janczukowicz.github.sdk.security.DependabotAlert;
@@ -70,6 +71,12 @@ class SecuritySmokeIT {
         } catch (final GitHubForbiddenException e) {
             Assumptions.abort(NO_ACCESS);
             throw e;
+        } catch (final GitHubNotFoundException e) {
+            if (!e.getMessage().contains("Secret scanning is disabled")) {
+                throw e;
+            }
+            Assumptions.abort("Secret scanning is disabled on the sandbox");
+            throw e;
         }
     }
 
@@ -88,6 +95,12 @@ class SecuritySmokeIT {
             return repository.codeScanningAlerts().limit(3).toList();
         } catch (final GitHubForbiddenException e) {
             Assumptions.abort(NO_ACCESS);
+            throw e;
+        } catch (final GitHubNotFoundException e) {
+            if (!e.getMessage().contains("no analysis found")) {
+                throw e;
+            }
+            Assumptions.abort("The sandbox has no code scanning analysis");
             throw e;
         }
     }

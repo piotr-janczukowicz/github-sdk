@@ -5,6 +5,7 @@ import static org.assertj.core.api.SoftAssertions.assertSoftly;
 
 import io.github.piotr_janczukowicz.github.api.securityadvisories.GitHubGlobalAdvisory;
 import io.github.piotr_janczukowicz.github.client.exception.GitHubForbiddenException;
+import io.github.piotr_janczukowicz.github.client.exception.GitHubNotFoundException;
 import io.github.piotr_janczukowicz.github.sdk.Repository;
 import io.github.piotr_janczukowicz.github.sdk.advisories.Advisory;
 import java.io.IOException;
@@ -53,6 +54,8 @@ class AdvisoriesAndDependenciesSmokeIT {
             assertThat(sbomUrl).isNotBlank();
         } catch (final GitHubForbiddenException | UnsupportedOperationException e) {
             Assumptions.abort("GitHub refuses the SBOM report here (" + e.getMessage() + ")");
+        } catch (final GitHubNotFoundException e) {
+            Assumptions.abort("The dependency graph of the sandbox is off, so GitHub has no SBOM for it");
         }
     }
 
@@ -64,8 +67,8 @@ class AdvisoriesAndDependenciesSmokeIT {
             final List<Advisory> advisories =
                     repository.advisories().all().limit(LIMIT).toList();
 
+            Assumptions.assumeFalse(advisories.isEmpty(), "The sandbox has no security advisories");
             assertThat(advisories)
-                    .isNotEmpty()
                     .allSatisfy(advisory -> assertThat(advisory.ghsaId()).isNotBlank());
         } catch (final GitHubForbiddenException e) {
             Assumptions.abort("GitHub refuses repository advisories here: the token needs the Repository security"

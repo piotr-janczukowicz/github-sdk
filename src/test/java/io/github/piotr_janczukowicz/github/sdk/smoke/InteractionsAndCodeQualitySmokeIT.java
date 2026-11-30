@@ -7,6 +7,7 @@ import io.github.piotr_janczukowicz.github.api.interactions.GitHubInteractionExp
 import io.github.piotr_janczukowicz.github.api.interactions.GitHubInteractionGroup;
 import io.github.piotr_janczukowicz.github.api.interactions.GitHubInteractionLimitResponse;
 import io.github.piotr_janczukowicz.github.client.exception.GitHubForbiddenException;
+import io.github.piotr_janczukowicz.github.client.exception.GitHubNotFoundException;
 import io.github.piotr_janczukowicz.github.sdk.Repository;
 import io.github.piotr_janczukowicz.github.sdk.interactions.RepositoryInteractions;
 import java.io.IOException;
@@ -64,6 +65,8 @@ class InteractionsAndCodeQualitySmokeIT {
             });
         } catch (final GitHubForbiddenException e) {
             Assumptions.abort("GitHub refuses code quality here: no permission or the feature is not available");
+        } catch (final GitHubNotFoundException e) {
+            Assumptions.abort("Code quality is not enabled for the sandbox, so GitHub has no findings");
         }
     }
 

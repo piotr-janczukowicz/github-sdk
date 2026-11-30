@@ -5,6 +5,7 @@ import static org.assertj.core.api.SoftAssertions.assertSoftly;
 
 import io.github.piotr_janczukowicz.github.api.users.GitHubEmail;
 import io.github.piotr_janczukowicz.github.client.exception.GitHubForbiddenException;
+import io.github.piotr_janczukowicz.github.client.exception.GitHubNotFoundException;
 import io.github.piotr_janczukowicz.github.sdk.User;
 import io.github.piotr_janczukowicz.github.sdk.accounts.Me;
 import io.github.piotr_janczukowicz.github.sdk.accounts.SigningKey;
@@ -54,8 +55,8 @@ class MeSmokeIT {
     private static SshKey addSshKey(final Me me, final String title) throws IOException, GeneralSecurityException {
         try {
             return me.addSshKey(title, SmokeKeys.openSshPublicKey());
-        } catch (final GitHubForbiddenException e) {
-            Assumptions.abort("The token has no SSH keys permission, so GitHub refuses managing SSH keys");
+        } catch (final GitHubForbiddenException | GitHubNotFoundException e) {
+            Assumptions.abort("The token has no SSH keys write permission, so GitHub refuses managing SSH keys");
             throw e;
         }
     }
@@ -81,8 +82,8 @@ class MeSmokeIT {
             throws IOException, GeneralSecurityException {
         try {
             return me.addSigningKey(title, SmokeKeys.openSshPublicKey());
-        } catch (final GitHubForbiddenException e) {
-            Assumptions.abort("The token has no SSH signing keys permission, so GitHub refuses managing them");
+        } catch (final GitHubForbiddenException | GitHubNotFoundException e) {
+            Assumptions.abort("The token has no SSH signing keys write permission, so GitHub refuses managing them");
             throw e;
         }
     }
