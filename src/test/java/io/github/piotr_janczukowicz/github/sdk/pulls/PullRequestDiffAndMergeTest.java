@@ -7,6 +7,7 @@ import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.RETURNS_DEEP_STUBS;
 import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
@@ -57,12 +58,13 @@ class PullRequestDiffAndMergeTest {
     @Test
     void updateBranch_shouldSendNoPayload_whenCalledWithoutASha() throws IOException {
         final GitHubPullRequestBranchUpdateResult result = new GitHubPullRequestBranchUpdateResult("Updating", null);
-        when(github.pullRequests().pullRequest().updateBranch(OWNER, NAME, NUMBER, null))
+        when(github.pullRequests().pullRequest().updateBranch(OWNER, NAME, NUMBER))
                 .thenReturn(result);
 
         final GitHubPullRequestBranchUpdateResult answer = sut.updateBranch();
 
         assertThat(answer).isSameAs(result);
+        verify(github.pullRequests().pullRequest(), never()).updateBranch(eq(OWNER), eq(NAME), eq(NUMBER), any());
     }
 
     @Test

@@ -448,7 +448,7 @@ public final class PullRequest {
      * @throws IOException if the transport fails
      */
     public GitHubPullRequestBranchUpdateResult updateBranch() throws IOException {
-        return sendUpdateBranch(null);
+        return github().pullRequests().pullRequest().updateBranch(repository.owner(), repository.name(), number());
     }
 
     /**
@@ -464,7 +464,11 @@ public final class PullRequest {
      * @throws IOException if the transport fails
      */
     public GitHubPullRequestBranchUpdateResult updateBranch(final String expectedHeadSha) throws IOException {
-        return sendUpdateBranch(ValidationUtils.requireSafePath(expectedHeadSha, "expectedHeadSha"));
+        final GitHubUpdatePullRequestBranchPayload payload = new GitHubUpdatePullRequestBranchPayload(
+                ValidationUtils.requireSafePath(expectedHeadSha, "expectedHeadSha"));
+        return github().pullRequests()
+                .pullRequest()
+                .updateBranch(repository.owner(), repository.name(), number(), payload);
     }
 
     /**
@@ -541,17 +545,6 @@ public final class PullRequest {
                 github().pullRequests()
                         .reviews()
                         .createReview(repository.owner(), repository.name(), number(), payload));
-    }
-
-    private GitHubPullRequestBranchUpdateResult sendUpdateBranch(final @Nullable String expectedHeadSha)
-            throws IOException {
-        return github().pullRequests()
-                .pullRequest()
-                .updateBranch(
-                        repository.owner(),
-                        repository.name(),
-                        number(),
-                        expectedHeadSha == null ? null : new GitHubUpdatePullRequestBranchPayload(expectedHeadSha));
     }
 
     private PullRequest sendMerge(final GitHubMergePullRequestPayload payload) throws IOException {
