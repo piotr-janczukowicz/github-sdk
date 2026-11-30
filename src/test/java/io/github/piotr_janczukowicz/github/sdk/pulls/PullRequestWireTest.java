@@ -12,6 +12,7 @@ import static io.github.piotr_janczukowicz.http.HttpMethod.PUT;
 import io.github.piotr_janczukowicz.github.api.pullrequests.GitHubMergePullRequestAsyncPayload;
 import io.github.piotr_janczukowicz.github.api.pullrequests.GitHubPullRequestMergeMethod;
 import io.github.piotr_janczukowicz.github.api.pullrequests.GitHubPullRequestReviewEvent;
+import io.github.piotr_janczukowicz.github.api.reactions.GitHubReactionContent;
 import io.github.piotr_janczukowicz.github.sdk.GitHubSdk;
 import io.github.piotr_janczukowicz.github.sdk.fixtures.PullRequestsFixtures;
 import io.github.piotr_janczukowicz.github.sdk.fixtures.ReviewsFixtures;
@@ -196,6 +197,16 @@ class PullRequestWireTest {
                         POST,
                         PULL + "/comments/91/replies",
                         sdk -> comment(sdk).reply("Thanks")),
+                call(
+                        "PullRequestReviewComment.react(content)",
+                        POST,
+                        COMMENT + "/reactions",
+                        sdk -> comment(sdk).react(GitHubReactionContent.HEART)),
+                call(
+                        "PullRequestReviewComment.reactions()",
+                        GET,
+                        COMMENT + "/reactions",
+                        sdk -> comment(sdk).reactions().toList()),
                 call(
                         "PullRequestReviewComment.delete()",
                         DELETE,

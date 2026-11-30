@@ -18,6 +18,8 @@ import io.github.piotr_janczukowicz.github.api.dependabot.GitHubListAlertsForRep
 import io.github.piotr_janczukowicz.github.api.deployments.GitHubCreateDeploymentPayload;
 import io.github.piotr_janczukowicz.github.api.deployments.GitHubCreateOrUpdateEnvironmentPayload;
 import io.github.piotr_janczukowicz.github.api.deployments.GitHubListDeploymentsFilter;
+import io.github.piotr_janczukowicz.github.api.pages.GitHubCreatePagesSitePayload;
+import io.github.piotr_janczukowicz.github.api.pages.GitHubPagesBuildType;
 import io.github.piotr_janczukowicz.github.api.repositories.GitHubListActivitiesFilter;
 import io.github.piotr_janczukowicz.github.api.repositories.GitHubRepositoryRulesetPayloadTarget;
 import io.github.piotr_janczukowicz.github.api.secretscanning.GitHubListSecretScanningAlertsFilter;
@@ -397,6 +399,13 @@ class RepositoryExtrasWireTest {
                         POST,
                         REPO + "/pages",
                         sdk -> repository(sdk).enablePages("main")),
+                call(
+                        "Repository.enablePages(payload)",
+                        POST,
+                        REPO + "/pages",
+                        sdk -> repository(sdk)
+                                .enablePages(Payloads.of(
+                                        GitHubCreatePagesSitePayload.class, GitHubPagesBuildType.WORKFLOW))),
                 call(
                         "Repository.dependabotAlerts()",
                         GET,
