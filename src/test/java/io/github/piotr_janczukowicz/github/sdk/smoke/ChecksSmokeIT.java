@@ -14,8 +14,6 @@ import io.github.piotr_janczukowicz.github.sdk.checks.CombinedStatus;
 import io.github.piotr_janczukowicz.github.sdk.checks.CommitStatus;
 import io.github.piotr_janczukowicz.github.sdk.content.Commit;
 import java.io.IOException;
-import java.time.Duration;
-import java.time.Instant;
 import java.util.List;
 import java.util.Optional;
 import java.util.Set;
@@ -30,8 +28,6 @@ import org.junit.jupiter.api.Test;
 class ChecksSmokeIT {
 
     private static final SmokeEnvironment ENV = SmokeEnvironment.fromEnv();
-    private static final Duration STATUS_WAIT = Duration.ofSeconds(30);
-    private static final Duration POLL_INTERVAL = Duration.ofSeconds(2);
 
     @BeforeAll
     static void requireToken() {
@@ -150,36 +146,15 @@ class ChecksSmokeIT {
     }
 
     private static List<CommitStatus> awaitStatuses(final Commit commit, final long... ids) throws IOException {
-        final Instant deadline = Instant.now().plus(STATUS_WAIT);
-        List<CommitStatus> statuses = commit.statuses().toList();
-        while (!hasAll(statuses, ids) && Instant.now().isBefore(deadline)) {
-            pause();
-            statuses = commit.statuses().toList();
-        }
-        return statuses;
+        return SmokeWait.until(() -> commit.statuses().toList(), statuses -> hasAll(statuses, ids));
     }
 
     private static CombinedStatus awaitSuccess(final Commit commit) throws IOException {
-        final Instant deadline = Instant.now().plus(STATUS_WAIT);
-        CombinedStatus combined = commit.combinedStatus().orElseThrow();
-        while (!combined.isSuccess() && Instant.now().isBefore(deadline)) {
-            pause();
-            combined = commit.combinedStatus().orElseThrow();
-        }
-        return combined;
+        return SmokeWait.until(() -> commit.combinedStatus().orElseThrow(), CombinedStatus::isSuccess);
     }
 
     private static boolean hasAll(final List<CommitStatus> statuses, final long... ids) {
         final Set<Long> listed = statuses.stream().map(CommitStatus::id).collect(Collectors.toSet());
         return LongStream.of(ids).allMatch(listed::contains);
-    }
-
-    private static void pause() {
-        try {
-            Thread.sleep(POLL_INTERVAL);
-        } catch (final InterruptedException e) {
-            Thread.currentThread().interrupt();
-            throw new IllegalStateException("interrupted while waiting for GitHub to show the statuses", e);
-        }
     }
 }

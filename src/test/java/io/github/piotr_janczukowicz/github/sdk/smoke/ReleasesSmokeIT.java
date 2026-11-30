@@ -42,11 +42,13 @@ class ReleasesSmokeIT {
         try {
             final Release renamed = created.update().name("smoke renamed").send();
             final Release refreshed = renamed.refresh();
-            final boolean isListed = repository
-                    .releases()
-                    .limit(50)
-                    .anyMatch(listed ->
-                            listed.response().id() == created.response().id());
+            final boolean isListed = SmokeWait.until(
+                    () -> repository
+                            .releases()
+                            .limit(50)
+                            .anyMatch(listed ->
+                                    listed.response().id() == created.response().id()),
+                    Boolean::booleanValue);
             refreshed.delete();
             isDeleted = true;
             final boolean isStillListed = repository
