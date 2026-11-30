@@ -163,7 +163,7 @@ public final class User {
      * @throws IOException if the first page cannot be loaded
      */
     public Stream<Gist> gists() throws IOException {
-        return sdk.github().gists().gist().listForUser(login(), GitHubPageRequest.byPage()).stream()
+        return sdk.github().gists().gist().listForUser(login(), GitHubPageRequest.bySince()).stream()
                 .flatMap(listed -> sdk.load(listed).stream());
     }
 

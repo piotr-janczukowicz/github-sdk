@@ -284,7 +284,7 @@ public final class Repository {
                 .github()
                 .issues()
                 .issue()
-                .listForRepo(owner, name, requireNonNull(filter, FILTER), GitHubPageRequest.byPage())
+                .listForRepo(owner, name, requireNonNull(filter, FILTER), GitHubPageRequest.bySince())
                 .stream()
                 .map(listed -> new Issue(this, listed));
     }
@@ -759,7 +759,7 @@ public final class Repository {
                 .github()
                 .commits()
                 .commit()
-                .listCommits(owner, name, requireNonNull(filter, FILTER), GitHubPageRequest.byPage())
+                .listCommits(owner, name, requireNonNull(filter, FILTER), GitHubPageRequest.bySince())
                 .stream()
                 .map(listed -> new Commit(this, listed));
     }
@@ -1926,7 +1926,7 @@ public final class Repository {
                 .github()
                 .activity()
                 .notifications()
-                .listRepoNotificationsForAuthenticatedUser(owner, name, filter, GitHubPageRequest.byPage())
+                .listRepoNotificationsForAuthenticatedUser(owner, name, filter, GitHubPageRequest.byCursor())
                 .stream()
                 .map(listed -> new Notification(sdk, listed));
     }

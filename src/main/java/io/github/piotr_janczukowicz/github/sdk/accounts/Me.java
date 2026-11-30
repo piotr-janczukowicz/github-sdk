@@ -102,7 +102,7 @@ public final class Me {
         return github()
                 .repositories()
                 .repository()
-                .listForAuthenticatedUser(requireNonNull(filter, "filter"), GitHubPageRequest.byPage())
+                .listForAuthenticatedUser(requireNonNull(filter, "filter"), GitHubPageRequest.byCursor())
                 .stream()
                 .map(listed -> sdk.repository(listed.owner().login(), listed.name()));
     }

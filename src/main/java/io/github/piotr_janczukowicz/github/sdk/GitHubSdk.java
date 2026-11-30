@@ -184,7 +184,8 @@ public final class GitHubSdk {
      * @throws IOException if the first page cannot be loaded
      */
     public Stream<Gist> gists() throws IOException {
-        return github.gists().gist().list(GitHubPageRequest.byPage()).stream().flatMap(listed -> load(listed).stream());
+        return github.gists().gist().list(GitHubPageRequest.bySince()).stream()
+                .flatMap(listed -> load(listed).stream());
     }
 
     /**
@@ -195,7 +196,7 @@ public final class GitHubSdk {
      * @throws IOException if the first page cannot be loaded
      */
     public Stream<Gist> publicGists() throws IOException {
-        return github.gists().gist().listPublic(GitHubPageRequest.byPage()).stream()
+        return github.gists().gist().listPublic(GitHubPageRequest.bySince()).stream()
                 .flatMap(listed -> load(listed).stream());
     }
 
@@ -207,7 +208,7 @@ public final class GitHubSdk {
      * @throws IOException if the first page cannot be loaded
      */
     public Stream<Gist> starredGists() throws IOException {
-        return github.gists().gist().listStarred(GitHubPageRequest.byPage()).stream()
+        return github.gists().gist().listStarred(GitHubPageRequest.bySince()).stream()
                 .flatMap(listed -> load(listed).stream());
     }
 
@@ -247,7 +248,7 @@ public final class GitHubSdk {
         return github
                 .activity()
                 .notifications()
-                .listNotificationsForAuthenticatedUser(filter, GitHubPageRequest.byPage())
+                .listNotificationsForAuthenticatedUser(filter, GitHubPageRequest.byCursor())
                 .stream()
                 .map(listed -> new Notification(this, listed));
     }
