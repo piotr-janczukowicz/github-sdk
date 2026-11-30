@@ -8,9 +8,17 @@ import io.github.piotr_janczukowicz.github.api.users.GitHubGpgKey;
 import io.github.piotr_janczukowicz.github.api.users.GitHubKey;
 import io.github.piotr_janczukowicz.github.api.users.GitHubSocialAccount;
 import io.github.piotr_janczukowicz.github.api.users.GitHubSshSigningKey;
+import io.github.piotr_janczukowicz.github.api.users.GitHubUser;
+import io.github.piotr_janczukowicz.github.api.users.GitHubUserView;
 import java.time.Instant;
 
 public final class AccountsFixtures {
+
+    public static GitHubUserView userView() {
+        final GitHubUser view = mock(GitHubUser.class);
+        lenient().when(view.login()).thenReturn("octocat");
+        return view;
+    }
 
     public static final long KEY_ID = 41L;
 

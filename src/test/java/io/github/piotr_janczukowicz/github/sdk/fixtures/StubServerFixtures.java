@@ -25,6 +25,7 @@ public final class StubServerFixtures {
     public static GitHubClient client(final StubHttpServer server) {
         final GitHubClientConfiguration configuration = GitHubClientConfiguration.builder()
                 .baseUri(server.baseUri())
+                .uploadsUri(server.baseUri())
                 .allowInsecureHttp(true)
                 .build();
         return GitHubClients.create(
