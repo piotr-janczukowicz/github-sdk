@@ -374,6 +374,27 @@ class IssueTest {
     }
 
     @Test
+    void addLabels_shouldThrowIllegalArgumentException_whenNoValueIsGiven() {
+        final Throwable thrown = catchThrowable(() -> sut.addLabels());
+
+        assertThat(thrown).isInstanceOf(IllegalArgumentException.class).hasMessageContaining("names");
+    }
+
+    @Test
+    void assign_shouldThrowIllegalArgumentException_whenNoValueIsGiven() {
+        final Throwable thrown = catchThrowable(() -> sut.assign());
+
+        assertThat(thrown).isInstanceOf(IllegalArgumentException.class).hasMessageContaining("logins");
+    }
+
+    @Test
+    void unassign_shouldThrowIllegalArgumentException_whenNoValueIsGiven() {
+        final Throwable thrown = catchThrowable(() -> sut.unassign());
+
+        assertThat(thrown).isInstanceOf(IllegalArgumentException.class).hasMessageContaining("logins");
+    }
+
+    @Test
     void addLabels_shouldThrowIllegalArgumentException_whenANameIsBlank() {
         final Throwable thrown = catchThrowable(() -> sut.addLabels("bug", " "));
 

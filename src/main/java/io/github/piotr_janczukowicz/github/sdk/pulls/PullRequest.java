@@ -1,8 +1,10 @@
 package io.github.piotr_janczukowicz.github.sdk.pulls;
 
 import static io.github.piotr_janczukowicz.util.ValidationUtils.requireAtLeast;
+import static io.github.piotr_janczukowicz.util.ValidationUtils.requireNonEmpty;
 import static io.github.piotr_janczukowicz.util.ValidationUtils.requireNonNull;
 import static io.github.piotr_janczukowicz.util.ValidationUtils.requireNotBlank;
+import static io.github.piotr_janczukowicz.util.ValidationUtils.requireNotBlankElements;
 
 import io.github.piotr_janczukowicz.github.api.GitHub;
 import io.github.piotr_janczukowicz.github.api.common.GitHubCommit;
@@ -24,11 +26,11 @@ import io.github.piotr_janczukowicz.github.api.pullrequests.GitHubRequestReviewe
 import io.github.piotr_janczukowicz.github.api.pullrequests.GitHubUpdatePullRequestBranchPayload;
 import io.github.piotr_janczukowicz.github.api.pullrequests.GitHubUpdatePullRequestPayload;
 import io.github.piotr_janczukowicz.github.sdk.Repository;
-import io.github.piotr_janczukowicz.github.sdk.internal.Arguments;
 import io.github.piotr_janczukowicz.github.sdk.internal.Internals;
 import io.github.piotr_janczukowicz.github.sdk.issues.Issue;
 import io.github.piotr_janczukowicz.util.ValidationUtils;
 import java.io.IOException;
+import java.util.List;
 import java.util.Optional;
 import java.util.stream.Stream;
 import org.jspecify.annotations.Nullable;
@@ -376,7 +378,7 @@ public final class PullRequest {
                         repository.owner(),
                         repository.name(),
                         number(),
-                        new GitHubRequestReviewersPayload(Arguments.requireNotBlankElements(logins, "logins"), null));
+                        new GitHubRequestReviewersPayload(requireLogins(logins), null));
         return refresh();
     }
 
@@ -398,7 +400,7 @@ public final class PullRequest {
                         repository.owner(),
                         repository.name(),
                         number(),
-                        new GitHubRemoveReviewersPayload(Arguments.requireNotBlankElements(logins, "logins"), null));
+                        new GitHubRemoveReviewersPayload(requireLogins(logins), null));
         return refresh();
     }
 
@@ -554,5 +556,9 @@ public final class PullRequest {
 
     private GitHub github() {
         return Internals.github(repository);
+    }
+
+    private static List<String> requireLogins(final String... logins) {
+        return requireNonEmpty(requireNotBlankElements(logins, "logins"), "logins");
     }
 }

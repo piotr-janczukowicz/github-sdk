@@ -1,7 +1,9 @@
 package io.github.piotr_janczukowicz.github.sdk.issues;
 
+import static io.github.piotr_janczukowicz.util.ValidationUtils.requireNonEmpty;
 import static io.github.piotr_janczukowicz.util.ValidationUtils.requireNonNull;
 import static io.github.piotr_janczukowicz.util.ValidationUtils.requireNotBlank;
+import static io.github.piotr_janczukowicz.util.ValidationUtils.requireNotBlankElements;
 
 import io.github.piotr_janczukowicz.github.api.GitHub;
 import io.github.piotr_janczukowicz.github.api.common.GitHubIssue;
@@ -28,10 +30,8 @@ import io.github.piotr_janczukowicz.github.api.reactions.GitHubCreateForCommitCo
 import io.github.piotr_janczukowicz.github.api.reactions.GitHubReaction;
 import io.github.piotr_janczukowicz.github.api.reactions.GitHubReactionContent;
 import io.github.piotr_janczukowicz.github.sdk.Repository;
-import io.github.piotr_janczukowicz.github.sdk.internal.Arguments;
 import io.github.piotr_janczukowicz.github.sdk.internal.Internals;
 import io.github.piotr_janczukowicz.github.sdk.reactions.Reaction;
-import io.github.piotr_janczukowicz.util.ValidationUtils;
 import java.io.IOException;
 import java.util.List;
 import java.util.Optional;
@@ -135,9 +135,10 @@ public final class Issue {
      * @throws IllegalStateException if the issue is gone after the change
      */
     public Issue addLabels(final String... names) throws IOException {
-        final List<GitHubAddLabelsLabel> labels = Arguments.requireNotBlankElements(names, "names").stream()
-                .map(GitHubAddLabelsLabel::of)
-                .toList();
+        final List<GitHubAddLabelsLabel> labels =
+                requireNonEmpty(requireNotBlankElements(names, "names"), "names").stream()
+                        .map(GitHubAddLabelsLabel::of)
+                        .toList();
         github().issues()
                 .labels()
                 .addLabels(repository.owner(), repository.name(), number(), new GitHubAddLabelsPayload(labels));
@@ -156,7 +157,7 @@ public final class Issue {
      * @throws IllegalStateException if the issue is gone after the change
      */
     public Issue replaceLabels(final List<String> names) throws IOException {
-        final List<GitHubSetLabelsLabel> labels = ValidationUtils.requireNotBlankElements(names, "names").stream()
+        final List<GitHubSetLabelsLabel> labels = requireNotBlankElements(names, "names").stream()
                 .map(GitHubSetLabelsLabel::of)
                 .toList();
         github().issues()
@@ -193,7 +194,7 @@ public final class Issue {
      * @throws IOException if the transport fails
      */
     public Issue assign(final String... logins) throws IOException {
-        final List<GitHubAddAssigneesAssignee> assignees = Arguments.requireNotBlankElements(logins, "logins").stream()
+        final List<GitHubAddAssigneesAssignee> assignees = requireLogins(logins).stream()
                 .map(GitHubAddAssigneesAssignee::of)
                 .toList();
         return new Issue(
@@ -218,7 +219,7 @@ public final class Issue {
      * @throws IOException if the transport fails
      */
     public Issue unassign(final String... logins) throws IOException {
-        final List<String> removed = Arguments.requireNotBlankElements(logins, "logins");
+        final List<String> removed = requireLogins(logins);
         return new Issue(
                 repository,
                 github().issues()
@@ -629,5 +630,9 @@ public final class Issue {
 
     private GitHub github() {
         return Internals.github(repository);
+    }
+
+    private static List<String> requireLogins(final String... logins) {
+        return requireNonEmpty(requireNotBlankElements(logins, "logins"), "logins");
     }
 }

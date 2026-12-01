@@ -1,13 +1,13 @@
 package io.github.piotr_janczukowicz.github.sdk.actions;
 
+import static io.github.piotr_janczukowicz.util.ValidationUtils.requireNonEmpty;
 import static io.github.piotr_janczukowicz.util.ValidationUtils.requireNonNull;
 import static io.github.piotr_janczukowicz.util.ValidationUtils.requireNotBlank;
+import static io.github.piotr_janczukowicz.util.ValidationUtils.requireNotBlankElements;
 
 import io.github.piotr_janczukowicz.github.api.actions.GitHubRunner;
 import io.github.piotr_janczukowicz.github.api.actions.GitHubRunnerLabel;
 import io.github.piotr_janczukowicz.github.api.actions.GitHubRunnerLabels;
-import io.github.piotr_janczukowicz.github.sdk.internal.Arguments;
-import io.github.piotr_janczukowicz.util.ValidationUtils;
 import java.io.IOException;
 import java.util.List;
 
@@ -100,7 +100,7 @@ public final class SelfHostedRunner {
      * @throws IOException if the transport fails
      */
     public GitHubRunnerLabels addLabels(final List<String> labels) throws IOException {
-        return runners.gateway().addLabels(id(), Arguments.requireNotBlankElements(labels, "labels"));
+        return runners.gateway().addLabels(id(), requireNonEmpty(requireNotBlankElements(labels, "labels"), "labels"));
     }
 
     /**
@@ -113,7 +113,7 @@ public final class SelfHostedRunner {
      * @throws IOException if the transport fails
      */
     public GitHubRunnerLabels replaceLabels(final List<String> labels) throws IOException {
-        return runners.gateway().replaceLabels(id(), ValidationUtils.requireNotBlankElements(labels, "labels"));
+        return runners.gateway().replaceLabels(id(), requireNotBlankElements(labels, "labels"));
     }
 
     /**

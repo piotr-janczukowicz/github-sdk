@@ -1,7 +1,9 @@
 package io.github.piotr_janczukowicz.github.sdk.accounts;
 
+import static io.github.piotr_janczukowicz.util.ValidationUtils.requireNonEmpty;
 import static io.github.piotr_janczukowicz.util.ValidationUtils.requireNonNull;
 import static io.github.piotr_janczukowicz.util.ValidationUtils.requireNotBlank;
+import static io.github.piotr_janczukowicz.util.ValidationUtils.requireNotBlankElements;
 
 import io.github.piotr_janczukowicz.github.api.GitHub;
 import io.github.piotr_janczukowicz.github.api.activity.GitHubEvent;
@@ -22,7 +24,6 @@ import io.github.piotr_janczukowicz.github.api.users.GitHubUpdateSocialAccountsP
 import io.github.piotr_janczukowicz.github.sdk.GitHubSdk;
 import io.github.piotr_janczukowicz.github.sdk.Repository;
 import io.github.piotr_janczukowicz.github.sdk.User;
-import io.github.piotr_janczukowicz.github.sdk.internal.Arguments;
 import io.github.piotr_janczukowicz.github.sdk.internal.Internals;
 import io.github.piotr_janczukowicz.github.sdk.packages.RegistryPackage;
 import io.github.piotr_janczukowicz.github.sdk.packages.RegistryPackages;
@@ -428,8 +429,7 @@ public final class Me {
     public List<GitHubSocialAccount> addSocialAccounts(final List<String> urls) throws IOException {
         return github().users()
                 .socialAccounts()
-                .addSocialAccountForAuthenticatedUser(
-                        new GitHubUpdateSocialAccountsPayload(Arguments.requireNotBlankElements(urls, "urls")));
+                .addSocialAccountForAuthenticatedUser(new GitHubUpdateSocialAccountsPayload(requireUrls(urls)));
     }
 
     /**
@@ -443,8 +443,7 @@ public final class Me {
     public void removeSocialAccounts(final List<String> urls) throws IOException {
         github().users()
                 .socialAccounts()
-                .deleteSocialAccountForAuthenticatedUser(
-                        new GitHubUpdateSocialAccountsPayload(Arguments.requireNotBlankElements(urls, "urls")));
+                .deleteSocialAccountForAuthenticatedUser(new GitHubUpdateSocialAccountsPayload(requireUrls(urls)));
     }
 
     /**
@@ -533,5 +532,9 @@ public final class Me {
 
     private GitHub github() {
         return Internals.github(sdk);
+    }
+
+    private static List<String> requireUrls(final List<String> urls) {
+        return requireNonEmpty(requireNotBlankElements(urls, "urls"), "urls");
     }
 }

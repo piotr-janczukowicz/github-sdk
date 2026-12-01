@@ -502,6 +502,15 @@ class MeTest {
     }
 
     @Test
+    void removeSocialAccounts_shouldThrowIllegalArgumentException_whenTheListIsEmpty() {
+        final List<String> urls = List.of();
+
+        final Throwable thrown = catchThrowable(() -> sut.removeSocialAccounts(urls));
+
+        assertThat(thrown).isInstanceOf(IllegalArgumentException.class).hasMessageContaining("urls");
+    }
+
+    @Test
     void removeSocialAccounts_shouldThrowIllegalArgumentException_whenAUrlIsBlank() {
         final List<String> urls = List.of(" ");
 

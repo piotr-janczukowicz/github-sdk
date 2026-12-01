@@ -491,6 +491,20 @@ class PullRequestTest {
     }
 
     @Test
+    void requestReviewers_shouldThrowIllegalArgumentException_whenNoValueIsGiven() {
+        final Throwable thrown = catchThrowable(() -> sut.requestReviewers());
+
+        assertThat(thrown).isInstanceOf(IllegalArgumentException.class).hasMessageContaining("logins");
+    }
+
+    @Test
+    void removeReviewers_shouldThrowIllegalArgumentException_whenNoValueIsGiven() {
+        final Throwable thrown = catchThrowable(() -> sut.removeReviewers());
+
+        assertThat(thrown).isInstanceOf(IllegalArgumentException.class).hasMessageContaining("logins");
+    }
+
+    @Test
     void requestReviewers_shouldThrowIllegalArgumentException_whenALoginIsBlank() {
         final Throwable thrown = catchThrowable(() -> sut.requestReviewers("hubot", " "));
 

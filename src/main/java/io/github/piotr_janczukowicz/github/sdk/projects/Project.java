@@ -1,7 +1,9 @@
 package io.github.piotr_janczukowicz.github.sdk.projects;
 
+import static io.github.piotr_janczukowicz.util.ValidationUtils.requireNonEmpty;
 import static io.github.piotr_janczukowicz.util.ValidationUtils.requireNonNull;
 import static io.github.piotr_janczukowicz.util.ValidationUtils.requireNotBlank;
+import static io.github.piotr_janczukowicz.util.ValidationUtils.requireNotBlankElements;
 
 import io.github.piotr_janczukowicz.github.api.projects.GitHubAddProjectFieldBasic;
 import io.github.piotr_janczukowicz.github.api.projects.GitHubAddProjectFieldBasicDataType;
@@ -17,7 +19,6 @@ import io.github.piotr_janczukowicz.github.api.projects.GitHubProjectFieldSingle
 import io.github.piotr_janczukowicz.github.api.projects.GitHubProjectItemContentType;
 import io.github.piotr_janczukowicz.github.api.projects.GitHubProjectState;
 import io.github.piotr_janczukowicz.github.api.projects.GitHubProjectViewLayout;
-import io.github.piotr_janczukowicz.github.sdk.internal.Arguments;
 import io.github.piotr_janczukowicz.github.sdk.issues.Issue;
 import io.github.piotr_janczukowicz.github.sdk.pulls.PullRequest;
 import java.io.IOException;
@@ -275,7 +276,7 @@ public final class Project {
      */
     public ProjectField addSingleSelectField(final String name, final List<String> options) throws IOException {
         final List<GitHubProjectFieldSingleSelectOption> choices =
-                Arguments.requireNotBlankElements(options, "options").stream()
+                requireNonEmpty(requireNotBlankElements(options, "options"), "options").stream()
                         .map(option -> new GitHubProjectFieldSingleSelectOption(
                                 option, GitHubProjectFieldSingleSelectColor.GRAY, ""))
                         .toList();
