@@ -1,5 +1,6 @@
 package io.github.piotr_janczukowicz.github.sdk.content;
 
+import static io.github.piotr_janczukowicz.github.sdk.internal.Gone.requirePresent;
 import static io.github.piotr_janczukowicz.util.ValidationUtils.requireNonNull;
 
 import io.github.piotr_janczukowicz.github.api.GitHub;
@@ -134,9 +135,7 @@ public final class ReleaseAsset {
      * @throws IllegalStateException if the asset is gone
      */
     public ReleaseAsset refresh() throws IOException {
-        return repository
-                .releaseAsset(id())
-                .orElseThrow(() -> new IllegalStateException("Release asset " + id() + " is gone"));
+        return requirePresent(repository.releaseAsset(id()), "Release asset " + id());
     }
 
     /**

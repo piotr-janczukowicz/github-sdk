@@ -1,5 +1,6 @@
 package io.github.piotr_janczukowicz.github.sdk.pulls;
 
+import static io.github.piotr_janczukowicz.github.sdk.internal.Gone.requirePresent;
 import static io.github.piotr_janczukowicz.util.ValidationUtils.requireNonNull;
 import static io.github.piotr_janczukowicz.util.ValidationUtils.requireNotBlank;
 
@@ -162,12 +163,13 @@ public final class PullRequestReviewComment {
      */
     public PullRequestReviewComment refresh() throws IOException {
         final Repository repository = pullRequest.repository();
-        return Internals.github(repository)
-                .pullRequests()
-                .comments()
-                .getReviewComment(repository.owner(), repository.name(), id())
-                .map(reloaded -> new PullRequestReviewComment(pullRequest, reloaded))
-                .orElseThrow(() -> new IllegalStateException("Review comment " + id() + " is gone"));
+        return requirePresent(
+                Internals.github(repository)
+                        .pullRequests()
+                        .comments()
+                        .getReviewComment(repository.owner(), repository.name(), id())
+                        .map(reloaded -> new PullRequestReviewComment(pullRequest, reloaded)),
+                "Review comment " + id());
     }
 
     /**

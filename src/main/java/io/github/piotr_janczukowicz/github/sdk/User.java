@@ -14,11 +14,11 @@ import io.github.piotr_janczukowicz.github.api.users.GitHubSshSigningKey;
 import io.github.piotr_janczukowicz.github.api.users.GitHubUser;
 import io.github.piotr_janczukowicz.github.api.users.GitHubUserView;
 import io.github.piotr_janczukowicz.github.sdk.gists.Gist;
-import io.github.piotr_janczukowicz.github.sdk.internal.Lookups;
 import io.github.piotr_janczukowicz.github.sdk.packages.RegistryPackage;
 import io.github.piotr_janczukowicz.github.sdk.packages.RegistryPackages;
 import io.github.piotr_janczukowicz.github.sdk.projects.Project;
 import io.github.piotr_janczukowicz.github.sdk.projects.Projects;
+import io.github.piotr_janczukowicz.util.IoUtils;
 import java.io.IOException;
 import java.util.Optional;
 import java.util.stream.Stream;
@@ -294,6 +294,6 @@ public final class User {
     }
 
     private Optional<Organization> loadOrganization(final GitHubOrganizationSimple listed) {
-        return Lookups.find(() -> sdk.organization(listed.login()));
+        return IoUtils.uncheckedIo(() -> sdk.organization(listed.login()));
     }
 }

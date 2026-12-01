@@ -1,5 +1,6 @@
 package io.github.piotr_janczukowicz.github.sdk.actions;
 
+import static io.github.piotr_janczukowicz.github.sdk.internal.Gone.requirePresent;
 import static io.github.piotr_janczukowicz.util.ValidationUtils.requireNonEmpty;
 import static io.github.piotr_janczukowicz.util.ValidationUtils.requireNonNull;
 import static io.github.piotr_janczukowicz.util.ValidationUtils.requireNotBlank;
@@ -87,7 +88,7 @@ public final class SelfHostedRunner {
      * @throws IllegalStateException if the runner is gone
      */
     public SelfHostedRunner refresh() throws IOException {
-        return runners.find(id()).orElseThrow(() -> new IllegalStateException("Runner " + id() + " is gone"));
+        return requirePresent(runners.find(id()), "Runner " + id());
     }
 
     /**

@@ -1,5 +1,6 @@
 package io.github.piotr_janczukowicz.github.sdk.issues;
 
+import static io.github.piotr_janczukowicz.github.sdk.internal.Gone.requirePresent;
 import static io.github.piotr_janczukowicz.util.ValidationUtils.requireNonEmpty;
 import static io.github.piotr_janczukowicz.util.ValidationUtils.requireNonNull;
 import static io.github.piotr_janczukowicz.util.ValidationUtils.requireNotBlank;
@@ -336,9 +337,7 @@ public final class Issue {
      * @throws IllegalStateException if the issue is gone
      */
     public Issue refresh() throws IOException {
-        return repository
-                .issue(number())
-                .orElseThrow(() -> new IllegalStateException("Issue " + number() + " is gone"));
+        return requirePresent(repository.issue(number()), "Issue " + number());
     }
 
     /**

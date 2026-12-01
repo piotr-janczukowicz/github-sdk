@@ -1,5 +1,6 @@
 package io.github.piotr_janczukowicz.github.sdk.gists;
 
+import static io.github.piotr_janczukowicz.github.sdk.internal.Gone.requirePresent;
 import static io.github.piotr_janczukowicz.util.ValidationUtils.requireNonNull;
 import static io.github.piotr_janczukowicz.util.ValidationUtils.requireNotBlank;
 
@@ -75,7 +76,7 @@ public final class GistComment {
      * @throws IllegalStateException if the comment is gone
      */
     public GistComment refresh() throws IOException {
-        return gist.findComment(id()).orElseThrow(() -> new IllegalStateException("Gist comment " + id() + " is gone"));
+        return requirePresent(gist.findComment(id()), "Gist comment " + id());
     }
 
     /**

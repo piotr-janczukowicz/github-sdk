@@ -1,5 +1,6 @@
 package io.github.piotr_janczukowicz.github.sdk.git;
 
+import static io.github.piotr_janczukowicz.github.sdk.internal.Gone.requirePresent;
 import static io.github.piotr_janczukowicz.util.ValidationUtils.requireNonNull;
 import static io.github.piotr_janczukowicz.util.ValidationUtils.requireNotBlank;
 
@@ -78,7 +79,7 @@ public final class Ref {
      * @throws IllegalStateException if the reference is gone
      */
     public Ref refresh() throws IOException {
-        return repository.ref(key()).orElseThrow(() -> new IllegalStateException("Ref " + name() + " is gone"));
+        return requirePresent(repository.ref(key()), "Ref " + name());
     }
 
     /**

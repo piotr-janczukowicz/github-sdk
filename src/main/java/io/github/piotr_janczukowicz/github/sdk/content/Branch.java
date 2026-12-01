@@ -1,5 +1,6 @@
 package io.github.piotr_janczukowicz.github.sdk.content;
 
+import static io.github.piotr_janczukowicz.github.sdk.internal.Gone.requirePresent;
 import static io.github.piotr_janczukowicz.util.ValidationUtils.requireNonNull;
 
 import io.github.piotr_janczukowicz.github.api.GitHub;
@@ -124,7 +125,7 @@ public final class Branch {
      * @throws IllegalStateException if the branch is gone
      */
     public Branch refresh() throws IOException {
-        return repository.branch(name()).orElseThrow(() -> new IllegalStateException("Branch " + name() + " is gone"));
+        return requirePresent(repository.branch(name()), "Branch " + name());
     }
 
     /**

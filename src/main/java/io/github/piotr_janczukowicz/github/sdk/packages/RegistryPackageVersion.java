@@ -1,5 +1,6 @@
 package io.github.piotr_janczukowicz.github.sdk.packages;
 
+import static io.github.piotr_janczukowicz.github.sdk.internal.Gone.requirePresent;
 import static io.github.piotr_janczukowicz.util.ValidationUtils.requireNonNull;
 
 import io.github.piotr_janczukowicz.github.api.packages.GitHubPackageVersion;
@@ -54,9 +55,7 @@ public final class RegistryPackageVersion {
      * @throws IllegalStateException if the version is gone
      */
     public RegistryPackageVersion refresh() throws IOException {
-        return registryPackage
-                .version(id())
-                .orElseThrow(() -> new IllegalStateException("Package version " + id() + " is gone"));
+        return requirePresent(registryPackage.version(id()), "Package version " + id());
     }
 
     /**

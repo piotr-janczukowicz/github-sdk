@@ -1,5 +1,6 @@
 package io.github.piotr_janczukowicz.github.sdk.pulls;
 
+import static io.github.piotr_janczukowicz.github.sdk.internal.Gone.requirePresent;
 import static io.github.piotr_janczukowicz.util.ValidationUtils.requireAtLeast;
 import static io.github.piotr_janczukowicz.util.ValidationUtils.requireNonEmpty;
 import static io.github.piotr_janczukowicz.util.ValidationUtils.requireNonNull;
@@ -132,9 +133,7 @@ public final class PullRequest {
      * @throws IllegalStateException if the pull request is gone
      */
     public PullRequest refresh() throws IOException {
-        return repository
-                .pullRequest(number())
-                .orElseThrow(() -> new IllegalStateException("Pull request " + number() + " is gone"));
+        return requirePresent(repository.pullRequest(number()), "Pull request " + number());
     }
 
     /**
@@ -413,9 +412,7 @@ public final class PullRequest {
      * @throws IllegalStateException if the issue is gone
      */
     public Issue issue() throws IOException {
-        return repository
-                .issue(number())
-                .orElseThrow(() -> new IllegalStateException("Issue " + number() + " of the pull request is gone"));
+        return requirePresent(repository.issue(number()), "Issue " + number() + " of the pull request");
     }
 
     /**

@@ -1,5 +1,6 @@
 package io.github.piotr_janczukowicz.github.sdk.checks;
 
+import static io.github.piotr_janczukowicz.github.sdk.internal.Gone.requirePresent;
 import static io.github.piotr_janczukowicz.util.ValidationUtils.requireNonNull;
 
 import io.github.piotr_janczukowicz.github.api.GitHub;
@@ -146,11 +147,12 @@ public final class CheckRun {
      */
     public CheckRun refresh() throws IOException {
         final GitHub github = Internals.github(repository);
-        return github.checks()
-                .runs()
-                .get(repository.owner(), repository.name(), id())
-                .map(reloaded -> new CheckRun(repository, reloaded))
-                .orElseThrow(() -> new IllegalStateException("Check run " + id() + " is gone"));
+        return requirePresent(
+                github.checks()
+                        .runs()
+                        .get(repository.owner(), repository.name(), id())
+                        .map(reloaded -> new CheckRun(repository, reloaded)),
+                "Check run " + id());
     }
 
     /**

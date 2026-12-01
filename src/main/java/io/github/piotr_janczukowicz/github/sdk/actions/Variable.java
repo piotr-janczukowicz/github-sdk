@@ -1,5 +1,6 @@
 package io.github.piotr_janczukowicz.github.sdk.actions;
 
+import static io.github.piotr_janczukowicz.github.sdk.internal.Gone.requirePresent;
 import static io.github.piotr_janczukowicz.util.ValidationUtils.requireNonNull;
 
 import io.github.piotr_janczukowicz.github.api.GitHub;
@@ -67,11 +68,12 @@ public final class Variable {
      * @throws IllegalStateException if the variable is gone
      */
     public Variable refresh() throws IOException {
-        return github().actions()
-                .variables()
-                .getRepoVariable(repository.owner(), repository.name(), name())
-                .map(reloaded -> new Variable(repository, reloaded))
-                .orElseThrow(() -> new IllegalStateException("Variable " + name() + " is gone"));
+        return requirePresent(
+                github().actions()
+                        .variables()
+                        .getRepoVariable(repository.owner(), repository.name(), name())
+                        .map(reloaded -> new Variable(repository, reloaded)),
+                "Variable " + name());
     }
 
     /**

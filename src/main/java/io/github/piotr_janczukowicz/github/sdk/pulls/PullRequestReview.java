@@ -1,5 +1,6 @@
 package io.github.piotr_janczukowicz.github.sdk.pulls;
 
+import static io.github.piotr_janczukowicz.github.sdk.internal.Gone.requirePresent;
 import static io.github.piotr_janczukowicz.util.ValidationUtils.requireNonNull;
 import static io.github.piotr_janczukowicz.util.ValidationUtils.requireNotBlank;
 
@@ -13,7 +14,7 @@ import io.github.piotr_janczukowicz.github.api.pullrequests.GitHubSubmitReviewPa
 import io.github.piotr_janczukowicz.github.api.pullrequests.GitHubUpdateReviewPayload;
 import io.github.piotr_janczukowicz.github.sdk.Repository;
 import io.github.piotr_janczukowicz.github.sdk.internal.Internals;
-import io.github.piotr_janczukowicz.github.sdk.internal.Lookups;
+import io.github.piotr_janczukowicz.util.IoUtils;
 import java.io.IOException;
 import java.util.Optional;
 import java.util.stream.Stream;
@@ -243,12 +244,13 @@ public final class PullRequestReview {
      */
     public PullRequestReview refresh() throws IOException {
         final Repository repository = pullRequest.repository();
-        return Internals.github(repository)
-                .pullRequests()
-                .reviews()
-                .getReview(repository.owner(), repository.name(), pullRequest.number(), id())
-                .map(reloaded -> new PullRequestReview(pullRequest, reloaded))
-                .orElseThrow(() -> new IllegalStateException("Review " + id() + " is gone"));
+        return requirePresent(
+                Internals.github(repository)
+                        .pullRequests()
+                        .reviews()
+                        .getReview(repository.owner(), repository.name(), pullRequest.number(), id())
+                        .map(reloaded -> new PullRequestReview(pullRequest, reloaded)),
+                "Review " + id());
     }
 
     /**
@@ -263,7 +265,7 @@ public final class PullRequestReview {
     private Optional<PullRequestReviewComment> loadComment(final GitHubReviewComment listed) {
         final Repository repository = pullRequest.repository();
         final GitHub github = Internals.github(repository);
-        return Lookups.find(() -> github.pullRequests()
+        return IoUtils.uncheckedIo(() -> github.pullRequests()
                 .comments()
                 .getReviewComment(repository.owner(), repository.name(), listed.id())
                 .map(loaded -> new PullRequestReviewComment(pullRequest, loaded)));

@@ -1,5 +1,6 @@
 package io.github.piotr_janczukowicz.github.sdk.rulesets;
 
+import static io.github.piotr_janczukowicz.github.sdk.internal.Gone.requirePresent;
 import static io.github.piotr_janczukowicz.util.ValidationUtils.requireNonNull;
 
 import io.github.piotr_janczukowicz.github.api.GitHub;
@@ -115,7 +116,7 @@ public final class Ruleset {
      * @throws IllegalStateException if the ruleset is gone
      */
     public Ruleset refresh() throws IOException {
-        return repository.ruleset(id()).orElseThrow(() -> new IllegalStateException("Ruleset " + id() + " is gone"));
+        return requirePresent(repository.ruleset(id()), "Ruleset " + id());
     }
 
     /**

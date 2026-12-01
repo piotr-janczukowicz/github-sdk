@@ -1,5 +1,6 @@
 package io.github.piotr_janczukowicz.github.sdk.projects;
 
+import static io.github.piotr_janczukowicz.github.sdk.internal.Gone.requirePresent;
 import static io.github.piotr_janczukowicz.util.ValidationUtils.requireNonEmpty;
 import static io.github.piotr_janczukowicz.util.ValidationUtils.requireNonNull;
 import static io.github.piotr_janczukowicz.util.ValidationUtils.requireNotBlank;
@@ -105,9 +106,8 @@ public final class Project {
      * @throws IllegalStateException if the project is gone
      */
     public Project refresh() throws IOException {
-        return gateway.project(number())
-                .map(loaded -> new Project(gateway, loaded))
-                .orElseThrow(() -> new IllegalStateException("Project " + number() + " is gone"));
+        return requirePresent(
+                gateway.project(number()).map(loaded -> new Project(gateway, loaded)), "Project " + number());
     }
 
     /**

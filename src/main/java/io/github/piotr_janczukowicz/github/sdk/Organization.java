@@ -1,5 +1,6 @@
 package io.github.piotr_janczukowicz.github.sdk;
 
+import static io.github.piotr_janczukowicz.github.sdk.internal.Gone.requirePresent;
 import static io.github.piotr_janczukowicz.util.ValidationUtils.requireNonNull;
 import static io.github.piotr_janczukowicz.util.ValidationUtils.requireNotBlank;
 
@@ -27,7 +28,6 @@ import io.github.piotr_janczukowicz.github.api.securityadvisories.GitHubReposito
 import io.github.piotr_janczukowicz.github.api.teams.GitHubCreateTeamPayload;
 import io.github.piotr_janczukowicz.github.sdk.actions.SelfHostedRunners;
 import io.github.piotr_janczukowicz.github.sdk.internal.ClientValues;
-import io.github.piotr_janczukowicz.github.sdk.internal.Lookups;
 import io.github.piotr_janczukowicz.github.sdk.organizations.InvitationRole;
 import io.github.piotr_janczukowicz.github.sdk.organizations.OrganizationInvitation;
 import io.github.piotr_janczukowicz.github.sdk.organizations.OrganizationVariable;
@@ -37,6 +37,7 @@ import io.github.piotr_janczukowicz.github.sdk.packages.RegistryPackage;
 import io.github.piotr_janczukowicz.github.sdk.packages.RegistryPackages;
 import io.github.piotr_janczukowicz.github.sdk.projects.Project;
 import io.github.piotr_janczukowicz.github.sdk.projects.Projects;
+import io.github.piotr_janczukowicz.util.IoUtils;
 import io.github.piotr_janczukowicz.util.ValidationUtils;
 import java.io.IOException;
 import java.util.List;
@@ -394,8 +395,7 @@ public final class Organization {
                                 requireNonNull(value, "value"),
                                 ClientValues.variableVisibilityToClient(requireNonNull(visibility, "visibility")),
                                 null));
-        return variable(validName)
-                .orElseThrow(() -> new IllegalStateException("Organization variable " + validName + " is gone"));
+        return requirePresent(variable(validName), "Organization variable " + validName);
     }
 
     /**
@@ -620,7 +620,7 @@ public final class Organization {
     }
 
     Optional<Team> loadTeam(final GitHubTeam listed) {
-        return Lookups.find(() -> team(listed.slug()));
+        return IoUtils.uncheckedIo(() -> team(listed.slug()));
     }
 
     private OrganizationInvitation invite(final GitHubCreateOrganizationInvitationPayload payload) throws IOException {

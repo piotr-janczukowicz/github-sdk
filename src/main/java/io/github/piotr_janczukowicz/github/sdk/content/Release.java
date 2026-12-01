@@ -1,5 +1,6 @@
 package io.github.piotr_janczukowicz.github.sdk.content;
 
+import static io.github.piotr_janczukowicz.github.sdk.internal.Gone.requirePresent;
 import static io.github.piotr_janczukowicz.util.ValidationUtils.requireNonNull;
 import static io.github.piotr_janczukowicz.util.ValidationUtils.requireNotBlank;
 
@@ -166,11 +167,12 @@ public final class Release {
      * @throws IllegalStateException if the release is gone
      */
     public Release refresh() throws IOException {
-        return github().releases()
-                .release()
-                .getRelease(repository.owner(), repository.name(), response.id())
-                .map(reloaded -> new Release(repository, reloaded))
-                .orElseThrow(() -> new IllegalStateException("Release " + tagName() + " is gone"));
+        return requirePresent(
+                github().releases()
+                        .release()
+                        .getRelease(repository.owner(), repository.name(), response.id())
+                        .map(reloaded -> new Release(repository, reloaded)),
+                "Release " + tagName());
     }
 
     /**

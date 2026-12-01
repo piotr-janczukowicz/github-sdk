@@ -1,5 +1,6 @@
 package io.github.piotr_janczukowicz.github.sdk.apps;
 
+import static io.github.piotr_janczukowicz.github.sdk.internal.Gone.requirePresent;
 import static io.github.piotr_janczukowicz.util.ValidationUtils.requireNonNull;
 import static io.github.piotr_janczukowicz.util.ValidationUtils.requireNotBlank;
 
@@ -79,7 +80,7 @@ public final class App {
      * @throws IllegalStateException if the app is gone
      */
     public App refresh() throws IOException {
-        return sdk.app(slug()).orElseThrow(() -> new IllegalStateException("App " + slug() + " is gone"));
+        return requirePresent(sdk.app(slug()), "App " + slug());
     }
 
     /**

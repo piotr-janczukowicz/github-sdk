@@ -1,5 +1,6 @@
 package io.github.piotr_janczukowicz.github.sdk.packages;
 
+import static io.github.piotr_janczukowicz.github.sdk.internal.Gone.requirePresent;
 import static io.github.piotr_janczukowicz.util.ValidationUtils.requireNonNull;
 
 import io.github.piotr_janczukowicz.github.api.packages.GitHubPackage;
@@ -67,9 +68,9 @@ public final class RegistryPackage {
      * @throws IllegalStateException if the package is gone
      */
     public RegistryPackage refresh() throws IOException {
-        return gateway.registryPackage(type(), name())
-                .map(loaded -> new RegistryPackage(gateway, loaded))
-                .orElseThrow(() -> new IllegalStateException("Package " + name() + " is gone"));
+        return requirePresent(
+                gateway.registryPackage(type(), name()).map(loaded -> new RegistryPackage(gateway, loaded)),
+                "Package " + name());
     }
 
     /**

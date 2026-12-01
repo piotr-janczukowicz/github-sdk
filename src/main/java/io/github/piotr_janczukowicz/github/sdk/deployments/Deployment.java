@@ -1,5 +1,6 @@
 package io.github.piotr_janczukowicz.github.sdk.deployments;
 
+import static io.github.piotr_janczukowicz.github.sdk.internal.Gone.requirePresent;
 import static io.github.piotr_janczukowicz.util.ValidationUtils.requireNonNull;
 
 import io.github.piotr_janczukowicz.github.api.GitHub;
@@ -198,9 +199,7 @@ public final class Deployment {
      * @throws IllegalStateException if the deployment is gone
      */
     public Deployment refresh() throws IOException {
-        return repository
-                .deployment(id())
-                .orElseThrow(() -> new IllegalStateException("Deployment " + id() + " is gone"));
+        return requirePresent(repository.deployment(id()), "Deployment " + id());
     }
 
     /**

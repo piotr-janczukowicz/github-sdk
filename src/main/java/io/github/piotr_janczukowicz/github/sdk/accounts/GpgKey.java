@@ -1,5 +1,6 @@
 package io.github.piotr_janczukowicz.github.sdk.accounts;
 
+import static io.github.piotr_janczukowicz.github.sdk.internal.Gone.requirePresent;
 import static io.github.piotr_janczukowicz.util.ValidationUtils.requireNonNull;
 
 import io.github.piotr_janczukowicz.github.api.GitHub;
@@ -75,11 +76,12 @@ public final class GpgKey {
      * @throws IllegalStateException if the key is gone
      */
     public GpgKey refresh() throws IOException {
-        return github().users()
-                .gpgKeys()
-                .getGpgKeyForAuthenticatedUser(id())
-                .map(reloaded -> new GpgKey(sdk, reloaded))
-                .orElseThrow(() -> new IllegalStateException("GPG key " + id() + " is gone"));
+        return requirePresent(
+                github().users()
+                        .gpgKeys()
+                        .getGpgKeyForAuthenticatedUser(id())
+                        .map(reloaded -> new GpgKey(sdk, reloaded)),
+                "GPG key " + id());
     }
 
     /**

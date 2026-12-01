@@ -1,5 +1,6 @@
 package io.github.piotr_janczukowicz.github.sdk.apps;
 
+import static io.github.piotr_janczukowicz.github.sdk.internal.Gone.requirePresent;
 import static io.github.piotr_janczukowicz.util.ValidationUtils.requireNonEmpty;
 import static io.github.piotr_janczukowicz.util.ValidationUtils.requireNonNull;
 import static io.github.piotr_janczukowicz.util.ValidationUtils.requireNotBlankElements;
@@ -88,11 +89,9 @@ public final class Installation {
      * @throws IllegalStateException if the installation is gone
      */
     public Installation refresh() throws IOException {
-        return github().apps()
-                .app()
-                .getInstallation(id())
-                .map(loaded -> new Installation(sdk, loaded))
-                .orElseThrow(() -> new IllegalStateException("Installation " + id() + " is gone"));
+        return requirePresent(
+                github().apps().app().getInstallation(id()).map(loaded -> new Installation(sdk, loaded)),
+                "Installation " + id());
     }
 
     /**

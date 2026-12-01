@@ -1,5 +1,6 @@
 package io.github.piotr_janczukowicz.github.sdk.deployments;
 
+import static io.github.piotr_janczukowicz.github.sdk.internal.Gone.requirePresent;
 import static io.github.piotr_janczukowicz.util.ValidationUtils.requireNonNull;
 
 import io.github.piotr_janczukowicz.github.api.GitHub;
@@ -7,6 +8,7 @@ import io.github.piotr_janczukowicz.github.api.deployments.GitHubEnvironment;
 import io.github.piotr_janczukowicz.github.api.deployments.GitHubEnvironmentProtectionRule;
 import io.github.piotr_janczukowicz.github.sdk.Repository;
 import io.github.piotr_janczukowicz.github.sdk.internal.Internals;
+import io.github.piotr_janczukowicz.util.ListUtils;
 import java.io.IOException;
 import java.util.List;
 
@@ -66,7 +68,7 @@ public final class Environment {
      */
     public List<GitHubEnvironmentProtectionRule> protectionRules() {
         final List<GitHubEnvironmentProtectionRule> rules = response.protectionRules();
-        return rules == null ? List.of() : rules;
+        return ListUtils.orEmpty(rules);
     }
 
     /**
@@ -78,9 +80,7 @@ public final class Environment {
      * @throws IllegalStateException if the environment is gone
      */
     public Environment refresh() throws IOException {
-        return repository
-                .environment(name())
-                .orElseThrow(() -> new IllegalStateException("Environment " + name() + " is gone"));
+        return requirePresent(repository.environment(name()), "Environment " + name());
     }
 
     /**

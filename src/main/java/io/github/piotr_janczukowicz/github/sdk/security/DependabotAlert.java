@@ -1,5 +1,6 @@
 package io.github.piotr_janczukowicz.github.sdk.security;
 
+import static io.github.piotr_janczukowicz.github.sdk.internal.Gone.requirePresent;
 import static io.github.piotr_janczukowicz.util.ValidationUtils.requireNonNull;
 
 import io.github.piotr_janczukowicz.github.api.GitHub;
@@ -124,9 +125,7 @@ public final class DependabotAlert {
      * @throws IllegalStateException if the alert is gone
      */
     public DependabotAlert refresh() throws IOException {
-        return repository
-                .dependabotAlert(number())
-                .orElseThrow(() -> new IllegalStateException("Dependabot alert " + number() + " is gone"));
+        return requirePresent(repository.dependabotAlert(number()), "Dependabot alert " + number());
     }
 
     /**

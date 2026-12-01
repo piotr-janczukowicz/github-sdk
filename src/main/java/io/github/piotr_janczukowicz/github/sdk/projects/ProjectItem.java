@@ -1,5 +1,6 @@
 package io.github.piotr_janczukowicz.github.sdk.projects;
 
+import static io.github.piotr_janczukowicz.github.sdk.internal.Gone.requirePresent;
 import static io.github.piotr_janczukowicz.util.ValidationUtils.requireNonNull;
 
 import io.github.piotr_janczukowicz.github.api.projects.GitHubProjectItem;
@@ -8,6 +9,7 @@ import io.github.piotr_janczukowicz.github.api.projects.GitHubUpdateProjectItemF
 import io.github.piotr_janczukowicz.github.api.projects.GitHubUpdateProjectItemFieldValue;
 import io.github.piotr_janczukowicz.github.api.projects.GitHubUpdateProjectItemPayload;
 import io.github.piotr_janczukowicz.json.OptionalNull;
+import io.github.piotr_janczukowicz.util.MapUtils;
 import java.io.IOException;
 import java.util.List;
 import java.util.Map;
@@ -70,7 +72,7 @@ public final class ProjectItem {
      */
     public Map<String, Object> content() {
         final Map<String, Object> value = response.content();
-        return value == null ? Map.of() : value;
+        return MapUtils.orEmpty(value);
     }
 
     /**
@@ -109,7 +111,7 @@ public final class ProjectItem {
      * @throws IllegalStateException if the item is gone
      */
     public ProjectItem refresh() throws IOException {
-        return project.item(id()).orElseThrow(() -> new IllegalStateException("Item " + id() + " is gone"));
+        return requirePresent(project.item(id()), "Item " + id());
     }
 
     /**

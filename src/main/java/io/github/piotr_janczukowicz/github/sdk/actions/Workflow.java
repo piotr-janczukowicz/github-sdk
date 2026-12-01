@@ -1,5 +1,6 @@
 package io.github.piotr_janczukowicz.github.sdk.actions;
 
+import static io.github.piotr_janczukowicz.github.sdk.internal.Gone.requirePresent;
 import static io.github.piotr_janczukowicz.util.ValidationUtils.requireNonNull;
 import static io.github.piotr_janczukowicz.util.ValidationUtils.requireNotBlank;
 
@@ -102,11 +103,12 @@ public final class Workflow {
      * @throws IllegalStateException if the workflow is gone
      */
     public Workflow refresh() throws IOException {
-        return github().actions()
-                .workflows()
-                .getWorkflow(repository.owner(), repository.name(), key())
-                .map(reloaded -> new Workflow(repository, reloaded))
-                .orElseThrow(() -> new IllegalStateException("Workflow " + id() + " is gone"));
+        return requirePresent(
+                github().actions()
+                        .workflows()
+                        .getWorkflow(repository.owner(), repository.name(), key())
+                        .map(reloaded -> new Workflow(repository, reloaded)),
+                "Workflow " + id());
     }
 
     /**
@@ -169,11 +171,12 @@ public final class Workflow {
                 .workflows()
                 .createWorkflowDispatch(repository.owner(), repository.name(), key(), payload)
                 .workflowRunId();
-        return github().actions()
-                .workflowRuns()
-                .getWorkflowRun(repository.owner(), repository.name(), runId)
-                .map(started -> new WorkflowRun(repository, started))
-                .orElseThrow(() -> new IllegalStateException("Workflow run " + runId + " is gone"));
+        return requirePresent(
+                github().actions()
+                        .workflowRuns()
+                        .getWorkflowRun(repository.owner(), repository.name(), runId)
+                        .map(started -> new WorkflowRun(repository, started)),
+                "Workflow run " + runId);
     }
 
     /**

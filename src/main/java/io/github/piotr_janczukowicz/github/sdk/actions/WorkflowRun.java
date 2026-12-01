@@ -1,5 +1,6 @@
 package io.github.piotr_janczukowicz.github.sdk.actions;
 
+import static io.github.piotr_janczukowicz.github.sdk.internal.Gone.requirePresent;
 import static io.github.piotr_janczukowicz.util.ValidationUtils.requireAtLeast;
 import static io.github.piotr_janczukowicz.util.ValidationUtils.requireNonNull;
 
@@ -180,11 +181,12 @@ public final class WorkflowRun {
      * @throws IllegalStateException if the run is gone
      */
     public WorkflowRun refresh() throws IOException {
-        return github().actions()
-                .workflowRuns()
-                .getWorkflowRun(repository.owner(), repository.name(), id())
-                .map(reloaded -> new WorkflowRun(repository, reloaded))
-                .orElseThrow(() -> new IllegalStateException("Workflow run " + id() + " is gone"));
+        return requirePresent(
+                github().actions()
+                        .workflowRuns()
+                        .getWorkflowRun(repository.owner(), repository.name(), id())
+                        .map(reloaded -> new WorkflowRun(repository, reloaded)),
+                "Workflow run " + id());
     }
 
     /**

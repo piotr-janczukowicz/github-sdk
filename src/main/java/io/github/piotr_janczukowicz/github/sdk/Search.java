@@ -12,9 +12,9 @@ import io.github.piotr_janczukowicz.github.api.search.GitHubSearchIssuesFilter;
 import io.github.piotr_janczukowicz.github.api.search.GitHubSearchReposFilter;
 import io.github.piotr_janczukowicz.github.api.search.GitHubSearchUsersFilter;
 import io.github.piotr_janczukowicz.github.api.search.GitHubUserSearchResultItem;
-import io.github.piotr_janczukowicz.github.sdk.internal.Lookups;
 import io.github.piotr_janczukowicz.github.sdk.internal.RepositoryUrls;
 import io.github.piotr_janczukowicz.github.sdk.issues.Issue;
+import io.github.piotr_janczukowicz.util.IoUtils;
 import java.io.IOException;
 import java.util.Optional;
 import java.util.stream.Stream;
@@ -122,7 +122,7 @@ public final class Search {
     }
 
     private Optional<Issue> loadIssue(final GitHubIssueSearchResultItem hit) {
-        return Lookups.find(() -> repositoryOf(hit.repositoryUrl()).issue(hit.number()));
+        return IoUtils.uncheckedIo(() -> repositoryOf(hit.repositoryUrl()).issue(hit.number()));
     }
 
     private Repository repositoryOf(final String url) {
@@ -131,6 +131,6 @@ public final class Search {
     }
 
     private Optional<User> loadUser(final GitHubUserSearchResultItem hit) {
-        return Lookups.find(() -> sdk.user(hit.login()));
+        return IoUtils.uncheckedIo(() -> sdk.user(hit.login()));
     }
 }

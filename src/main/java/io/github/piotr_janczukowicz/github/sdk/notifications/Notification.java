@@ -1,5 +1,6 @@
 package io.github.piotr_janczukowicz.github.sdk.notifications;
 
+import static io.github.piotr_janczukowicz.github.sdk.internal.Gone.requirePresent;
 import static io.github.piotr_janczukowicz.util.ValidationUtils.requireNonNull;
 
 import io.github.piotr_janczukowicz.github.api.GitHub;
@@ -9,6 +10,7 @@ import io.github.piotr_janczukowicz.github.api.activity.GitHubThreadSubscription
 import io.github.piotr_janczukowicz.github.sdk.GitHubSdk;
 import io.github.piotr_janczukowicz.github.sdk.Repository;
 import io.github.piotr_janczukowicz.github.sdk.internal.Internals;
+import io.github.piotr_janczukowicz.util.NumberUtils;
 import java.io.IOException;
 import java.util.Optional;
 
@@ -102,7 +104,7 @@ public final class Notification {
      * @throws IllegalStateException if the notification is gone
      */
     public Notification refresh() throws IOException {
-        return sdk.notification(id()).orElseThrow(() -> new IllegalStateException("Notification " + id() + " is gone"));
+        return requirePresent(sdk.notification(id()), "Notification " + id());
     }
 
     /**
@@ -183,7 +185,9 @@ public final class Notification {
     }
 
     private long threadId() {
-        return Long.parseLong(response.id());
+        return NumberUtils.parseLong(response.id())
+                .orElseThrow(() -> new IllegalStateException(
+                        "GitHub sent a notification thread id that is not a number: " + response.id()));
     }
 
     private GitHub github() {

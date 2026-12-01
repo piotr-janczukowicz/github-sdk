@@ -1,5 +1,6 @@
 package io.github.piotr_janczukowicz.github.sdk.actions;
 
+import static io.github.piotr_janczukowicz.github.sdk.internal.Gone.requirePresent;
 import static io.github.piotr_janczukowicz.util.ValidationUtils.requireNonNull;
 
 import io.github.piotr_janczukowicz.github.api.GitHub;
@@ -86,11 +87,12 @@ public final class Artifact {
      * @throws IllegalStateException if the artifact is gone
      */
     public Artifact refresh() throws IOException {
-        return github().actions()
-                .artifacts()
-                .getArtifact(repository.owner(), repository.name(), id())
-                .map(reloaded -> new Artifact(repository, reloaded))
-                .orElseThrow(() -> new IllegalStateException("Artifact " + id() + " is gone"));
+        return requirePresent(
+                github().actions()
+                        .artifacts()
+                        .getArtifact(repository.owner(), repository.name(), id())
+                        .map(reloaded -> new Artifact(repository, reloaded)),
+                "Artifact " + id());
     }
 
     /**

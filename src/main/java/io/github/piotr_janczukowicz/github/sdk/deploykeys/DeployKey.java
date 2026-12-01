@@ -1,5 +1,6 @@
 package io.github.piotr_janczukowicz.github.sdk.deploykeys;
 
+import static io.github.piotr_janczukowicz.github.sdk.internal.Gone.requirePresent;
 import static io.github.piotr_janczukowicz.util.ValidationUtils.requireNonNull;
 
 import io.github.piotr_janczukowicz.github.api.GitHub;
@@ -92,9 +93,7 @@ public final class DeployKey {
      * @throws IllegalStateException if the key is gone
      */
     public DeployKey refresh() throws IOException {
-        return repository
-                .deployKey(id())
-                .orElseThrow(() -> new IllegalStateException("Deploy key " + id() + " is gone"));
+        return requirePresent(repository.deployKey(id()), "Deploy key " + id());
     }
 
     /**

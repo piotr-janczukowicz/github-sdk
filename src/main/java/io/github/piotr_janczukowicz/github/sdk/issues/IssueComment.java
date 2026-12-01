@@ -1,5 +1,6 @@
 package io.github.piotr_janczukowicz.github.sdk.issues;
 
+import static io.github.piotr_janczukowicz.github.sdk.internal.Gone.requirePresent;
 import static io.github.piotr_janczukowicz.util.ValidationUtils.requireNonNull;
 import static io.github.piotr_janczukowicz.util.ValidationUtils.requireNotBlank;
 
@@ -114,12 +115,13 @@ public final class IssueComment {
      */
     public IssueComment refresh() throws IOException {
         final Repository repository = issue.repository();
-        return Internals.github(repository)
-                .issues()
-                .comments()
-                .getComment(repository.owner(), repository.name(), id())
-                .map(reloaded -> new IssueComment(issue, reloaded))
-                .orElseThrow(() -> new IllegalStateException("Comment " + id() + " is gone"));
+        return requirePresent(
+                Internals.github(repository)
+                        .issues()
+                        .comments()
+                        .getComment(repository.owner(), repository.name(), id())
+                        .map(reloaded -> new IssueComment(issue, reloaded)),
+                "Comment " + id());
     }
 
     /**

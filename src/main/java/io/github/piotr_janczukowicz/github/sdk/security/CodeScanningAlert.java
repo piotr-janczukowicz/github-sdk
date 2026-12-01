@@ -1,5 +1,6 @@
 package io.github.piotr_janczukowicz.github.sdk.security;
 
+import static io.github.piotr_janczukowicz.github.sdk.internal.Gone.requirePresent;
 import static io.github.piotr_janczukowicz.util.ValidationUtils.requireNonNull;
 
 import io.github.piotr_janczukowicz.github.api.GitHub;
@@ -112,9 +113,7 @@ public final class CodeScanningAlert {
      * @throws IllegalStateException if the alert is gone
      */
     public CodeScanningAlert refresh() throws IOException {
-        return repository
-                .codeScanningAlert(number())
-                .orElseThrow(() -> new IllegalStateException("Code scanning alert " + number() + " is gone"));
+        return requirePresent(repository.codeScanningAlert(number()), "Code scanning alert " + number());
     }
 
     /**

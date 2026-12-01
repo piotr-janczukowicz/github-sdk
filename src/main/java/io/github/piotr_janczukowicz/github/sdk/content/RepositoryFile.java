@@ -7,12 +7,8 @@ import io.github.piotr_janczukowicz.github.api.repositories.GitHubContentFile;
 import io.github.piotr_janczukowicz.github.api.repositories.GitHubDeleteFilePayload;
 import io.github.piotr_janczukowicz.github.sdk.Repository;
 import io.github.piotr_janczukowicz.github.sdk.internal.Internals;
+import io.github.piotr_janczukowicz.util.EncodingUtils;
 import java.io.IOException;
-import java.nio.ByteBuffer;
-import java.nio.charset.CharacterCodingException;
-import java.nio.charset.CodingErrorAction;
-import java.nio.charset.StandardCharsets;
-import java.util.Base64;
 import org.jspecify.annotations.Nullable;
 
 /**
@@ -90,10 +86,11 @@ public final class RepositoryFile {
             throw new IllegalStateException("GitHub sent no content for " + response.path() + " (encoding "
                     + response.encoding() + "); the file is too large for the contents API");
         }
+        final String message = response.path() + " has content that is not valid base64";
         try {
-            return Base64.getDecoder().decode(withoutLineBreaks(response.content()));
+            return EncodingUtils.decodeWrappedBase64(response.content(), message);
         } catch (final IllegalArgumentException e) {
-            throw new IllegalStateException(response.path() + " has content that is not valid base64", e);
+            throw new IllegalStateException(message, e);
         }
     }
 
@@ -104,16 +101,8 @@ public final class RepositoryFile {
      * @throws IllegalStateException if GitHub sent no content, or the content is not valid UTF-8
      */
     public String text() {
-        try {
-            return StandardCharsets.UTF_8
-                    .newDecoder()
-                    .onMalformedInput(CodingErrorAction.REPORT)
-                    .onUnmappableCharacter(CodingErrorAction.REPORT)
-                    .decode(ByteBuffer.wrap(bytes()))
-                    .toString();
-        } catch (final CharacterCodingException e) {
-            throw new IllegalStateException(response.path() + " is not valid UTF-8", e);
-        }
+        return EncodingUtils.decodeUtf8Strict(bytes())
+                .orElseThrow(() -> new IllegalStateException(response.path() + " is not valid UTF-8"));
     }
 
     /**
@@ -152,10 +141,6 @@ public final class RepositoryFile {
      */
     public GitHubContentFile response() {
         return response;
-    }
-
-    private static String withoutLineBreaks(final String text) {
-        return text.replace("\n", "").replace("\r", "");
     }
 
     private void deleteFile(final String message, final @Nullable String branch) throws IOException {

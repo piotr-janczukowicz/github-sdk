@@ -1,5 +1,6 @@
 package io.github.piotr_janczukowicz.github.sdk.issues;
 
+import static io.github.piotr_janczukowicz.github.sdk.internal.Gone.requirePresent;
 import static io.github.piotr_janczukowicz.util.ValidationUtils.requireNonNull;
 
 import io.github.piotr_janczukowicz.github.api.common.GitHubMilestone;
@@ -121,9 +122,7 @@ public final class Milestone {
      * @throws IllegalStateException if the milestone is gone
      */
     public Milestone refresh() throws IOException {
-        return repository
-                .milestone(number())
-                .orElseThrow(() -> new IllegalStateException("Milestone " + title() + " is gone"));
+        return requirePresent(repository.milestone(number()), "Milestone " + title());
     }
 
     /**

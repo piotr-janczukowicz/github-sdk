@@ -1,5 +1,6 @@
 package io.github.piotr_janczukowicz.github.sdk.actions;
 
+import static io.github.piotr_janczukowicz.github.sdk.internal.Gone.requirePresent;
 import static io.github.piotr_janczukowicz.util.ValidationUtils.requireNonNull;
 
 import io.github.piotr_janczukowicz.github.api.GitHub;
@@ -9,6 +10,7 @@ import io.github.piotr_janczukowicz.github.api.actions.GitHubJobStatus;
 import io.github.piotr_janczukowicz.github.api.actions.GitHubJobStep;
 import io.github.piotr_janczukowicz.github.sdk.Repository;
 import io.github.piotr_janczukowicz.github.sdk.internal.Internals;
+import io.github.piotr_janczukowicz.util.ListUtils;
 import java.io.IOException;
 import java.net.URI;
 import java.util.List;
@@ -117,7 +119,7 @@ public final class WorkflowJob {
      */
     public List<GitHubJobStep> steps() {
         final List<GitHubJobStep> steps = response.steps();
-        return steps == null ? List.of() : steps;
+        return ListUtils.orEmpty(steps);
     }
 
     /**
@@ -128,11 +130,12 @@ public final class WorkflowJob {
      * @throws IllegalStateException if the job is gone
      */
     public WorkflowJob refresh() throws IOException {
-        return github().actions()
-                .workflowJobs()
-                .getJobForWorkflowRun(repository.owner(), repository.name(), id())
-                .map(reloaded -> new WorkflowJob(repository, reloaded))
-                .orElseThrow(() -> new IllegalStateException("Workflow job " + id() + " is gone"));
+        return requirePresent(
+                github().actions()
+                        .workflowJobs()
+                        .getJobForWorkflowRun(repository.owner(), repository.name(), id())
+                        .map(reloaded -> new WorkflowJob(repository, reloaded)),
+                "Workflow job " + id());
     }
 
     /**

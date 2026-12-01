@@ -1,5 +1,6 @@
 package io.github.piotr_janczukowicz.github.sdk.projects;
 
+import static io.github.piotr_janczukowicz.github.sdk.internal.Gone.requirePresent;
 import static io.github.piotr_janczukowicz.util.ValidationUtils.requireNonNull;
 
 import io.github.piotr_janczukowicz.github.api.projects.GitHubProjectField;
@@ -74,7 +75,7 @@ public final class ProjectField {
      * @throws IllegalStateException if the field is gone
      */
     public ProjectField refresh() throws IOException {
-        return project.field(id()).orElseThrow(() -> new IllegalStateException("Field " + id() + " is gone"));
+        return requirePresent(project.field(id()), "Field " + id());
     }
 
     /**

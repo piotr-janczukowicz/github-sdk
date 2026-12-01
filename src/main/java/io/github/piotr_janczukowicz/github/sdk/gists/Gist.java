@@ -1,5 +1,6 @@
 package io.github.piotr_janczukowicz.github.sdk.gists;
 
+import static io.github.piotr_janczukowicz.github.sdk.internal.Gone.requirePresent;
 import static io.github.piotr_janczukowicz.util.ValidationUtils.requireNonNull;
 import static io.github.piotr_janczukowicz.util.ValidationUtils.requireNotBlank;
 
@@ -11,6 +12,7 @@ import io.github.piotr_janczukowicz.github.api.gists.GitHubGistSimple;
 import io.github.piotr_janczukowicz.github.api.gists.GitHubGistSimpleFile;
 import io.github.piotr_janczukowicz.github.sdk.GitHubSdk;
 import io.github.piotr_janczukowicz.github.sdk.internal.Internals;
+import io.github.piotr_janczukowicz.util.MapUtils;
 import java.io.IOException;
 import java.util.Map;
 import java.util.Optional;
@@ -95,7 +97,7 @@ public final class Gist {
      */
     public Map<String, @Nullable GitHubGistSimpleFile> files() {
         final Map<String, @Nullable GitHubGistSimpleFile> files = response.files();
-        return files == null ? Map.of() : files;
+        return MapUtils.orEmpty(files);
     }
 
     /**
@@ -130,7 +132,7 @@ public final class Gist {
      * @throws IllegalStateException if the gist is gone
      */
     public Gist refresh() throws IOException {
-        return sdk.gist(id()).orElseThrow(() -> new IllegalStateException("Gist " + id() + " is gone"));
+        return requirePresent(sdk.gist(id()), "Gist " + id());
     }
 
     /**
@@ -180,7 +182,7 @@ public final class Gist {
      */
     public Gist fork() throws IOException {
         final String forkId = github().gists().gist().fork(id()).id();
-        return sdk.gist(forkId).orElseThrow(() -> new IllegalStateException("Gist " + forkId + " is gone"));
+        return requirePresent(sdk.gist(forkId), "Gist " + forkId);
     }
 
     /**

@@ -14,6 +14,7 @@ import io.github.piotr_janczukowicz.github.api.GitHub;
 import io.github.piotr_janczukowicz.github.api.activity.GitHubActivityNotificationsApi;
 import io.github.piotr_janczukowicz.github.api.activity.GitHubSetThreadSubscriptionPayload;
 import io.github.piotr_janczukowicz.github.api.activity.GitHubThread;
+import io.github.piotr_janczukowicz.github.api.activity.GitHubThreadBuilder;
 import io.github.piotr_janczukowicz.github.api.activity.GitHubThreadSubscription;
 import io.github.piotr_janczukowicz.github.sdk.GitHubSdk;
 import io.github.piotr_janczukowicz.github.sdk.fixtures.NotificationFixtures;
@@ -66,6 +67,20 @@ class NotificationTest {
         final Throwable thrown = catchThrowable(sut::refresh);
 
         assertThat(thrown).isInstanceOf(IllegalStateException.class).hasMessageContaining("is gone");
+    }
+
+    @Test
+    void markRead_shouldThrowIllegalStateException_whenTheThreadIdIsNotANumber() {
+        final GitHubThread malformed =
+                GitHubThreadBuilder.builder(response).id("not-a-number").build();
+        final Notification malformedNotification = new Notification(sdk, malformed);
+
+        final Throwable thrown = catchThrowable(malformedNotification::markRead);
+
+        assertThat(thrown)
+                .isInstanceOf(IllegalStateException.class)
+                .hasMessageContaining("not-a-number")
+                .hasNoCause();
     }
 
     @Test

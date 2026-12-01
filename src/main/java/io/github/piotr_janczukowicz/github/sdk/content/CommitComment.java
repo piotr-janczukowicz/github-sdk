@@ -1,5 +1,6 @@
 package io.github.piotr_janczukowicz.github.sdk.content;
 
+import static io.github.piotr_janczukowicz.github.sdk.internal.Gone.requirePresent;
 import static io.github.piotr_janczukowicz.util.ValidationUtils.requireNonNull;
 import static io.github.piotr_janczukowicz.util.ValidationUtils.requireNotBlank;
 
@@ -112,9 +113,7 @@ public final class CommitComment {
      * @throws IllegalStateException if the comment is gone
      */
     public CommitComment refresh() throws IOException {
-        return repository
-                .commitComment(id())
-                .orElseThrow(() -> new IllegalStateException("Commit comment " + id() + " is gone"));
+        return requirePresent(repository.commitComment(id()), "Commit comment " + id());
     }
 
     /**

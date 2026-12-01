@@ -1,5 +1,6 @@
 package io.github.piotr_janczukowicz.github.sdk.issues;
 
+import static io.github.piotr_janczukowicz.github.sdk.internal.Gone.requirePresent;
 import static io.github.piotr_janczukowicz.util.ValidationUtils.requireNonNull;
 
 import io.github.piotr_janczukowicz.github.api.common.GitHubLabel;
@@ -102,7 +103,7 @@ public final class Label {
      * @throws IllegalStateException if the label is gone
      */
     public Label refresh() throws IOException {
-        return repository.label(name()).orElseThrow(() -> new IllegalStateException("Label " + name() + " is gone"));
+        return requirePresent(repository.label(name()), "Label " + name());
     }
 
     /**

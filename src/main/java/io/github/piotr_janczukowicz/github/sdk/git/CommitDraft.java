@@ -1,5 +1,6 @@
 package io.github.piotr_janczukowicz.github.sdk.git;
 
+import static io.github.piotr_janczukowicz.github.sdk.internal.Gone.requirePresent;
 import static io.github.piotr_janczukowicz.util.ValidationUtils.requireNonNull;
 import static io.github.piotr_janczukowicz.util.ValidationUtils.requireNotBlank;
 
@@ -17,14 +18,11 @@ import io.github.piotr_janczukowicz.github.sdk.Repository;
 import io.github.piotr_janczukowicz.github.sdk.content.Commit;
 import io.github.piotr_janczukowicz.github.sdk.internal.Internals;
 import io.github.piotr_janczukowicz.json.OptionalNull;
+import io.github.piotr_janczukowicz.util.EncodingUtils;
 import io.github.piotr_janczukowicz.util.ValidationUtils;
 import java.io.IOException;
-import java.nio.ByteBuffer;
-import java.nio.charset.CharacterCodingException;
-import java.nio.charset.CodingErrorAction;
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
-import java.util.Base64;
 import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -39,7 +37,6 @@ public final class CommitDraft {
 
     private static final String BRANCH_REF = "heads/";
     private static final String TREE = "tree";
-    private static final String IS_GONE = " is gone";
     private static final String EXECUTABLE_MODE = "100755";
     private static final String SYMLINK_MODE = "120000";
     private static final String SUBMODULE_MODE = "160000";
@@ -129,16 +126,12 @@ public final class CommitDraft {
         final GitHub github = Internals.github(repository);
         final String owner = repository.owner();
         final String name = repository.name();
-        final String headSha = github.gitDatabase()
-                .refs()
-                .getRef(owner, name, BRANCH_REF + branch)
-                .orElseThrow(() -> new IllegalStateException("Branch " + branch + IS_GONE))
+        final String headSha = requirePresent(
+                        github.gitDatabase().refs().getRef(owner, name, BRANCH_REF + branch), "Branch " + branch)
                 .object()
                 .sha();
-        final String baseTree = github.gitDatabase()
-                .commits()
-                .getCommit(owner, name, headSha)
-                .orElseThrow(() -> new IllegalStateException("Commit " + headSha + IS_GONE))
+        final String baseTree = requirePresent(
+                        github.gitDatabase().commits().getCommit(owner, name, headSha), "Commit " + headSha)
                 .tree()
                 .sha();
         final String tree = github.gitDatabase()
@@ -153,7 +146,7 @@ public final class CommitDraft {
         github.gitDatabase()
                 .refs()
                 .updateRef(owner, name, BRANCH_REF + branch, new GitHubUpdateRefPayload(commit, false));
-        return repository.commit(commit).orElseThrow(() -> new IllegalStateException("Commit " + commit + IS_GONE));
+        return requirePresent(repository.commit(commit), "Commit " + commit);
     }
 
     private List<GitHubCreateTreeEntry> entries(final GitHub github, final String baseTree) throws IOException {
@@ -197,16 +190,7 @@ public final class CommitDraft {
                 return null;
             }
         }
-        try {
-            return StandardCharsets.UTF_8
-                    .newDecoder()
-                    .onMalformedInput(CodingErrorAction.REPORT)
-                    .onUnmappableCharacter(CodingErrorAction.REPORT)
-                    .decode(ByteBuffer.wrap(content))
-                    .toString();
-        } catch (final CharacterCodingException e) {
-            return null;
-        }
+        return EncodingUtils.decodeUtf8Strict(content).orElse(null);
     }
 
     /**
@@ -242,10 +226,8 @@ public final class CommitDraft {
         if (cached != null) {
             return cached;
         }
-        final GitHubGitTree tree = github.gitDatabase()
-                .trees()
-                .getTree(repository.owner(), repository.name(), sha)
-                .orElseThrow(() -> new IllegalStateException("Tree " + sha + IS_GONE));
+        final GitHubGitTree tree = requirePresent(
+                github.gitDatabase().trees().getTree(repository.owner(), repository.name(), sha), "Tree " + sha);
         if (tree.truncated()) {
             throw new IllegalStateException("Tree " + sha + " is too large to read the modes of its files");
         }
@@ -271,7 +253,7 @@ public final class CommitDraft {
                 .createBlob(
                         repository.owner(),
                         repository.name(),
-                        new GitHubCreateBlobPayload(Base64.getEncoder().encodeToString(content), "base64"))
+                        new GitHubCreateBlobPayload(EncodingUtils.encodeBase64(content), "base64"))
                 .sha();
     }
 }

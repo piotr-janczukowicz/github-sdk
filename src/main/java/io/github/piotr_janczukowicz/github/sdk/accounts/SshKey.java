@@ -1,5 +1,6 @@
 package io.github.piotr_janczukowicz.github.sdk.accounts;
 
+import static io.github.piotr_janczukowicz.github.sdk.internal.Gone.requirePresent;
 import static io.github.piotr_janczukowicz.util.ValidationUtils.requireNonNull;
 
 import io.github.piotr_janczukowicz.github.api.GitHub;
@@ -83,11 +84,12 @@ public final class SshKey {
      * @throws IllegalStateException if the key is gone
      */
     public SshKey refresh() throws IOException {
-        return github().users()
-                .keys()
-                .getPublicSshKeyForAuthenticatedUser(id())
-                .map(reloaded -> new SshKey(sdk, reloaded))
-                .orElseThrow(() -> new IllegalStateException("SSH key " + id() + " is gone"));
+        return requirePresent(
+                github().users()
+                        .keys()
+                        .getPublicSshKeyForAuthenticatedUser(id())
+                        .map(reloaded -> new SshKey(sdk, reloaded)),
+                "SSH key " + id());
     }
 
     /**

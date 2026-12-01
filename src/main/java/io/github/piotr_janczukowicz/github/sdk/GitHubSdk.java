@@ -23,9 +23,10 @@ import io.github.piotr_janczukowicz.github.sdk.apps.Marketplace;
 import io.github.piotr_janczukowicz.github.sdk.gists.Gist;
 import io.github.piotr_janczukowicz.github.sdk.gists.GistDraft;
 import io.github.piotr_janczukowicz.github.sdk.internal.Internals;
-import io.github.piotr_janczukowicz.github.sdk.internal.Lookups;
 import io.github.piotr_janczukowicz.github.sdk.notifications.Notification;
 import io.github.piotr_janczukowicz.github.sdk.utilities.Utilities;
+import io.github.piotr_janczukowicz.util.IoUtils;
+import io.github.piotr_janczukowicz.util.NumberUtils;
 import java.io.IOException;
 import java.util.Optional;
 import java.util.stream.Stream;
@@ -410,14 +411,11 @@ public final class GitHubSdk {
     }
 
     Optional<Gist> loadGist(final GitHubBaseGist listed) {
-        return Lookups.find(() -> gist(listed.id()));
+        return IoUtils.uncheckedIo(() -> gist(listed.id()));
     }
 
     private static long threadId(final String id) {
-        try {
-            return Long.parseLong(requireNotBlank(id, "id"));
-        } catch (final NumberFormatException e) {
-            throw new IllegalArgumentException("id must be a number, but was: " + id, e);
-        }
+        return NumberUtils.parseLong(requireNotBlank(id, "id"))
+                .orElseThrow(() -> new IllegalArgumentException("id must be a number, but was: " + id));
     }
 }

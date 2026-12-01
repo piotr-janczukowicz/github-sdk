@@ -1,5 +1,6 @@
 package io.github.piotr_janczukowicz.github.sdk.content;
 
+import static io.github.piotr_janczukowicz.github.sdk.internal.Gone.requirePresent;
 import static io.github.piotr_janczukowicz.util.ValidationUtils.requireNonNull;
 
 import io.github.piotr_janczukowicz.github.api.GitHub;
@@ -83,7 +84,7 @@ public final class Autolink {
      * @throws IllegalStateException if the autolink is gone
      */
     public Autolink refresh() throws IOException {
-        return repository.autolink(id()).orElseThrow(() -> new IllegalStateException("Autolink " + id() + " is gone"));
+        return requirePresent(repository.autolink(id()), "Autolink " + id());
     }
 
     /**

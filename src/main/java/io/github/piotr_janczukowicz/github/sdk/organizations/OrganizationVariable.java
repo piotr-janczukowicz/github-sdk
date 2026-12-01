@@ -1,5 +1,6 @@
 package io.github.piotr_janczukowicz.github.sdk.organizations;
 
+import static io.github.piotr_janczukowicz.github.sdk.internal.Gone.requirePresent;
 import static io.github.piotr_janczukowicz.util.ValidationUtils.requireNonNull;
 import static io.github.piotr_janczukowicz.util.ValidationUtils.requireNotBlank;
 
@@ -82,11 +83,12 @@ public final class OrganizationVariable {
      * @throws IllegalStateException if the variable is gone
      */
     public OrganizationVariable refresh() throws IOException {
-        return github().actions()
-                .variables()
-                .getOrgVariable(organization, name())
-                .map(reloaded -> new OrganizationVariable(sdk, organization, reloaded))
-                .orElseThrow(() -> new IllegalStateException("Organization variable " + name() + " is gone"));
+        return requirePresent(
+                github().actions()
+                        .variables()
+                        .getOrgVariable(organization, name())
+                        .map(reloaded -> new OrganizationVariable(sdk, organization, reloaded)),
+                "Organization variable " + name());
     }
 
     /**

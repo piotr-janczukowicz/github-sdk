@@ -1,5 +1,6 @@
 package io.github.piotr_janczukowicz.github.sdk;
 
+import static io.github.piotr_janczukowicz.github.sdk.internal.Gone.requirePresent;
 import static io.github.piotr_janczukowicz.util.ValidationUtils.requireNonNull;
 import static io.github.piotr_janczukowicz.util.ValidationUtils.requireNotBlank;
 
@@ -116,7 +117,6 @@ import io.github.piotr_janczukowicz.github.sdk.git.Ref;
 import io.github.piotr_janczukowicz.github.sdk.interactions.RepositoryInteractions;
 import io.github.piotr_janczukowicz.github.sdk.internal.ClientValues;
 import io.github.piotr_janczukowicz.github.sdk.internal.Internals;
-import io.github.piotr_janczukowicz.github.sdk.internal.Lookups;
 import io.github.piotr_janczukowicz.github.sdk.internal.RepositoryUrls;
 import io.github.piotr_janczukowicz.github.sdk.issues.Issue;
 import io.github.piotr_janczukowicz.github.sdk.issues.Label;
@@ -135,9 +135,10 @@ import io.github.piotr_janczukowicz.github.sdk.security.RepositoryCodeScanning;
 import io.github.piotr_janczukowicz.github.sdk.security.RepositorySecurity;
 import io.github.piotr_janczukowicz.github.sdk.security.SecretScanningAlert;
 import io.github.piotr_janczukowicz.github.sdk.webhooks.Webhook;
+import io.github.piotr_janczukowicz.util.EncodingUtils;
+import io.github.piotr_janczukowicz.util.IoUtils;
 import io.github.piotr_janczukowicz.util.ValidationUtils;
 import java.io.IOException;
-import java.util.Base64;
 import java.util.Collections;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -165,7 +166,6 @@ public final class Repository {
     private static final String SHA = "sha";
     private static final String REF = "ref";
     private static final String ENVIRONMENT_NAME = "environmentName";
-    private static final String IS_GONE = " is gone";
 
     static {
         Internals.registerRepositoryAccess(repository -> repository.sdk.github());
@@ -689,7 +689,7 @@ public final class Repository {
                 .variables()
                 .createRepoVariable(
                         owner, name, new GitHubCreateRepoVariablePayload(validName, requireNonNull(value, "value")));
-        return variable(validName).orElseThrow(() -> new IllegalStateException("Variable " + validName + IS_GONE));
+        return requirePresent(variable(validName), "Variable " + validName);
     }
 
     /**
@@ -1814,7 +1814,7 @@ public final class Repository {
     public Branch createBranch(final String branch, final String sha) throws IOException {
         final String validBranch = ValidationUtils.requireSafePath(branch, BRANCH);
         createRef("refs/heads/" + validBranch, sha);
-        return branch(validBranch).orElseThrow(() -> new IllegalStateException("Branch " + validBranch + IS_GONE));
+        return requirePresent(branch(validBranch), "Branch " + validBranch);
     }
 
     /**
@@ -2546,7 +2546,7 @@ public final class Repository {
      */
     public Stream<Ruleset> rulesets() throws IOException {
         return sdk.github().repositories().rules().getRepoRulesets(owner, name).stream()
-                .map(listed -> Lookups.find(() -> ruleset(listed.id())))
+                .map(listed -> IoUtils.uncheckedIo(() -> ruleset(listed.id())))
                 .flatMap(Optional::stream);
     }
 
@@ -2677,22 +2677,22 @@ public final class Repository {
 
     private Optional<PullRequest> loadPullRequest(final GitHubPullRequestSimple listed) {
         final int number = requireNonNull(listed.number(), NUMBER_ARGUMENT);
-        return Lookups.find(() -> pullRequest(number));
+        return IoUtils.uncheckedIo(() -> pullRequest(number));
     }
 
     @SuppressWarnings("java:S2259")
     private Optional<SecretScanningAlert> loadSecretScanningAlert(final GitHubSecretScanningAlert listed) {
         final int number = requireNonNull(listed.number(), NUMBER_ARGUMENT);
-        return Lookups.find(() -> secretScanningAlert(number));
+        return IoUtils.uncheckedIo(() -> secretScanningAlert(number));
     }
 
     private Optional<CodeScanningAlert> loadCodeScanningAlert(final GitHubCodeScanningAlertItems listed) {
         final int number = requireNonNull(listed.number(), NUMBER_ARGUMENT);
-        return Lookups.find(() -> codeScanningAlert(number));
+        return IoUtils.uncheckedIo(() -> codeScanningAlert(number));
     }
 
     private Optional<Branch> loadBranch(final GitHubShortBranch listed) {
-        return Lookups.find(() -> branch(listed.name()));
+        return IoUtils.uncheckedIo(() -> branch(listed.name()));
     }
 
     private Repository wrapFork(final GitHubFullRepository created) {
@@ -2727,7 +2727,7 @@ public final class Repository {
                         name,
                         path,
                         new GitHubCreateOrUpdateFileContentsPayload(
-                                message, Base64.getEncoder().encodeToString(content), sha, branch, null, null));
+                                message, EncodingUtils.encodeBase64(content), sha, branch, null, null));
         return loadFile(path, branch)
                 .orElseThrow(() -> new IllegalStateException("File " + path + " is gone after the write"));
     }

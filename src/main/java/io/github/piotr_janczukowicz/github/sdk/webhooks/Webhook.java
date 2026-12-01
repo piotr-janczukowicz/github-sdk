@@ -1,5 +1,6 @@
 package io.github.piotr_janczukowicz.github.sdk.webhooks;
 
+import static io.github.piotr_janczukowicz.github.sdk.internal.Gone.requirePresent;
 import static io.github.piotr_janczukowicz.util.ValidationUtils.requireNonNull;
 
 import io.github.piotr_janczukowicz.github.api.repositories.GitHubHook;
@@ -95,7 +96,7 @@ public final class Webhook {
      * @throws IllegalStateException if the webhook is gone
      */
     public Webhook refresh() throws IOException {
-        return repository.webhook(id()).orElseThrow(() -> new IllegalStateException("Webhook " + id() + " is gone"));
+        return requirePresent(repository.webhook(id()), "Webhook " + id());
     }
 
     /**

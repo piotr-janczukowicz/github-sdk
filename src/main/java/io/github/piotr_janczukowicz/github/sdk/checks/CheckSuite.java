@@ -1,5 +1,6 @@
 package io.github.piotr_janczukowicz.github.sdk.checks;
 
+import static io.github.piotr_janczukowicz.github.sdk.internal.Gone.requirePresent;
 import static io.github.piotr_janczukowicz.util.ValidationUtils.requireNonNull;
 
 import io.github.piotr_janczukowicz.github.api.GitHub;
@@ -107,9 +108,7 @@ public final class CheckSuite {
      * @throws IllegalStateException if the suite is gone
      */
     public CheckSuite refresh() throws IOException {
-        return repository
-                .checkSuite(id())
-                .orElseThrow(() -> new IllegalStateException("Check suite " + id() + " is gone"));
+        return requirePresent(repository.checkSuite(id()), "Check suite " + id());
     }
 
     /**

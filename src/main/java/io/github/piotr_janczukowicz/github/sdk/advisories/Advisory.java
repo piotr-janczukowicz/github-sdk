@@ -1,5 +1,6 @@
 package io.github.piotr_janczukowicz.github.sdk.advisories;
 
+import static io.github.piotr_janczukowicz.github.sdk.internal.Gone.requirePresent;
 import static io.github.piotr_janczukowicz.util.ValidationUtils.requireNonNull;
 import static io.github.piotr_janczukowicz.util.ValidationUtils.requireNotBlank;
 
@@ -93,9 +94,7 @@ public final class Advisory {
      * @throws IllegalStateException if the advisory is gone
      */
     public Advisory refresh() throws IOException {
-        return new RepositoryAdvisories(repository)
-                .find(ghsaId())
-                .orElseThrow(() -> new IllegalStateException("Advisory " + ghsaId() + " is gone"));
+        return requirePresent(new RepositoryAdvisories(repository).find(ghsaId()), "Advisory " + ghsaId());
     }
 
     /**

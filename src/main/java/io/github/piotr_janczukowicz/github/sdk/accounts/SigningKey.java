@@ -1,5 +1,6 @@
 package io.github.piotr_janczukowicz.github.sdk.accounts;
 
+import static io.github.piotr_janczukowicz.github.sdk.internal.Gone.requirePresent;
 import static io.github.piotr_janczukowicz.util.ValidationUtils.requireNonNull;
 
 import io.github.piotr_janczukowicz.github.api.GitHub;
@@ -65,11 +66,12 @@ public final class SigningKey {
      * @throws IllegalStateException if the key is gone
      */
     public SigningKey refresh() throws IOException {
-        return github().users()
-                .sshSigningKeys()
-                .getSshSigningKeyForAuthenticatedUser(id())
-                .map(reloaded -> new SigningKey(sdk, reloaded))
-                .orElseThrow(() -> new IllegalStateException("Signing key " + id() + " is gone"));
+        return requirePresent(
+                github().users()
+                        .sshSigningKeys()
+                        .getSshSigningKeyForAuthenticatedUser(id())
+                        .map(reloaded -> new SigningKey(sdk, reloaded)),
+                "Signing key " + id());
     }
 
     /**
