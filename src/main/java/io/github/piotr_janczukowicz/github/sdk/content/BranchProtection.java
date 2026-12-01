@@ -2,10 +2,8 @@ package io.github.piotr_janczukowicz.github.sdk.content;
 
 import static io.github.piotr_janczukowicz.util.ValidationUtils.requireNonNull;
 
-import io.github.piotr_janczukowicz.github.api.GitHub;
 import io.github.piotr_janczukowicz.github.api.branches.GitHubBranchProtection;
 import io.github.piotr_janczukowicz.github.api.branches.GitHubBranchProtectionSetting;
-import io.github.piotr_janczukowicz.github.sdk.internal.Internals;
 import java.io.IOException;
 import java.util.OptionalInt;
 import org.jspecify.annotations.Nullable;
@@ -13,7 +11,7 @@ import org.jspecify.annotations.Nullable;
 /**
  * The protection rule of a {@link Branch}, as GitHub returned it. The object is immutable, and {@link #response()}
  * gives the complete response for every field the accessors here do not cover. Change a rule with
- * {@link Branch#protect()}.
+ * {@link Branch#updateProtection()}.
  */
 public final class BranchProtection {
 
@@ -102,19 +100,6 @@ public final class BranchProtection {
     public BranchProtection refresh() throws IOException {
         return branch.protection()
                 .orElseThrow(() -> new IllegalStateException("Branch " + branch.name() + " has no protection"));
-    }
-
-    /**
-     * Removes the rule ({@code DELETE /repos/{owner}/{repo}/branches/{branch}/protection}). The branch stays.
-     *
-     * @throws IOException if the transport fails
-     */
-    public void remove() throws IOException {
-        final GitHub github = Internals.github(branch.repository());
-        github.branches()
-                .branchProtection()
-                .deleteBranchProtection(
-                        branch.repository().owner(), branch.repository().name(), branch.name());
     }
 
     /**

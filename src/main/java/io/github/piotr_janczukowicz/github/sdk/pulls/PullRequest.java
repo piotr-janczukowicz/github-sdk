@@ -92,7 +92,7 @@ public final class PullRequest {
      * @return the state
      */
     public PullRequestState state() {
-        return PullRequestState.from(response.state());
+        return PullRequestState.of(response.state());
     }
 
     /**
@@ -255,14 +255,14 @@ public final class PullRequest {
      * /repos/{owner}/{repo}/pulls/{pull_number}/reviews}). This object is not changed.
      *
      * @param event what the review says; GitHub requires text for every event but
-     *     {@link GitHubPullRequestReviewEvent#APPROVE}, so use {@link #review(GitHubPullRequestReviewEvent, String)}
-     *     for the others
+     *     {@link GitHubPullRequestReviewEvent#APPROVE}, so use {@link #createReview(GitHubPullRequestReviewEvent,
+     *     String)} for the others
      * @return the submitted review
      * @throws NullPointerException if {@code event} is {@code null}
      * @throws IOException if the transport fails
      */
-    public PullRequestReview review(final GitHubPullRequestReviewEvent event) throws IOException {
-        return review(event, null);
+    public PullRequestReview createReview(final GitHubPullRequestReviewEvent event) throws IOException {
+        return createReview(event, null);
     }
 
     /**
@@ -275,9 +275,9 @@ public final class PullRequest {
      * @throws NullPointerException if {@code event} is {@code null}
      * @throws IOException if the transport fails
      */
-    public PullRequestReview review(final GitHubPullRequestReviewEvent event, final @Nullable String body)
+    public PullRequestReview createReview(final GitHubPullRequestReviewEvent event, final @Nullable String body)
             throws IOException {
-        return createReview(new GitHubCreateReviewPayload(null, body, requireNonNull(event, "event"), null));
+        return postReview(new GitHubCreateReviewPayload(null, body, requireNonNull(event, "event"), null));
     }
 
     /**
@@ -289,8 +289,8 @@ public final class PullRequest {
      * @return the pending review
      * @throws IOException if the transport fails
      */
-    public PullRequestReview draftReview(final @Nullable String body) throws IOException {
-        return createReview(new GitHubCreateReviewPayload(null, body, null, null));
+    public PullRequestReview createPendingReview(final @Nullable String body) throws IOException {
+        return postReview(new GitHubCreateReviewPayload(null, body, null, null));
     }
 
     /**
@@ -376,7 +376,7 @@ public final class PullRequest {
                         repository.owner(),
                         repository.name(),
                         number(),
-                        new GitHubRequestReviewersPayload(Arguments.requireNotBlankValues(logins, "logins"), null));
+                        new GitHubRequestReviewersPayload(Arguments.requireNotBlankElements(logins, "logins"), null));
         return refresh();
     }
 
@@ -398,7 +398,7 @@ public final class PullRequest {
                         repository.owner(),
                         repository.name(),
                         number(),
-                        new GitHubRemoveReviewersPayload(Arguments.requireNotBlankValues(logins, "logins"), null));
+                        new GitHubRemoveReviewersPayload(Arguments.requireNotBlankElements(logins, "logins"), null));
         return refresh();
     }
 
@@ -539,7 +539,7 @@ public final class PullRequest {
                 github().pullRequests().pullRequest().update(repository.owner(), repository.name(), number(), payload));
     }
 
-    private PullRequestReview createReview(final GitHubCreateReviewPayload payload) throws IOException {
+    private PullRequestReview postReview(final GitHubCreateReviewPayload payload) throws IOException {
         return new PullRequestReview(
                 this,
                 github().pullRequests()

@@ -107,8 +107,8 @@ public final class SelfHostedRunners {
      * @return the token as GitHub returns it
      * @throws IOException if the transport fails
      */
-    public GitHubAuthenticationToken registrationToken() throws IOException {
-        return gateway.registrationToken();
+    public GitHubAuthenticationToken createRegistrationToken() throws IOException {
+        return gateway.createRegistrationToken();
     }
 
     /**
@@ -118,8 +118,8 @@ public final class SelfHostedRunners {
      * @return the token as GitHub returns it
      * @throws IOException if the transport fails
      */
-    public GitHubAuthenticationToken removeToken() throws IOException {
-        return gateway.removeToken();
+    public GitHubAuthenticationToken createRemovalToken() throws IOException {
+        return gateway.createRemovalToken();
     }
 
     RunnerGateway gateway() {

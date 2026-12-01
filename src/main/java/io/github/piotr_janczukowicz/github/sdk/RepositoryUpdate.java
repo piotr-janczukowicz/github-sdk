@@ -90,7 +90,7 @@ public final class RepositoryUpdate {
      * @param isIssues {@code true} to enable issues
      * @return this update
      */
-    public RepositoryUpdate issues(final boolean isIssues) {
+    public RepositoryUpdate issuesEnabled(final boolean isIssues) {
         payload.hasIssues(isIssues);
         return changed();
     }
@@ -101,7 +101,7 @@ public final class RepositoryUpdate {
      * @param isProjects {@code true} to enable projects
      * @return this update
      */
-    public RepositoryUpdate projects(final boolean isProjects) {
+    public RepositoryUpdate projectsEnabled(final boolean isProjects) {
         payload.hasProjects(isProjects);
         return changed();
     }
@@ -112,7 +112,7 @@ public final class RepositoryUpdate {
      * @param isWiki {@code true} to enable the wiki
      * @return this update
      */
-    public RepositoryUpdate wiki(final boolean isWiki) {
+    public RepositoryUpdate wikiEnabled(final boolean isWiki) {
         payload.hasWiki(isWiki);
         return changed();
     }
@@ -123,7 +123,7 @@ public final class RepositoryUpdate {
      * @param isTemplate {@code true} to make it a template
      * @return this update
      */
-    public RepositoryUpdate template(final boolean isTemplate) {
+    public RepositoryUpdate templateEnabled(final boolean isTemplate) {
         payload.isTemplate(isTemplate);
         return changed();
     }

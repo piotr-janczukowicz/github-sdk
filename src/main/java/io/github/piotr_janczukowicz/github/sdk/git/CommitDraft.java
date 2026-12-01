@@ -32,10 +32,10 @@ import java.util.Map;
 import org.jspecify.annotations.Nullable;
 
 /**
- * Collects file writes and deletions for one branch of a {@link Repository} and commits them together. Nothing is sent
- * until {@link #send(String)}. When the same path is chosen more than once, the last choice counts.
+ * Collects file writes and deletions for one branch of a {@link Repository} and commits them together under one
+ * message. Nothing is sent until {@link #send()}. When the same path is chosen more than once, the last choice counts.
  */
-public final class FileChanges {
+public final class CommitDraft {
 
     private static final String BRANCH_REF = "heads/";
     private static final String TREE = "tree";
@@ -46,20 +46,24 @@ public final class FileChanges {
 
     private final Repository repository;
     private final String branch;
+    private final String message;
     private final Map<String, byte @Nullable []> changes = new LinkedHashMap<>();
 
     /**
      * Starts an empty collection of changes for one branch of a repository. Applications normally get it from
-     * {@code Repository.commitTo(String)}. Nothing is sent until {@link #send(String)}.
+     * {@code Repository.newCommit(String, String)}. Nothing is sent until {@link #send()}.
      *
      * @param repository the repository the object belongs to
      * @param branch the branch the object belongs to
+     * @param message the commit message
      * @throws NullPointerException if an argument is {@code null}
-     * @throws IllegalArgumentException if a text argument is blank
+     * @throws IllegalArgumentException if a text argument is blank, or {@code branch} has a control character or a
+     *     {@code .} or {@code ..} segment
      */
-    public FileChanges(final Repository repository, final String branch) {
+    public CommitDraft(final Repository repository, final String branch, final String message) {
         this.repository = requireNonNull(repository, "repository");
         this.branch = ValidationUtils.requireSafePath(branch, "branch");
+        this.message = requireNotBlank(message, "message");
     }
 
     /**
@@ -72,7 +76,7 @@ public final class FileChanges {
      * @throws IllegalArgumentException if {@code path} is blank, has a control character, has a {@code .} or {@code ..}
      *     segment or has an empty segment
      */
-    public FileChanges write(final String path, final byte[] content) {
+    public CommitDraft writeFile(final String path, final byte[] content) {
         changes.put(
                 ValidationUtils.requireFilePath(path, "path"),
                 requireNonNull(content, "content").clone());
@@ -80,7 +84,7 @@ public final class FileChanges {
     }
 
     /**
-     * Writes a text file, encoded as UTF-8. See {@link #write(String, byte[])}.
+     * Writes a text file, encoded as UTF-8. See {@link #writeFile(String, byte[])}.
      *
      * @param path the path in the repository
      * @param text the new content
@@ -89,8 +93,8 @@ public final class FileChanges {
      * @throws IllegalArgumentException if {@code path} is blank, has a control character, has a {@code .} or {@code ..}
      *     segment or has an empty segment
      */
-    public FileChanges write(final String path, final String text) {
-        return write(path, requireNonNull(text, "text").getBytes(StandardCharsets.UTF_8));
+    public CommitDraft writeFile(final String path, final String text) {
+        return writeFile(path, requireNonNull(text, "text").getBytes(StandardCharsets.UTF_8));
     }
 
     /**
@@ -102,7 +106,7 @@ public final class FileChanges {
      * @throws IllegalArgumentException if {@code path} is blank, has a control character, has a {@code .} or {@code ..}
      *     segment or has an empty segment
      */
-    public FileChanges delete(final String path) {
+    public CommitDraft deleteFile(final String path) {
         changes.put(ValidationUtils.requireFilePath(path, "path"), null);
         return this;
     }
@@ -113,16 +117,12 @@ public final class FileChanges {
      * rewritten file keeps the mode it has on the branch, so an executable script stays executable. The author and
      * committer are the authenticated user.
      *
-     * @param message the commit message
      * @return the new commit
-     * @throws NullPointerException if {@code message} is {@code null}
-     * @throws IllegalArgumentException if {@code message} is blank
      * @throws IllegalStateException if no change was chosen, the branch is gone, GitHub does not have the commit it
      *     just created, a tree is too large to read the modes of its files, or a submodule is rewritten as a file
      * @throws IOException if the transport fails
      */
-    public Commit send(final String message) throws IOException {
-        requireNotBlank(message, "message");
+    public Commit send() throws IOException {
         if (changes.isEmpty()) {
             throw new IllegalStateException("There is nothing to commit");
         }
@@ -170,7 +170,7 @@ public final class FileChanges {
             final String text = inlineText(content);
             entries.add(
                     text == null
-                            ? entry(change.getKey(), mode, OptionalNull.of(blob(github, content)), null)
+                            ? entry(change.getKey(), mode, OptionalNull.of(createBlob(github, content)), null)
                             : entry(change.getKey(), mode, null, text));
         }
         return entries;
@@ -222,7 +222,7 @@ public final class FileChanges {
             final Map<String, Map<String, GitHubGitTreeEntry>> trees)
             throws IOException {
         final String segment = segments[index];
-        final GitHubGitTreeEntry found = tree(github, treeSha, trees).get(segment);
+        final GitHubGitTreeEntry found = loadTree(github, treeSha, trees).get(segment);
         if (found == null) {
             return GitHubCreateTreeEntryMode.FILE;
         }
@@ -235,7 +235,7 @@ public final class FileChanges {
         return existingMode(github, found.sha(), segments, index + 1, trees);
     }
 
-    private Map<String, GitHubGitTreeEntry> tree(
+    private Map<String, GitHubGitTreeEntry> loadTree(
             final GitHub github, final String sha, final Map<String, Map<String, GitHubGitTreeEntry>> trees)
             throws IOException {
         final Map<String, GitHubGitTreeEntry> cached = trees.get(sha);
@@ -265,7 +265,7 @@ public final class FileChanges {
         };
     }
 
-    private String blob(final GitHub github, final byte[] content) throws IOException {
+    private String createBlob(final GitHub github, final byte[] content) throws IOException {
         return github.gitDatabase()
                 .blobs()
                 .createBlob(

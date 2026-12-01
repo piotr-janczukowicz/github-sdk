@@ -128,7 +128,7 @@ public final class RepositoryFile {
      * @throws IOException if the transport fails
      */
     public void delete(final String message) throws IOException {
-        remove(requireNotBlank(message, "message"), ref);
+        deleteFile(requireNotBlank(message, "message"), ref);
     }
 
     /**
@@ -142,7 +142,7 @@ public final class RepositoryFile {
      * @throws IOException if the transport fails
      */
     public void delete(final String message, final String branch) throws IOException {
-        remove(requireNotBlank(message, "message"), requireNotBlank(branch, "branch"));
+        deleteFile(requireNotBlank(message, "message"), requireNotBlank(branch, "branch"));
     }
 
     /**
@@ -158,7 +158,7 @@ public final class RepositoryFile {
         return text.replace("\n", "").replace("\r", "");
     }
 
-    private void remove(final String message, final @Nullable String branch) throws IOException {
+    private void deleteFile(final String message, final @Nullable String branch) throws IOException {
         Internals.github(repository)
                 .repositories()
                 .contents()

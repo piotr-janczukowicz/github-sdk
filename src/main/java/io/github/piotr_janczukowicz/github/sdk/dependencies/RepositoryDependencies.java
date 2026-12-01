@@ -38,8 +38,8 @@ public final class RepositoryDependencies {
     /**
      * Requests the generation of the software bill of materials ({@code GET
      * /repos/{owner}/{repo}/dependency-graph/sbom/generate-report}). This is the first step of the asynchronous flow;
-     * the URL in the result ends with the report id to pass to {@link #sbomReport(String)}. Available on GitHub.com and
-     * GitHub Enterprise Cloud only.
+     * the URL in the result ends with the report id to pass to {@link #sbomReportUrl(String)}. Available on GitHub.com
+     * and GitHub Enterprise Cloud only.
      *
      * @return the response with the URL to poll, as GitHub returns it
      * @throws IOException if the transport fails
@@ -62,7 +62,7 @@ public final class RepositoryDependencies {
      * @throws IOException if the transport fails
      * @throws UnsupportedOperationException if the client is limited to another flavor of GitHub
      */
-    public Optional<URI> sbomReport(final String reportId) throws IOException {
+    public Optional<URI> sbomReportUrl(final String reportId) throws IOException {
         return github().dependencyGraph()
                 .sboms()
                 .fetchSbomReport(repository.owner(), repository.name(), requireNotBlank(reportId, "reportId"));
@@ -94,7 +94,7 @@ public final class RepositoryDependencies {
      * @throws NullPointerException if {@code snapshot} is {@code null}
      * @throws IOException if the transport fails
      */
-    public GitHubCreateRepositorySnapshotResponse submit(final GitHubCreateRepositorySnapshotPayload snapshot)
+    public GitHubCreateRepositorySnapshotResponse submitSnapshot(final GitHubCreateRepositorySnapshotPayload snapshot)
             throws IOException {
         return github().dependencyGraph()
                 .dependencySubmission()

@@ -99,7 +99,7 @@ public final class Invitation {
      * @throws NullPointerException if {@code permission} is {@code null}
      * @throws IOException if the transport fails
      */
-    public Invitation changePermission(final RepositoryPermission permission) throws IOException {
+    public Invitation updatePermission(final RepositoryPermission permission) throws IOException {
         final GitHubUpdateRepositoryInvitationPayload payload = new GitHubUpdateRepositoryInvitationPayload(
                 requireNonNull(permission, "permission").toInvitationUpdate());
         final GitHub github = Internals.github(repository);

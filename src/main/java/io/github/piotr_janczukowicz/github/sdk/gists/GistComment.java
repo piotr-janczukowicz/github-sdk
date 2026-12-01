@@ -87,7 +87,7 @@ public final class GistComment {
      * @throws IllegalArgumentException if {@code body} is blank
      * @throws IOException if the transport fails
      */
-    public GistComment edit(final String body) throws IOException {
+    public GistComment update(final String body) throws IOException {
         return new GistComment(
                 gist,
                 gist.github()

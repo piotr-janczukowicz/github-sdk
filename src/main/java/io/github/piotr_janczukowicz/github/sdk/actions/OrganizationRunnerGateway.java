@@ -78,12 +78,12 @@ final class OrganizationRunnerGateway implements RunnerGateway {
     }
 
     @Override
-    public GitHubAuthenticationToken registrationToken() throws IOException {
+    public GitHubAuthenticationToken createRegistrationToken() throws IOException {
         return api().createRegistrationTokenForOrg(login);
     }
 
     @Override
-    public GitHubAuthenticationToken removeToken() throws IOException {
+    public GitHubAuthenticationToken createRemovalToken() throws IOException {
         return api().createRemoveTokenForOrg(login);
     }
 

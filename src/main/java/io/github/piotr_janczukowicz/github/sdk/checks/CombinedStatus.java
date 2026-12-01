@@ -57,7 +57,7 @@ public final class CombinedStatus {
      *
      * @return {@code true} when the combined state is {@code success}
      */
-    public boolean isSuccess() {
+    public boolean isSuccessful() {
         return SUCCESS.equals(response.state());
     }
 
@@ -66,7 +66,7 @@ public final class CombinedStatus {
      *
      * @return {@code true} when the combined state is {@code failure}
      */
-    public boolean isFailure() {
+    public boolean isFailed() {
         return FAILURE.equals(response.state());
     }
 

@@ -1,8 +1,8 @@
 package io.github.piotr_janczukowicz.github.sdk.internal;
 
 import static io.github.piotr_janczukowicz.util.ValidationUtils.requireNonEmpty;
-import static io.github.piotr_janczukowicz.util.ValidationUtils.requireNotBlankElements;
 
+import io.github.piotr_janczukowicz.util.ValidationUtils;
 import java.util.Arrays;
 import java.util.List;
 
@@ -22,8 +22,8 @@ public final class Arguments {
      * @throws IllegalArgumentException if no value is given or a value is blank
      * @throws NullPointerException if the array or a value is {@code null}
      */
-    public static List<String> requireNotBlankValues(final String[] values, final String name) {
-        return requireNotBlankElements(Arrays.asList(requireNonEmpty(values, name)), name);
+    public static List<String> requireNotBlankElements(final String[] values, final String name) {
+        return ValidationUtils.requireNotBlankElements(Arrays.asList(requireNonEmpty(values, name)), name);
     }
 
     /**
@@ -35,7 +35,7 @@ public final class Arguments {
      * @throws IllegalArgumentException if the list is empty or a value is blank
      * @throws NullPointerException if the list or a value is {@code null}
      */
-    public static List<String> requireNotBlankValues(final List<String> values, final String name) {
-        return requireNonEmpty(requireNotBlankElements(values, name), name);
+    public static List<String> requireNotBlankElements(final List<String> values, final String name) {
+        return requireNonEmpty(ValidationUtils.requireNotBlankElements(values, name), name);
     }
 }

@@ -31,7 +31,7 @@ public final class ProjectField {
     }
 
     /**
-     * Returns the field id, which {@link ProjectItem#setField(long, String)} takes.
+     * Returns the field id, which {@link ProjectItem#updateField(long, String)} takes.
      *
      * @return the id
      */

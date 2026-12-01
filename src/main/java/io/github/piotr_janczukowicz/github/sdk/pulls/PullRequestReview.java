@@ -129,7 +129,7 @@ public final class PullRequestReview {
      * @throws IllegalArgumentException if {@code body} is blank
      * @throws IOException if the transport fails
      */
-    public PullRequestReview edit(final String body) throws IOException {
+    public PullRequestReview update(final String body) throws IOException {
         final GitHubUpdateReviewPayload payload = new GitHubUpdateReviewPayload(requireNotBlank(body, "body"));
         final Repository repository = pullRequest.repository();
         final GitHub github = Internals.github(repository);

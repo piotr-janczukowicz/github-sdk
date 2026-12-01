@@ -78,11 +78,11 @@ public final class WebhookUpdate {
     /**
      * Sets whether the webhook delivers events.
      *
-     * @param active {@code true} to deliver events
+     * @param isActive {@code true} to deliver events
      * @return this update
      */
-    public WebhookUpdate active(final boolean active) {
-        this.active = active;
+    public WebhookUpdate active(final boolean isActive) {
+        this.active = isActive;
         return changed();
     }
 

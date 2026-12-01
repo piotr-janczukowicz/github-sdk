@@ -81,7 +81,7 @@ public final class GitHubSdk {
     }
 
     /**
-     * Returns a handle for a repository. It makes no request and holds no data; call {@link Repository#fetch()} to load
+     * Returns a handle for a repository. It makes no request and holds no data; call {@link Repository#find()} to load
      * it.
      *
      * @param owner the account that owns the repository
@@ -92,16 +92,6 @@ public final class GitHubSdk {
      */
     public Repository repository(final String owner, final String name) {
         return new Repository(this, requireNotBlank(owner, "owner"), requireNotBlank(name, "name"), null);
-    }
-
-    /**
-     * Loads the authenticated user ({@code GET /user}).
-     *
-     * @return the user the client's credentials belong to
-     * @throws IOException if the transport fails
-     */
-    public User currentUser() throws IOException {
-        return new User(this, github.users().user().getAuthenticated());
     }
 
     /**
@@ -184,7 +174,7 @@ public final class GitHubSdk {
      * @throws IOException if the first page cannot be loaded
      */
     public Stream<Gist> gists() throws IOException {
-        return github.gists().gist().list().stream().flatMap(listed -> load(listed).stream());
+        return github.gists().gist().list().stream().flatMap(listed -> loadGist(listed).stream());
     }
 
     /**
@@ -195,7 +185,7 @@ public final class GitHubSdk {
      * @throws IOException if the first page cannot be loaded
      */
     public Stream<Gist> publicGists() throws IOException {
-        return github.gists().gist().listPublic().stream().flatMap(listed -> load(listed).stream());
+        return github.gists().gist().listPublic().stream().flatMap(listed -> loadGist(listed).stream());
     }
 
     /**
@@ -206,7 +196,7 @@ public final class GitHubSdk {
      * @throws IOException if the first page cannot be loaded
      */
     public Stream<Gist> starredGists() throws IOException {
-        return github.gists().gist().listStarred().stream().flatMap(listed -> load(listed).stream());
+        return github.gists().gist().listStarred().stream().flatMap(listed -> loadGist(listed).stream());
     }
 
     /**
@@ -214,7 +204,7 @@ public final class GitHubSdk {
      *
      * @return a new, empty draft
      */
-    public GistDraft createGist() {
+    public GistDraft newGist() {
         return new GistDraft(this);
     }
 
@@ -419,7 +409,7 @@ public final class GitHubSdk {
         return github;
     }
 
-    Optional<Gist> load(final GitHubBaseGist listed) {
+    Optional<Gist> loadGist(final GitHubBaseGist listed) {
         return Lookups.find(() -> gist(listed.id()));
     }
 

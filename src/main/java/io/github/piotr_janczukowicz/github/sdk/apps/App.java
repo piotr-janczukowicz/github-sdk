@@ -114,7 +114,7 @@ public final class App {
      */
     public Optional<Installation> organizationInstallation(final String login) throws IOException {
         final String organization = requireNotBlank(login, "login");
-        return found(() -> github().apps().app().getOrgInstallation(organization));
+        return findInstallation(() -> github().apps().app().getOrgInstallation(organization));
     }
 
     /**
@@ -127,7 +127,7 @@ public final class App {
      */
     public Optional<Installation> repositoryInstallation(final Repository repository) throws IOException {
         requireNonNull(repository, "repository");
-        return found(() -> github().apps().app().getRepoInstallation(repository.owner(), repository.name()));
+        return findInstallation(() -> github().apps().app().getRepoInstallation(repository.owner(), repository.name()));
     }
 
     /**
@@ -208,7 +208,7 @@ public final class App {
         return response;
     }
 
-    private Optional<Installation> found(final InstallationLookup lookup) throws IOException {
+    private Optional<Installation> findInstallation(final InstallationLookup lookup) throws IOException {
         try {
             return Optional.of(new Installation(sdk, lookup.find()));
         } catch (final GitHubNotFoundException e) {

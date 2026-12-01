@@ -85,7 +85,7 @@ public final class IssueComment {
      * @throws IllegalArgumentException if {@code body} is blank
      * @throws IOException if the transport fails
      */
-    public IssueComment edit(final String body) throws IOException {
+    public IssueComment update(final String body) throws IOException {
         final GitHubUpdateCommentPayload payload = new GitHubUpdateCommentPayload(requireNotBlank(body, "body"));
         final Repository repository = issue.repository();
         final GitHub github = Internals.github(repository);

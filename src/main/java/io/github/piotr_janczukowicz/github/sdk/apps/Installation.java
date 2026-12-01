@@ -136,7 +136,7 @@ public final class Installation {
      * @return the token as GitHub returns it
      * @throws IOException if the transport fails
      */
-    public GitHubInstallationToken accessToken() throws IOException {
+    public GitHubInstallationToken createAccessToken() throws IOException {
         return github().apps().app().createInstallationAccessToken(id());
     }
 
@@ -151,13 +151,13 @@ public final class Installation {
      * @throws IllegalArgumentException if {@code repositoryNames} is empty or a name is blank
      * @throws IOException if the transport fails
      */
-    public GitHubInstallationToken accessToken(final List<String> repositoryNames) throws IOException {
+    public GitHubInstallationToken createAccessToken(final List<String> repositoryNames) throws IOException {
         return github().apps()
                 .app()
                 .createInstallationAccessToken(
                         id(),
                         new GitHubCreateInstallationAccessTokenPayload(
-                                Arguments.requireNotBlankValues(repositoryNames, "repositoryNames"), null, null));
+                                Arguments.requireNotBlankElements(repositoryNames, "repositoryNames"), null, null));
     }
 
     /**

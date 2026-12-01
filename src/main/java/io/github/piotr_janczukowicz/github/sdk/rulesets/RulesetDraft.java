@@ -22,9 +22,9 @@ import java.util.List;
 import org.jspecify.annotations.Nullable;
 
 /**
- * Collects a new ruleset for a {@link Repository} and creates it in one request. Nothing is sent until
- * {@link #create()}. A branch or tag ruleset needs at least one {@link #includeRefs(String...)} pattern, otherwise
- * {@link #create()} fails before sending anything.
+ * Collects a new ruleset for a {@link Repository} and creates it in one request. Nothing is sent until {@link #send()}.
+ * A branch or tag ruleset needs at least one {@link #includeRefs(String...)} pattern, otherwise {@link #send()} fails
+ * before sending anything.
  */
 public final class RulesetDraft {
 
@@ -41,7 +41,7 @@ public final class RulesetDraft {
 
     /**
      * Starts a new ruleset. Applications normally get it from {@code Repository.newRuleset(...)}. Nothing is sent until
-     * {@link #create()}.
+     * {@link #send()}.
      *
      * @param repository the repository the object belongs to
      * @param name the name
@@ -146,7 +146,7 @@ public final class RulesetDraft {
      * @throws IllegalStateException if a branch or tag ruleset has no included ref pattern
      * @throws IOException if the transport fails
      */
-    public Ruleset create() throws IOException {
+    public Ruleset send() throws IOException {
         if (target != GitHubRepositoryRulesetPayloadTarget.PUSH && includedRefs.isEmpty()) {
             throw new IllegalStateException("A " + target + " ruleset needs at least one included ref pattern");
         }

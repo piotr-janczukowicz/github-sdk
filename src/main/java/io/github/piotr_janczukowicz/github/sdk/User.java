@@ -152,12 +152,13 @@ public final class User {
      * @throws IOException if the first page cannot be loaded
      */
     public Stream<Gist> gists() throws IOException {
-        return sdk.github().gists().gist().listForUser(login()).stream().flatMap(listed -> sdk.load(listed).stream());
+        return sdk.github().gists().gist().listForUser(login()).stream()
+                .flatMap(listed -> sdk.loadGist(listed).stream());
     }
 
     /**
      * Lists the public repositories of the user ({@code GET /users/{username}/repos}). The repositories are handles
-     * built from GitHub's list and hold no data; call {@link Repository#fetch()} to load one. Pages are fetched only as
+     * built from GitHub's list and hold no data; call {@link Repository#find()} to load one. Pages are fetched only as
      * the stream is consumed; transport failures during iteration are {@link java.io.UncheckedIOException}.
      *
      * @return the repository handles
@@ -170,7 +171,7 @@ public final class User {
 
     /**
      * Lists the repositories the user starred ({@code GET /users/{username}/starred}). The elements are handles that
-     * are not loaded; call {@link Repository#fetch()} to load one. Pages are fetched only as the stream is consumed;
+     * are not loaded; call {@link Repository#find()} to load one. Pages are fetched only as the stream is consumed;
      * transport failures during iteration are {@link java.io.UncheckedIOException}.
      *
      * @return handles of the starred repositories
@@ -183,7 +184,7 @@ public final class User {
 
     /**
      * Lists the repositories the user watches ({@code GET /users/{username}/subscriptions}). The elements are handles
-     * that are not loaded; call {@link Repository#fetch()} to load one. Pages are fetched only as the stream is
+     * that are not loaded; call {@link Repository#find()} to load one. Pages are fetched only as the stream is
      * consumed; transport failures during iteration are {@link java.io.UncheckedIOException}.
      *
      * @return handles of the watched repositories

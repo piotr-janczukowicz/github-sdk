@@ -47,7 +47,7 @@ Without `SMOKE_GITHUB_TOKEN` every smoke class is skipped.
 
 | Class | Area |
 |---|---|
-| `IssuesSmokeIT` | fetch the sandbox, create, list, update, comment, edit and delete comments, close and reopen, labels, lock, 404 on a missing issue |
+| `IssuesSmokeIT` | find the sandbox, create, list, update, comment, edit and delete comments, close and reopen, labels, lock, 404 on a missing issue |
 | `PullRequestsSmokeIT` | create a pull request between two branches, read, list, files, commits, 404 |
 | `PullRequestWriteSmokeIT` | update, close, reopen, comment through the issue, squash merge into a throwaway branch; diff, patch and update-branch |
 | `PullRequestReviewsSmokeIT` | comment review, draft review (edit, submit, delete), inline comment (reply, edit, list, delete), review comments. Approve, request changes and dismiss need a second user, because GitHub refuses them on one's own pull request |

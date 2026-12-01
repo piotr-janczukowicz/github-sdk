@@ -140,7 +140,7 @@ public final class Advisory {
      * @throws IllegalArgumentException if {@code body} is blank
      * @throws IOException if the transport fails
      */
-    public GitHubRepositoryAdvisoryComment addComment(final String body) throws IOException {
+    public GitHubRepositoryAdvisoryComment comment(final String body) throws IOException {
         return github().securityAdvisories()
                 .repositoryAdvisories()
                 .createRepositoryAdvisoryComment(

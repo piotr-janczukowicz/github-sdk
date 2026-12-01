@@ -22,7 +22,7 @@ public enum PullRequestState {
      * @throws NullPointerException if {@code value} is {@code null}
      * @throws IllegalArgumentException if the client did not recognize the state GitHub returned
      */
-    static PullRequestState from(final GitHubPullRequestUpdateState value) {
+    static PullRequestState of(final GitHubPullRequestUpdateState value) {
         return switch (requireNonNull(value, "value")) {
             case OPEN -> OPEN;
             case CLOSED -> CLOSED;

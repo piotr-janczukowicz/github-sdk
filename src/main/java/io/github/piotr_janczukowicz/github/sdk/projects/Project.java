@@ -199,7 +199,7 @@ public final class Project {
         final long id = gateway.addDraft(
                         response, new GitHubCreateDraftItemPayload(requireNotBlank(title, "title"), body))
                 .id();
-        return loaded(id);
+        return loadItem(id);
     }
 
     /**
@@ -275,7 +275,7 @@ public final class Project {
      */
     public ProjectField addSingleSelectField(final String name, final List<String> options) throws IOException {
         final List<GitHubProjectFieldSingleSelectOption> choices =
-                Arguments.requireNotBlankValues(options, "options").stream()
+                Arguments.requireNotBlankElements(options, "options").stream()
                         .map(option -> new GitHubProjectFieldSingleSelectOption(
                                 option, GitHubProjectFieldSingleSelectColor.GRAY, ""))
                         .toList();
@@ -333,10 +333,10 @@ public final class Project {
     }
 
     private ProjectItem add(final GitHubAddProjectItemPayload payload) throws IOException {
-        return loaded(gateway.addItem(number(), payload).id());
+        return loadItem(gateway.addItem(number(), payload).id());
     }
 
-    private ProjectItem loaded(final long id) throws IOException {
+    private ProjectItem loadItem(final long id) throws IOException {
         return item(id).orElseThrow(() -> new IllegalStateException("Item " + id + " was added but is not found"));
     }
 

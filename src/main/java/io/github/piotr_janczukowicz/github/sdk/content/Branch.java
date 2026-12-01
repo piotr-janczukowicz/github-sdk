@@ -89,8 +89,19 @@ public final class Branch {
      *
      * @return a new update for this branch
      */
-    public BranchProtectionUpdate protect() {
+    public BranchProtectionUpdate updateProtection() {
         return new BranchProtectionUpdate(this);
+    }
+
+    /**
+     * Removes the protection rule of the branch ({@code DELETE /repos/{owner}/{repo}/branches/{branch}/protection}).
+     * The branch stays.
+     *
+     * @throws IOException if the transport fails
+     */
+    public void unprotect() throws IOException {
+        final GitHub github = Internals.github(repository);
+        github.branches().branchProtection().deleteBranchProtection(repository.owner(), repository.name(), name());
     }
 
     /**

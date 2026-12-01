@@ -48,7 +48,7 @@ public final class GistUpdate {
      * @throws NullPointerException if {@code name} or {@code content} is {@code null}
      * @throws IllegalArgumentException if {@code name} is blank
      */
-    public GistUpdate write(final String name, final String content) {
+    public GistUpdate writeFile(final String name, final String content) {
         files.put(requireNotBlank(name, "name"), new GitHubUpdateGistFile(requireNonNull(content, "content"), null));
         return changed();
     }
@@ -62,7 +62,7 @@ public final class GistUpdate {
      * @throws NullPointerException if {@code name} or {@code newName} is {@code null}
      * @throws IllegalArgumentException if {@code name} or {@code newName} is blank
      */
-    public GistUpdate rename(final String name, final String newName) {
+    public GistUpdate renameFile(final String name, final String newName) {
         files.put(
                 requireNotBlank(name, "name"),
                 new GitHubUpdateGistFile(null, OptionalNull.of(requireNotBlank(newName, "newName"))));

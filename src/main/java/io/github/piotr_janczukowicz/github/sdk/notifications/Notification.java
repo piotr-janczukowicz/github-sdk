@@ -85,7 +85,7 @@ public final class Notification {
 
     /**
      * Returns the repository the notification is about. The repository is a handle that is not loaded; call
-     * {@link Repository#fetch()} to load it.
+     * {@link Repository#find()} to load it.
      *
      * @return the repository handle
      */

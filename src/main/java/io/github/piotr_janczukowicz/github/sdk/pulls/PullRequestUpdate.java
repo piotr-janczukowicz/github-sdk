@@ -73,11 +73,11 @@ public final class PullRequestUpdate {
     /**
      * Sets whether maintainers may modify the pull request.
      *
-     * @param allowed {@code true} to allow it
+     * @param isAllowed {@code true} to allow it
      * @return this update
      */
-    public PullRequestUpdate maintainerCanModify(final boolean allowed) {
-        this.maintainerCanModify = allowed;
+    public PullRequestUpdate maintainerCanModify(final boolean isAllowed) {
+        this.maintainerCanModify = isAllowed;
         return changed();
     }
 

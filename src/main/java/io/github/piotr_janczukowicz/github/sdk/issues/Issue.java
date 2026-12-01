@@ -93,7 +93,7 @@ public final class Issue {
      * @throws IllegalArgumentException if GitHub returns a state other than {@code open} or {@code closed}
      */
     public IssueState state() {
-        return IssueState.from(response.state());
+        return IssueState.of(response.state());
     }
 
     /**
@@ -135,7 +135,7 @@ public final class Issue {
      * @throws IllegalStateException if the issue is gone after the change
      */
     public Issue addLabels(final String... names) throws IOException {
-        final List<GitHubAddLabelsLabel> labels = Arguments.requireNotBlankValues(names, "names").stream()
+        final List<GitHubAddLabelsLabel> labels = Arguments.requireNotBlankElements(names, "names").stream()
                 .map(GitHubAddLabelsLabel::of)
                 .toList();
         github().issues()
@@ -155,7 +155,7 @@ public final class Issue {
      * @throws IOException if the transport fails
      * @throws IllegalStateException if the issue is gone after the change
      */
-    public Issue setLabels(final List<String> names) throws IOException {
+    public Issue replaceLabels(final List<String> names) throws IOException {
         final List<GitHubSetLabelsLabel> labels = ValidationUtils.requireNotBlankElements(names, "names").stream()
                 .map(GitHubSetLabelsLabel::of)
                 .toList();
@@ -193,7 +193,7 @@ public final class Issue {
      * @throws IOException if the transport fails
      */
     public Issue assign(final String... logins) throws IOException {
-        final List<GitHubAddAssigneesAssignee> assignees = Arguments.requireNotBlankValues(logins, "logins").stream()
+        final List<GitHubAddAssigneesAssignee> assignees = Arguments.requireNotBlankElements(logins, "logins").stream()
                 .map(GitHubAddAssigneesAssignee::of)
                 .toList();
         return new Issue(
@@ -218,7 +218,7 @@ public final class Issue {
      * @throws IOException if the transport fails
      */
     public Issue unassign(final String... logins) throws IOException {
-        final List<String> removed = Arguments.requireNotBlankValues(logins, "logins");
+        final List<String> removed = Arguments.requireNotBlankElements(logins, "logins");
         return new Issue(
                 repository,
                 github().issues()
@@ -409,7 +409,7 @@ public final class Issue {
         return github().issues()
                 .subIssues()
                 .getParent(repository.owner(), repository.name(), number())
-                .map(repository::issueOf);
+                .map(repository::wrapIssue);
     }
 
     /**
@@ -423,7 +423,7 @@ public final class Issue {
      */
     public Stream<Issue> subIssues() throws IOException {
         return github().issues().subIssues().listSubIssues(repository.owner(), repository.name(), number()).stream()
-                .map(repository::issueOf);
+                .map(repository::wrapIssue);
     }
 
     /**
@@ -454,7 +454,7 @@ public final class Issue {
      * @throws IOException if the transport fails
      */
     public Issue addSubIssue(final Issue child, final boolean replaceParent) throws IOException {
-        return own(github().issues()
+        return withResponse(github().issues()
                 .subIssues()
                 .addSubIssue(
                         repository.owner(),
@@ -474,7 +474,7 @@ public final class Issue {
      * @throws IOException if the transport fails
      */
     public Issue removeSubIssue(final Issue child) throws IOException {
-        return own(github().issues()
+        return withResponse(github().issues()
                 .subIssues()
                 .removeSubIssue(
                         repository.owner(), repository.name(), number(), new GitHubRemoveSubIssuePayload(idOf(child))));
@@ -528,7 +528,7 @@ public final class Issue {
                 .issueDependencies()
                 .listDependenciesBlockedBy(repository.owner(), repository.name(), number())
                 .stream()
-                .map(repository::issueOf);
+                .map(repository::wrapIssue);
     }
 
     /**
@@ -547,7 +547,7 @@ public final class Issue {
                 .issueDependencies()
                 .listDependenciesBlocking(repository.owner(), repository.name(), number())
                 .stream()
-                .map(repository::issueOf);
+                .map(repository::wrapIssue);
     }
 
     /**
@@ -562,7 +562,7 @@ public final class Issue {
      * @throws IOException if the transport fails
      */
     public Issue addBlockedBy(final Issue blocker) throws IOException {
-        return own(github().issues()
+        return withResponse(github().issues()
                 .issueDependencies()
                 .addBlockedByDependency(
                         repository.owner(),
@@ -583,7 +583,7 @@ public final class Issue {
      * @throws IOException if the transport fails
      */
     public Issue removeBlockedBy(final Issue blocker) throws IOException {
-        return own(github().issues()
+        return withResponse(github().issues()
                 .issueDependencies()
                 .removeDependencyBlockedBy(repository.owner(), repository.name(), number(), idOf(blocker)));
     }
@@ -606,12 +606,12 @@ public final class Issue {
         return requireNonNull(issue, "issue").response().id();
     }
 
-    private Issue own(final GitHubIssue updated) {
+    private Issue withResponse(final GitHubIssue updated) {
         return new Issue(repository, updated);
     }
 
     private Issue reprioritize(final GitHubReprioritizeSubIssuePayload payload) throws IOException {
-        return own(github().issues()
+        return withResponse(github().issues()
                 .subIssues()
                 .reprioritizeSubIssue(repository.owner(), repository.name(), number(), payload));
     }

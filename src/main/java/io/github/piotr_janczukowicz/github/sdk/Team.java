@@ -74,7 +74,7 @@ public final class Team {
 
     /**
      * Lists the repositories the team can access ({@code GET /orgs/{org}/teams/{team_slug}/repos}). The repositories
-     * are handles built from GitHub's list and hold no data; call {@link Repository#fetch()} to load one. Pages are
+     * are handles built from GitHub's list and hold no data; call {@link Repository#find()} to load one. Pages are
      * fetched only as the stream is consumed; transport failures during iteration are
      * {@link java.io.UncheckedIOException}.
      *

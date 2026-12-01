@@ -63,7 +63,7 @@ public final class Me {
      * @throws IOException if the transport fails
      */
     public User profile() throws IOException {
-        return sdk.currentUser();
+        return new User(sdk, Internals.github(sdk).users().user().getAuthenticated());
     }
 
     /**
@@ -78,7 +78,7 @@ public final class Me {
     /**
      * Lists the repositories the account can access ({@code GET /user/repos}), including private ones and those of
      * organizations. The repositories are handles built from GitHub's list and hold no data; call
-     * {@link Repository#fetch()} to load one. Pages are fetched only as the stream is consumed; transport failures
+     * {@link Repository#find()} to load one. Pages are fetched only as the stream is consumed; transport failures
      * during iteration are {@link java.io.UncheckedIOException}.
      *
      * @return the repository handles
@@ -152,7 +152,7 @@ public final class Me {
      * @throws NullPointerException if {@code visibility} is {@code null}
      * @throws IOException if the transport fails
      */
-    public List<GitHubEmail> changeEmailVisibility(final GitHubEmailVisibility visibility) throws IOException {
+    public List<GitHubEmail> updateEmailVisibility(final GitHubEmailVisibility visibility) throws IOException {
         return github().users()
                 .emails()
                 .setPrimaryEmailVisibilityForAuthenticatedUser(
@@ -429,7 +429,7 @@ public final class Me {
         return github().users()
                 .socialAccounts()
                 .addSocialAccountForAuthenticatedUser(
-                        new GitHubUpdateSocialAccountsPayload(Arguments.requireNotBlankValues(urls, "urls")));
+                        new GitHubUpdateSocialAccountsPayload(Arguments.requireNotBlankElements(urls, "urls")));
     }
 
     /**
@@ -444,7 +444,7 @@ public final class Me {
         github().users()
                 .socialAccounts()
                 .deleteSocialAccountForAuthenticatedUser(
-                        new GitHubUpdateSocialAccountsPayload(Arguments.requireNotBlankValues(urls, "urls")));
+                        new GitHubUpdateSocialAccountsPayload(Arguments.requireNotBlankElements(urls, "urls")));
     }
 
     /**

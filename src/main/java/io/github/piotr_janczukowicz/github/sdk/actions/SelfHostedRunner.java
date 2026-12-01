@@ -100,7 +100,7 @@ public final class SelfHostedRunner {
      * @throws IOException if the transport fails
      */
     public GitHubRunnerLabels addLabels(final List<String> labels) throws IOException {
-        return runners.gateway().addLabels(id(), Arguments.requireNotBlankValues(labels, "labels"));
+        return runners.gateway().addLabels(id(), Arguments.requireNotBlankElements(labels, "labels"));
     }
 
     /**

@@ -209,10 +209,10 @@ public final class BranchProtectionUpdate {
 
     private GitHubUpdateBranchProtectionPayload payload() {
         return new GitHubUpdateBranchProtectionPayload(
-                optional(statusChecks),
+                optionalNull(statusChecks),
                 OptionalNull.of(isAdminsEnforced),
-                optional(pullRequestReviews),
-                optional(restrictions),
+                optionalNull(pullRequestReviews),
+                optionalNull(restrictions),
                 isLinearHistoryRequired,
                 OptionalNull.of(isForcePushAllowed),
                 isDeletionAllowed,
@@ -222,7 +222,7 @@ public final class BranchProtectionUpdate {
                 isForkSyncingAllowed);
     }
 
-    private static <T> OptionalNull<T> optional(final @Nullable T value) {
+    private static <T> OptionalNull<T> optionalNull(final @Nullable T value) {
         return value == null ? OptionalNull.ofNull() : OptionalNull.of(value);
     }
 }

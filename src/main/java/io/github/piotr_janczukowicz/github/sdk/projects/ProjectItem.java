@@ -85,7 +85,7 @@ public final class ProjectItem {
      * @throws NullPointerException if {@code value} is {@code null}
      * @throws IOException if the transport fails
      */
-    public ProjectItem setField(final long fieldId, final String value) throws IOException {
+    public ProjectItem updateField(final long fieldId, final String value) throws IOException {
         return update(fieldId, OptionalNull.of(GitHubUpdateProjectItemFieldValue.of(requireNonNull(value, "value"))));
     }
 

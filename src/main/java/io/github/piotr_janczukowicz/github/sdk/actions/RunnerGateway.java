@@ -35,7 +35,7 @@ interface RunnerGateway {
 
     List<GitHubRunnerApplication> applications() throws IOException;
 
-    GitHubAuthenticationToken registrationToken() throws IOException;
+    GitHubAuthenticationToken createRegistrationToken() throws IOException;
 
-    GitHubAuthenticationToken removeToken() throws IOException;
+    GitHubAuthenticationToken createRemovalToken() throws IOException;
 }

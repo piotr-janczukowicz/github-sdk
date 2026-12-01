@@ -123,7 +123,7 @@ public final class RepositoryActionsCache {
      * @throws IllegalArgumentException if {@code days} is less than 1
      * @throws IOException if the transport fails
      */
-    public void setRetentionDays(final int days) throws IOException {
+    public void updateRetentionDays(final int days) throws IOException {
         requireAtLeast(days, MINIMUM_LIMIT, "days");
         github().actions()
                 .cache()
@@ -154,7 +154,7 @@ public final class RepositoryActionsCache {
      * @throws IllegalArgumentException if {@code gigabytes} is less than 1
      * @throws IOException if the transport fails
      */
-    public void setStorageGigabytes(final int gigabytes) throws IOException {
+    public void updateStorageGigabytes(final int gigabytes) throws IOException {
         requireAtLeast(gigabytes, MINIMUM_LIMIT, "gigabytes");
         github().actions()
                 .cache()

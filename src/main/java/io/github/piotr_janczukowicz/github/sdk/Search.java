@@ -57,7 +57,7 @@ public final class Search {
 
     /**
      * Searches repositories. The repositories are handles built from the hits and hold no data; call
-     * {@link Repository#fetch()} to load one.
+     * {@link Repository#find()} to load one.
      *
      * @param query the search query, in GitHub's search syntax
      * @return the repository handles

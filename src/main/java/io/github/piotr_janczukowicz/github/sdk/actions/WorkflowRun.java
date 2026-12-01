@@ -367,7 +367,7 @@ public final class WorkflowRun {
      * @return the link GitHub redirects to
      * @throws IOException if the transport fails
      */
-    public URI logs() throws IOException {
+    public URI requestLogsUrl() throws IOException {
         return github().actions().workflowRuns().downloadWorkflowRunLogs(repository.owner(), repository.name(), id());
     }
 

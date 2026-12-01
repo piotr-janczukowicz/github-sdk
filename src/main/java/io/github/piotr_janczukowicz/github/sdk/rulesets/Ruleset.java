@@ -123,7 +123,7 @@ public final class Ruleset {
      *
      * @return a new update for this ruleset
      */
-    public RulesetUpdate edit() {
+    public RulesetUpdate update() {
         return new RulesetUpdate(this);
     }
 

@@ -16,14 +16,14 @@ import org.jspecify.annotations.Nullable;
 
 /**
  * Collects the description and files of a new {@link Gist} and creates it in one request. Nothing is sent until
- * {@link #send()}. The gist is secret unless {@link #listed(boolean)} says otherwise.
+ * {@link #send()}. The gist is secret unless {@link #publicGist(boolean)} says otherwise.
  */
 public final class GistDraft {
 
     private final GitHubSdk sdk;
     private final Map<String, GitHubCreateGistFile> files = new LinkedHashMap<>();
     private @Nullable String description;
-    private boolean isListed;
+    private boolean isPublic;
 
     /**
      * Starts a new gist. Applications normally get it from {@code GitHubSdk.newGist()}. Nothing is sent until the draft
@@ -67,11 +67,11 @@ public final class GistDraft {
     /**
      * Sets whether the gist is listed publicly.
      *
-     * @param isListed {@code true} for a public gist, {@code false} for a secret one
+     * @param isPublic {@code true} for a public gist, {@code false} for a secret one
      * @return this draft
      */
-    public GistDraft listed(final boolean isListed) {
-        this.isListed = isListed;
+    public GistDraft publicGist(final boolean isPublic) {
+        this.isPublic = isPublic;
         return this;
     }
 
@@ -91,6 +91,6 @@ public final class GistDraft {
                 Internals.github(sdk)
                         .gists()
                         .gist()
-                        .create(new GitHubCreatePayload(description, files, GitHubCreatePublic.of(isListed))));
+                        .create(new GitHubCreatePayload(description, files, GitHubCreatePublic.of(isPublic))));
     }
 }

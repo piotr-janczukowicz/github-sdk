@@ -83,7 +83,7 @@ public final class Organization {
 
     /**
      * Lists the repositories of the organization that the credentials can see ({@code GET /orgs/{org}/repos}). The
-     * repositories are handles built from GitHub's list and hold no data; call {@link Repository#fetch()} to load one.
+     * repositories are handles built from GitHub's list and hold no data; call {@link Repository#find()} to load one.
      * Pages are fetched only as the stream is consumed; transport failures during iteration are
      * {@link java.io.UncheckedIOException}.
      *
@@ -192,7 +192,7 @@ public final class Organization {
      * @throws IllegalArgumentException if {@code login} is blank
      * @throws IOException if the transport fails
      */
-    public GitHubOrgMembership changeMembership(final String login, final GitHubOrganizationMembershipRole role)
+    public GitHubOrgMembership updateMembership(final String login, final GitHubOrganizationMembershipRole role)
             throws IOException {
         return sdk.github()
                 .organizations()
@@ -512,7 +512,7 @@ public final class Organization {
      * @return the template
      * @throws IOException if the transport fails
      */
-    public GitHubOidcCustomSub oidcSubjectTemplate() throws IOException {
+    public GitHubOidcCustomSub oidcSubjectClaim() throws IOException {
         return sdk.github().actions().oidc().getOidcCustomSubTemplateForOrg(login());
     }
 
@@ -526,7 +526,7 @@ public final class Organization {
      * @throws IllegalArgumentException if a key is blank
      * @throws IOException if the transport fails
      */
-    public void updateOidcSubjectTemplate(
+    public void updateOidcSubjectClaim(
             final List<String> includeClaimKeys, final @Nullable Boolean isImmutableSubjectUsed) throws IOException {
         sdk.github()
                 .actions()

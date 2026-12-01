@@ -38,7 +38,7 @@ public final class RepositoryInteractions {
      * @return the limit as GitHub returns it, or empty when none is active
      * @throws IOException if the transport fails
      */
-    public Optional<GitHubInteractionLimitResponse> current() throws IOException {
+    public Optional<GitHubInteractionLimitResponse> limit() throws IOException {
         return github().interactions().repos().getRestrictionsForRepo(repository.owner(), repository.name());
     }
 
@@ -76,7 +76,7 @@ public final class RepositoryInteractions {
      *
      * @throws IOException if the transport fails
      */
-    public void remove() throws IOException {
+    public void removeLimit() throws IOException {
         github().interactions().repos().removeRestrictionsForRepo(repository.owner(), repository.name());
     }
 

@@ -106,7 +106,7 @@ public final class PullRequestReviewComment {
      * @throws IllegalArgumentException if {@code body} is blank
      * @throws IOException if the transport fails
      */
-    public PullRequestReviewComment edit(final String body) throws IOException {
+    public PullRequestReviewComment update(final String body) throws IOException {
         final GitHubUpdateReviewCommentPayload payload =
                 new GitHubUpdateReviewCommentPayload(requireNotBlank(body, "body"));
         final Repository repository = pullRequest.repository();

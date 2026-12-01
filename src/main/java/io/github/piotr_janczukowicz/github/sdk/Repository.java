@@ -110,8 +110,8 @@ import io.github.piotr_janczukowicz.github.sdk.dependencies.RepositoryDependenci
 import io.github.piotr_janczukowicz.github.sdk.deploykeys.DeployKey;
 import io.github.piotr_janczukowicz.github.sdk.deployments.Deployment;
 import io.github.piotr_janczukowicz.github.sdk.deployments.Environment;
+import io.github.piotr_janczukowicz.github.sdk.git.CommitDraft;
 import io.github.piotr_janczukowicz.github.sdk.git.Comparison;
-import io.github.piotr_janczukowicz.github.sdk.git.FileChanges;
 import io.github.piotr_janczukowicz.github.sdk.git.Ref;
 import io.github.piotr_janczukowicz.github.sdk.interactions.RepositoryInteractions;
 import io.github.piotr_janczukowicz.github.sdk.internal.ClientValues;
@@ -148,7 +148,7 @@ import org.jspecify.annotations.Nullable;
 
 /**
  * A repository, identified by its owner and name. A handle from {@link GitHubSdk#repository(String, String)} holds no
- * data from GitHub; {@link #fetch()} returns a loaded repository. It is the starting point for the operations that
+ * data from GitHub; {@link #find()} returns a loaded repository. It is the starting point for the operations that
  * belong to a repository.
  */
 @SuppressWarnings("java:S6539")
@@ -209,7 +209,7 @@ public final class Repository {
      * @return the loaded repository, or empty when GitHub answers HTTP 404
      * @throws IOException if the transport fails
      */
-    public Optional<Repository> fetch() throws IOException {
+    public Optional<Repository> find() throws IOException {
         return sdk.github()
                 .repositories()
                 .repository()
@@ -221,11 +221,11 @@ public final class Repository {
      * Returns the complete response of a loaded repository.
      *
      * @return the response record
-     * @throws IllegalStateException if this is a handle that was not loaded with {@link #fetch()}
+     * @throws IllegalStateException if this is a handle that was not loaded with {@link #find()}
      */
     public GitHubFullRepository response() {
         if (response == null) {
-            throw new IllegalStateException("Repository " + owner + "/" + name + " is not loaded; call fetch()");
+            throw new IllegalStateException("Repository " + owner + "/" + name + " is not loaded; call find()");
         }
         return response;
     }
@@ -303,7 +303,7 @@ public final class Repository {
      * @throws NullPointerException if {@code response} is {@code null}
      * @throws IllegalArgumentException if the repository URL of the response is malformed
      */
-    public Issue issueOf(final GitHubIssue response) {
+    public Issue wrapIssue(final GitHubIssue response) {
         final RepositoryUrls.Coordinates coordinates =
                 RepositoryUrls.parse(requireNonNull(response, "response").repositoryUrl());
         final boolean isSameRepository =
@@ -535,7 +535,7 @@ public final class Repository {
      * @throws NullPointerException if {@code payload} is {@code null}
      * @throws IOException if the transport fails
      */
-    public GitHubCheckSuitePreference changeCheckSuitePreferences(final GitHubSetSuitesPreferencesPayload payload)
+    public GitHubCheckSuitePreference updateCheckSuitePreferences(final GitHubSetSuitesPreferencesPayload payload)
             throws IOException {
         return sdk.github().checks().suites().setSuitesPreferences(owner, name, requireNonNull(payload, PAYLOAD));
     }
@@ -754,7 +754,7 @@ public final class Repository {
      * @throws IOException if the transport fails
      */
     public Optional<RepositoryFile> file(final String path) throws IOException {
-        return read(ValidationUtils.requireSafePath(path, "path"), null);
+        return loadFile(ValidationUtils.requireSafePath(path, "path"), null);
     }
 
     /**
@@ -769,7 +769,7 @@ public final class Repository {
      * @throws IOException if the transport fails
      */
     public Optional<RepositoryFile> file(final String path, final String ref) throws IOException {
-        return read(ValidationUtils.requireSafePath(path, "path"), ValidationUtils.requireSafePath(ref, REF));
+        return loadFile(ValidationUtils.requireSafePath(path, "path"), ValidationUtils.requireSafePath(ref, REF));
     }
 
     /**
@@ -777,17 +777,17 @@ public final class Repository {
      * again. An existing file is replaced using its current blob hash.
      *
      * @param path the path within the repository
-     * @param message the commit message
      * @param content the new content
+     * @param message the commit message
      * @return the file as GitHub holds it after the write
-     * @throws NullPointerException if {@code path}, {@code message} or {@code content} is {@code null}
+     * @throws NullPointerException if {@code path}, {@code content} or {@code message} is {@code null}
      * @throws IllegalArgumentException if {@code path} or {@code message} is blank, or {@code path} has a control
      *     character or a {@code .} or {@code ..} segment
      * @throws IOException if the transport fails
      * @throws IllegalStateException if the file is gone after the write
      */
-    public RepositoryFile writeFile(final String path, final String message, final byte[] content) throws IOException {
-        return write(path, message, content, null);
+    public RepositoryFile writeFile(final String path, final byte[] content, final String message) throws IOException {
+        return putFile(path, message, content, null);
     }
 
     /**
@@ -795,35 +795,35 @@ public final class Repository {
      * existing file is replaced using its current blob hash on that branch.
      *
      * @param path the path within the repository
-     * @param message the commit message
      * @param content the new content
+     * @param message the commit message
      * @param branch the branch to commit to
      * @return the file as GitHub holds it after the write
-     * @throws NullPointerException if {@code path}, {@code message}, {@code content} or {@code branch} is {@code null}
+     * @throws NullPointerException if {@code path}, {@code content}, {@code message} or {@code branch} is {@code null}
      * @throws IllegalArgumentException if {@code path}, {@code message} or {@code branch} is blank, or {@code path} or
      *     {@code branch} has a control character or a {@code .} or {@code ..} segment
      * @throws IOException if the transport fails
      * @throws IllegalStateException if the file is gone after the write
      */
-    public RepositoryFile writeFile(final String path, final String message, final byte[] content, final String branch)
+    public RepositoryFile writeFile(final String path, final byte[] content, final String message, final String branch)
             throws IOException {
-        return write(path, message, content, ValidationUtils.requireSafePath(branch, BRANCH));
+        return putFile(path, message, content, ValidationUtils.requireSafePath(branch, BRANCH));
     }
 
     /**
      * Loads the release built on a tag ({@code GET /repos/{owner}/{repo}/releases/tags/{tag}}).
      *
-     * @param tag the tag name
+     * @param tagName the tag name
      * @return the release, or empty when GitHub answers HTTP 404
-     * @throws IllegalArgumentException if {@code tag} is blank
-     * @throws NullPointerException if {@code tag} is {@code null}
+     * @throws IllegalArgumentException if {@code tagName} is blank
+     * @throws NullPointerException if {@code tagName} is {@code null}
      * @throws IOException if the transport fails
      */
-    public Optional<Release> release(final String tag) throws IOException {
+    public Optional<Release> release(final String tagName) throws IOException {
         return sdk.github()
                 .releases()
                 .release()
-                .getReleaseByTag(owner, name, requireNotBlank(tag, "tag"))
+                .getReleaseByTag(owner, name, requireNotBlank(tagName, "tagName"))
                 .map(loaded -> new Release(this, loaded));
     }
 
@@ -1335,7 +1335,7 @@ public final class Repository {
 
     /**
      * Lists the forks ({@code GET /repos/{owner}/{repo}/forks}). The elements are handles that are not loaded; call
-     * {@link #fetch()} to load one. Pages are fetched only as the stream is consumed; transport failures during
+     * {@link #find()} to load one. Pages are fetched only as the stream is consumed; transport failures during
      * iteration are {@link java.io.UncheckedIOException}.
      *
      * @param filter the sort order
@@ -1356,7 +1356,7 @@ public final class Repository {
      * @throws IOException if the transport fails
      */
     public Repository fork() throws IOException {
-        return forked(sdk.github().repositories().forks().createFork(owner, name));
+        return wrapFork(sdk.github().repositories().forks().createFork(owner, name));
     }
 
     /**
@@ -1369,7 +1369,7 @@ public final class Repository {
      * @throws IOException if the transport fails
      */
     public Repository fork(final GitHubCreateForkPayload payload) throws IOException {
-        return forked(sdk.github().repositories().forks().createFork(owner, name, requireNonNull(payload, PAYLOAD)));
+        return wrapFork(sdk.github().repositories().forks().createFork(owner, name, requireNonNull(payload, PAYLOAD)));
     }
 
     /**
@@ -1516,7 +1516,7 @@ public final class Repository {
 
     /**
      * Creates a new repository from this one, which must be a template. See
-     * {@link #generate(GitHubCreateUsingTemplatePayload)}.
+     * {@link #createFromTemplate(GitHubCreateUsingTemplatePayload)}.
      *
      * @param newOwner the owner of the new repository
      * @param newName the name of the new repository
@@ -1525,8 +1525,8 @@ public final class Repository {
      * @throws IllegalArgumentException if {@code newOwner} or {@code newName} is blank
      * @throws IOException if the transport fails
      */
-    public Repository generate(final String newOwner, final String newName) throws IOException {
-        return generate(new GitHubCreateUsingTemplatePayload(
+    public Repository createFromTemplate(final String newOwner, final String newName) throws IOException {
+        return createFromTemplate(new GitHubCreateUsingTemplatePayload(
                 requireNotBlank(newOwner, "newOwner"), requireNotBlank(newName, "newName"), null, null, null, null));
     }
 
@@ -1539,7 +1539,7 @@ public final class Repository {
      * @throws NullPointerException if {@code payload} is {@code null}
      * @throws IOException if the transport fails
      */
-    public Repository generate(final GitHubCreateUsingTemplatePayload payload) throws IOException {
+    public Repository createFromTemplate(final GitHubCreateUsingTemplatePayload payload) throws IOException {
         final GitHubFullRepository created = sdk.github()
                 .repositories()
                 .repository()
@@ -1548,16 +1548,17 @@ public final class Repository {
     }
 
     /**
-     * Starts a commit of several file changes to a branch; nothing is sent until {@link FileChanges#send(String)}.
+     * Starts a commit of several file changes to a branch; nothing is sent until {@link CommitDraft#send()}.
      *
      * @param branch the name of the branch that receives the commit
+     * @param message the commit message
      * @return a new, empty set of changes
-     * @throws NullPointerException if {@code branch} is {@code null}
-     * @throws IllegalArgumentException if {@code branch} is blank, has a control character or has a {@code .} or
-     *     {@code ..} segment
+     * @throws NullPointerException if an argument is {@code null}
+     * @throws IllegalArgumentException if {@code branch} or {@code message} is blank, or {@code branch} has a control
+     *     character or a {@code .} or {@code ..} segment
      */
-    public FileChanges commitTo(final String branch) {
-        return new FileChanges(this, branch);
+    public CommitDraft newCommit(final String branch, final String message) {
+        return new CommitDraft(this, branch, message);
     }
 
     /**
@@ -1636,7 +1637,8 @@ public final class Repository {
      *     {@code .} or {@code ..} segment
      * @throws IOException if the transport fails
      */
-    public GitHubGitTag createTag(final String tag, final String message, final String commitSha) throws IOException {
+    public GitHubGitTag createTagObject(final String tag, final String message, final String commitSha)
+            throws IOException {
         return sdk.github()
                 .gitDatabase()
                 .tags()
@@ -1668,7 +1670,8 @@ public final class Repository {
     public Ref createAnnotatedTag(final String tag, final String message, final String commitSha) throws IOException {
         final String validTag = ValidationUtils.requireSafePath(tag, "tag");
         return createRef(
-                "refs/tags/" + validTag, createTag(validTag, message, commitSha).sha());
+                "refs/tags/" + validTag,
+                createTagObject(validTag, message, commitSha).sha());
     }
 
     /**
@@ -2018,7 +2021,7 @@ public final class Repository {
     /**
      * Creates a deployment of a ref to an environment. GitHub's {@code auto_merge} is switched off, so GitHub never
      * merges the default branch into the ref; the required status checks stay at GitHub's default, which is that all of
-     * them must pass. See {@link #deploy(GitHubCreateDeploymentPayload)} for every option.
+     * them must pass. See {@link #createDeployment(GitHubCreateDeploymentPayload)} for every option.
      *
      * @param ref the branch, tag or sha to deploy
      * @param environment the name of the target environment
@@ -2030,8 +2033,8 @@ public final class Repository {
      *     {@code auto_merge} is switched off
      * @throws IOException if the transport fails
      */
-    public Deployment deploy(final String ref, final String environment) throws IOException {
-        return deploy(new GitHubCreateDeploymentPayload(
+    public Deployment createDeployment(final String ref, final String environment) throws IOException {
+        return createDeployment(new GitHubCreateDeploymentPayload(
                 ValidationUtils.requireSafePath(ref, REF),
                 null,
                 false,
@@ -2053,7 +2056,7 @@ public final class Repository {
      *     deployment, which happens only when {@code auto_merge} is on; the message is GitHub's
      * @throws IOException if the transport fails
      */
-    public Deployment deploy(final GitHubCreateDeploymentPayload payload) throws IOException {
+    public Deployment createDeployment(final GitHubCreateDeploymentPayload payload) throws IOException {
         final GitHubCreateDeploymentResult result =
                 sdk.github().deployments().deployment().createDeployment(owner, name, requireNonNull(payload, PAYLOAD));
         return switch (result) {
@@ -2393,7 +2396,7 @@ public final class Repository {
      * @throws IllegalArgumentException if a key is blank
      * @throws IOException if the transport fails
      */
-    public void setOidcSubjectClaim(
+    public void updateOidcSubjectClaim(
             final boolean isDefaultUsed,
             final List<String> includeClaimKeys,
             final @Nullable Boolean isImmutableSubjectUsed)
@@ -2563,7 +2566,7 @@ public final class Repository {
     }
 
     /**
-     * Starts a new ruleset; nothing is sent until {@link RulesetDraft#create()}.
+     * Starts a new ruleset; nothing is sent until {@link RulesetDraft#send()}.
      *
      * @param rulesetName the name of the ruleset
      * @param target what the ruleset applies to
@@ -2692,11 +2695,11 @@ public final class Repository {
         return Lookups.find(() -> branch(listed.name()));
     }
 
-    private Repository forked(final GitHubFullRepository created) {
+    private Repository wrapFork(final GitHubFullRepository created) {
         return new Repository(sdk, created.owner().login(), created.name(), created);
     }
 
-    private Optional<RepositoryFile> read(final String path, final @Nullable String ref) throws IOException {
+    private Optional<RepositoryFile> loadFile(final String path, final @Nullable String ref) throws IOException {
         return sdk.github()
                 .repositories()
                 .contents()
@@ -2709,13 +2712,13 @@ public final class Repository {
                 });
     }
 
-    private RepositoryFile write(
+    private RepositoryFile putFile(
             final String path, final String message, final byte[] content, final @Nullable String branch)
             throws IOException {
         ValidationUtils.requireSafePath(path, "path");
         requireNotBlank(message, "message");
         requireNonNull(content, "content");
-        final String sha = read(path, branch).map(RepositoryFile::sha).orElse(null);
+        final String sha = loadFile(path, branch).map(RepositoryFile::sha).orElse(null);
         sdk.github()
                 .repositories()
                 .contents()
@@ -2725,7 +2728,7 @@ public final class Repository {
                         path,
                         new GitHubCreateOrUpdateFileContentsPayload(
                                 message, Base64.getEncoder().encodeToString(content), sha, branch, null, null));
-        return read(path, branch)
+        return loadFile(path, branch)
                 .orElseThrow(() -> new IllegalStateException("File " + path + " is gone after the write"));
     }
 }

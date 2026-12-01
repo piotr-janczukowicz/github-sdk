@@ -126,7 +126,7 @@ public final class CommitComment {
      * @throws IllegalArgumentException if {@code body} is blank
      * @throws IOException if the transport fails
      */
-    public CommitComment edit(final String body) throws IOException {
+    public CommitComment update(final String body) throws IOException {
         final GitHub github = Internals.github(repository);
         return new CommitComment(
                 repository,

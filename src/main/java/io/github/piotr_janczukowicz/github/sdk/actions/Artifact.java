@@ -102,7 +102,7 @@ public final class Artifact {
      * @return the link GitHub redirects to
      * @throws IOException if the transport fails
      */
-    public URI downloadUrl() throws IOException {
+    public URI requestDownloadUrl() throws IOException {
         return github().actions()
                 .artifacts()
                 .downloadArtifact(repository.owner(), repository.name(), id(), GitHubDownloadArtifactArchiveFormat.ZIP);

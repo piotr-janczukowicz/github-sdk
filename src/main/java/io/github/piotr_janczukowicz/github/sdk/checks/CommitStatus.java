@@ -73,7 +73,7 @@ public final class CommitStatus {
      *
      * @return {@code true} when the state is {@code success}
      */
-    public boolean isSuccess() {
+    public boolean isSuccessful() {
         return SUCCESS.equals(response.state());
     }
 

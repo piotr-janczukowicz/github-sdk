@@ -73,22 +73,22 @@ public final class ReleaseUpdate {
     /**
      * Sets whether the release is a draft.
      *
-     * @param draft the new value
+     * @param isDraft the new value
      * @return this update
      */
-    public ReleaseUpdate draft(final boolean draft) {
-        this.draft = draft;
+    public ReleaseUpdate draft(final boolean isDraft) {
+        this.draft = isDraft;
         return changed();
     }
 
     /**
      * Sets whether the release is a pre-release.
      *
-     * @param prerelease the new value
+     * @param isPrerelease the new value
      * @return this update
      */
-    public ReleaseUpdate prerelease(final boolean prerelease) {
-        this.prerelease = prerelease;
+    public ReleaseUpdate prerelease(final boolean isPrerelease) {
+        this.prerelease = isPrerelease;
         return changed();
     }
 

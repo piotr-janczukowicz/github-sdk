@@ -37,22 +37,25 @@ public final class RepositoryStatistics {
      * Returns the commits, additions and deletions of each contributor per week ({@code GET
      * /repos/{owner}/{repo}/stats/contributors}).
      *
-     * @return the contributors, or an empty list while GitHub is still computing them
+     * @return the contributors, or empty while GitHub is still computing them
      * @throws IOException if the transport fails
      */
-    public List<GitHubContributorActivity> contributors() throws IOException {
-        return github().metrics().statistics().getContributorsStats(repository.owner(), repository.name());
+    public Optional<List<GitHubContributorActivity>> contributors() throws IOException {
+        return Optional.of(github().metrics().statistics().getContributorsStats(repository.owner(), repository.name()))
+                .filter(activity -> !activity.isEmpty());
     }
 
     /**
      * Returns the number of commits per day for the last year, grouped by week ({@code GET
      * /repos/{owner}/{repo}/stats/commit_activity}).
      *
-     * @return the weeks, or an empty list while GitHub is still computing them
+     * @return the weeks, or empty while GitHub is still computing them
      * @throws IOException if the transport fails
      */
-    public List<GitHubCommitActivity> commitActivity() throws IOException {
-        return github().metrics().statistics().getCommitActivityStats(repository.owner(), repository.name());
+    public Optional<List<GitHubCommitActivity>> commitActivity() throws IOException {
+        return Optional.of(
+                        github().metrics().statistics().getCommitActivityStats(repository.owner(), repository.name()))
+                .filter(weeks -> !weeks.isEmpty());
     }
 
     /**
