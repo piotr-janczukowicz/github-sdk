@@ -1,6 +1,6 @@
 package io.github.piotr_janczukowicz.github.sdk.apps;
 
-import static io.github.piotr_janczukowicz.github.sdk.internal.Gone.requirePresent;
+import static io.github.piotr_janczukowicz.github.sdk.internal.Resources.requirePresent;
 import static io.github.piotr_janczukowicz.util.ValidationUtils.requireNonNull;
 import static io.github.piotr_janczukowicz.util.ValidationUtils.requireNotBlank;
 
