@@ -37,7 +37,7 @@ class RepositoryReadsSmokeIT {
     }
 
     @Test
-    void activitiesAndCodeowners_shouldBeRead_whenTheyAreRequested() throws IOException {
+    void activities_shouldBeRead_whenTheyAreRequested() throws IOException {
         final Repository repository = ENV.sdk().repository(ENV.owner(), ENV.repo());
 
         final List<?> activities = repository.activities().limit(5).toList();
@@ -75,9 +75,9 @@ class RepositoryReadsSmokeIT {
     }
 
     @Test
-    void annotatedTag_shouldBeCreatedLoadedAndDeleted_whenItPointsAtTheDefaultBranch() throws IOException {
+    void createAnnotatedTag_shouldBeCreatedLoadedAndDeleted_whenItPointsAtTheDefaultBranch() throws IOException {
         final Repository repository = ENV.sdk().repository(ENV.owner(), ENV.repo());
-        final String base = repository.fetch().orElseThrow().response().defaultBranch();
+        final String base = repository.find().orElseThrow().response().defaultBranch();
         final String sha = repository.branch(base).orElseThrow().commit().sha();
         final String tagName = ENV.name("tag");
         final Ref ref = repository.createAnnotatedTag(tagName, "smoke annotated tag", sha);

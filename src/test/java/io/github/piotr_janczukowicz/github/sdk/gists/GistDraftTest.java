@@ -39,7 +39,7 @@ class GistDraftTest {
                 .create(any(GitHubCreatePayload.class));
 
         final Gist gist =
-                sdk.createGist().file("a.txt", "one").file("b.txt", "two").send();
+                sdk.newGist().file("a.txt", "one").file("b.txt", "two").send();
 
         assertSoftly(softly -> {
             softly.assertThat(payload.get().files()).containsOnlyKeys("a.txt", "b.txt");
@@ -61,7 +61,7 @@ class GistDraftTest {
                 .when(api)
                 .create(any(GitHubCreatePayload.class));
 
-        sdk.createGist().description("Notes").listed(true).file("a.txt", "one").send();
+        sdk.newGist().description("Notes").publicGist(true).file("a.txt", "one").send();
 
         assertSoftly(softly -> {
             softly.assertThat(payload.get().description()).isEqualTo("Notes");
@@ -71,7 +71,7 @@ class GistDraftTest {
 
     @Test
     void send_shouldThrowIllegalStateException_whenNoFileWasAdded() {
-        final GistDraft draft = sdk.createGist();
+        final GistDraft draft = sdk.newGist();
 
         final Throwable thrown = catchThrowable(draft::send);
 
@@ -80,7 +80,7 @@ class GistDraftTest {
 
     @Test
     void description_shouldThrowNullPointerException_whenDescriptionIsNull() {
-        final GistDraft draft = sdk.createGist();
+        final GistDraft draft = sdk.newGist();
 
         final Throwable thrown = catchThrowable(() -> draft.description(null));
 
@@ -89,7 +89,7 @@ class GistDraftTest {
 
     @Test
     void file_shouldThrowIllegalArgumentException_whenNameIsBlank() {
-        final GistDraft draft = sdk.createGist();
+        final GistDraft draft = sdk.newGist();
 
         final Throwable thrown = catchThrowable(() -> draft.file(" ", "one"));
 
@@ -98,7 +98,7 @@ class GistDraftTest {
 
     @Test
     void file_shouldThrowNullPointerException_whenContentIsNull() {
-        final GistDraft draft = sdk.createGist();
+        final GistDraft draft = sdk.newGist();
 
         final Throwable thrown = catchThrowable(() -> draft.file("a.txt", null));
 
@@ -107,7 +107,7 @@ class GistDraftTest {
 
     @Test
     void file_shouldThrowIllegalArgumentException_whenContentIsEmpty() {
-        final GistDraft draft = sdk.createGist();
+        final GistDraft draft = sdk.newGist();
 
         final Throwable thrown = catchThrowable(() -> draft.file("a.txt", ""));
 

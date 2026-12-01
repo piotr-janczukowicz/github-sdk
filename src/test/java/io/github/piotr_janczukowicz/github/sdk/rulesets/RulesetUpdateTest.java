@@ -51,7 +51,7 @@ class RulesetUpdateTest {
         final ArgumentCaptor<GitHubUpdateRepoRulesetPayload> payload =
                 ArgumentCaptor.forClass(GitHubUpdateRepoRulesetPayload.class);
 
-        final Ruleset result = ruleset.edit()
+        final Ruleset result = ruleset.update()
                 .name("renamed")
                 .enforcement(GitHubRepositoryRuleEnforcement.EVALUATE)
                 .refs(List.of("~ALL"), List.of("refs/heads/x"))
@@ -77,7 +77,7 @@ class RulesetUpdateTest {
         final ArgumentCaptor<GitHubUpdateRepoRulesetPayload> payload =
                 ArgumentCaptor.forClass(GitHubUpdateRepoRulesetPayload.class);
 
-        ruleset.edit().send();
+        ruleset.update().send();
 
         verify(api).updateRepoRuleset(eq(OWNER), eq(NAME), eq(ID), payload.capture());
         assertSoftly(softly -> {
@@ -98,7 +98,7 @@ class RulesetUpdateTest {
         final ArgumentCaptor<GitHubUpdateRepoRulesetPayload> payload =
                 ArgumentCaptor.forClass(GitHubUpdateRepoRulesetPayload.class);
 
-        ruleset.edit().addRule(added).send();
+        ruleset.update().addRule(added).send();
 
         verify(api).updateRepoRuleset(eq(OWNER), eq(NAME), eq(ID), payload.capture());
         assertThat(payload.getValue().rules()).containsExactly(held, added);
@@ -115,7 +115,7 @@ class RulesetUpdateTest {
         final ArgumentCaptor<GitHubUpdateRepoRulesetPayload> payload =
                 ArgumentCaptor.forClass(GitHubUpdateRepoRulesetPayload.class);
 
-        ruleset.edit().addRule(newPullRequest).send();
+        ruleset.update().addRule(newPullRequest).send();
 
         verify(api).updateRepoRuleset(eq(OWNER), eq(NAME), eq(ID), payload.capture());
         assertThat(payload.getValue().rules()).containsExactly(held, newPullRequest);
@@ -131,7 +131,7 @@ class RulesetUpdateTest {
         final ArgumentCaptor<GitHubUpdateRepoRulesetPayload> payload =
                 ArgumentCaptor.forClass(GitHubUpdateRepoRulesetPayload.class);
 
-        ruleset.edit().removeRule(GitHubRepositoryRuleDeletion.class).send();
+        ruleset.update().removeRule(GitHubRepositoryRuleDeletion.class).send();
 
         verify(api).updateRepoRuleset(eq(OWNER), eq(NAME), eq(ID), payload.capture());
         assertThat(payload.getValue().rules()).containsExactly(held);
@@ -140,7 +140,7 @@ class RulesetUpdateTest {
     @Test
     void send_shouldThrowIllegalStateException_whenRulesChangeAndTheRulesetIsGone() throws IOException {
         doReturn(Optional.empty()).when(api).getRepoRuleset(OWNER, NAME, ID);
-        final RulesetUpdate sut = ruleset.edit().addRule(Rules.restrictDeletion());
+        final RulesetUpdate sut = ruleset.update().addRule(Rules.restrictDeletion());
 
         final Throwable thrown = catchThrowable(sut::send);
 
@@ -149,7 +149,7 @@ class RulesetUpdateTest {
 
     @Test
     void name_shouldThrowIllegalArgumentException_whenNameIsBlank() {
-        final RulesetUpdate sut = ruleset.edit();
+        final RulesetUpdate sut = ruleset.update();
 
         final Throwable thrown = catchThrowable(() -> sut.name(" "));
 
@@ -158,7 +158,7 @@ class RulesetUpdateTest {
 
     @Test
     void enforcement_shouldThrowNullPointerException_whenEnforcementIsNull() {
-        final RulesetUpdate sut = ruleset.edit();
+        final RulesetUpdate sut = ruleset.update();
 
         final Throwable thrown = catchThrowable(() -> sut.enforcement(null));
 
@@ -167,7 +167,7 @@ class RulesetUpdateTest {
 
     @Test
     void refs_shouldThrowNullPointerException_whenIncludeIsNull() {
-        final RulesetUpdate sut = ruleset.edit();
+        final RulesetUpdate sut = ruleset.update();
 
         final Throwable thrown = catchThrowable(() -> sut.refs(null, List.of()));
 
@@ -176,7 +176,7 @@ class RulesetUpdateTest {
 
     @Test
     void refs_shouldThrowNullPointerException_whenExcludeIsNull() {
-        final RulesetUpdate sut = ruleset.edit();
+        final RulesetUpdate sut = ruleset.update();
 
         final Throwable thrown = catchThrowable(() -> sut.refs(List.of(), null));
 
@@ -185,7 +185,7 @@ class RulesetUpdateTest {
 
     @Test
     void addRule_shouldThrowNullPointerException_whenRuleIsNull() {
-        final RulesetUpdate sut = ruleset.edit();
+        final RulesetUpdate sut = ruleset.update();
 
         final Throwable thrown = catchThrowable(() -> sut.addRule(null));
 
@@ -194,7 +194,7 @@ class RulesetUpdateTest {
 
     @Test
     void removeRule_shouldThrowNullPointerException_whenTypeIsNull() {
-        final RulesetUpdate sut = ruleset.edit();
+        final RulesetUpdate sut = ruleset.update();
 
         final Throwable thrown = catchThrowable(() -> sut.removeRule(null));
 
@@ -205,14 +205,14 @@ class RulesetUpdateTest {
     void send_shouldNotLoadTheRuleset_whenNoRuleIsChanged() throws IOException {
         doReturn(RulesetFixtures.ruleset()).when(api).updateRepoRuleset(eq(OWNER), eq(NAME), eq(ID), any());
 
-        ruleset.edit().name("renamed").send();
+        ruleset.update().name("renamed").send();
 
         verify(api, never()).getRepoRuleset(eq(OWNER), eq(NAME), anyLong());
     }
 
     @Test
     void refs_shouldThrowIllegalArgumentException_whenAPatternIsBlank() {
-        final RulesetUpdate update = ruleset.edit();
+        final RulesetUpdate update = ruleset.update();
         final List<String> include = List.of(" ");
         final List<String> exclude = List.of();
 
@@ -223,7 +223,7 @@ class RulesetUpdateTest {
 
     @Test
     void send_shouldThrowIllegalStateException_whenARefRulesetGetsNoIncludedRef() {
-        final RulesetUpdate update = ruleset.edit().refs(List.of(), List.of());
+        final RulesetUpdate update = ruleset.update().refs(List.of(), List.of());
 
         final Throwable thrown = catchThrowable(update::send);
 
@@ -239,7 +239,7 @@ class RulesetUpdateTest {
         final ArgumentCaptor<GitHubUpdateRepoRulesetPayload> payload =
                 ArgumentCaptor.forClass(GitHubUpdateRepoRulesetPayload.class);
 
-        ruleset.edit()
+        ruleset.update()
                 .addRule(Rules.restrictDeletion())
                 .removeRule(GitHubRepositoryRuleDeletion.class)
                 .send();
@@ -256,7 +256,7 @@ class RulesetUpdateTest {
         final ArgumentCaptor<GitHubUpdateRepoRulesetPayload> payload =
                 ArgumentCaptor.forClass(GitHubUpdateRepoRulesetPayload.class);
 
-        pushRuleset.edit().refs(List.of(), List.of()).send();
+        pushRuleset.update().refs(List.of(), List.of()).send();
 
         verify(api).updateRepoRuleset(eq(OWNER), eq(NAME), eq(ID), payload.capture());
         assertThat(payload.getValue().conditions().refName().include()).isEmpty();
@@ -265,7 +265,7 @@ class RulesetUpdateTest {
     @Test
     void send_shouldThrowIllegalStateException_whenATagRulesetGetsNoIncludedRef() {
         final Ruleset tagRuleset = new Ruleset(repository, rulesetWithTarget(GitHubRepositoryRulesetTarget.TAG));
-        final RulesetUpdate update = tagRuleset.edit().refs(List.of(), List.of());
+        final RulesetUpdate update = tagRuleset.update().refs(List.of(), List.of());
 
         final Throwable thrown = catchThrowable(update::send);
 

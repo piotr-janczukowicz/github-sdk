@@ -27,7 +27,7 @@ class FilesSmokeIT {
     void file_shouldRoundTrip_whenWrittenReadUpdatedAndDeleted() throws IOException {
         final GitHub github = ENV.github();
         final Repository repository = ENV.sdk().repository(ENV.owner(), ENV.repo());
-        final String base = repository.fetch().orElseThrow().response().defaultBranch();
+        final String base = repository.find().orElseThrow().response().defaultBranch();
         final String branch = ENV.name("files");
         final String path = "smoke/" + ENV.runId() + "-sdk-file.bin";
         final byte[] binary = {0, 1, 2, (byte) 0xFF, (byte) 0xFE, 10, 13, 127};
@@ -38,9 +38,9 @@ class FilesSmokeIT {
                         ENV.repo(),
                         new GitHubCreateRefPayload("refs/heads/" + branch, headSha(github, base)));
         try {
-            final RepositoryFile created = repository.writeFile(path, "smoke create", binary, branch);
+            final RepositoryFile created = repository.writeFile(path, binary, "smoke create", branch);
             final RepositoryFile updated =
-                    repository.writeFile(path, "smoke update", "héllo".getBytes(StandardCharsets.UTF_8), branch);
+                    repository.writeFile(path, "héllo".getBytes(StandardCharsets.UTF_8), "smoke update", branch);
             final RepositoryFile read = repository.file(path, branch).orElseThrow();
             final boolean isDirectoryAFile = repository.file("smoke", branch).isPresent();
             read.delete("smoke delete", branch);

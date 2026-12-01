@@ -34,37 +34,37 @@ class CombinedStatusTest {
     }
 
     @Test
-    void isSuccess_shouldBeTrue_whenTheStateIsSuccess() {
+    void isSuccessful_shouldBeTrue_whenTheStateIsSuccess() {
         final CombinedStatus status = combined("success");
 
-        final boolean success = status.isSuccess();
+        final boolean success = status.isSuccessful();
 
         assertThat(success).isTrue();
     }
 
     @Test
-    void isSuccess_shouldBeFalse_whenTheStateIsFailure() {
+    void isSuccessful_shouldBeFalse_whenTheStateIsFailure() {
         final CombinedStatus status = combined("failure");
 
-        final boolean success = status.isSuccess();
+        final boolean success = status.isSuccessful();
 
         assertThat(success).isFalse();
     }
 
     @Test
-    void isFailure_shouldBeTrue_whenTheStateIsFailure() {
+    void isFailed_shouldBeTrue_whenTheStateIsFailure() {
         final CombinedStatus status = combined("failure");
 
-        final boolean failure = status.isFailure();
+        final boolean failure = status.isFailed();
 
         assertThat(failure).isTrue();
     }
 
     @Test
-    void isFailure_shouldBeFalse_whenTheStateIsSuccess() {
+    void isFailed_shouldBeFalse_whenTheStateIsSuccess() {
         final CombinedStatus status = combined("success");
 
-        final boolean failure = status.isFailure();
+        final boolean failure = status.isFailed();
 
         assertThat(failure).isFalse();
     }

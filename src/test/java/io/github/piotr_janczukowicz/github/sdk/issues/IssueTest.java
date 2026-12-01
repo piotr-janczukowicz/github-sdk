@@ -233,13 +233,13 @@ class IssueTest {
     }
 
     @Test
-    void setLabels_shouldSendTheNamesAndReturnTheReloadedIssue_whenCalled() throws IOException {
+    void replaceLabels_shouldSendTheNamesAndReturnTheReloadedIssue_whenCalled() throws IOException {
         final GitHubIssue reloaded =
                 GitHubIssueBuilder.builder(response).comments(1).build();
         when(github.issues().issue().get(OWNER, NAME, NUMBER)).thenReturn(Optional.of(reloaded));
         final ArgumentCaptor<GitHubSetLabelsPayload> payload = ArgumentCaptor.forClass(GitHubSetLabelsPayload.class);
 
-        final Issue labelled = sut.setLabels(List.of("bug"));
+        final Issue labelled = sut.replaceLabels(List.of("bug"));
 
         verify(github.issues().labels()).setLabels(eq(OWNER), eq(NAME), eq(NUMBER), payload.capture());
         assertSoftly(softly -> {
@@ -402,8 +402,8 @@ class IssueTest {
     }
 
     @Test
-    void setLabels_shouldThrowIllegalArgumentException_whenALabelIsBlank() {
-        final Throwable thrown = catchThrowable(() -> sut.setLabels(List.of("bug", " ")));
+    void replaceLabels_shouldThrowIllegalArgumentException_whenALabelIsBlank() {
+        final Throwable thrown = catchThrowable(() -> sut.replaceLabels(List.of("bug", " ")));
 
         assertThat(thrown).isInstanceOf(IllegalArgumentException.class).hasMessageContaining("names");
     }

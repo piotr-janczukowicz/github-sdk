@@ -26,7 +26,7 @@ class ContentSmokeIT {
     @Test
     void branch_shouldBeFound_whenItIsTheDefaultBranch() throws IOException {
         final Repository repository = ENV.sdk().repository(ENV.owner(), ENV.repo());
-        final String name = repository.fetch().orElseThrow().response().defaultBranch();
+        final String name = repository.find().orElseThrow().response().defaultBranch();
 
         final Optional<Branch> branch = repository.branch(name);
 
@@ -36,7 +36,7 @@ class ContentSmokeIT {
     @Test
     void branches_shouldListTheDefaultBranch_whenTheRepositoryHasOne() throws IOException {
         final Repository repository = ENV.sdk().repository(ENV.owner(), ENV.repo());
-        final String name = repository.fetch().orElseThrow().response().defaultBranch();
+        final String name = repository.find().orElseThrow().response().defaultBranch();
 
         final boolean isListed =
                 repository.branches().anyMatch(listed -> listed.name().equals(name));
@@ -47,7 +47,7 @@ class ContentSmokeIT {
     @Test
     void commit_shouldBeFound_whenItIsTheHeadOfTheDefaultBranch() throws IOException {
         final Repository repository = ENV.sdk().repository(ENV.owner(), ENV.repo());
-        final String name = repository.fetch().orElseThrow().response().defaultBranch();
+        final String name = repository.find().orElseThrow().response().defaultBranch();
         final Commit head = repository.branch(name).orElseThrow().commit();
 
         final Optional<Commit> read = repository.commit(head.sha());
@@ -63,7 +63,7 @@ class ContentSmokeIT {
     @Test
     void commits_shouldListTheHead_whenItIsTheHeadOfTheDefaultBranch() throws IOException {
         final Repository repository = ENV.sdk().repository(ENV.owner(), ENV.repo());
-        final String name = repository.fetch().orElseThrow().response().defaultBranch();
+        final String name = repository.find().orElseThrow().response().defaultBranch();
         final Commit head = repository.branch(name).orElseThrow().commit();
 
         final boolean isListed =
@@ -100,7 +100,7 @@ class ContentSmokeIT {
     }
 
     private static String createSlashBranch(final Repository repository) throws IOException {
-        final String base = repository.fetch().orElseThrow().response().defaultBranch();
+        final String base = repository.find().orElseThrow().response().defaultBranch();
         final String sha = repository.branch(base).orElseThrow().commit().sha();
         final String name = ENV.name("slash") + "/nested";
         ENV.github()

@@ -45,7 +45,7 @@ class RepositoryWireTest {
 
     static Stream<WireCall> calls() {
         return Stream.of(
-                call("Repository.fetch()", GET, REPO, sdk -> repository(sdk).fetch()),
+                call("Repository.find()", GET, REPO, sdk -> repository(sdk).find()),
                 call(
                         "Repository.createIssue(title)",
                         POST,
@@ -158,17 +158,17 @@ class RepositoryWireTest {
                         REPO + "/contents/docs/a.md",
                         sdk -> repository(sdk).file("docs/a.md", "main")),
                 call(
-                        "Repository.writeFile(path, message, content)",
+                        "Repository.writeFile(path, content, message)",
                         GET,
                         REPO + "/contents/docs/a.md",
-                        sdk -> repository(sdk).writeFile("docs/a.md", "Add", new byte[] {1})),
+                        sdk -> repository(sdk).writeFile("docs/a.md", new byte[] {1}, "Add")),
                 call(
-                        "Repository.writeFile(path, message, content, branch)",
+                        "Repository.writeFile(path, content, message, branch)",
                         GET,
                         REPO + "/contents/docs/a.md",
-                        sdk -> repository(sdk).writeFile("docs/a.md", "Add", new byte[] {1}, "main")),
+                        sdk -> repository(sdk).writeFile("docs/a.md", new byte[] {1}, "Add", "main")),
                 call(
-                        "Repository.release(tag)",
+                        "Repository.release(tagName)",
                         GET,
                         REPO + "/releases/tags/v1",
                         sdk -> repository(sdk).release("v1")),
@@ -430,16 +430,16 @@ class RepositoryWireTest {
                         REPO + "/dispatches",
                         sdk -> repository(sdk).dispatchEvent("deploy", Map.of("key", "value"))),
                 call(
-                        "Repository.generate(newOwner, newName)",
+                        "Repository.createFromTemplate(newOwner, newName)",
                         POST,
                         REPO + "/generate",
-                        sdk -> repository(sdk).generate("acme", "from-template")),
+                        sdk -> repository(sdk).createFromTemplate("acme", "from-template")),
                 call(
-                        "Repository.generate(payload)",
+                        "Repository.createFromTemplate(payload)",
                         POST,
                         REPO + "/generate",
                         sdk -> repository(sdk)
-                                .generate(
+                                .createFromTemplate(
                                         Payloads.of(GitHubCreateUsingTemplatePayload.class, "acme", "from-template"))));
     }
 

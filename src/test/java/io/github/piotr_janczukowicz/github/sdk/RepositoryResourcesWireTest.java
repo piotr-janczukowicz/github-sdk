@@ -120,10 +120,10 @@ class RepositoryResourcesWireTest {
                         REPO + "/collaborators/hubot",
                         sdk -> collaborator(sdk).remove()),
                 call(
-                        "Invitation.changePermission(permission)",
+                        "Invitation.updatePermission(permission)",
                         PATCH,
                         INVITATION,
-                        sdk -> invitation(sdk).changePermission(RepositoryPermission.PUSH)),
+                        sdk -> invitation(sdk).updatePermission(RepositoryPermission.PUSH)),
                 call(
                         "Invitation.cancel()",
                         DELETE,
@@ -234,10 +234,10 @@ class RepositoryResourcesWireTest {
                         ADVISORY + "/comments",
                         sdk -> advisory(sdk).comments().toList()),
                 call(
-                        "Advisory.addComment(body)",
+                        "Advisory.comment(body)",
                         POST,
                         ADVISORY + "/comments",
-                        sdk -> advisory(sdk).addComment("Looking")),
+                        sdk -> advisory(sdk).comment("Looking")),
                 call(
                         "Advisory.requestCve()",
                         POST,
@@ -252,11 +252,11 @@ class RepositoryResourcesWireTest {
                 call("Webhook.delete()", DELETE, HOOK, sdk -> webhook(sdk).delete()),
                 call("Ruleset.refresh()", GET, RULESET, sdk -> ruleset(sdk).refresh()),
                 call(
-                        "Ruleset.edit().send()",
+                        "Ruleset.update().send()",
                         PUT,
                         RULESET,
                         sdk -> ruleset(sdk)
-                                .edit()
+                                .update()
                                 .enforcement(GitHubRepositoryRuleEnforcement.DISABLED)
                                 .send()),
                 call(

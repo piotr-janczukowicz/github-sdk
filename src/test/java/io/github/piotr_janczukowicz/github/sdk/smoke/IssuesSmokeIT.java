@@ -31,10 +31,10 @@ class IssuesSmokeIT {
     }
 
     @Test
-    void fetch_shouldReturnTheSandbox_whenTokenHasAccess() throws IOException {
+    void find_shouldReturnTheSandbox_whenTokenHasAccess() throws IOException {
         final Repository handle = ENV.sdk().repository(ENV.owner(), ENV.repo());
 
-        final Optional<Repository> loaded = handle.fetch();
+        final Optional<Repository> loaded = handle.find();
 
         assertThat(loaded).map(repository -> repository.response().fullName()).contains(ENV.owner() + "/" + ENV.repo());
     }
@@ -46,7 +46,7 @@ class IssuesSmokeIT {
         IssueComment comment = null;
         try {
             comment = issue.comment("smoke comment");
-            comment = comment.edit("smoke comment, edited");
+            comment = comment.update("smoke comment, edited");
             final List<IssueComment> comments = issue.comments().toList();
             final Issue closed = issue.close();
             issue = closed.reopen();
@@ -103,7 +103,7 @@ class IssuesSmokeIT {
         try {
             final Issue added = created.addLabels(labelName);
             final Issue removed = added.removeLabel(labelName);
-            final Issue set = removed.setLabels(List.of(labelName));
+            final Issue set = removed.replaceLabels(List.of(labelName));
 
             assertSoftly(softly -> {
                 softly.assertThat(added.labels())

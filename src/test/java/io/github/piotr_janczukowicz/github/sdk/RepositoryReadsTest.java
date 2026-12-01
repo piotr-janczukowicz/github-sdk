@@ -135,12 +135,12 @@ class RepositoryReadsTest {
     }
 
     @Test
-    void createTag_shouldSendACommitTag() throws IOException {
+    void createTagObject_shouldSendACommitTag_whenCalled() throws IOException {
         final GitHubGitTag created = mock(GitHubGitTag.class);
         when(github.gitDatabase().tags().createTag(eq(OWNER), eq(NAME), any())).thenReturn(created);
         final ArgumentCaptor<GitHubCreateTagPayload> payload = ArgumentCaptor.forClass(GitHubCreateTagPayload.class);
 
-        final GitHubGitTag tag = sut.createTag("v1", "First", "abc123");
+        final GitHubGitTag tag = sut.createTagObject("v1", "First", "abc123");
 
         verify(github.gitDatabase().tags()).createTag(eq(OWNER), eq(NAME), payload.capture());
         assertSoftly(softly -> {
@@ -153,14 +153,14 @@ class RepositoryReadsTest {
     }
 
     @Test
-    void createTag_shouldThrowIllegalArgumentException_whenTheMessageIsBlank() {
-        final Throwable thrown = catchThrowable(() -> sut.createTag("v1", " ", "abc123"));
+    void createTagObject_shouldThrowIllegalArgumentException_whenTheMessageIsBlank() {
+        final Throwable thrown = catchThrowable(() -> sut.createTagObject("v1", " ", "abc123"));
 
         assertThat(thrown).isInstanceOf(IllegalArgumentException.class).hasMessageContaining("message");
     }
 
     @Test
-    void createAnnotatedTag_shouldCreateTheObjectAndTheReference() throws IOException {
+    void createAnnotatedTag_shouldCreateTheObjectAndTheReference_whenCalled() throws IOException {
         final GitHubGitTag created = mock(GitHubGitTag.class);
         when(created.sha()).thenReturn(TAG_SHA);
         when(github.gitDatabase().tags().createTag(eq(OWNER), eq(NAME), any())).thenReturn(created);
@@ -238,22 +238,22 @@ class RepositoryReadsTest {
     }
 
     @Test
-    void createTag_shouldThrowIllegalArgumentException_whenTheTagIsBlank() {
-        final Throwable thrown = catchThrowable(() -> sut.createTag(" ", "First", "abc123"));
+    void createTagObject_shouldThrowIllegalArgumentException_whenTheTagIsBlank() {
+        final Throwable thrown = catchThrowable(() -> sut.createTagObject(" ", "First", "abc123"));
 
         assertThat(thrown).isInstanceOf(IllegalArgumentException.class).hasMessageContaining("tag");
     }
 
     @Test
-    void createTag_shouldThrowIllegalArgumentException_whenTheCommitShaIsBlank() {
-        final Throwable thrown = catchThrowable(() -> sut.createTag("v1", "First", " "));
+    void createTagObject_shouldThrowIllegalArgumentException_whenTheCommitShaIsBlank() {
+        final Throwable thrown = catchThrowable(() -> sut.createTagObject("v1", "First", " "));
 
         assertThat(thrown).isInstanceOf(IllegalArgumentException.class).hasMessageContaining("sha");
     }
 
     @Test
-    void createTag_shouldThrowNullPointerException_whenTheTagIsNull() {
-        final Throwable thrown = catchThrowable(() -> sut.createTag(null, "First", "abc123"));
+    void createTagObject_shouldThrowNullPointerException_whenTheTagIsNull() {
+        final Throwable thrown = catchThrowable(() -> sut.createTagObject(null, "First", "abc123"));
 
         assertThat(thrown).isInstanceOf(NullPointerException.class).hasMessageContaining("tag");
     }

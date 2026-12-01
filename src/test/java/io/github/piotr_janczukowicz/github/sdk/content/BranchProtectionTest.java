@@ -6,7 +6,6 @@ import static org.assertj.core.api.SoftAssertions.assertSoftly;
 import static org.mockito.Mockito.RETURNS_DEEP_STUBS;
 import static org.mockito.Mockito.doReturn;
 import static org.mockito.Mockito.mock;
-import static org.mockito.Mockito.verify;
 
 import io.github.piotr_janczukowicz.github.api.GitHub;
 import io.github.piotr_janczukowicz.github.api.branches.GitHubBranchProtection;
@@ -125,14 +124,5 @@ class BranchProtectionTest {
         final Throwable thrown = catchThrowable(sut::refresh);
 
         assertThat(thrown).isInstanceOf(IllegalStateException.class).hasMessageContaining("has no protection");
-    }
-
-    @Test
-    void remove_shouldDeleteTheRule_whenCalled() throws IOException {
-        final GitHubBranchesBranchProtectionApi api = github.branches().branchProtection();
-
-        sut.remove();
-
-        verify(api).deleteBranchProtection(OWNER, NAME, "main");
     }
 }

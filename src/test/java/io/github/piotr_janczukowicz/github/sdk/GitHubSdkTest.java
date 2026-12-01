@@ -4,7 +4,6 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.catchThrowable;
 import static org.assertj.core.api.SoftAssertions.assertSoftly;
 import static org.mockito.Mockito.RETURNS_DEEP_STUBS;
-import static org.mockito.Mockito.doReturn;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
@@ -16,7 +15,6 @@ import io.github.piotr_janczukowicz.github.api.organizations.GitHubOrganizationF
 import io.github.piotr_janczukowicz.github.api.ratelimit.GitHubRateLimitOverview;
 import io.github.piotr_janczukowicz.github.api.repositories.GitHubCreateForAuthenticatedUserPayload;
 import io.github.piotr_janczukowicz.github.api.users.GitHubUser;
-import io.github.piotr_janczukowicz.github.api.users.GitHubUserApi;
 import io.github.piotr_janczukowicz.github.api.users.GitHubUserView;
 import io.github.piotr_janczukowicz.github.client.GitHubCaller;
 import io.github.piotr_janczukowicz.github.client.GitHubClient;
@@ -122,19 +120,6 @@ class GitHubSdkTest {
         final Throwable thrown = catchThrowable(() -> sut.repository("octocat", null));
 
         assertThat(thrown).isInstanceOf(NullPointerException.class).hasMessageContaining("name");
-    }
-
-    @Test
-    void currentUser_shouldReturnTheAuthenticatedUser_whenCalled() throws IOException {
-        final GitHub github = mock(GitHub.class, RETURNS_DEEP_STUBS);
-        final GitHubUserView response = mock(GitHubUser.class);
-        final GitHubUserApi userApi = github.users().user();
-        doReturn(response).when(userApi).getAuthenticated();
-        final GitHubSdk sut = GitHubSdk.of(github);
-
-        final User user = sut.currentUser();
-
-        assertThat(user.response()).isSameAs(response);
     }
 
     @Test

@@ -12,68 +12,68 @@ import org.junit.jupiter.api.Test;
 class ArgumentsTest {
 
     @Test
-    void requireNotBlankValues_shouldReturnTheValues_whenAllAreGiven() {
-        final List<String> values = Arguments.requireNotBlankValues(new String[] {"bug", "help wanted"}, "names");
+    void requireNotBlankElements_shouldReturnTheValues_whenAllAreGiven() {
+        final List<String> values = Arguments.requireNotBlankElements(new String[] {"bug", "help wanted"}, "names");
 
         assertThat(values).containsExactly("bug", "help wanted");
     }
 
     @Test
-    void requireNotBlankValues_shouldThrowIllegalArgumentException_whenNoValueIsGiven() {
-        final Throwable thrown = catchThrowable(() -> Arguments.requireNotBlankValues(new String[0], "names"));
+    void requireNotBlankElements_shouldThrowIllegalArgumentException_whenNoValueIsGiven() {
+        final Throwable thrown = catchThrowable(() -> Arguments.requireNotBlankElements(new String[0], "names"));
 
         assertThat(thrown).isInstanceOf(IllegalArgumentException.class).hasMessageContaining("names");
     }
 
     @Test
-    void requireNotBlankValues_shouldThrowIllegalArgumentException_whenAValueIsBlank() {
+    void requireNotBlankElements_shouldThrowIllegalArgumentException_whenAValueIsBlank() {
         final Throwable thrown =
-                catchThrowable(() -> Arguments.requireNotBlankValues(new String[] {"a", " "}, "names"));
+                catchThrowable(() -> Arguments.requireNotBlankElements(new String[] {"a", " "}, "names"));
 
         assertThat(thrown).isInstanceOf(IllegalArgumentException.class).hasMessageContaining("names");
     }
 
     @Test
-    void requireNotBlankValues_shouldThrowNullPointerException_whenAValueIsNull() {
+    void requireNotBlankElements_shouldThrowNullPointerException_whenAValueIsNull() {
         final Throwable thrown =
-                catchThrowable(() -> Arguments.requireNotBlankValues(new String[] {"a", null}, "names"));
+                catchThrowable(() -> Arguments.requireNotBlankElements(new String[] {"a", null}, "names"));
 
         assertThat(thrown).isInstanceOf(NullPointerException.class).hasMessageContaining("names");
     }
 
     @Test
-    void requireNotBlankValues_shouldThrowNullPointerException_whenTheArrayIsNull() {
-        final Throwable thrown = catchThrowable(() -> Arguments.requireNotBlankValues((String[]) null, "names"));
+    void requireNotBlankElements_shouldThrowNullPointerException_whenTheArrayIsNull() {
+        final Throwable thrown = catchThrowable(() -> Arguments.requireNotBlankElements((String[]) null, "names"));
 
         assertThat(thrown).isInstanceOf(NullPointerException.class).hasMessageContaining("names");
     }
 
     @Test
-    void requireNotBlankValues_shouldThrowNullPointerException_whenTheListIsNull() {
-        final Throwable thrown = catchThrowable(() -> Arguments.requireNotBlankValues((List<String>) null, "labels"));
+    void requireNotBlankElements_shouldThrowNullPointerException_whenTheListIsNull() {
+        final Throwable thrown = catchThrowable(() -> Arguments.requireNotBlankElements((List<String>) null, "labels"));
 
         assertThat(thrown).isInstanceOf(NullPointerException.class).hasMessageContaining("labels");
     }
 
     @Test
-    void requireNotBlankValues_shouldThrowIllegalArgumentException_whenTheListIsEmpty() {
-        final Throwable thrown = catchThrowable(() -> Arguments.requireNotBlankValues(List.of(), "labels"));
+    void requireNotBlankElements_shouldThrowIllegalArgumentException_whenTheListIsEmpty() {
+        final Throwable thrown = catchThrowable(() -> Arguments.requireNotBlankElements(List.of(), "labels"));
 
         assertThat(thrown).isInstanceOf(IllegalArgumentException.class).hasMessageContaining("labels");
     }
 
     @Test
-    void requireNotBlankValues_shouldThrowIllegalArgumentException_whenAListValueIsBlank() {
+    void requireNotBlankElements_shouldThrowIllegalArgumentException_whenAListValueIsBlank() {
         final List<String> values = List.of("a", " ");
 
-        final Throwable thrown = catchThrowable(() -> Arguments.requireNotBlankValues(values, "labels"));
+        final Throwable thrown = catchThrowable(() -> Arguments.requireNotBlankElements(values, "labels"));
 
         assertThat(thrown).isInstanceOf(IllegalArgumentException.class).hasMessageContaining("labels");
     }
 
     @Test
-    void requireNotBlankValues_shouldReturnTheValues_whenTheListHasValues() {
-        final List<String> values = Arguments.requireNotBlankValues(List.of("gpu"), "labels");
+    void requireNotBlankElements_shouldReturnTheValues_whenTheListHasValues() {
+        final List<String> values = Arguments.requireNotBlankElements(List.of("gpu"), "labels");
 
         assertThat(values).containsExactly("gpu");
     }

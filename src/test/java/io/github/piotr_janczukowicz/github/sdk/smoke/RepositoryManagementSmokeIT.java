@@ -27,7 +27,7 @@ class RepositoryManagementSmokeIT {
     @Test
     void update_shouldChangeAndRestoreTheDescriptionAndHomepage_whenTheyAreSet() throws IOException {
         final Repository repository = ENV.sdk().repository(ENV.owner(), ENV.repo());
-        final Repository original = repository.fetch().orElseThrow();
+        final Repository original = repository.find().orElseThrow();
         final String description =
                 Objects.requireNonNullElse(original.response().description(), "");
         final String homepage = Objects.requireNonNullElse(original.response().homepage(), "");
@@ -43,7 +43,7 @@ class RepositoryManagementSmokeIT {
             repository.update().description(description).homepage(homepage).send();
         }
 
-        final Repository restored = repository.fetch().orElseThrow();
+        final Repository restored = repository.find().orElseThrow();
 
         assertSoftly(softly -> {
             softly.assertThat(Objects.requireNonNullElse(restored.response().description(), ""))
@@ -96,7 +96,7 @@ class RepositoryManagementSmokeIT {
     }
 
     @Test
-    void languagesAndContributors_shouldBeListed_whenTheRepositoryHasContent() throws IOException {
+    void languages_shouldBeListed_whenTheRepositoryHasContent() throws IOException {
         final Repository repository = ENV.sdk().repository(ENV.owner(), ENV.repo());
 
         final Map<String, Integer> languages = repository.languages();

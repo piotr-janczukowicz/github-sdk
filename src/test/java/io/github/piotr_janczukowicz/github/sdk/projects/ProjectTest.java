@@ -93,7 +93,7 @@ class ProjectTest {
     }
 
     @Test
-    void items_shouldStreamTheItemsWithoutAFilter() throws IOException {
+    void items_shouldStreamTheItems_whenCalledWithoutAFilter() throws IOException {
         final GitHubProjectItem listed = ProjectFixtures.item();
         when(gateway.items(eq(NUMBER), any())).thenReturn(Stream.of(listed));
         final ArgumentCaptor<GitHubListProjectItemsFilter> filter =
@@ -190,7 +190,7 @@ class ProjectTest {
     }
 
     @Test
-    void addPullRequest_shouldAddByRepositoryAndReturnTheItem() throws IOException {
+    void addPullRequest_shouldAddByRepositoryAndReturnTheItem_whenCalled() throws IOException {
         final PullRequest pullRequest = mock(PullRequest.class);
         when(pullRequest.repository()).thenReturn(repository);
         when(pullRequest.number()).thenReturn(34);
@@ -224,7 +224,7 @@ class ProjectTest {
     }
 
     @Test
-    void addDraft_shouldSendTitleAndBodyAndReturnTheItem() throws IOException {
+    void addDraft_shouldSendTitleAndBodyAndReturnTheItem_whenCalled() throws IOException {
         final GitHubProjectItem loaded = ProjectFixtures.item();
         when(gateway.addDraft(eq(response), any())).thenReturn(added);
         when(gateway.item(NUMBER, ITEM_ID)).thenReturn(Optional.of(loaded));
@@ -309,7 +309,7 @@ class ProjectTest {
     }
 
     @Test
-    void addTextField_shouldSendTheMatchingDataType() throws IOException {
+    void addTextField_shouldSendTheMatchingDataType_whenCalled() throws IOException {
         final GitHubProjectField created = ProjectFixtures.field();
         when(gateway.addBasicField(eq(NUMBER), any())).thenReturn(created);
         final ArgumentCaptor<GitHubAddProjectFieldBasic> payload =
@@ -326,7 +326,7 @@ class ProjectTest {
     }
 
     @Test
-    void addNumberField_shouldSendTheMatchingDataType() throws IOException {
+    void addNumberField_shouldSendTheMatchingDataType_whenCalled() throws IOException {
         final GitHubProjectField created = ProjectFixtures.field();
         when(gateway.addBasicField(eq(NUMBER), any())).thenReturn(created);
         final ArgumentCaptor<GitHubAddProjectFieldBasic> payload =
@@ -343,7 +343,7 @@ class ProjectTest {
     }
 
     @Test
-    void addDateField_shouldSendTheMatchingDataType() throws IOException {
+    void addDateField_shouldSendTheMatchingDataType_whenCalled() throws IOException {
         final GitHubProjectField created = ProjectFixtures.field();
         when(gateway.addBasicField(eq(NUMBER), any())).thenReturn(created);
         final ArgumentCaptor<GitHubAddProjectFieldBasic> payload =
@@ -367,7 +367,7 @@ class ProjectTest {
     }
 
     @Test
-    void addSingleSelectField_shouldSendTheOptions() throws IOException {
+    void addSingleSelectField_shouldSendTheOptions_whenCalled() throws IOException {
         final GitHubProjectField created = ProjectFixtures.field();
         when(gateway.addSingleSelectField(eq(NUMBER), any())).thenReturn(created);
         final ArgumentCaptor<GitHubAddProjectFieldSingleSelect> payload =
@@ -393,7 +393,7 @@ class ProjectTest {
     }
 
     @Test
-    void createView_shouldSendNameAndLayout() throws IOException {
+    void createView_shouldSendNameAndLayout_whenCalled() throws IOException {
         final GitHubProjectView created = ProjectFixtures.view();
         when(gateway.createView(eq(NUMBER), any())).thenReturn(created);
         final ArgumentCaptor<GitHubCreateProjectViewPayload> payload =

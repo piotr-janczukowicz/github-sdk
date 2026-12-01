@@ -65,11 +65,11 @@ class RepositoryExtrasWireTest {
                         REPO + "/check-suites",
                         sdk -> repository(sdk).createCheckSuite("abc123")),
                 call(
-                        "Repository.changeCheckSuitePreferences(payload)",
+                        "Repository.updateCheckSuitePreferences(payload)",
                         PATCH,
                         REPO + "/check-suites/preferences",
                         sdk -> repository(sdk)
-                                .changeCheckSuitePreferences(Payloads.of(GitHubSetSuitesPreferencesPayload.class))),
+                                .updateCheckSuitePreferences(Payloads.of(GitHubSetSuitesPreferencesPayload.class))),
                 call(
                         "Repository.checkSuite(id)",
                         GET,
@@ -182,7 +182,7 @@ class RepositoryExtrasWireTest {
                                         GitHubRepositoryRulesetPayloadTarget.BRANCH,
                                         GitHubRepositoryRuleEnforcement.ACTIVE)
                                 .includeRefs("~DEFAULT_BRANCH")
-                                .create()),
+                                .send()),
                 call(
                         "Repository.ruleSuites()",
                         GET,
@@ -266,10 +266,10 @@ class RepositoryExtrasWireTest {
                         REPO + "/git/refs",
                         sdk -> repository(sdk).createBranch("topic", SHA)),
                 call(
-                        "Repository.createTag(tag, message, commitSha)",
+                        "Repository.createTagObject(tag, message, commitSha)",
                         POST,
                         REPO + "/git/tags",
-                        sdk -> repository(sdk).createTag("v1", "Release", SHA)),
+                        sdk -> repository(sdk).createTagObject("v1", "Release", SHA)),
                 call(
                         "Repository.createAnnotatedTag(tag, message, commitSha)",
                         POST,
@@ -296,13 +296,13 @@ class RepositoryExtrasWireTest {
                         REPO + "/git/blobs/" + SHA,
                         sdk -> repository(sdk).blob(SHA)),
                 call(
-                        "Repository.commitTo(branch).send(message)",
+                        "Repository.newCommit(branch, message).send()",
                         GET,
                         REPO + "/git/ref/heads/main",
                         sdk -> repository(sdk)
-                                .commitTo("main")
-                                .write("a.txt", "text")
-                                .send("Add")),
+                                .newCommit("main", "Add")
+                                .writeFile("a.txt", "text")
+                                .send()),
                 call(
                         "Repository.notifications()",
                         GET,
@@ -358,15 +358,16 @@ class RepositoryExtrasWireTest {
                         REPO + "/deployments/7",
                         sdk -> repository(sdk).deployment(7L)),
                 call(
-                        "Repository.deploy(ref, environment)",
+                        "Repository.createDeployment(ref, environment)",
                         POST,
                         REPO + "/deployments",
-                        sdk -> repository(sdk).deploy("main", "production")),
+                        sdk -> repository(sdk).createDeployment("main", "production")),
                 call(
-                        "Repository.deploy(payload)",
+                        "Repository.createDeployment(payload)",
                         POST,
                         REPO + "/deployments",
-                        sdk -> repository(sdk).deploy(Payloads.of(GitHubCreateDeploymentPayload.class, "main"))),
+                        sdk -> repository(sdk)
+                                .createDeployment(Payloads.of(GitHubCreateDeploymentPayload.class, "main"))),
                 call(
                         "Repository.environments()",
                         GET,
@@ -456,10 +457,10 @@ class RepositoryExtrasWireTest {
                         REPO + "/actions/oidc/customization/sub",
                         sdk -> repository(sdk).oidcSubjectClaim()),
                 call(
-                        "Repository.setOidcSubjectClaim(isDefaultUsed, includeClaimKeys, isImmutableSubjectUsed)",
+                        "Repository.updateOidcSubjectClaim(isDefaultUsed, includeClaimKeys, isImmutableSubjectUsed)",
                         PUT,
                         REPO + "/actions/oidc/customization/sub",
-                        sdk -> repository(sdk).setOidcSubjectClaim(false, List.of("repo"), null)),
+                        sdk -> repository(sdk).updateOidcSubjectClaim(false, List.of("repo"), null)),
                 call(
                         "Repository.communityProfile()",
                         GET,

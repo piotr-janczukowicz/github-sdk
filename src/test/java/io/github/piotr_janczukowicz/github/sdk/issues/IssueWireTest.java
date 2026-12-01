@@ -41,10 +41,10 @@ class IssueWireTest {
                         ISSUE + "/labels",
                         sdk -> issue(sdk).addLabels("bug")),
                 call(
-                        "Issue.setLabels(names)",
+                        "Issue.replaceLabels(names)",
                         PUT,
                         ISSUE + "/labels",
-                        sdk -> issue(sdk).setLabels(List.of("bug"))),
+                        sdk -> issue(sdk).replaceLabels(List.of("bug"))),
                 call(
                         "Issue.removeLabel(name)",
                         DELETE,
@@ -175,10 +175,10 @@ class IssueWireTest {
                         ISSUE + "/dependencies/blocked_by/1001",
                         sdk -> issue(sdk).removeBlockedBy(issue(sdk))),
                 call(
-                        "IssueComment.edit(body)",
+                        "IssueComment.update(body)",
                         PATCH,
                         COMMENT,
-                        sdk -> comment(sdk).edit("Edited")),
+                        sdk -> comment(sdk).update("Edited")),
                 call(
                         "IssueComment.delete()",
                         DELETE,

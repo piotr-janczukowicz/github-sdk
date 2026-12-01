@@ -118,7 +118,7 @@ class MeTest {
     }
 
     @Test
-    void changeEmailVisibility_shouldSendTheVisibility_whenCalled() throws IOException {
+    void updateEmailVisibility_shouldSendTheVisibility_whenCalled() throws IOException {
         final GitHubUsersEmailsApi api = github.users().emails();
         doReturn(List.of(AccountsFixtures.email()))
                 .when(api)
@@ -126,7 +126,7 @@ class MeTest {
         final ArgumentCaptor<GitHubSetPrimaryEmailVisibilityPayload> payload =
                 ArgumentCaptor.forClass(GitHubSetPrimaryEmailVisibilityPayload.class);
 
-        final List<GitHubEmail> emails = sut.changeEmailVisibility(GitHubEmailVisibility.PUBLIC);
+        final List<GitHubEmail> emails = sut.updateEmailVisibility(GitHubEmailVisibility.PUBLIC);
 
         verify(api).setPrimaryEmailVisibilityForAuthenticatedUser(payload.capture());
         assertSoftly(softly -> {
@@ -136,8 +136,8 @@ class MeTest {
     }
 
     @Test
-    void changeEmailVisibility_shouldThrowNullPointerException_whenVisibilityIsNull() {
-        final Throwable thrown = catchThrowable(() -> sut.changeEmailVisibility(null));
+    void updateEmailVisibility_shouldThrowNullPointerException_whenVisibilityIsNull() {
+        final Throwable thrown = catchThrowable(() -> sut.updateEmailVisibility(null));
 
         assertThat(thrown).isInstanceOf(NullPointerException.class).hasMessageContaining("visibility");
     }

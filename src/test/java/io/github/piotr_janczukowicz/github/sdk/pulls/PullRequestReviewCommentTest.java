@@ -93,7 +93,7 @@ class PullRequestReviewCommentTest {
     }
 
     @Test
-    void edit_shouldSendTheBodyAndReturnTheUpdatedComment() throws IOException {
+    void update_shouldSendTheBodyAndReturnTheUpdatedComment_whenCalled() throws IOException {
         final GitHubPullRequestReviewComment updated = GitHubPullRequestReviewCommentBuilder.builder(response)
                 .body("Fixed")
                 .build();
@@ -102,7 +102,7 @@ class PullRequestReviewCommentTest {
         final ArgumentCaptor<GitHubUpdateReviewCommentPayload> payload =
                 ArgumentCaptor.forClass(GitHubUpdateReviewCommentPayload.class);
 
-        final PullRequestReviewComment result = sut.edit("Fixed");
+        final PullRequestReviewComment result = sut.update("Fixed");
 
         verify(github.pullRequests().comments()).updateReviewComment(eq(OWNER), eq(NAME), eq(ID), payload.capture());
         assertSoftly(softly -> {
@@ -113,14 +113,14 @@ class PullRequestReviewCommentTest {
     }
 
     @Test
-    void edit_shouldThrowNullPointerException_whenBodyIsNull() {
-        final Throwable thrown = catchThrowable(() -> sut.edit(null));
+    void update_shouldThrowNullPointerException_whenBodyIsNull() {
+        final Throwable thrown = catchThrowable(() -> sut.update(null));
 
         assertThat(thrown).isInstanceOf(NullPointerException.class).hasMessageContaining("body");
     }
 
     @Test
-    void reply_shouldSendTheBodyAndReturnTheReply() throws IOException {
+    void reply_shouldSendTheBodyAndReturnTheReply_whenCalled() throws IOException {
         final GitHubPullRequestReviewComment reply = GitHubPullRequestReviewCommentBuilder.builder(response)
                 .id(92L)
                 .body("Done")
@@ -151,7 +151,7 @@ class PullRequestReviewCommentTest {
     }
 
     @Test
-    void delete_shouldDeleteTheComment() throws IOException {
+    void delete_shouldDeleteTheComment_whenCalled() throws IOException {
         sut.delete();
 
         verify(github.pullRequests().comments()).deleteReviewComment(OWNER, NAME, ID);
@@ -185,8 +185,8 @@ class PullRequestReviewCommentTest {
     }
 
     @Test
-    void edit_shouldThrowIllegalArgumentException_whenBodyIsBlank() {
-        final Throwable thrown = catchThrowable(() -> sut.edit(" "));
+    void update_shouldThrowIllegalArgumentException_whenBodyIsBlank() {
+        final Throwable thrown = catchThrowable(() -> sut.update(" "));
 
         assertThat(thrown).isInstanceOf(IllegalArgumentException.class).hasMessageContaining("body");
     }

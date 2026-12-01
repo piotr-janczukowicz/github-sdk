@@ -88,7 +88,7 @@ class OrganizationManagementTest {
     }
 
     @Test
-    void changeMembership_shouldSendTheRoleAndReturnTheMembership_whenCalled() throws IOException {
+    void updateMembership_shouldSendTheRoleAndReturnTheMembership_whenCalled() throws IOException {
         final GitHubOrgMembership membership = mock(GitHubOrgMembership.class);
         final GitHubOrganizationsMembersApi api = github.organizations().members();
         doReturn(membership)
@@ -97,7 +97,7 @@ class OrganizationManagementTest {
         final ArgumentCaptor<GitHubSetOrganizationMembershipPayload> payload =
                 ArgumentCaptor.forClass(GitHubSetOrganizationMembershipPayload.class);
 
-        final GitHubOrgMembership result = sut.changeMembership("hubot", GitHubOrganizationMembershipRole.ADMIN);
+        final GitHubOrgMembership result = sut.updateMembership("hubot", GitHubOrganizationMembershipRole.ADMIN);
 
         verify(api).setMembershipForUser(eq(ORG), eq("hubot"), payload.capture());
         assertSoftly(softly -> {
@@ -107,8 +107,8 @@ class OrganizationManagementTest {
     }
 
     @Test
-    void changeMembership_shouldThrowNullPointerException_whenRoleIsNull() {
-        final Throwable thrown = catchThrowable(() -> sut.changeMembership("hubot", null));
+    void updateMembership_shouldThrowNullPointerException_whenRoleIsNull() {
+        final Throwable thrown = catchThrowable(() -> sut.updateMembership("hubot", null));
 
         assertThat(thrown).isInstanceOf(NullPointerException.class).hasMessageContaining("role");
     }

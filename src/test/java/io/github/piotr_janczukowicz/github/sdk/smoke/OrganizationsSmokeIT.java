@@ -33,7 +33,7 @@ class OrganizationsSmokeIT {
     @Test
     void organizations_shouldBeLoadedForTheCurrentUser_whenTheyAreListed() throws IOException {
         final List<Organization> organizations =
-                ENV.sdk().currentUser().organizations().limit(3).toList();
+                ENV.sdk().me().profile().organizations().limit(3).toList();
 
         Assumptions.assumeFalse(organizations.isEmpty(), "the current user belongs to no public organization");
         assertThat(organizations)

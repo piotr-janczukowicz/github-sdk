@@ -28,13 +28,14 @@ class BranchProtectionSmokeIT {
     @Test
     void protection_shouldBeSetChangedReadAndRemoved_whenABranchIsProtected() throws IOException {
         final Repository repository = ENV.sdk().repository(ENV.owner(), ENV.repo());
-        final String base = repository.fetch().orElseThrow().response().defaultBranch();
+        final String base = repository.find().orElseThrow().response().defaultBranch();
         final String name = ENV.name("protected");
         SandboxBranches.createBranch(ENV, name, SandboxBranches.branchSha(ENV, base));
         try {
             final Branch branch = repository.branch(name).orElseThrow();
             final BranchProtection first = protect(branch);
-            final BranchProtection second = branch.protect().allowDeletions().send();
+            final BranchProtection second =
+                    branch.updateProtection().allowDeletions().send();
             final BranchProtection reloaded = second.refresh();
             final boolean isFlagged = branch.refresh().isProtected();
 
@@ -50,7 +51,7 @@ class BranchProtectionSmokeIT {
                 softly.assertThat(isFlagged).isTrue();
             });
 
-            reloaded.remove();
+            branch.unprotect();
             final Optional<BranchProtection> afterRemoval = branch.protection();
             assertThat(afterRemoval).isEmpty();
         } finally {
@@ -60,16 +61,15 @@ class BranchProtectionSmokeIT {
     }
 
     private static void removeProtection(final Repository repository, final String name) throws IOException {
-        final Optional<BranchProtection> leftover =
-                repository.branch(name).orElseThrow().protection();
-        if (leftover.isPresent()) {
-            leftover.get().remove();
+        final Branch branch = repository.branch(name).orElseThrow();
+        if (branch.protection().isPresent()) {
+            branch.unprotect();
         }
     }
 
     private static BranchProtection protect(final Branch branch) throws IOException {
         try {
-            return branch.protect()
+            return branch.updateProtection()
                     .enforceAdmins()
                     .requireLinearHistory()
                     .requirePullRequestReviews(1)

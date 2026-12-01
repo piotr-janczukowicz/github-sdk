@@ -179,12 +179,12 @@ class WorkflowJobTest {
     }
 
     @Test
-    void logs_shouldReturnTheRedirectLink_whenCalled() throws IOException {
+    void requestLogsUrl_shouldReturnTheRedirectLink_whenCalled() throws IOException {
         final URI link = URI.create("https://logs.example.com/job/9009.txt");
         final GitHubActionsWorkflowJobsApi jobs = github.actions().workflowJobs();
         doReturn(link).when(jobs).downloadJobLogsForWorkflowRun(OWNER, NAME, ID);
 
-        final URI result = sut.logs();
+        final URI result = sut.requestLogsUrl();
 
         assertThat(result).isEqualTo(link);
     }

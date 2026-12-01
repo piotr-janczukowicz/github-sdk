@@ -32,7 +32,10 @@ class GistWireTest {
                         "Gist.update().send()",
                         PATCH,
                         GIST,
-                        sdk -> gist(sdk).update().write("hello.txt", "changed").send()),
+                        sdk -> gist(sdk)
+                                .update()
+                                .writeFile("hello.txt", "changed")
+                                .send()),
                 call("Gist.refresh()", GET, GIST, sdk -> gist(sdk).refresh()),
                 call("Gist.delete()", DELETE, GIST, sdk -> gist(sdk).delete()),
                 call("Gist.star()", PUT, GIST + "/star", sdk -> gist(sdk).star()),
@@ -71,10 +74,10 @@ class GistWireTest {
                         sdk -> gist(sdk).comment("Nice")),
                 call("GistComment.refresh()", GET, COMMENT, sdk -> comment(sdk).refresh()),
                 call(
-                        "GistComment.edit(body)",
+                        "GistComment.update(body)",
                         PATCH,
                         COMMENT,
-                        sdk -> comment(sdk).edit("Better")),
+                        sdk -> comment(sdk).update("Better")),
                 call(
                         "GistComment.delete()",
                         DELETE,

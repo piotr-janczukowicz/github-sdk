@@ -112,13 +112,13 @@ class GistCommentTest {
     }
 
     @Test
-    void edit_shouldSendTheBodyAndReturnTheComment_whenCalled() throws IOException {
+    void update_shouldSendTheBodyAndReturnTheComment_whenCalled() throws IOException {
         final GitHubGistComment edited =
                 GitHubGistCommentBuilder.builder(response).body("Edited").build();
         final GitHubGistsCommentsApi api = github.gists().comments();
         doReturn(edited).when(api).updateComment(ID, COMMENT_ID, new GitHubUpdateCommentPayload("Edited"));
 
-        final GistComment result = sut.edit("Edited");
+        final GistComment result = sut.update("Edited");
 
         assertSoftly(softly -> {
             softly.assertThat(result.body()).isEqualTo("Edited");
@@ -127,15 +127,15 @@ class GistCommentTest {
     }
 
     @Test
-    void edit_shouldThrowIllegalArgumentException_whenBodyIsBlank() {
-        final Throwable thrown = catchThrowable(() -> sut.edit(" "));
+    void update_shouldThrowIllegalArgumentException_whenBodyIsBlank() {
+        final Throwable thrown = catchThrowable(() -> sut.update(" "));
 
         assertThat(thrown).isInstanceOf(IllegalArgumentException.class).hasMessageContaining("body");
     }
 
     @Test
-    void edit_shouldThrowNullPointerException_whenBodyIsNull() {
-        final Throwable thrown = catchThrowable(() -> sut.edit(null));
+    void update_shouldThrowNullPointerException_whenBodyIsNull() {
+        final Throwable thrown = catchThrowable(() -> sut.update(null));
 
         assertThat(thrown).isInstanceOf(NullPointerException.class).hasMessageContaining("body");
     }

@@ -141,20 +141,20 @@ class RepositoryChecksTest {
     }
 
     @Test
-    void changeCheckSuitePreferences_shouldSendThePayload_whenCalled() throws IOException {
+    void updateCheckSuitePreferences_shouldSendThePayload_whenCalled() throws IOException {
         final GitHubSetSuitesPreferencesPayload payload = new GitHubSetSuitesPreferencesPayload(null);
         final GitHubCheckSuitePreference preference = mock(GitHubCheckSuitePreference.class);
         when(github.checks().suites().setSuitesPreferences(OWNER, NAME, payload))
                 .thenReturn(preference);
 
-        final GitHubCheckSuitePreference result = sut.changeCheckSuitePreferences(payload);
+        final GitHubCheckSuitePreference result = sut.updateCheckSuitePreferences(payload);
 
         assertThat(result).isSameAs(preference);
     }
 
     @Test
-    void changeCheckSuitePreferences_shouldThrowNullPointerException_whenPayloadIsNull() {
-        final Throwable thrown = catchThrowable(() -> sut.changeCheckSuitePreferences(null));
+    void updateCheckSuitePreferences_shouldThrowNullPointerException_whenPayloadIsNull() {
+        final Throwable thrown = catchThrowable(() -> sut.updateCheckSuitePreferences(null));
 
         assertThat(thrown).isInstanceOf(NullPointerException.class).hasMessageContaining("payload");
     }

@@ -24,8 +24,8 @@ class AccountsSmokeIT {
     }
 
     @Test
-    void currentUser_shouldHaveALoginAndBeFoundByIt_whenTheTokenIsValid() throws IOException {
-        final User current = ENV.sdk().currentUser();
+    void profile_shouldHaveALoginAndBeFoundByIt_whenTheTokenIsValid() throws IOException {
+        final User current = ENV.sdk().me().profile();
 
         final Optional<User> found = ENV.sdk().user(current.login());
 
@@ -53,7 +53,7 @@ class AccountsSmokeIT {
 
     @Test
     void repositories_shouldBeOwnedByTheUser_whenTheyAreListed() throws IOException {
-        final User current = ENV.sdk().currentUser();
+        final User current = ENV.sdk().me().profile();
 
         final List<Repository> repositories = current.repositories().limit(3).toList();
 

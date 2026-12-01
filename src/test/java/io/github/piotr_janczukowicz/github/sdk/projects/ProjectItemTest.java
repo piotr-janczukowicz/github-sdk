@@ -72,13 +72,13 @@ class ProjectItemTest {
     }
 
     @Test
-    void setField_shouldSendTheValueAndReturnTheItem() throws IOException {
+    void updateField_shouldSendTheValueAndReturnTheItem_whenCalled() throws IOException {
         final GitHubProjectItem updated = ProjectFixtures.item();
         when(gateway.updateItem(eq(NUMBER), eq(ID), any())).thenReturn(updated);
         final ArgumentCaptor<GitHubUpdateProjectItemPayload> payload =
                 ArgumentCaptor.forClass(GitHubUpdateProjectItemPayload.class);
 
-        final ProjectItem result = sut.setField(FIELD, "Done");
+        final ProjectItem result = sut.updateField(FIELD, "Done");
 
         verify(gateway).updateItem(eq(NUMBER), eq(ID), payload.capture());
         assertSoftly(softly -> {
@@ -94,7 +94,7 @@ class ProjectItemTest {
     }
 
     @Test
-    void clearField_shouldSendANullValue() throws IOException {
+    void clearField_shouldSendANullValue_whenCalled() throws IOException {
         final GitHubProjectItem updated = ProjectFixtures.item();
         when(gateway.updateItem(eq(NUMBER), eq(ID), any())).thenReturn(updated);
         final ArgumentCaptor<GitHubUpdateProjectItemPayload> payload =
@@ -109,8 +109,8 @@ class ProjectItemTest {
     }
 
     @Test
-    void setField_shouldThrowNullPointerException_whenValueIsNull() {
-        final Throwable thrown = catchThrowable(() -> sut.setField(FIELD, null));
+    void updateField_shouldThrowNullPointerException_whenValueIsNull() {
+        final Throwable thrown = catchThrowable(() -> sut.updateField(FIELD, null));
 
         assertThat(thrown).isInstanceOf(NullPointerException.class).hasMessageContaining("value");
     }
@@ -135,7 +135,7 @@ class ProjectItemTest {
     }
 
     @Test
-    void delete_shouldRemoveTheItem() throws IOException {
+    void delete_shouldRemoveTheItem_whenCalled() throws IOException {
         sut.delete();
 
         verify(gateway).deleteItem(NUMBER, ID);

@@ -79,20 +79,20 @@ class PullRequestWireTest {
                         REVIEW,
                         sdk -> pullRequest(sdk).review(80L)),
                 call(
-                        "PullRequest.review(event)",
+                        "PullRequest.createReview(event)",
                         POST,
                         PULL + "/reviews",
-                        sdk -> pullRequest(sdk).review(GitHubPullRequestReviewEvent.APPROVE)),
+                        sdk -> pullRequest(sdk).createReview(GitHubPullRequestReviewEvent.APPROVE)),
                 call(
-                        "PullRequest.review(event, body)",
+                        "PullRequest.createReview(event, body)",
                         POST,
                         PULL + "/reviews",
-                        sdk -> pullRequest(sdk).review(GitHubPullRequestReviewEvent.COMMENT, "Looks fine")),
+                        sdk -> pullRequest(sdk).createReview(GitHubPullRequestReviewEvent.COMMENT, "Looks fine")),
                 call(
-                        "PullRequest.draftReview(body)",
+                        "PullRequest.createPendingReview(body)",
                         POST,
                         PULL + "/reviews",
-                        sdk -> pullRequest(sdk).draftReview("Draft")),
+                        sdk -> pullRequest(sdk).createPendingReview("Draft")),
                 call(
                         "PullRequest.reviewComments()",
                         GET,
@@ -153,10 +153,10 @@ class PullRequestWireTest {
                         PULL + "/merge-async/abc-123",
                         sdk -> pullRequest(sdk).mergeAsyncResult("abc-123")),
                 call(
-                        "PullRequestReview.edit(body)",
+                        "PullRequestReview.update(body)",
                         PUT,
                         REVIEW,
-                        sdk -> review(sdk).edit("Edited")),
+                        sdk -> review(sdk).update("Edited")),
                 call(
                         "PullRequestReview.submit(event)",
                         POST,
@@ -188,10 +188,10 @@ class PullRequestWireTest {
                         REVIEW,
                         sdk -> review(sdk).refresh()),
                 call(
-                        "PullRequestReviewComment.edit(body)",
+                        "PullRequestReviewComment.update(body)",
                         PATCH,
                         COMMENT,
-                        sdk -> comment(sdk).edit("Edited")),
+                        sdk -> comment(sdk).update("Edited")),
                 call(
                         "PullRequestReviewComment.reply(body)",
                         POST,

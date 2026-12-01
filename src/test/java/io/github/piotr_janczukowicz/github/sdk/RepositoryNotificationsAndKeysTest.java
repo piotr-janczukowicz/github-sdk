@@ -67,7 +67,7 @@ class RepositoryNotificationsAndKeysTest {
     }
 
     @Test
-    void markNotificationsRead_shouldMarkTheRepositoryNotificationsAsRead() throws IOException {
+    void markNotificationsRead_shouldMarkTheRepositoryNotificationsAsRead_whenCalled() throws IOException {
         final GitHubActivityNotificationsApi api = github.activity().notifications();
 
         sut.markNotificationsRead();

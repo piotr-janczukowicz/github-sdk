@@ -47,7 +47,7 @@ class ConfiguredClientTest {
     }
 
     @Test
-    void defaults_shouldKeepTheClientsOwnPaging_whenNothingIsConfigured() {
+    void of_shouldKeepTheClientsOwnPaging_whenNothingIsConfigured() {
         try (GitHubClient client =
                 GitHubClients.create(AuthenticationProviders.bearer("token-for-a-test"), "my-app/1.0")) {
             final GitHubSdk sdk = GitHubSdk.of(client);

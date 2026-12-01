@@ -92,7 +92,7 @@ class IssueCommentTest {
     }
 
     @Test
-    void edit_shouldSendTheBodyAndReturnTheUpdatedComment_whenCalledWithABody() throws IOException {
+    void update_shouldSendTheBodyAndReturnTheUpdatedComment_whenCalledWithABody() throws IOException {
         final GitHubIssueComment updated =
                 GitHubIssueCommentBuilder.builder(response).body("Edited").build();
         when(github.issues()
@@ -102,7 +102,7 @@ class IssueCommentTest {
         final ArgumentCaptor<GitHubUpdateCommentPayload> payload =
                 ArgumentCaptor.forClass(GitHubUpdateCommentPayload.class);
 
-        final IssueComment edited = sut.edit("Edited");
+        final IssueComment edited = sut.update("Edited");
 
         verify(github.issues().comments()).updateComment(eq(OWNER), eq(NAME), eq(ID), payload.capture());
         assertSoftly(softly -> {
@@ -114,8 +114,8 @@ class IssueCommentTest {
     }
 
     @Test
-    void edit_shouldThrowNullPointerException_whenBodyIsNull() {
-        final Throwable thrown = catchThrowable(() -> sut.edit(null));
+    void update_shouldThrowNullPointerException_whenBodyIsNull() {
+        final Throwable thrown = catchThrowable(() -> sut.update(null));
 
         assertThat(thrown).isInstanceOf(NullPointerException.class).hasMessageContaining("body");
     }
@@ -152,8 +152,8 @@ class IssueCommentTest {
     }
 
     @Test
-    void edit_shouldThrowIllegalArgumentException_whenBodyIsBlank() {
-        final Throwable thrown = catchThrowable(() -> sut.edit(" "));
+    void update_shouldThrowIllegalArgumentException_whenBodyIsBlank() {
+        final Throwable thrown = catchThrowable(() -> sut.update(" "));
 
         assertThat(thrown).isInstanceOf(IllegalArgumentException.class).hasMessageContaining("body");
     }

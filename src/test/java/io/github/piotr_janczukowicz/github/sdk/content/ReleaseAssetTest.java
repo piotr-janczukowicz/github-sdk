@@ -58,7 +58,7 @@ class ReleaseAssetTest {
     }
 
     @Test
-    void optionalAccessors_shouldReturnTheValues_whenTheResponseHasThem() {
+    void accessors_shouldReturnTheOptionalValues_whenTheResponseHasThem() {
         final ReleaseAsset described = new ReleaseAsset(
                 repository,
                 GitHubReleaseAssetBuilder.builder(response)

@@ -46,7 +46,7 @@ class RepositoryManagementTest {
     private final Repository sut = GitHubSdk.of(github).repository(OWNER, NAME);
 
     @Test
-    void archive_shouldSendArchivedAndReturnTheRepository() throws IOException {
+    void archive_shouldSendArchivedAndReturnTheRepository_whenCalled() throws IOException {
         final GitHubFullRepository archived = mock(GitHubFullRepository.class);
         when(archived.name()).thenReturn(NAME);
         final GitHubRepositoryApi api = github.repositories().repository();
@@ -64,7 +64,7 @@ class RepositoryManagementTest {
     }
 
     @Test
-    void delete_shouldDeleteTheRepository() throws IOException {
+    void delete_shouldDeleteTheRepository_whenCalled() throws IOException {
         final GitHubRepositoryApi api = github.repositories().repository();
 
         sut.delete();
@@ -126,7 +126,7 @@ class RepositoryManagementTest {
     }
 
     @Test
-    void topics_shouldReturnTheTopicNames() throws IOException {
+    void topics_shouldReturnTheTopicNames_whenCalled() throws IOException {
         final GitHubRepositoryApi api = github.repositories().repository();
         doReturn(new GitHubRepositoryTopics(List.of("java", "sdk"))).when(api).getAllTopics(OWNER, NAME);
 
@@ -136,7 +136,7 @@ class RepositoryManagementTest {
     }
 
     @Test
-    void replaceTopics_shouldSendTheTopicsAndReturnWhatGitHubHolds() throws IOException {
+    void replaceTopics_shouldSendTheTopicsAndReturnWhatGitHubHolds_whenCalled() throws IOException {
         final GitHubRepositoryApi api = github.repositories().repository();
         doReturn(new GitHubRepositoryTopics(List.of("java")))
                 .when(api)
@@ -186,7 +186,7 @@ class RepositoryManagementTest {
     }
 
     @Test
-    void languages_shouldReturnTheBytesPerLanguage() throws IOException {
+    void languages_shouldReturnTheBytesPerLanguage_whenCalled() throws IOException {
         final GitHubRepositoryApi api = github.repositories().repository();
         doReturn(Map.of("Java", 1200)).when(api).listLanguages(OWNER, NAME);
 
@@ -269,7 +269,7 @@ class RepositoryManagementTest {
     }
 
     @Test
-    void generate_shouldCreateFromTheTemplate_whenOwnerAndNameAreGiven() throws IOException {
+    void createFromTemplate_shouldCreateFromTheTemplate_whenOwnerAndNameAreGiven() throws IOException {
         final GitHubSimpleUser creator = mock(GitHubSimpleUser.class);
         when(creator.login()).thenReturn("hubot");
         final GitHubFullRepository created = mock(GitHubFullRepository.class);
@@ -282,7 +282,7 @@ class RepositoryManagementTest {
         final ArgumentCaptor<GitHubCreateUsingTemplatePayload> payload =
                 ArgumentCaptor.forClass(GitHubCreateUsingTemplatePayload.class);
 
-        final Repository generated = sut.generate("hubot", "from-template");
+        final Repository generated = sut.createFromTemplate("hubot", "from-template");
 
         verify(api).createUsingTemplate(eq(OWNER), eq(NAME), payload.capture());
         assertSoftly(softly -> {
@@ -295,22 +295,22 @@ class RepositoryManagementTest {
     }
 
     @Test
-    void generate_shouldThrowIllegalArgumentException_whenOwnerIsBlank() {
-        final Throwable thrown = catchThrowable(() -> sut.generate(" ", "from-template"));
+    void createFromTemplate_shouldThrowIllegalArgumentException_whenOwnerIsBlank() {
+        final Throwable thrown = catchThrowable(() -> sut.createFromTemplate(" ", "from-template"));
 
         assertThat(thrown).isInstanceOf(IllegalArgumentException.class).hasMessageContaining("newOwner");
     }
 
     @Test
-    void generate_shouldThrowIllegalArgumentException_whenNameIsBlank() {
-        final Throwable thrown = catchThrowable(() -> sut.generate("hubot", " "));
+    void createFromTemplate_shouldThrowIllegalArgumentException_whenNameIsBlank() {
+        final Throwable thrown = catchThrowable(() -> sut.createFromTemplate("hubot", " "));
 
         assertThat(thrown).isInstanceOf(IllegalArgumentException.class).hasMessageContaining("newName");
     }
 
     @Test
-    void generate_shouldThrowNullPointerException_whenPayloadIsNull() {
-        final Throwable thrown = catchThrowable(() -> sut.generate(null));
+    void createFromTemplate_shouldThrowNullPointerException_whenPayloadIsNull() {
+        final Throwable thrown = catchThrowable(() -> sut.createFromTemplate(null));
 
         assertThat(thrown).isInstanceOf(NullPointerException.class).hasMessageContaining("payload");
     }

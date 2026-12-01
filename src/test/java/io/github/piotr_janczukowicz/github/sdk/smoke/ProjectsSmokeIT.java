@@ -45,7 +45,7 @@ class ProjectsSmokeIT {
             final boolean isListed = project.items().anyMatch(item -> item.id() == draft.id());
             final Project refreshed = project.refresh();
             final ProjectItem reloaded = draft.refresh();
-            final ProjectItem changed = draft.setField(text.orElseThrow().id(), "smoke");
+            final ProjectItem changed = draft.updateField(text.orElseThrow().id(), "smoke");
 
             assertSoftly(softly -> {
                 softly.assertThat(refreshed.number()).isEqualTo(project.number());

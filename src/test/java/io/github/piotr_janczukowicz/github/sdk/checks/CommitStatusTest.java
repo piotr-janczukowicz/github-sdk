@@ -67,19 +67,19 @@ class CommitStatusTest {
     }
 
     @Test
-    void isSuccess_shouldBeTrue_whenTheStateIsSuccess() {
-        final boolean success = sut.isSuccess();
+    void isSuccessful_shouldBeTrue_whenTheStateIsSuccess() {
+        final boolean success = sut.isSuccessful();
 
         assertThat(success).isTrue();
     }
 
     @Test
-    void isSuccess_shouldBeFalse_whenTheStateIsFailure() {
+    void isSuccessful_shouldBeFalse_whenTheStateIsFailure() {
         final GitHubCommitStatus failedResponse =
                 GitHubCommitStatusBuilder.builder(response).state("failure").build();
         final CommitStatus failed = new CommitStatus(commit, failedResponse);
 
-        final boolean success = failed.isSuccess();
+        final boolean success = failed.isSuccessful();
 
         assertThat(success).isFalse();
     }

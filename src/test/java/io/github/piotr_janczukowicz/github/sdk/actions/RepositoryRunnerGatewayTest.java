@@ -143,21 +143,21 @@ class RepositoryRunnerGatewayTest {
     }
 
     @Test
-    void registrationToken_shouldReturnTheToken_whenCalled() throws IOException {
+    void createRegistrationToken_shouldReturnTheToken_whenCalled() throws IOException {
         final GitHubAuthenticationToken token = mock(GitHubAuthenticationToken.class);
         when(api.createRegistrationTokenForRepo(OWNER, NAME)).thenReturn(token);
 
-        final GitHubAuthenticationToken result = sut.registrationToken();
+        final GitHubAuthenticationToken result = sut.createRegistrationToken();
 
         assertThat(result).isSameAs(token);
     }
 
     @Test
-    void removeToken_shouldReturnTheToken_whenCalled() throws IOException {
+    void createRemovalToken_shouldReturnTheToken_whenCalled() throws IOException {
         final GitHubAuthenticationToken token = mock(GitHubAuthenticationToken.class);
         when(api.createRemoveTokenForRepo(OWNER, NAME)).thenReturn(token);
 
-        final GitHubAuthenticationToken result = sut.removeToken();
+        final GitHubAuthenticationToken result = sut.createRemovalToken();
 
         assertThat(result).isSameAs(token);
     }

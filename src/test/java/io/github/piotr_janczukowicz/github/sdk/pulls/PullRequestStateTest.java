@@ -11,29 +11,29 @@ import org.junit.jupiter.api.Test;
 class PullRequestStateTest {
 
     @Test
-    void from_shouldMapOpen_whenTheClientValueIsOpen() {
-        final PullRequestState state = PullRequestState.from(GitHubPullRequestUpdateState.OPEN);
+    void of_shouldMapOpen_whenTheClientValueIsOpen() {
+        final PullRequestState state = PullRequestState.of(GitHubPullRequestUpdateState.OPEN);
 
         assertThat(state).isEqualTo(PullRequestState.OPEN);
     }
 
     @Test
-    void from_shouldMapClosed_whenTheClientValueIsClosed() {
-        final PullRequestState state = PullRequestState.from(GitHubPullRequestUpdateState.CLOSED);
+    void of_shouldMapClosed_whenTheClientValueIsClosed() {
+        final PullRequestState state = PullRequestState.of(GitHubPullRequestUpdateState.CLOSED);
 
         assertThat(state).isEqualTo(PullRequestState.CLOSED);
     }
 
     @Test
-    void from_shouldThrowIllegalArgumentException_whenTheClientValueIsUnrecognized() {
-        final Throwable thrown = catchThrowable(() -> PullRequestState.from(GitHubPullRequestUpdateState.UNRECOGNIZED));
+    void of_shouldThrowIllegalArgumentException_whenTheClientValueIsUnrecognized() {
+        final Throwable thrown = catchThrowable(() -> PullRequestState.of(GitHubPullRequestUpdateState.UNRECOGNIZED));
 
         assertThat(thrown).isInstanceOf(IllegalArgumentException.class).hasMessageContaining("pull request state");
     }
 
     @Test
-    void from_shouldThrowNullPointerException_whenTheValueIsNull() {
-        final Throwable thrown = catchThrowable(() -> PullRequestState.from(null));
+    void of_shouldThrowNullPointerException_whenTheValueIsNull() {
+        final Throwable thrown = catchThrowable(() -> PullRequestState.of(null));
 
         assertThat(thrown).isInstanceOf(NullPointerException.class).hasMessageContaining("value");
     }

@@ -241,14 +241,14 @@ class PullRequestTest {
     }
 
     @Test
-    void review_shouldSubmitTheReviewWithTheEventAndBody_whenBothAreGiven() throws IOException {
+    void createReview_shouldSubmitTheReviewWithTheEventAndBody_whenBothAreGiven() throws IOException {
         final GitHubPullRequestReview created = ReviewsFixtures.review();
         when(github.pullRequests().reviews().createReview(eq(OWNER), eq(NAME), eq(NUMBER), any()))
                 .thenReturn(created);
         final ArgumentCaptor<GitHubCreateReviewPayload> payload =
                 ArgumentCaptor.forClass(GitHubCreateReviewPayload.class);
 
-        final PullRequestReview review = sut.review(GitHubPullRequestReviewEvent.COMMENT, "Thoughts");
+        final PullRequestReview review = sut.createReview(GitHubPullRequestReviewEvent.COMMENT, "Thoughts");
 
         verify(github.pullRequests().reviews()).createReview(eq(OWNER), eq(NAME), eq(NUMBER), payload.capture());
         assertSoftly(softly -> {
@@ -260,13 +260,13 @@ class PullRequestTest {
     }
 
     @Test
-    void review_shouldSendNoBody_whenOnlyTheEventIsGiven() throws IOException {
+    void createReview_shouldSendNoBody_whenOnlyTheEventIsGiven() throws IOException {
         when(github.pullRequests().reviews().createReview(eq(OWNER), eq(NAME), eq(NUMBER), any()))
                 .thenReturn(ReviewsFixtures.review());
         final ArgumentCaptor<GitHubCreateReviewPayload> payload =
                 ArgumentCaptor.forClass(GitHubCreateReviewPayload.class);
 
-        sut.review(GitHubPullRequestReviewEvent.APPROVE);
+        sut.createReview(GitHubPullRequestReviewEvent.APPROVE);
 
         verify(github.pullRequests().reviews()).createReview(eq(OWNER), eq(NAME), eq(NUMBER), payload.capture());
         assertSoftly(softly -> {
@@ -276,20 +276,20 @@ class PullRequestTest {
     }
 
     @Test
-    void review_shouldThrowNullPointerException_whenEventIsNull() {
-        final Throwable thrown = catchThrowable(() -> sut.review(null, "text"));
+    void createReview_shouldThrowNullPointerException_whenEventIsNull() {
+        final Throwable thrown = catchThrowable(() -> sut.createReview(null, "text"));
 
         assertThat(thrown).isInstanceOf(NullPointerException.class).hasMessageContaining("event");
     }
 
     @Test
-    void draftReview_shouldCreateAReviewWithoutEvent_whenCalled() throws IOException {
+    void createPendingReview_shouldCreateAReviewWithoutEvent_whenCalled() throws IOException {
         when(github.pullRequests().reviews().createReview(eq(OWNER), eq(NAME), eq(NUMBER), any()))
                 .thenReturn(ReviewsFixtures.reviewInState("PENDING"));
         final ArgumentCaptor<GitHubCreateReviewPayload> payload =
                 ArgumentCaptor.forClass(GitHubCreateReviewPayload.class);
 
-        final PullRequestReview review = sut.draftReview("Work in progress");
+        final PullRequestReview review = sut.createPendingReview("Work in progress");
 
         verify(github.pullRequests().reviews()).createReview(eq(OWNER), eq(NAME), eq(NUMBER), payload.capture());
         assertSoftly(softly -> {

@@ -33,7 +33,7 @@ class RulesetsSmokeIT {
         final String name = ENV.name("ruleset");
         final Ruleset created = create(repository, name);
         try {
-            final Ruleset renamed = created.edit()
+            final Ruleset renamed = created.update()
                     .name(name + "-renamed")
                     .enforcement(GitHubRepositoryRuleEnforcement.DISABLED)
                     .addRule(Rules.requirePullRequest(1))
@@ -73,7 +73,7 @@ class RulesetsSmokeIT {
                     .includeRefs("refs/heads/" + name)
                     .rule(Rules.requireLinearHistory())
                     .rule(Rules.restrictDeletion())
-                    .create();
+                    .send();
         } catch (final GitHubForbiddenException e) {
             Assumptions.abort("GitHub refuses rulesets here: no Administration permission, or a private repository on"
                     + " a plan without them");

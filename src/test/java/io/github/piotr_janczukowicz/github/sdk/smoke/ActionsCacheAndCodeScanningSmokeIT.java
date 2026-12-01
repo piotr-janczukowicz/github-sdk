@@ -38,7 +38,7 @@ class ActionsCacheAndCodeScanningSmokeIT {
             caches.usage();
             final OptionalInt retention = caches.retentionDays();
             if (retention.isPresent()) {
-                caches.setRetentionDays(retention.getAsInt());
+                caches.updateRetentionDays(retention.getAsInt());
             }
             final OptionalInt retentionAfter = caches.retentionDays();
 

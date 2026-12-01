@@ -30,7 +30,7 @@ class GitDataSmokeIT {
     @Test
     void commit_shouldWriteAndDeleteFiles_whenChangesAreCollected() throws IOException {
         final Repository repository = ENV.sdk().repository(ENV.owner(), ENV.repo());
-        final String base = repository.fetch().orElseThrow().response().defaultBranch();
+        final String base = repository.find().orElseThrow().response().defaultBranch();
         final String baseSha = repository.branch(base).orElseThrow().commit().sha();
         final String name = ENV.name("git");
         final String keep = "smoke/" + ENV.runId() + "/keep.txt";
@@ -38,11 +38,12 @@ class GitDataSmokeIT {
         final Branch branch = repository.createBranch(name, baseSha);
         try {
             final Commit first = repository
-                    .commitTo(name)
-                    .write(keep, "kept")
-                    .write(drop, new byte[] {1, 2, 3})
-                    .send("Add two files");
-            final Commit second = repository.commitTo(name).delete(drop).send("Drop one file");
+                    .newCommit(name, "Add two files")
+                    .writeFile(keep, "kept")
+                    .writeFile(drop, new byte[] {1, 2, 3})
+                    .send();
+            final Commit second =
+                    repository.newCommit(name, "Drop one file").deleteFile(drop).send();
             final Comparison comparison = repository.compare(base, name).orElseThrow();
             final List<GitHubDiffEntry> files = comparison.files();
             final Ref ref = repository.ref("heads/" + name).orElseThrow();
@@ -71,9 +72,9 @@ class GitDataSmokeIT {
     }
 
     @Test
-    void refsAndTrees_shouldBeListedAndLoaded_whenTheRepositoryHasContent() throws IOException {
+    void refs_shouldBeListedAndLoaded_whenTheRepositoryHasContent() throws IOException {
         final Repository repository = ENV.sdk().repository(ENV.owner(), ENV.repo());
-        final String base = repository.fetch().orElseThrow().response().defaultBranch();
+        final String base = repository.find().orElseThrow().response().defaultBranch();
 
         final List<Ref> heads = repository.refs("heads/").toList();
         final Ref head = repository.ref("heads/" + base).orElseThrow();

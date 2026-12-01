@@ -85,10 +85,10 @@ class OwnerWireTest {
                         ORG + "/memberships/hubot",
                         sdk -> organization(sdk).membership("hubot")),
                 call(
-                        "Organization.changeMembership(login, role)",
+                        "Organization.updateMembership(login, role)",
                         PUT,
                         ORG + "/memberships/hubot",
-                        sdk -> organization(sdk).changeMembership("hubot", GitHubOrganizationMembershipRole.MEMBER)),
+                        sdk -> organization(sdk).updateMembership("hubot", GitHubOrganizationMembershipRole.MEMBER)),
                 call(
                         "Organization.removeMember(login)",
                         DELETE,
@@ -202,15 +202,15 @@ class OwnerWireTest {
                         ORG + "/actions/cache/usage-by-repository",
                         sdk -> organization(sdk).actionsCacheUsageByRepository().toList()),
                 call(
-                        "Organization.oidcSubjectTemplate()",
+                        "Organization.oidcSubjectClaim()",
                         GET,
                         ORG + "/actions/oidc/customization/sub",
-                        sdk -> organization(sdk).oidcSubjectTemplate()),
+                        sdk -> organization(sdk).oidcSubjectClaim()),
                 call(
-                        "Organization.updateOidcSubjectTemplate(includeClaimKeys, isImmutableSubjectUsed)",
+                        "Organization.updateOidcSubjectClaim(includeClaimKeys, isImmutableSubjectUsed)",
                         PUT,
                         ORG + "/actions/oidc/customization/sub",
-                        sdk -> organization(sdk).updateOidcSubjectTemplate(List.of("repo"), null)),
+                        sdk -> organization(sdk).updateOidcSubjectClaim(List.of("repo"), null)),
                 call(
                         "Organization.oidcCustomProperties()",
                         GET,

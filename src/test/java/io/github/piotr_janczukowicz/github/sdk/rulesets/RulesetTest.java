@@ -86,11 +86,11 @@ class RulesetTest {
     }
 
     @Test
-    void edit_shouldStartAnUpdateOfTheRuleset_whenCalled() throws IOException {
+    void update_shouldStartAnUpdateOfTheRuleset_whenCalled() throws IOException {
         final GitHubRepositoriesRulesApi api = github.repositories().rules();
         doReturn(RulesetFixtures.ruleset()).when(api).updateRepoRuleset(eq(OWNER), eq(NAME), eq(ID), any());
 
-        sut.edit().send();
+        sut.update().send();
 
         verify(api).updateRepoRuleset(eq(OWNER), eq(NAME), eq(ID), any());
     }

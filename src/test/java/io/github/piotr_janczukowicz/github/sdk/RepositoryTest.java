@@ -48,7 +48,7 @@ class RepositoryTest {
     private final Repository sut = GitHubSdk.of(github).repository(OWNER, NAME);
 
     @Test
-    void fetch_shouldReturnLoadedRepository_whenGitHubHasIt() throws IOException {
+    void find_shouldReturnLoadedRepository_whenGitHubHasIt() throws IOException {
         final GitHubSimpleUser owner = mock(GitHubSimpleUser.class);
         when(owner.login()).thenReturn("Octocat");
         final GitHubFullRepository response = mock(GitHubFullRepository.class);
@@ -56,7 +56,7 @@ class RepositoryTest {
         when(response.name()).thenReturn("Hello-World");
         when(github.repositories().repository().get(OWNER, NAME)).thenReturn(Optional.of(response));
 
-        final Optional<Repository> loaded = sut.fetch();
+        final Optional<Repository> loaded = sut.find();
 
         assertSoftly(softly -> {
             softly.assertThat(loaded).isPresent();
@@ -67,10 +67,10 @@ class RepositoryTest {
     }
 
     @Test
-    void fetch_shouldReturnEmpty_whenGitHubAnswersNotFound() throws IOException {
+    void find_shouldReturnEmpty_whenGitHubAnswersNotFound() throws IOException {
         when(github.repositories().repository().get(OWNER, NAME)).thenReturn(Optional.empty());
 
-        final Optional<Repository> loaded = sut.fetch();
+        final Optional<Repository> loaded = sut.find();
 
         assertThat(loaded).isEmpty();
     }
@@ -279,7 +279,7 @@ class RepositoryTest {
     }
 
     @Test
-    void createPullRequest_shouldSendThePayloadAndReturnThePullRequest() throws IOException {
+    void createPullRequest_shouldSendThePayloadAndReturnThePullRequest_whenCalled() throws IOException {
         final GitHubPullRequest response = PullRequestsFixtures.pullRequest();
         final GitHubCreatePullRequestPayload payload = GitHubCreatePullRequestPayloadBuilder.builder()
                 .head("feature")

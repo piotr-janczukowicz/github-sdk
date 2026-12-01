@@ -100,7 +100,7 @@ class RepositoryDeploymentsTest {
     }
 
     @Test
-    void deploy_shouldSwitchAutoMergeOff_whenOnlyRefAndEnvironmentAreGiven() throws IOException {
+    void createDeployment_shouldSwitchAutoMergeOff_whenOnlyRefAndEnvironmentAreGiven() throws IOException {
         final GitHubDeployment created = DeploymentFixtures.deployment();
         final GitHubDeploymentApi api = github.deployments().deployment();
         doReturn(new GitHubCreateDeploymentResult.Created(created))
@@ -109,7 +109,7 @@ class RepositoryDeploymentsTest {
         final ArgumentCaptor<GitHubCreateDeploymentPayload> payload =
                 ArgumentCaptor.forClass(GitHubCreateDeploymentPayload.class);
 
-        final Deployment deployment = sut.deploy("main", "staging");
+        final Deployment deployment = sut.createDeployment("main", "staging");
 
         verify(api).createDeployment(eq(OWNER), eq(NAME), payload.capture());
         assertSoftly(softly -> {
@@ -123,35 +123,35 @@ class RepositoryDeploymentsTest {
     }
 
     @Test
-    void deploy_shouldThrowIllegalStateException_whenGitHubMergesInsteadOfDeploying() throws IOException {
+    void createDeployment_shouldThrowIllegalStateException_whenGitHubMergesInsteadOfDeploying() throws IOException {
         final GitHubDeploymentApi api = github.deployments().deployment();
         doReturn(new GitHubCreateDeploymentResult.Accepted(new GitHubDeploymentMergedBranch("Auto-merged main")))
                 .when(api)
                 .createDeployment(eq(OWNER), eq(NAME), any(GitHubCreateDeploymentPayload.class));
         final GitHubCreateDeploymentPayload payload = mock(GitHubCreateDeploymentPayload.class);
 
-        final Throwable thrown = catchThrowable(() -> sut.deploy(payload));
+        final Throwable thrown = catchThrowable(() -> sut.createDeployment(payload));
 
         assertThat(thrown).isInstanceOf(IllegalStateException.class).hasMessage("Auto-merged main");
     }
 
     @Test
-    void deploy_shouldThrowIllegalArgumentException_whenRefIsBlank() {
-        final Throwable thrown = catchThrowable(() -> sut.deploy(" ", "staging"));
+    void createDeployment_shouldThrowIllegalArgumentException_whenRefIsBlank() {
+        final Throwable thrown = catchThrowable(() -> sut.createDeployment(" ", "staging"));
 
         assertThat(thrown).isInstanceOf(IllegalArgumentException.class).hasMessageContaining("ref");
     }
 
     @Test
-    void deploy_shouldThrowIllegalArgumentException_whenEnvironmentIsBlank() {
-        final Throwable thrown = catchThrowable(() -> sut.deploy("main", " "));
+    void createDeployment_shouldThrowIllegalArgumentException_whenEnvironmentIsBlank() {
+        final Throwable thrown = catchThrowable(() -> sut.createDeployment("main", " "));
 
         assertThat(thrown).isInstanceOf(IllegalArgumentException.class).hasMessageContaining("environment");
     }
 
     @Test
-    void deploy_shouldThrowNullPointerException_whenPayloadIsNull() {
-        final Throwable thrown = catchThrowable(() -> sut.deploy(null));
+    void createDeployment_shouldThrowNullPointerException_whenPayloadIsNull() {
+        final Throwable thrown = catchThrowable(() -> sut.createDeployment(null));
 
         assertThat(thrown).isInstanceOf(NullPointerException.class).hasMessageContaining("payload");
     }

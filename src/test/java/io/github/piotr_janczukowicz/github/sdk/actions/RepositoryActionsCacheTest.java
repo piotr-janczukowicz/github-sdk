@@ -156,19 +156,19 @@ class RepositoryActionsCacheTest {
     }
 
     @Test
-    void setRetentionDays_shouldSendTheDays_whenCalled() throws IOException {
+    void updateRetentionDays_shouldSendTheDays_whenCalled() throws IOException {
         final ArgumentCaptor<GitHubActionsCacheRetentionLimitForRepository> limit =
                 ArgumentCaptor.forClass(GitHubActionsCacheRetentionLimitForRepository.class);
 
-        sut.setRetentionDays(10);
+        sut.updateRetentionDays(10);
 
         verify(api).setActionsCacheRetentionLimitForRepository(eq(OWNER), eq(NAME), limit.capture());
         assertThat(limit.getValue().maxCacheRetentionDays()).isEqualTo(10);
     }
 
     @Test
-    void setRetentionDays_shouldThrowIllegalArgumentException_whenDaysAreBelowOne() {
-        final Throwable thrown = catchThrowable(() -> sut.setRetentionDays(0));
+    void updateRetentionDays_shouldThrowIllegalArgumentException_whenDaysAreBelowOne() {
+        final Throwable thrown = catchThrowable(() -> sut.updateRetentionDays(0));
 
         assertThat(thrown).isInstanceOf(IllegalArgumentException.class).hasMessageContaining("days");
     }
@@ -198,19 +198,19 @@ class RepositoryActionsCacheTest {
     }
 
     @Test
-    void setStorageGigabytes_shouldSendTheGigabytes_whenCalled() throws IOException {
+    void updateStorageGigabytes_shouldSendTheGigabytes_whenCalled() throws IOException {
         final ArgumentCaptor<GitHubActionsCacheStorageLimitForRepository> limit =
                 ArgumentCaptor.forClass(GitHubActionsCacheStorageLimitForRepository.class);
 
-        sut.setStorageGigabytes(3);
+        sut.updateStorageGigabytes(3);
 
         verify(api).setActionsCacheStorageLimitForRepository(eq(OWNER), eq(NAME), limit.capture());
         assertThat(limit.getValue().maxCacheSizeGb()).isEqualTo(3);
     }
 
     @Test
-    void setStorageGigabytes_shouldThrowIllegalArgumentException_whenGigabytesAreBelowOne() {
-        final Throwable thrown = catchThrowable(() -> sut.setStorageGigabytes(0));
+    void updateStorageGigabytes_shouldThrowIllegalArgumentException_whenGigabytesAreBelowOne() {
+        final Throwable thrown = catchThrowable(() -> sut.updateStorageGigabytes(0));
 
         assertThat(thrown).isInstanceOf(IllegalArgumentException.class).hasMessageContaining("gigabytes");
     }

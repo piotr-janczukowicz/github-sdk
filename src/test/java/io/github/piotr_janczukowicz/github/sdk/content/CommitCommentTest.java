@@ -86,26 +86,26 @@ class CommitCommentTest {
     }
 
     @Test
-    void edit_shouldSendTheBodyAndReturnTheComment_whenCalled() throws IOException {
+    void update_shouldSendTheBodyAndReturnTheComment_whenCalled() throws IOException {
         final GitHubCommitComment edited = ExtrasFixtures.commitCommentWith("a.txt", 1);
         final GitHubCommitsCommentsApi api = github.commits().comments();
         doReturn(edited).when(api).updateCommitComment(OWNER, NAME, ID, new GitHubUpdateCommitCommentPayload("Better"));
 
-        final CommitComment result = sut.edit("Better");
+        final CommitComment result = sut.update("Better");
 
         assertThat(result.response()).isSameAs(edited);
     }
 
     @Test
-    void edit_shouldThrowIllegalArgumentException_whenBodyIsBlank() {
-        final Throwable thrown = catchThrowable(() -> sut.edit(" "));
+    void update_shouldThrowIllegalArgumentException_whenBodyIsBlank() {
+        final Throwable thrown = catchThrowable(() -> sut.update(" "));
 
         assertThat(thrown).isInstanceOf(IllegalArgumentException.class).hasMessageContaining("body");
     }
 
     @Test
-    void edit_shouldThrowNullPointerException_whenBodyIsNull() {
-        final Throwable thrown = catchThrowable(() -> sut.edit(null));
+    void update_shouldThrowNullPointerException_whenBodyIsNull() {
+        final Throwable thrown = catchThrowable(() -> sut.update(null));
 
         assertThat(thrown).isInstanceOf(NullPointerException.class).hasMessageContaining("body");
     }

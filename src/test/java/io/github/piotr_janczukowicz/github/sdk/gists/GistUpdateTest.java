@@ -63,8 +63,8 @@ class GistUpdateTest {
                 .update(eq(ID), any(GitHubUpdatePayload.class));
 
         gist.update()
-                .write("a.txt", "new text")
-                .rename("b.txt", "c.txt")
+                .writeFile("a.txt", "new text")
+                .renameFile("b.txt", "c.txt")
                 .deleteFile("d.txt")
                 .send();
 
@@ -98,28 +98,28 @@ class GistUpdateTest {
     }
 
     @Test
-    void write_shouldThrowNullPointerException_whenContentIsNull() {
+    void writeFile_shouldThrowNullPointerException_whenContentIsNull() {
         final GistUpdate update = gist.update();
 
-        final Throwable thrown = catchThrowable(() -> update.write("a.txt", null));
+        final Throwable thrown = catchThrowable(() -> update.writeFile("a.txt", null));
 
         assertThat(thrown).isInstanceOf(NullPointerException.class).hasMessageContaining("content");
     }
 
     @Test
-    void write_shouldThrowNullPointerException_whenNameIsNull() {
+    void writeFile_shouldThrowNullPointerException_whenNameIsNull() {
         final GistUpdate update = gist.update();
 
-        final Throwable thrown = catchThrowable(() -> update.write(null, "text"));
+        final Throwable thrown = catchThrowable(() -> update.writeFile(null, "text"));
 
         assertThat(thrown).isInstanceOf(NullPointerException.class).hasMessageContaining("name");
     }
 
     @Test
-    void rename_shouldThrowIllegalArgumentException_whenNewNameIsBlank() {
+    void renameFile_shouldThrowIllegalArgumentException_whenNewNameIsBlank() {
         final GistUpdate update = gist.update();
 
-        final Throwable thrown = catchThrowable(() -> update.rename("a.txt", " "));
+        final Throwable thrown = catchThrowable(() -> update.renameFile("a.txt", " "));
 
         assertThat(thrown).isInstanceOf(IllegalArgumentException.class).hasMessageContaining("newName");
     }

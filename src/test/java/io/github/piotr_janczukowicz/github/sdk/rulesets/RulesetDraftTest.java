@@ -43,7 +43,7 @@ class RulesetDraftTest {
     private final Repository repository = GitHubSdk.of(github).repository(OWNER, NAME);
 
     @Test
-    void create_shouldSendEverythingChosenAndReturnTheRuleset_whenCalled() throws IOException {
+    void send_shouldSendEverythingChosenAndReturnTheRuleset_whenCalled() throws IOException {
         final GitHubRepositoryRuleset created = RulesetFixtures.ruleset();
         final GitHubRepositoriesRulesApi api = github.repositories().rules();
         doReturn(created).when(api).createRepoRuleset(eq(OWNER), eq(NAME), any(GitHubCreateRepoRulesetPayload.class));
@@ -61,7 +61,7 @@ class RulesetDraftTest {
         final ArgumentCaptor<GitHubCreateRepoRulesetPayload> payload =
                 ArgumentCaptor.forClass(GitHubCreateRepoRulesetPayload.class);
 
-        final Ruleset result = sut.create();
+        final Ruleset result = sut.send();
 
         verify(api).createRepoRuleset(eq(OWNER), eq(NAME), payload.capture());
         assertSoftly(softly -> {
@@ -91,7 +91,7 @@ class RulesetDraftTest {
     }
 
     @Test
-    void create_shouldOmitConditionsAndBypassActors_whenAPushRulesetHasNone() throws IOException {
+    void send_shouldOmitConditionsAndBypassActors_whenAPushRulesetHasNone() throws IOException {
         final GitHubRepositoriesRulesApi api = github.repositories().rules();
         doReturn(RulesetFixtures.ruleset())
                 .when(api)
@@ -104,7 +104,7 @@ class RulesetDraftTest {
         final ArgumentCaptor<GitHubCreateRepoRulesetPayload> payload =
                 ArgumentCaptor.forClass(GitHubCreateRepoRulesetPayload.class);
 
-        sut.create();
+        sut.send();
 
         verify(api).createRepoRuleset(eq(OWNER), eq(NAME), payload.capture());
         assertSoftly(softly -> {
@@ -117,7 +117,7 @@ class RulesetDraftTest {
     }
 
     @Test
-    void create_shouldSendTheExcludedRefs_whenOnlyExclusionsAreGiven() throws IOException {
+    void send_shouldSendTheExcludedRefs_whenOnlyExclusionsAreGiven() throws IOException {
         final GitHubRepositoriesRulesApi api = github.repositories().rules();
         doReturn(RulesetFixtures.ruleset())
                 .when(api)
@@ -131,18 +131,18 @@ class RulesetDraftTest {
         final ArgumentCaptor<GitHubCreateRepoRulesetPayload> payload =
                 ArgumentCaptor.forClass(GitHubCreateRepoRulesetPayload.class);
 
-        sut.create();
+        sut.send();
 
         verify(api).createRepoRuleset(eq(OWNER), eq(NAME), payload.capture());
         assertThat(payload.getValue().conditions().refName().exclude()).containsExactly("refs/heads/x");
     }
 
     @Test
-    void create_shouldThrowIllegalStateException_whenATagRulesetHasNoIncludedRef() {
+    void send_shouldThrowIllegalStateException_whenATagRulesetHasNoIncludedRef() {
         final RulesetDraft sut = new RulesetDraft(
                 repository, RULESET, GitHubRepositoryRulesetPayloadTarget.TAG, GitHubRepositoryRuleEnforcement.ACTIVE);
 
-        final Throwable thrown = catchThrowable(sut::create);
+        final Throwable thrown = catchThrowable(sut::send);
 
         assertThat(thrown).isInstanceOf(IllegalStateException.class).hasMessageContaining("TAG");
     }

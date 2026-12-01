@@ -99,7 +99,7 @@ class InvitationTest {
     }
 
     @Test
-    void changePermission_shouldSendTheMappedPermissionAndReturnTheUpdatedInvitation_whenCalled() throws IOException {
+    void updatePermission_shouldSendTheMappedPermissionAndReturnTheUpdatedInvitation_whenCalled() throws IOException {
         final GitHubRepositoryInvitation updated = GitHubRepositoryInvitationBuilder.builder(response)
                 .permissions(GitHubRepositoryInvitationPermission.READ)
                 .build();
@@ -108,7 +108,7 @@ class InvitationTest {
         final ArgumentCaptor<GitHubUpdateRepositoryInvitationPayload> payload =
                 ArgumentCaptor.forClass(GitHubUpdateRepositoryInvitationPayload.class);
 
-        final Invitation result = sut.changePermission(RepositoryPermission.PULL);
+        final Invitation result = sut.updatePermission(RepositoryPermission.PULL);
 
         verify(github.collaborators().invitations()).updateInvitation(eq(OWNER), eq(NAME), eq(ID), payload.capture());
         assertSoftly(softly -> {
@@ -120,8 +120,8 @@ class InvitationTest {
     }
 
     @Test
-    void changePermission_shouldThrowNullPointerException_whenPermissionIsNull() {
-        final Throwable thrown = catchThrowable(() -> sut.changePermission(null));
+    void updatePermission_shouldThrowNullPointerException_whenPermissionIsNull() {
+        final Throwable thrown = catchThrowable(() -> sut.updatePermission(null));
 
         assertThat(thrown).isInstanceOf(NullPointerException.class).hasMessageContaining("permission");
     }

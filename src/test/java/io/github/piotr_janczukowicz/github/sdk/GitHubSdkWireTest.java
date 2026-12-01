@@ -38,7 +38,6 @@ class GitHubSdkWireTest {
 
     static Stream<WireCall> calls() {
         return Stream.of(
-                call("GitHubSdk.currentUser()", GET, "/user", sdk -> sdk.currentUser()),
                 call(
                         "GitHubSdk.createRepository(payload)",
                         POST,
@@ -60,10 +59,10 @@ class GitHubSdkWireTest {
                         "/gists/starred",
                         sdk -> sdk.starredGists().toList()),
                 call(
-                        "GitHubSdk.createGist().send()",
+                        "GitHubSdk.newGist().send()",
                         POST,
                         "/gists",
-                        sdk -> sdk.createGist().file("a.txt", "text").send()),
+                        sdk -> sdk.newGist().file("a.txt", "text").send()),
                 call(
                         "GitHubSdk.notifications()",
                         GET,
@@ -236,15 +235,15 @@ class GitHubSdkWireTest {
                         INSTALLATION,
                         sdk -> installation(sdk).delete()),
                 call(
-                        "Installation.accessToken()",
+                        "Installation.createAccessToken()",
                         POST,
                         INSTALLATION + "/access_tokens",
-                        sdk -> installation(sdk).accessToken()),
+                        sdk -> installation(sdk).createAccessToken()),
                 call(
-                        "Installation.accessToken(repositoryNames)",
+                        "Installation.createAccessToken(repositoryNames)",
                         POST,
                         INSTALLATION + "/access_tokens",
-                        sdk -> installation(sdk).accessToken(List.of("hello-world"))),
+                        sdk -> installation(sdk).createAccessToken(List.of("hello-world"))),
                 call(
                         "Notification.refresh()",
                         GET,

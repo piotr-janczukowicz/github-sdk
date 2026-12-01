@@ -48,10 +48,10 @@ class RepositoryHandlersWireTest {
     static Stream<WireCall> calls() {
         return Stream.of(
                 call(
-                        "RepositoryInteractions.current()",
+                        "RepositoryInteractions.limit()",
                         GET,
                         REPO + "/interaction-limits",
-                        sdk -> repository(sdk).interactions().current()),
+                        sdk -> repository(sdk).interactions().limit()),
                 call(
                         "RepositoryInteractions.restrict(group)",
                         PUT,
@@ -65,10 +65,10 @@ class RepositoryHandlersWireTest {
                                 .interactions()
                                 .restrict(GitHubInteractionGroup.CONTRIBUTORS_ONLY, GitHubInteractionExpiry.ONE_WEEK)),
                 call(
-                        "RepositoryInteractions.remove()",
+                        "RepositoryInteractions.removeLimit()",
                         DELETE,
                         REPO + "/interaction-limits",
-                        sdk -> repository(sdk).interactions().remove()),
+                        sdk -> repository(sdk).interactions().removeLimit()),
                 call(
                         "RepositoryCodeQuality.findings()",
                         GET,
@@ -130,22 +130,22 @@ class RepositoryHandlersWireTest {
                         REPO + "/dependency-graph/sbom/generate-report",
                         sdk -> repository(sdk).dependencies().requestSbomReport()),
                 call(
-                        "RepositoryDependencies.sbomReport(reportId)",
+                        "RepositoryDependencies.sbomReportUrl(reportId)",
                         GET,
                         REPO + "/dependency-graph/sbom/fetch-report/abc",
-                        sdk -> repository(sdk).dependencies().sbomReport("abc")),
+                        sdk -> repository(sdk).dependencies().sbomReportUrl("abc")),
                 call(
                         "RepositoryDependencies.diff(base, head)",
                         GET,
                         REPO + "/dependency-graph/compare/main...feature",
                         sdk -> repository(sdk).dependencies().diff("main", "feature")),
                 call(
-                        "RepositoryDependencies.submit(snapshot)",
+                        "RepositoryDependencies.submitSnapshot(snapshot)",
                         POST,
                         REPO + "/dependency-graph/snapshots",
                         sdk -> repository(sdk)
                                 .dependencies()
-                                .submit(Payloads.of(
+                                .submitSnapshot(Payloads.of(
                                         GitHubCreateRepositorySnapshotPayload.class,
                                         1,
                                         new GitHubSnapshotJob("1", "build", null),
@@ -381,20 +381,20 @@ class RepositoryHandlersWireTest {
                         REPO + "/actions/cache/retention-limit",
                         sdk -> repository(sdk).actionsCache().retentionDays()),
                 call(
-                        "RepositoryActionsCache.setRetentionDays(days)",
+                        "RepositoryActionsCache.updateRetentionDays(days)",
                         PUT,
                         REPO + "/actions/cache/retention-limit",
-                        sdk -> repository(sdk).actionsCache().setRetentionDays(7)),
+                        sdk -> repository(sdk).actionsCache().updateRetentionDays(7)),
                 call(
                         "RepositoryActionsCache.storageGigabytes()",
                         GET,
                         REPO + "/actions/cache/storage-limit",
                         sdk -> repository(sdk).actionsCache().storageGigabytes()),
                 call(
-                        "RepositoryActionsCache.setStorageGigabytes(gigabytes)",
+                        "RepositoryActionsCache.updateStorageGigabytes(gigabytes)",
                         PUT,
                         REPO + "/actions/cache/storage-limit",
-                        sdk -> repository(sdk).actionsCache().setStorageGigabytes(5)));
+                        sdk -> repository(sdk).actionsCache().updateStorageGigabytes(5)));
     }
 
     @ParameterizedTest(name = "{0}")

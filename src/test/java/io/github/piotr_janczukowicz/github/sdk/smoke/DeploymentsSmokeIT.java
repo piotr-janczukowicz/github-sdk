@@ -31,7 +31,7 @@ class DeploymentsSmokeIT {
     @Test
     void deployment_shouldBeCreatedReportedListedAndDeleted_whenItIsManaged() throws IOException {
         final Repository repository = ENV.sdk().repository(ENV.owner(), ENV.repo());
-        final String base = repository.fetch().orElseThrow().response().defaultBranch();
+        final String base = repository.find().orElseThrow().response().defaultBranch();
         final String environment = ENV.name("env");
         final Deployment created = deploy(repository, base, environment);
         try {
@@ -63,7 +63,7 @@ class DeploymentsSmokeIT {
     private static Deployment deploy(final Repository repository, final String ref, final String environment)
             throws IOException {
         try {
-            return repository.deploy(ref, environment);
+            return repository.createDeployment(ref, environment);
         } catch (final GitHubForbiddenException e) {
             Assumptions.abort("The token has no Deployments permission, so GitHub refuses managing deployments");
             throw e;

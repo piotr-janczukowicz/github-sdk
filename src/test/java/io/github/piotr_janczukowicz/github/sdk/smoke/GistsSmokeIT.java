@@ -32,11 +32,11 @@ class GistsSmokeIT {
         try {
             final Gist updated = created.update()
                     .description("smoke " + ENV.runId())
-                    .write(first, "changed")
+                    .writeFile(first, "changed")
                     .send();
-            final Gist moved = updated.update().rename(first, renamed).send();
+            final Gist moved = updated.update().renameFile(first, renamed).send();
             final GistComment comment = moved.comment("first");
-            final GistComment edited = comment.edit("second");
+            final GistComment edited = comment.update("second");
             final List<GistComment> comments = moved.comments().toList();
             moved.star();
             final boolean isStarred = moved.isStarred();
@@ -74,7 +74,7 @@ class GistsSmokeIT {
 
     private static Gist create(final String file) throws IOException {
         try {
-            return ENV.sdk().createGist().file(file, "first version").send();
+            return ENV.sdk().newGist().file(file, "first version").send();
         } catch (final GitHubForbiddenException e) {
             Assumptions.abort("The token has no Gists permission, so GitHub refuses managing gists");
             throw e;

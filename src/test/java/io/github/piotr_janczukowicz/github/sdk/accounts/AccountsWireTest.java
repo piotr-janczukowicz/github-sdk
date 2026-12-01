@@ -67,10 +67,10 @@ class AccountsWireTest {
                         "/user/emails",
                         sdk -> sdk.me().removeEmail("octo@example.com")),
                 call(
-                        "Me.changeEmailVisibility(visibility)",
+                        "Me.updateEmailVisibility(visibility)",
                         PATCH,
                         "/user/email/visibility",
-                        sdk -> sdk.me().changeEmailVisibility(GitHubEmailVisibility.PRIVATE)),
+                        sdk -> sdk.me().updateEmailVisibility(GitHubEmailVisibility.PRIVATE)),
                 call(
                         "Me.sshKeys()",
                         GET,

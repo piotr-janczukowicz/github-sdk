@@ -47,11 +47,11 @@ class ContentWireTest {
                         BRANCH + "/protection",
                         sdk -> branch(sdk).protection()),
                 call(
-                        "Branch.protect().send()",
+                        "Branch.updateProtection().send()",
                         PUT,
                         BRANCH + "/protection",
                         sdk -> branch(sdk)
-                                .protect()
+                                .updateProtection()
                                 .requirePullRequestReviews(1)
                                 .send()),
                 call(
@@ -66,10 +66,10 @@ class ContentWireTest {
                         BRANCH + "/protection",
                         sdk -> protection(sdk).refresh()),
                 call(
-                        "BranchProtection.remove()",
+                        "Branch.unprotect()",
                         DELETE,
                         BRANCH + "/protection",
-                        sdk -> protection(sdk).remove()),
+                        sdk -> branch(sdk).unprotect()),
                 call(
                         "Commit.checkRuns()",
                         GET,
@@ -128,10 +128,10 @@ class ContentWireTest {
                         COMMENT,
                         sdk -> commitComment(sdk).refresh()),
                 call(
-                        "CommitComment.edit(body)",
+                        "CommitComment.update(body)",
                         PATCH,
                         COMMENT,
-                        sdk -> commitComment(sdk).edit("Better")),
+                        sdk -> commitComment(sdk).update("Better")),
                 call(
                         "CommitComment.delete()",
                         DELETE,

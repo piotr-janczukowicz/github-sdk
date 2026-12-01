@@ -37,7 +37,7 @@ class ChecksSmokeIT {
     @Test
     void status_shouldBeCreatedListedAndCombined_whenItIsReportedForACommit() throws IOException {
         final Repository repository = ENV.sdk().repository(ENV.owner(), ENV.repo());
-        final String base = repository.fetch().orElseThrow().response().defaultBranch();
+        final String base = repository.find().orElseThrow().response().defaultBranch();
         final String head = ENV.name("status");
         final String context = ENV.name("ci");
         SandboxBranches.createBranch(ENV, head, SandboxBranches.branchSha(ENV, base));
@@ -55,11 +55,11 @@ class ChecksSmokeIT {
             assertSoftly(softly -> {
                 softly.assertThat(pending.state()).isEqualTo("pending");
                 softly.assertThat(pending.context()).isEqualTo(context);
-                softly.assertThat(success.isSuccess()).isTrue();
+                softly.assertThat(success.isSuccessful()).isTrue();
                 softly.assertThat(success.description()).hasValue("Smoke passed");
                 softly.assertThat(success.targetUrl()).hasValue("https://example.com/smoke");
                 softly.assertThat(statuses).extracting(CommitStatus::id).contains(pending.id(), success.id());
-                softly.assertThat(combined.isSuccess()).isTrue();
+                softly.assertThat(combined.isSuccessful()).isTrue();
                 softly.assertThat(combined.statuses())
                         .anySatisfy(status -> assertThat(status.context()).isEqualTo(context));
             });
@@ -71,7 +71,7 @@ class ChecksSmokeIT {
     @Test
     void checkRuns_shouldBeListedForTheHeadCommit_whenTheyExist() throws IOException {
         final Repository repository = ENV.sdk().repository(ENV.owner(), ENV.repo());
-        final String base = repository.fetch().orElseThrow().response().defaultBranch();
+        final String base = repository.find().orElseThrow().response().defaultBranch();
         final Commit head = repository.branch(base).orElseThrow().commit();
         final List<CheckRun> checkRuns = listCheckRuns(head);
         Assumptions.assumeFalse(checkRuns.isEmpty(), "The head commit has no check runs");
@@ -85,7 +85,7 @@ class ChecksSmokeIT {
     @Test
     void checkRun_shouldBeFound_whenItIsListedForTheHeadCommit() throws IOException {
         final Repository repository = ENV.sdk().repository(ENV.owner(), ENV.repo());
-        final String base = repository.fetch().orElseThrow().response().defaultBranch();
+        final String base = repository.find().orElseThrow().response().defaultBranch();
         final Commit head = repository.branch(base).orElseThrow().commit();
         final List<CheckRun> checkRuns = listCheckRuns(head);
         Assumptions.assumeFalse(checkRuns.isEmpty(), "The head commit has no check runs");
@@ -117,7 +117,7 @@ class ChecksSmokeIT {
     @Test
     void checkRun_shouldBeCreatedUpdatedCompletedAndRerequested_whenTheCredentialIsAGitHubApp() throws IOException {
         final Repository repository = ENV.sdk().repository(ENV.owner(), ENV.repo());
-        final String base = repository.fetch().orElseThrow().response().defaultBranch();
+        final String base = repository.find().orElseThrow().response().defaultBranch();
         final String sha = repository.branch(base).orElseThrow().commit().sha();
         final CheckRun created = createCheckRun(repository, "smoke-" + ENV.runId(), sha);
 
@@ -150,7 +150,7 @@ class ChecksSmokeIT {
     }
 
     private static CombinedStatus awaitSuccess(final Commit commit) throws IOException {
-        return SmokeWait.until(() -> commit.combinedStatus().orElseThrow(), CombinedStatus::isSuccess);
+        return SmokeWait.until(() -> commit.combinedStatus().orElseThrow(), CombinedStatus::isSuccessful);
     }
 
     private static boolean hasAll(final List<CommitStatus> statuses, final long... ids) {

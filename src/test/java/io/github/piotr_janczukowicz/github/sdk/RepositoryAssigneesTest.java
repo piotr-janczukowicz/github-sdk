@@ -73,19 +73,19 @@ class RepositoryAssigneesTest {
     }
 
     @Test
-    void issueOf_shouldKeepTheRepository_whenTheIssueIsInThisRepository() {
-        final Issue issue = sut.issueOf(IssuesFixtures.issue());
+    void wrapIssue_shouldKeepTheRepository_whenTheIssueIsInThisRepository() {
+        final Issue issue = sut.wrapIssue(IssuesFixtures.issue());
 
         assertThat(issue.repository()).isSameAs(sut);
     }
 
     @Test
-    void issueOf_shouldBindAnotherRepository_whenTheIssueIsInAnotherRepository() {
+    void wrapIssue_shouldBindAnotherRepository_whenTheIssueIsInAnotherRepository() {
         final GitHubIssue foreign = GitHubIssueBuilder.builder(IssuesFixtures.issue())
                 .repositoryUrl("https://api.github.com/repos/hubot/linguist")
                 .build();
 
-        final Issue issue = sut.issueOf(foreign);
+        final Issue issue = sut.wrapIssue(foreign);
 
         assertSoftly(softly -> {
             softly.assertThat(issue.repository().owner()).isEqualTo("hubot");
@@ -94,41 +94,41 @@ class RepositoryAssigneesTest {
     }
 
     @Test
-    void issueOf_shouldBindAnotherRepository_whenOnlyTheNameDiffers() {
+    void wrapIssue_shouldBindAnotherRepository_whenOnlyTheNameDiffers() {
         final GitHubIssue sibling = GitHubIssueBuilder.builder(IssuesFixtures.issue())
                 .repositoryUrl("https://api.github.com/repos/octocat/linguist")
                 .build();
 
-        final Issue issue = sut.issueOf(sibling);
+        final Issue issue = sut.wrapIssue(sibling);
 
         assertThat(issue.repository().name()).isEqualTo("linguist");
     }
 
     @Test
-    void issueOf_shouldThrowNullPointerException_whenTheResponseIsNull() {
-        final Throwable thrown = catchThrowable(() -> sut.issueOf(null));
+    void wrapIssue_shouldThrowNullPointerException_whenTheResponseIsNull() {
+        final Throwable thrown = catchThrowable(() -> sut.wrapIssue(null));
 
         assertThat(thrown).isInstanceOf(NullPointerException.class).hasMessageContaining("response");
     }
 
     @Test
-    void issueOf_shouldBindAnotherRepository_whenOnlyTheOwnerDiffers() {
+    void wrapIssue_shouldBindAnotherRepository_whenOnlyTheOwnerDiffers() {
         final GitHubIssue sibling = GitHubIssueBuilder.builder(IssuesFixtures.issue())
                 .repositoryUrl("https://api.github.com/repos/hubot/hello-world")
                 .build();
 
-        final Issue issue = sut.issueOf(sibling);
+        final Issue issue = sut.wrapIssue(sibling);
 
         assertThat(issue.repository().owner()).isEqualTo("hubot");
     }
 
     @Test
-    void issueOf_shouldThrowIllegalArgumentException_whenTheRepositoryUrlIsMalformed() {
+    void wrapIssue_shouldThrowIllegalArgumentException_whenTheRepositoryUrlIsMalformed() {
         final GitHubIssue malformed = GitHubIssueBuilder.builder(IssuesFixtures.issue())
                 .repositoryUrl("hello-world")
                 .build();
 
-        final Throwable thrown = catchThrowable(() -> sut.issueOf(malformed));
+        final Throwable thrown = catchThrowable(() -> sut.wrapIssue(malformed));
 
         assertThat(thrown).isInstanceOf(IllegalArgumentException.class).hasMessageContaining("hello-world");
     }

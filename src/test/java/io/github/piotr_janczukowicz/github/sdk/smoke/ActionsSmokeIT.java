@@ -106,10 +106,10 @@ class ActionsSmokeIT {
     }
 
     @Test
-    void logs_shouldReturnTheLocation_whenTheRunHasLogs() throws IOException {
+    void requestLogsUrl_shouldReturnTheLocation_whenTheRunHasLogs() throws IOException {
         final WorkflowRun run = firstRun();
 
-        final URI logs = run.logs();
+        final URI logs = run.requestLogsUrl();
 
         assertThat(logs).isNotNull();
     }
@@ -137,7 +137,7 @@ class ActionsSmokeIT {
                 file != null && !file.isBlank(),
                 WORKFLOW_VARIABLE + " is not set to the file name of a workflow_dispatch workflow");
         final Repository repository = ENV.sdk().repository(ENV.owner(), ENV.repo());
-        final String branch = repository.fetch().orElseThrow().response().defaultBranch();
+        final String branch = repository.find().orElseThrow().response().defaultBranch();
         final Workflow workflow = repository.workflow(file).orElseThrow();
 
         final WorkflowRun started = workflow.dispatch(branch);

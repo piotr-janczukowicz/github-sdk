@@ -45,7 +45,7 @@ class AdvisoriesAndDependenciesSmokeIT {
     }
 
     @Test
-    void sbom_shouldBeRequested_whenTheDependencyGraphIsAvailable() throws IOException {
+    void requestSbomReport_shouldBeRequested_whenTheDependencyGraphIsAvailable() throws IOException {
         final Repository repository = ENV.sdk().repository(ENV.owner(), ENV.repo());
 
         try {

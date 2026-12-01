@@ -26,7 +26,7 @@ class PullRequestWriteSmokeIT {
     @Test
     void pullRequest_shouldBeUpdatedClosedReopenedAndCommented_whenItIsOpen() throws IOException {
         final Repository repository = ENV.sdk().repository(ENV.owner(), ENV.repo());
-        final String base = repository.fetch().orElseThrow().response().defaultBranch();
+        final String base = repository.find().orElseThrow().response().defaultBranch();
         final String head = ENV.name("write");
         SandboxBranches.createBranch(ENV, head, SandboxBranches.branchSha(ENV, base));
         PullRequest pullRequest = null;
@@ -59,7 +59,7 @@ class PullRequestWriteSmokeIT {
     @Test
     void pullRequest_shouldBeMerged_whenItTargetsAThrowawayBranch() throws IOException {
         final Repository repository = ENV.sdk().repository(ENV.owner(), ENV.repo());
-        final String main = repository.fetch().orElseThrow().response().defaultBranch();
+        final String main = repository.find().orElseThrow().response().defaultBranch();
         final String base = ENV.name("merge-base");
         final String head = ENV.name("merge-head");
         final String baseSha = SandboxBranches.branchSha(ENV, main);
@@ -86,7 +86,7 @@ class PullRequestWriteSmokeIT {
     @Test
     void pullRequest_shouldGiveDiffPatchAndBranchUpdateMessage_whenTheBaseMovedOn() throws IOException {
         final Repository repository = ENV.sdk().repository(ENV.owner(), ENV.repo());
-        final String main = repository.fetch().orElseThrow().response().defaultBranch();
+        final String main = repository.find().orElseThrow().response().defaultBranch();
         final String base = ENV.name("diff-base");
         final String head = ENV.name("diff-head");
         final String baseSha = SandboxBranches.branchSha(ENV, main);

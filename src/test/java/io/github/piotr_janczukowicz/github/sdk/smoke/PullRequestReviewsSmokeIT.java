@@ -26,9 +26,9 @@ class PullRequestReviewsSmokeIT {
     }
 
     @Test
-    void review_shouldBeSubmittedListedAndLoaded_whenItIsACommentReview() throws IOException {
+    void createReview_shouldBeSubmittedListedAndLoaded_whenItIsACommentReview() throws IOException {
         final Repository repository = ENV.sdk().repository(ENV.owner(), ENV.repo());
-        final String base = repository.fetch().orElseThrow().response().defaultBranch();
+        final String base = repository.find().orElseThrow().response().defaultBranch();
         final String head = ENV.name("review");
         SandboxBranches.createBranch(ENV, head, SandboxBranches.branchSha(ENV, base));
         PullRequest pullRequest = null;
@@ -37,7 +37,7 @@ class PullRequestReviewsSmokeIT {
             pullRequest = repository.createPullRequest(SandboxBranches.newPullRequest(head, base, ENV.name("review")));
 
             final PullRequestReview submitted =
-                    pullRequest.review(GitHubPullRequestReviewEvent.COMMENT, "smoke review");
+                    pullRequest.createReview(GitHubPullRequestReviewEvent.COMMENT, "smoke review");
             final boolean isListed = pullRequest.reviews().anyMatch(review -> review.id() == submitted.id());
             final PullRequestReview loaded = pullRequest.review(submitted.id()).orElseThrow();
             final boolean isUnknownEmpty = pullRequest.review(Long.MAX_VALUE).isEmpty();
@@ -58,9 +58,9 @@ class PullRequestReviewsSmokeIT {
     }
 
     @Test
-    void draftReview_shouldBeEditedAndSubmitted_whenItIsPending() throws IOException {
+    void createPendingReview_shouldBeUpdatedAndSubmitted_whenItIsPending() throws IOException {
         final Repository repository = ENV.sdk().repository(ENV.owner(), ENV.repo());
-        final String base = repository.fetch().orElseThrow().response().defaultBranch();
+        final String base = repository.find().orElseThrow().response().defaultBranch();
         final String head = ENV.name("draft");
         SandboxBranches.createBranch(ENV, head, SandboxBranches.branchSha(ENV, base));
         PullRequest pullRequest = null;
@@ -68,8 +68,8 @@ class PullRequestReviewsSmokeIT {
             SandboxBranches.commitFile(ENV, head, "smoke/" + ENV.runId() + "-draft.txt");
             pullRequest = repository.createPullRequest(SandboxBranches.newPullRequest(head, base, ENV.name("draft")));
 
-            final PullRequestReview draft = pullRequest.draftReview("first thoughts");
-            final PullRequestReview edited = draft.edit("better thoughts");
+            final PullRequestReview draft = pullRequest.createPendingReview("first thoughts");
+            final PullRequestReview edited = draft.update("better thoughts");
             final PullRequestReview refreshed = edited.refresh();
             final PullRequestReview submitted = refreshed.submit(GitHubPullRequestReviewEvent.COMMENT);
 
@@ -89,16 +89,16 @@ class PullRequestReviewsSmokeIT {
     }
 
     @Test
-    void draftReview_shouldBeGone_whenItIsDeletedWhilePending() throws IOException {
+    void createPendingReview_shouldBeGone_whenItIsDeletedWhilePending() throws IOException {
         final Repository repository = ENV.sdk().repository(ENV.owner(), ENV.repo());
-        final String base = repository.fetch().orElseThrow().response().defaultBranch();
+        final String base = repository.find().orElseThrow().response().defaultBranch();
         final String head = ENV.name("discard");
         SandboxBranches.createBranch(ENV, head, SandboxBranches.branchSha(ENV, base));
         PullRequest pullRequest = null;
         try {
             SandboxBranches.commitFile(ENV, head, "smoke/" + ENV.runId() + "-discard.txt");
             pullRequest = repository.createPullRequest(SandboxBranches.newPullRequest(head, base, ENV.name("discard")));
-            final PullRequestReview draft = pullRequest.draftReview("to be discarded");
+            final PullRequestReview draft = pullRequest.createPendingReview("to be discarded");
 
             draft.deletePending();
             final Optional<PullRequestReview> afterDelete = pullRequest.review(draft.id());
@@ -113,9 +113,9 @@ class PullRequestReviewsSmokeIT {
     }
 
     @Test
-    void reviewComment_shouldBeAddedRepliedEditedListedAndDeleted_whenItIsOnALine() throws IOException {
+    void commentOnLine_shouldBeAddedRepliedUpdatedListedAndDeleted_whenItIsOnALine() throws IOException {
         final Repository repository = ENV.sdk().repository(ENV.owner(), ENV.repo());
-        final String base = repository.fetch().orElseThrow().response().defaultBranch();
+        final String base = repository.find().orElseThrow().response().defaultBranch();
         final String head = ENV.name("inline");
         final String path = "smoke/" + ENV.runId() + "-inline.txt";
         SandboxBranches.createBranch(ENV, head, SandboxBranches.branchSha(ENV, base));
@@ -127,7 +127,7 @@ class PullRequestReviewsSmokeIT {
 
             final PullRequestReviewComment comment = pullRequest.commentOnLine(commitId, path, 1, "inline remark");
             final PullRequestReviewComment reply = comment.reply("inline answer");
-            final PullRequestReviewComment edited = comment.edit("edited remark");
+            final PullRequestReviewComment edited = comment.update("edited remark");
             final boolean isListed = pullRequest.reviewComments().anyMatch(listed -> listed.id() == reply.id());
             final PullRequestReviewComment refreshed = edited.refresh();
             comment.delete();
@@ -152,7 +152,7 @@ class PullRequestReviewsSmokeIT {
     @Test
     void comments_shouldListTheInlineComments_whenAReviewCarriesThem() throws IOException {
         final Repository repository = ENV.sdk().repository(ENV.owner(), ENV.repo());
-        final String base = repository.fetch().orElseThrow().response().defaultBranch();
+        final String base = repository.find().orElseThrow().response().defaultBranch();
         final String head = ENV.name("carried");
         SandboxBranches.createBranch(ENV, head, SandboxBranches.branchSha(ENV, base));
         final String path = "smoke/" + ENV.runId() + "-carried.txt";

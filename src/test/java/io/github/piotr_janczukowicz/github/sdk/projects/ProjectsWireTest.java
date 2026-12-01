@@ -143,10 +143,10 @@ class ProjectsWireTest {
                         project + "/views",
                         sdk -> loaded.apply(sdk).createView("Board", GitHubProjectViewLayout.BOARD)),
                 call(
-                        "ProjectItem.setField(fieldId, value) for " + scope,
+                        "ProjectItem.updateField(fieldId, value) for " + scope,
                         PATCH,
                         project + "/items/51",
-                        sdk -> item.apply(sdk).setField(61L, "Done")),
+                        sdk -> item.apply(sdk).updateField(61L, "Done")),
                 call(
                         "ProjectItem.clearField(fieldId) for " + scope,
                         PATCH,

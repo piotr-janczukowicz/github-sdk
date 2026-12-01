@@ -111,7 +111,7 @@ class MeSmokeIT {
     }
 
     @Test
-    void socialGraph_shouldBeReadable_whenTheTokenAllowsIt() throws IOException {
+    void followers_shouldBeReadableWithTheSocialGraph_whenTheTokenAllowsIt() throws IOException {
         final Me me = ENV.sdk().me();
 
         final boolean isRead = readSocialGraph(me, me.profile());

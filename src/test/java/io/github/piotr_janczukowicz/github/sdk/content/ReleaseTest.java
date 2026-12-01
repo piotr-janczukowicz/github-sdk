@@ -129,7 +129,7 @@ class ReleaseTest {
     }
 
     @Test
-    void flags_shouldBeTrue_whenTheResponseSaysDraftAndPrerelease() {
+    void accessors_shouldBeTrueForTheFlags_whenTheResponseSaysDraftAndPrerelease() {
         final Release flagged = new Release(
                 repository,
                 GitHubReleaseBuilder.builder(response)

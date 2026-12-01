@@ -29,12 +29,12 @@ class InteractionsAndCodeQualitySmokeIT {
     }
 
     @Test
-    void interactionLimit_shouldBeSetReadAndRemoved_whenTheRepositoryAllowsIt() throws IOException {
+    void restrict_shouldBeSetReadAndRemoved_whenTheRepositoryAllowsIt() throws IOException {
         final Repository repository = ENV.sdk().repository(ENV.owner(), ENV.repo());
         final RepositoryInteractions interactions = repository.interactions();
         final GitHubInteractionLimitResponse set = restrict(interactions);
         try {
-            final Optional<GitHubInteractionLimitResponse> current = interactions.current();
+            final Optional<GitHubInteractionLimitResponse> current = interactions.limit();
 
             assertSoftly(softly -> {
                 softly.assertThat(set.limit()).isEqualTo(GitHubInteractionGroup.COLLABORATORS_ONLY);
@@ -43,10 +43,10 @@ class InteractionsAndCodeQualitySmokeIT {
                         .contains(GitHubInteractionGroup.COLLABORATORS_ONLY);
             });
         } finally {
-            interactions.remove();
+            interactions.removeLimit();
         }
 
-        final Optional<GitHubInteractionLimitResponse> afterRemoval = interactions.current();
+        final Optional<GitHubInteractionLimitResponse> afterRemoval = interactions.limit();
 
         assertThat(afterRemoval).isEmpty();
     }

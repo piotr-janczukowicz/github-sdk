@@ -86,7 +86,7 @@ class ReactionsSmokeIT {
     @Test
     void reaction_shouldBeAddedAndListed_whenItIsOnAReviewComment() throws IOException {
         final Repository repository = ENV.sdk().repository(ENV.owner(), ENV.repo());
-        final String base = repository.fetch().orElseThrow().response().defaultBranch();
+        final String base = repository.find().orElseThrow().response().defaultBranch();
         final String head = ENV.name("review-reactions");
         final String path = "smoke/" + ENV.runId() + "-review-reactions.txt";
         SandboxBranches.createBranch(ENV, head, SandboxBranches.branchSha(ENV, base));
@@ -113,7 +113,7 @@ class ReactionsSmokeIT {
     }
 
     @Test
-    void eventsAndTimeline_shouldRecordWhatHappened_whenAnIssueIsCommentedAndClosed() throws IOException {
+    void timeline_shouldRecordWhatHappened_whenAnIssueIsCommentedAndClosed() throws IOException {
         final Repository repository = ENV.sdk().repository(ENV.owner(), ENV.repo());
         final Issue issue = repository.createIssue(ENV.name("events"));
 
@@ -133,7 +133,7 @@ class ReactionsSmokeIT {
     @Test
     void reaction_shouldBeAddedListedAndDeleted_whenItIsOnACommitComment() throws IOException {
         final Repository repository = ENV.sdk().repository(ENV.owner(), ENV.repo());
-        final String base = repository.fetch().orElseThrow().response().defaultBranch();
+        final String base = repository.find().orElseThrow().response().defaultBranch();
         final CommitComment comment =
                 comment(repository.branch(base).orElseThrow().commit());
         try {

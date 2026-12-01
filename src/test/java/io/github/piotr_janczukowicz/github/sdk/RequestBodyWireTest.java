@@ -98,7 +98,7 @@ class RequestBodyWireTest {
         final Throwable thrown;
         try (GitHubClient client = StubServerFixtures.client(HTTP)) {
             final Repository sut = repository(GitHubSdk.of(client));
-            thrown = catchThrowable(() -> sut.writeFile("docs/a.md", "Add", new byte[] {1}));
+            thrown = catchThrowable(() -> sut.writeFile("docs/a.md", new byte[] {1}, "Add"));
         }
 
         assertThat(thrown).isInstanceOf(GitHubNotFoundException.class);

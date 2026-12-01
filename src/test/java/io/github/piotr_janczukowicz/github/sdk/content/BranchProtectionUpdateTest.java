@@ -43,7 +43,7 @@ class BranchProtectionUpdateTest {
         final ArgumentCaptor<GitHubUpdateBranchProtectionPayload> payload =
                 ArgumentCaptor.forClass(GitHubUpdateBranchProtectionPayload.class);
 
-        final BranchProtection result = branch.protect().send();
+        final BranchProtection result = branch.updateProtection().send();
 
         verify(api).updateBranchProtection(eq(OWNER), eq(NAME), eq("main"), payload.capture());
         final GitHubUpdateBranchProtectionPayload sent = payload.getValue();
@@ -69,7 +69,7 @@ class BranchProtectionUpdateTest {
         final ArgumentCaptor<GitHubUpdateBranchProtectionPayload> payload =
                 ArgumentCaptor.forClass(GitHubUpdateBranchProtectionPayload.class);
 
-        branch.protect()
+        branch.updateProtection()
                 .requireStatusChecks(true, List.of("build"))
                 .requirePullRequestReviews(2, true, true, true)
                 .enforceAdmins()
@@ -116,7 +116,7 @@ class BranchProtectionUpdateTest {
         final ArgumentCaptor<GitHubUpdateBranchProtectionPayload> payload =
                 ArgumentCaptor.forClass(GitHubUpdateBranchProtectionPayload.class);
 
-        branch.protect().requirePullRequestReviews(1).send();
+        branch.updateProtection().requirePullRequestReviews(1).send();
 
         verify(api).updateBranchProtection(eq(OWNER), eq(NAME), eq("main"), payload.capture());
         assertSoftly(softly -> {
@@ -136,7 +136,7 @@ class BranchProtectionUpdateTest {
     @Test
     void send_shouldThrowIllegalStateException_whenGitHubReportsNoRuleAfterwards() throws IOException {
         doReturn(Optional.empty()).when(api).getBranchProtection(OWNER, NAME, "main");
-        final BranchProtectionUpdate update = branch.protect();
+        final BranchProtectionUpdate update = branch.updateProtection();
 
         final Throwable thrown = catchThrowable(update::send);
 
@@ -146,7 +146,7 @@ class BranchProtectionUpdateTest {
 
     @Test
     void requireStatusChecks_shouldThrowNullPointerException_whenContextsAreNull() {
-        final BranchProtectionUpdate update = branch.protect();
+        final BranchProtectionUpdate update = branch.updateProtection();
 
         final Throwable thrown = catchThrowable(() -> update.requireStatusChecks(true, null));
 
@@ -155,7 +155,7 @@ class BranchProtectionUpdateTest {
 
     @Test
     void restrictPushesTo_shouldThrowNullPointerException_whenAListIsNull() {
-        final BranchProtectionUpdate update = branch.protect();
+        final BranchProtectionUpdate update = branch.updateProtection();
 
         final Throwable thrown = catchThrowable(() -> update.restrictPushesTo(List.of(), null, List.of()));
 
@@ -164,7 +164,7 @@ class BranchProtectionUpdateTest {
 
     @Test
     void restrictPushesTo_shouldThrowNullPointerException_whenUsersAreNull() {
-        final BranchProtectionUpdate update = branch.protect();
+        final BranchProtectionUpdate update = branch.updateProtection();
         final List<String> none = List.of();
 
         final Throwable thrown = catchThrowable(() -> update.restrictPushesTo(null, none, none));
@@ -174,7 +174,7 @@ class BranchProtectionUpdateTest {
 
     @Test
     void restrictPushesTo_shouldThrowNullPointerException_whenAppsAreNull() {
-        final BranchProtectionUpdate update = branch.protect();
+        final BranchProtectionUpdate update = branch.updateProtection();
         final List<String> none = List.of();
 
         final Throwable thrown = catchThrowable(() -> update.restrictPushesTo(none, none, null));
@@ -184,7 +184,7 @@ class BranchProtectionUpdateTest {
 
     @Test
     void requirePullRequestReviews_shouldThrowIllegalArgumentException_whenApprovalsAreOutOfRange() {
-        final BranchProtectionUpdate update = branch.protect();
+        final BranchProtectionUpdate update = branch.updateProtection();
 
         final Throwable thrown = catchThrowable(() -> update.requirePullRequestReviews(7));
 
@@ -193,7 +193,7 @@ class BranchProtectionUpdateTest {
 
     @Test
     void requirePullRequestReviews_shouldThrowIllegalArgumentException_whenApprovalsAreNegative() {
-        final BranchProtectionUpdate update = branch.protect();
+        final BranchProtectionUpdate update = branch.updateProtection();
 
         final Throwable thrown = catchThrowable(() -> update.requirePullRequestReviews(-1));
 
@@ -202,7 +202,7 @@ class BranchProtectionUpdateTest {
 
     @Test
     void requireStatusChecks_shouldThrowIllegalArgumentException_whenAContextIsBlank() {
-        final BranchProtectionUpdate update = branch.protect();
+        final BranchProtectionUpdate update = branch.updateProtection();
         final List<String> contexts = List.of(" ");
 
         final Throwable thrown = catchThrowable(() -> update.requireStatusChecks(false, contexts));
@@ -212,7 +212,7 @@ class BranchProtectionUpdateTest {
 
     @Test
     void restrictPushesTo_shouldThrowIllegalArgumentException_whenALoginIsBlank() {
-        final BranchProtectionUpdate update = branch.protect();
+        final BranchProtectionUpdate update = branch.updateProtection();
         final List<String> users = List.of(" ");
         final List<String> none = List.of();
 

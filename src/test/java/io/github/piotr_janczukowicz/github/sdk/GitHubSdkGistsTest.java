@@ -95,7 +95,7 @@ class GitHubSdkGistsTest {
     }
 
     @Test
-    void gists_shouldFail_whenLoadingAListedGistFails() throws IOException {
+    void gists_shouldThrowUncheckedIOException_whenLoadingAListedGistFails() throws IOException {
         final GitHubBaseGist listed = GistFixtures.baseGist();
         when(github.gists().gist().list().stream()).thenReturn(Stream.of(listed));
         final GitHubGistApi api = github.gists().gist();

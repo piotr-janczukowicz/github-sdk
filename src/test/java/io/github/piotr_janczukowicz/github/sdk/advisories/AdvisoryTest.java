@@ -121,14 +121,14 @@ class AdvisoryTest {
     }
 
     @Test
-    void addComment_shouldSendTheBodyAndReturnTheComment_whenCalled() throws IOException {
+    void comment_shouldSendTheBodyAndReturnTheComment_whenCalled() throws IOException {
         final GitHubRepositoryAdvisoryComment created = mock(GitHubRepositoryAdvisoryComment.class);
         when(api.createRepositoryAdvisoryComment(eq(OWNER), eq(NAME), eq(GHSA), any()))
                 .thenReturn(created);
         final ArgumentCaptor<GitHubCreateRepositoryAdvisoryCommentPayload> payload =
                 ArgumentCaptor.forClass(GitHubCreateRepositoryAdvisoryCommentPayload.class);
 
-        final GitHubRepositoryAdvisoryComment result = sut.addComment("Looking into it");
+        final GitHubRepositoryAdvisoryComment result = sut.comment("Looking into it");
 
         verify(api).createRepositoryAdvisoryComment(eq(OWNER), eq(NAME), eq(GHSA), payload.capture());
         assertSoftly(softly -> {
@@ -138,15 +138,15 @@ class AdvisoryTest {
     }
 
     @Test
-    void addComment_shouldThrowNullPointerException_whenBodyIsNull() {
-        final Throwable thrown = catchThrowable(() -> sut.addComment(null));
+    void comment_shouldThrowNullPointerException_whenBodyIsNull() {
+        final Throwable thrown = catchThrowable(() -> sut.comment(null));
 
         assertThat(thrown).isInstanceOf(NullPointerException.class).hasMessageContaining("body");
     }
 
     @Test
-    void addComment_shouldThrowIllegalArgumentException_whenBodyIsBlank() {
-        final Throwable thrown = catchThrowable(() -> sut.addComment(" "));
+    void comment_shouldThrowIllegalArgumentException_whenBodyIsBlank() {
+        final Throwable thrown = catchThrowable(() -> sut.comment(" "));
 
         assertThat(thrown).isInstanceOf(IllegalArgumentException.class).hasMessageContaining("body");
     }

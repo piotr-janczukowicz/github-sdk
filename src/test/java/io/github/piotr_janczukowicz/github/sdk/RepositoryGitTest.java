@@ -147,7 +147,7 @@ class RepositoryGitTest {
     }
 
     @Test
-    void createRef_shouldSendTheNameAndShaAndReturnTheRef() throws IOException {
+    void createRef_shouldSendTheNameAndShaAndReturnTheRef_whenCalled() throws IOException {
         final GitHubGitRef created = GitFixtures.refWith("refs/tags/v1", GitFixtures.SHA);
         final GitHubGitRefsApi refs = github.gitDatabase().refs();
         doReturn(created).when(refs).createRef(eq(OWNER), eq(NAME), any(GitHubCreateRefPayload.class));
@@ -178,7 +178,7 @@ class RepositoryGitTest {
     }
 
     @Test
-    void createBranch_shouldCreateTheRefAndReturnTheBranch() throws IOException {
+    void createBranch_shouldCreateTheRefAndReturnTheBranch_whenCalled() throws IOException {
         final GitHubGitRefsApi refs = github.gitDatabase().refs();
         doReturn(GitFixtures.refWith("refs/heads/feature", GitFixtures.SHA))
                 .when(refs)

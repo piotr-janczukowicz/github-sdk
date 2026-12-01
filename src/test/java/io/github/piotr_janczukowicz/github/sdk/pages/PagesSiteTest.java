@@ -85,7 +85,7 @@ class PagesSiteTest {
     }
 
     @Test
-    void update_shouldSendThePayloadAndReturnTheSite() throws IOException {
+    void update_shouldSendThePayloadAndReturnTheSite_whenCalled() throws IOException {
         final GitHubPagesSite reloaded = DeploymentFixtures.barePagesSite();
         final GitHubPagesApi api = github.pages();
         doReturn(Optional.of(reloaded)).when(api).getPages(OWNER, NAME);
@@ -116,7 +116,7 @@ class PagesSiteTest {
     }
 
     @Test
-    void delete_shouldTurnTheSiteOff() throws IOException {
+    void delete_shouldTurnTheSiteOff_whenCalled() throws IOException {
         final GitHubPagesApi api = github.pages();
 
         sut.delete();
@@ -135,7 +135,7 @@ class PagesSiteTest {
     }
 
     @Test
-    void latestBuild_shouldReturnTheLatestBuild() throws IOException {
+    void latestBuild_shouldReturnTheLatestBuild_whenCalled() throws IOException {
         final GitHubPageBuild latest = DeploymentFixtures.pageBuild();
         final GitHubPagesApi api = github.pages();
         doReturn(latest).when(api).getLatestPagesBuild(OWNER, NAME);
@@ -146,7 +146,7 @@ class PagesSiteTest {
     }
 
     @Test
-    void requestBuild_shouldReturnTheQueuedBuild() throws IOException {
+    void requestBuild_shouldReturnTheQueuedBuild_whenCalled() throws IOException {
         final GitHubPageBuildStatus queued = new GitHubPageBuildStatus("https://api.github.com/build", "queued");
         final GitHubPagesApi api = github.pages();
         doReturn(queued).when(api).requestPagesBuild(OWNER, NAME);

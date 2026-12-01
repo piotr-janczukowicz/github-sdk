@@ -55,7 +55,7 @@ class CollaboratorsSmokeIT {
     }
 
     private static void assumePersonalSandbox() throws IOException {
-        final String login = ENV.sdk().currentUser().login();
+        final String login = ENV.sdk().me().profile().login();
         Assumptions.assumeTrue(login.equalsIgnoreCase(ENV.owner()), "The sandbox is not a personal repository");
     }
 

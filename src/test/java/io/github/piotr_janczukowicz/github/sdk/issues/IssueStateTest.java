@@ -13,22 +13,22 @@ class IssueStateTest {
 
     @ParameterizedTest
     @CsvSource({"open,OPEN", "closed,CLOSED"})
-    void from_shouldMapTheWireValue_whenItIsKnown(final String wire, final IssueState expected) {
-        final IssueState state = IssueState.from(wire);
+    void of_shouldMapTheWireValue_whenItIsKnown(final String wire, final IssueState expected) {
+        final IssueState state = IssueState.of(wire);
 
         assertThat(state).isEqualTo(expected);
     }
 
     @Test
-    void from_shouldThrowIllegalArgumentException_whenTheValueIsUnknown() {
-        final Throwable thrown = catchThrowable(() -> IssueState.from("archived"));
+    void of_shouldThrowIllegalArgumentException_whenTheValueIsUnknown() {
+        final Throwable thrown = catchThrowable(() -> IssueState.of("archived"));
 
         assertThat(thrown).isInstanceOf(IllegalArgumentException.class).hasMessageContaining("archived");
     }
 
     @Test
-    void from_shouldThrowNullPointerException_whenTheValueIsNull() {
-        final Throwable thrown = catchThrowable(() -> IssueState.from(null));
+    void of_shouldThrowNullPointerException_whenTheValueIsNull() {
+        final Throwable thrown = catchThrowable(() -> IssueState.of(null));
 
         assertThat(thrown).isInstanceOf(NullPointerException.class).hasMessageContaining("value");
     }

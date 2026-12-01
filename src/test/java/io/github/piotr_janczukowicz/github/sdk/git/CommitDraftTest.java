@@ -49,7 +49,7 @@ import org.junit.jupiter.params.provider.ValueSource;
 import org.mockito.ArgumentCaptor;
 
 @UnitTest
-class FileChangesTest {
+class CommitDraftTest {
 
     private static final String OWNER = "octocat";
     private static final String NAME = "hello-world";
@@ -68,7 +68,7 @@ class FileChangesTest {
     private final GitHubGitCommitsApi gitCommits = git.commits();
     private final GitHubCommitApi commitApi = github.commits().commit();
     private final Repository repository = GitHubSdk.of(github).repository(OWNER, NAME);
-    private final FileChanges sut = repository.commitTo("main");
+    private final CommitDraft sut = repository.newCommit("main", "Update docs");
 
     @Test
     void send_shouldCommitWritesAndDeletionsAsOneCommit_whenChangesAreChosen() throws IOException {
@@ -80,7 +80,8 @@ class FileChangesTest {
                 ArgumentCaptor.forClass(GitHubCreateCommitPayload.class);
         final ArgumentCaptor<GitHubUpdateRefPayload> ref = ArgumentCaptor.forClass(GitHubUpdateRefPayload.class);
 
-        final Commit result = sut.write("docs/a.txt", "hello").delete("old.txt").send("Update docs");
+        final Commit result =
+                sut.writeFile("docs/a.txt", "hello").deleteFile("old.txt").send();
 
         verify(trees).createTree(eq(OWNER), eq(NAME), tree.capture());
         verify(gitCommits).createCommit(eq(OWNER), eq(NAME), commit.capture());
@@ -111,13 +112,13 @@ class FileChangesTest {
                 .getCommit(OWNER, NAME, NEW_COMMIT);
         final ArgumentCaptor<GitHubCreateTreePayload> tree = ArgumentCaptor.forClass(GitHubCreateTreePayload.class);
 
-        sut.write("run.sh", "echo hi")
-                .write("docs/old.md", "text")
-                .write("docs/new.md", "text")
-                .write("docs/old.md/inner", "text")
-                .write("link", "target")
-                .write("link/inner", "text")
-                .send("Rewrite");
+        sut.writeFile("run.sh", "echo hi")
+                .writeFile("docs/old.md", "text")
+                .writeFile("docs/new.md", "text")
+                .writeFile("docs/old.md/inner", "text")
+                .writeFile("link", "target")
+                .writeFile("link/inner", "text")
+                .send();
 
         verify(trees).createTree(eq(OWNER), eq(NAME), tree.capture());
         assertThat(tree.getValue().tree())
@@ -142,7 +143,7 @@ class FileChangesTest {
                 .getCommit(OWNER, NAME, NEW_COMMIT);
         final ArgumentCaptor<GitHubCreateTreePayload> tree = ArgumentCaptor.forClass(GitHubCreateTreePayload.class);
 
-        sut.write("empty.txt", "").write("nul.txt", "a\u0000b").send("Odd text");
+        sut.writeFile("empty.txt", "").writeFile("nul.txt", "a\u0000b").send();
 
         verify(blobs, times(2)).createBlob(eq(OWNER), eq(NAME), any(GitHubCreateBlobPayload.class));
         verify(trees).createTree(eq(OWNER), eq(NAME), tree.capture());
@@ -155,9 +156,9 @@ class FileChangesTest {
     void send_shouldThrowIllegalStateException_whenABaseTreeIsGone() throws IOException {
         arrangeHead();
         doReturn(Optional.empty()).when(trees).getTree(OWNER, NAME, TREE);
-        final FileChanges changes = sut.write("a.txt", "x");
+        final CommitDraft changes = sut.writeFile("a.txt", "x");
 
-        final Throwable thrown = catchThrowable(() -> changes.send("Gone"));
+        final Throwable thrown = catchThrowable(() -> changes.send());
 
         assertThat(thrown).isInstanceOf(IllegalStateException.class).hasMessageContaining("is gone");
     }
@@ -175,7 +176,7 @@ class FileChangesTest {
         final ArgumentCaptor<GitHubCreateBlobPayload> blobPayload =
                 ArgumentCaptor.forClass(GitHubCreateBlobPayload.class);
 
-        sut.write("bin/data", content).send("Add data");
+        sut.writeFile("bin/data", content).send();
 
         verify(blobs).createBlob(eq(OWNER), eq(NAME), blobPayload.capture());
         assertThat(Base64.getDecoder().decode(blobPayload.getValue().content())).containsExactly(1, 0, 3);
@@ -193,7 +194,7 @@ class FileChangesTest {
         final byte[] content = {(byte) 0xFF, 0x41};
         final ArgumentCaptor<GitHubCreateTreePayload> tree = ArgumentCaptor.forClass(GitHubCreateTreePayload.class);
 
-        sut.write("bad.txt", content).send("Malformed");
+        sut.writeFile("bad.txt", content).send();
 
         verify(blobs).createBlob(eq(OWNER), eq(NAME), any(GitHubCreateBlobPayload.class));
         verify(trees).createTree(eq(OWNER), eq(NAME), tree.capture());
@@ -210,7 +211,7 @@ class FileChangesTest {
                 .getCommit(OWNER, NAME, NEW_COMMIT);
         final ArgumentCaptor<GitHubCreateTreePayload> tree = ArgumentCaptor.forClass(GitHubCreateTreePayload.class);
 
-        sut.write("a.txt", "first").delete("a.txt").send("Drop it");
+        sut.writeFile("a.txt", "first").deleteFile("a.txt").send();
 
         verify(trees).createTree(eq(OWNER), eq(NAME), tree.capture());
         verify(blobs, never()).createBlob(any(), any(), any());
@@ -221,7 +222,7 @@ class FileChangesTest {
 
     @Test
     void send_shouldThrowIllegalStateException_whenNothingIsChosen() {
-        final Throwable thrown = catchThrowable(() -> sut.send("Nothing"));
+        final Throwable thrown = catchThrowable(() -> sut.send());
 
         assertThat(thrown).isInstanceOf(IllegalStateException.class).hasMessageContaining("nothing to commit");
     }
@@ -229,9 +230,9 @@ class FileChangesTest {
     @Test
     void send_shouldThrowIllegalStateException_whenTheBranchIsGone() throws IOException {
         doReturn(Optional.empty()).when(refs).getRef(OWNER, NAME, "heads/main");
-        final FileChanges changes = sut.write("a.txt", "x");
+        final CommitDraft changes = sut.writeFile("a.txt", "x");
 
-        final Throwable thrown = catchThrowable(() -> changes.send("Add"));
+        final Throwable thrown = catchThrowable(() -> changes.send());
 
         assertThat(thrown).isInstanceOf(IllegalStateException.class).hasMessageContaining("Branch main is gone");
     }
@@ -240,9 +241,9 @@ class FileChangesTest {
     void send_shouldThrowIllegalStateException_whenTheHeadCommitIsGone() throws IOException {
         doReturn(Optional.of(GitFixtures.ref())).when(refs).getRef(OWNER, NAME, "heads/main");
         doReturn(Optional.empty()).when(gitCommits).getCommit(OWNER, NAME, GitFixtures.SHA);
-        final FileChanges changes = sut.write("a.txt", "x");
+        final CommitDraft changes = sut.writeFile("a.txt", "x");
 
-        final Throwable thrown = catchThrowable(() -> changes.send("Add"));
+        final Throwable thrown = catchThrowable(() -> changes.send());
 
         assertThat(thrown).isInstanceOf(IllegalStateException.class).hasMessageContaining("is gone");
     }
@@ -251,53 +252,51 @@ class FileChangesTest {
     void send_shouldThrowIllegalStateException_whenTheNewCommitIsGone() throws IOException {
         arrangeBranch();
         doReturn(Optional.empty()).when(commitApi).getCommit(OWNER, NAME, NEW_COMMIT);
-        final FileChanges changes = sut.delete("a.txt");
+        final CommitDraft changes = sut.deleteFile("a.txt");
 
-        final Throwable thrown = catchThrowable(() -> changes.send("Drop"));
+        final Throwable thrown = catchThrowable(() -> changes.send());
 
         assertThat(thrown).isInstanceOf(IllegalStateException.class).hasMessageContaining("is gone");
     }
 
     @Test
-    void send_shouldThrowIllegalArgumentException_whenMessageIsBlank() {
-        final FileChanges changes = sut.delete("a.txt");
-
-        final Throwable thrown = catchThrowable(() -> changes.send(" "));
+    void newCommit_shouldThrowIllegalArgumentException_whenMessageIsBlank() {
+        final Throwable thrown = catchThrowable(() -> repository.newCommit("main", " "));
 
         assertThat(thrown).isInstanceOf(IllegalArgumentException.class).hasMessageContaining("message");
     }
 
     @Test
-    void write_shouldThrowIllegalArgumentException_whenPathIsBlank() {
-        final Throwable thrown = catchThrowable(() -> sut.write(" ", "x"));
+    void writeFile_shouldThrowIllegalArgumentException_whenPathIsBlank() {
+        final Throwable thrown = catchThrowable(() -> sut.writeFile(" ", "x"));
 
         assertThat(thrown).isInstanceOf(IllegalArgumentException.class).hasMessageContaining("path");
     }
 
     @Test
-    void write_shouldThrowNullPointerException_whenTextIsNull() {
-        final Throwable thrown = catchThrowable(() -> sut.write("a.txt", (String) null));
+    void writeFile_shouldThrowNullPointerException_whenTextIsNull() {
+        final Throwable thrown = catchThrowable(() -> sut.writeFile("a.txt", (String) null));
 
         assertThat(thrown).isInstanceOf(NullPointerException.class).hasMessageContaining("text");
     }
 
     @Test
-    void write_shouldThrowNullPointerException_whenBytesAreNull() {
-        final Throwable thrown = catchThrowable(() -> sut.write("a.txt", (byte[]) null));
+    void writeFile_shouldThrowNullPointerException_whenBytesAreNull() {
+        final Throwable thrown = catchThrowable(() -> sut.writeFile("a.txt", (byte[]) null));
 
         assertThat(thrown).isInstanceOf(NullPointerException.class).hasMessageContaining("content");
     }
 
     @Test
-    void delete_shouldThrowIllegalArgumentException_whenPathIsBlank() {
-        final Throwable thrown = catchThrowable(() -> sut.delete(" "));
+    void deleteFile_shouldThrowIllegalArgumentException_whenPathIsBlank() {
+        final Throwable thrown = catchThrowable(() -> sut.deleteFile(" "));
 
         assertThat(thrown).isInstanceOf(IllegalArgumentException.class).hasMessageContaining("path");
     }
 
     @Test
-    void commitTo_shouldThrowIllegalArgumentException_whenBranchIsBlank() {
-        final Throwable thrown = catchThrowable(() -> repository.commitTo(" "));
+    void newCommit_shouldThrowIllegalArgumentException_whenBranchIsBlank() {
+        final Throwable thrown = catchThrowable(() -> repository.newCommit(" ", "Update docs"));
 
         assertThat(thrown).isInstanceOf(IllegalArgumentException.class).hasMessageContaining("branch");
     }
@@ -337,9 +336,9 @@ class FileChangesTest {
         doReturn(Optional.of(new GitHubGitTree(TREE, URL, true, List.of())))
                 .when(trees)
                 .getTree(OWNER, NAME, TREE);
-        final FileChanges changes = sut.write("a.txt", "x");
+        final CommitDraft changes = sut.writeFile("a.txt", "x");
 
-        final Throwable thrown = catchThrowable(() -> changes.send("Big"));
+        final Throwable thrown = catchThrowable(() -> changes.send());
 
         assertThat(thrown).isInstanceOf(IllegalStateException.class).hasMessageContaining("too large");
     }
@@ -351,24 +350,24 @@ class FileChangesTest {
         doReturn(Optional.of(new GitHubGitTree(TREE, URL, false, List.of(vendor))))
                 .when(trees)
                 .getTree(OWNER, NAME, TREE);
-        final FileChanges changes = sut.write("vendor", "text");
+        final CommitDraft changes = sut.writeFile("vendor", "text");
 
-        final Throwable thrown = catchThrowable(() -> changes.send("Rewrite"));
+        final Throwable thrown = catchThrowable(() -> changes.send());
 
         assertThat(thrown).isInstanceOf(IllegalStateException.class).hasMessageContaining("vendor");
     }
 
     @ParameterizedTest
     @ValueSource(strings = {"/a.txt", "a/", "a//b.txt"})
-    void write_shouldThrowIllegalArgumentException_whenThePathHasAnEmptySegment(final String path) {
-        final Throwable thrown = catchThrowable(() -> sut.write(path, "text"));
+    void writeFile_shouldThrowIllegalArgumentException_whenThePathHasAnEmptySegment(final String path) {
+        final Throwable thrown = catchThrowable(() -> sut.writeFile(path, "text"));
 
         assertThat(thrown).isInstanceOf(IllegalArgumentException.class).hasMessageContaining("path");
     }
 
     @Test
-    void delete_shouldThrowIllegalArgumentException_whenThePathHasAnEmptySegment() {
-        final Throwable thrown = catchThrowable(() -> sut.delete("a//b.txt"));
+    void deleteFile_shouldThrowIllegalArgumentException_whenThePathHasAnEmptySegment() {
+        final Throwable thrown = catchThrowable(() -> sut.deleteFile("a//b.txt"));
 
         assertThat(thrown).isInstanceOf(IllegalArgumentException.class).hasMessageContaining("path");
     }

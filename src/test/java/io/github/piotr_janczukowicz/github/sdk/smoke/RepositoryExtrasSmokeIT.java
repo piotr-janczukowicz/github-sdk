@@ -37,12 +37,12 @@ class RepositoryExtrasSmokeIT {
     @Test
     void commitComment_shouldBeCreatedListedEditedAndDeleted_whenItIsManaged() throws IOException {
         final Repository repository = ENV.sdk().repository(ENV.owner(), ENV.repo());
-        final String base = repository.fetch().orElseThrow().response().defaultBranch();
+        final String base = repository.find().orElseThrow().response().defaultBranch();
         final Commit commit = repository.branch(base).orElseThrow().commit();
         final CommitComment created = comment(commit, "smoke " + ENV.runId());
         try {
             final List<CommitComment> listed = commit.comments().toList();
-            final CommitComment edited = created.edit("edited " + ENV.runId());
+            final CommitComment edited = created.update("edited " + ENV.runId());
             final CommitComment reloaded = created.refresh();
             final boolean isInRepositoryList =
                     repository.commitComments().limit(50).anyMatch(found -> found.id() == created.id());
@@ -118,7 +118,7 @@ class RepositoryExtrasSmokeIT {
 
         final GitHubCommunityProfile community = repository.communityProfile();
         final GitHubParticipationStats participation = repository.statistics().participation();
-        final List<GitHubContributorActivity> contributors =
+        final Optional<List<GitHubContributorActivity>> contributors =
                 repository.statistics().contributors();
         final GitHubViewTraffic traffic = readTraffic(repository);
         final Optional<GitHubLicenseContent> license = repository.license();

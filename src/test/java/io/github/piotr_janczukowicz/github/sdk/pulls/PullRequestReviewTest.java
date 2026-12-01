@@ -118,14 +118,14 @@ class PullRequestReviewTest {
     }
 
     @Test
-    void edit_shouldSendTheBodyAndReturnTheUpdatedReview_whenCalled() throws IOException {
+    void update_shouldSendTheBodyAndReturnTheUpdatedReview_whenCalled() throws IOException {
         final GitHubPullRequestReview updated = review("PENDING").response();
         when(github.pullRequests().reviews().updateReview(eq(OWNER), eq(NAME), eq(NUMBER), eq(ID), any()))
                 .thenReturn(updated);
         final ArgumentCaptor<GitHubUpdateReviewPayload> payload =
                 ArgumentCaptor.forClass(GitHubUpdateReviewPayload.class);
 
-        final PullRequestReview result = sut.edit("Needs work");
+        final PullRequestReview result = sut.update("Needs work");
 
         verify(github.pullRequests().reviews())
                 .updateReview(eq(OWNER), eq(NAME), eq(NUMBER), eq(ID), payload.capture());
@@ -137,8 +137,8 @@ class PullRequestReviewTest {
     }
 
     @Test
-    void edit_shouldThrowNullPointerException_whenBodyIsNull() {
-        final Throwable thrown = catchThrowable(() -> sut.edit(null));
+    void update_shouldThrowNullPointerException_whenBodyIsNull() {
+        final Throwable thrown = catchThrowable(() -> sut.update(null));
 
         assertThat(thrown).isInstanceOf(NullPointerException.class).hasMessageContaining("body");
     }
@@ -284,8 +284,8 @@ class PullRequestReviewTest {
     }
 
     @Test
-    void edit_shouldThrowIllegalArgumentException_whenBodyIsBlank() {
-        final Throwable thrown = catchThrowable(() -> sut.edit(" "));
+    void update_shouldThrowIllegalArgumentException_whenBodyIsBlank() {
+        final Throwable thrown = catchThrowable(() -> sut.update(" "));
 
         assertThat(thrown).isInstanceOf(IllegalArgumentException.class).hasMessageContaining("body");
     }

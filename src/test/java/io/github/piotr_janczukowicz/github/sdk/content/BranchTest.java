@@ -6,6 +6,7 @@ import static org.assertj.core.api.SoftAssertions.assertSoftly;
 import static org.mockito.Mockito.RETURNS_DEEP_STUBS;
 import static org.mockito.Mockito.doReturn;
 import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 import io.github.piotr_janczukowicz.github.api.GitHub;
@@ -121,5 +122,14 @@ class BranchTest {
         final List<GitHubRepositoryRuleDetailed> rules = sut.rules().toList();
 
         assertThat(rules).containsExactly(rule);
+    }
+
+    @Test
+    void unprotect_shouldDeleteTheRule_whenCalled() throws IOException {
+        final GitHubBranchesBranchProtectionApi api = github.branches().branchProtection();
+
+        sut.unprotect();
+
+        verify(api).deleteBranchProtection("octocat", "hello-world", "main");
     }
 }

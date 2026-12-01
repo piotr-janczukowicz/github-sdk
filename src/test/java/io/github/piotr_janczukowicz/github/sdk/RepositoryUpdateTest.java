@@ -39,7 +39,7 @@ class RepositoryUpdateTest {
         final ArgumentCaptor<GitHubUpdatePayload> payload = ArgumentCaptor.forClass(GitHubUpdatePayload.class);
 
         final Repository result =
-                repository.update().description("A greeting").wiki(false).send();
+                repository.update().description("A greeting").wikiEnabled(false).send();
 
         verify(api).update(eq(OWNER), eq(NAME), payload.capture());
         assertSoftly(softly -> {
@@ -68,10 +68,10 @@ class RepositoryUpdateTest {
                 .homepage("https://example.com")
                 .visibility(GitHubRepositoryVisibility.PRIVATE)
                 .defaultBranch("trunk")
-                .issues(true)
-                .projects(false)
-                .wiki(false)
-                .template(true)
+                .issuesEnabled(true)
+                .projectsEnabled(false)
+                .wikiEnabled(false)
+                .templateEnabled(true)
                 .allowSquashMerge(true)
                 .allowMergeCommit(false)
                 .allowRebaseMerge(true)

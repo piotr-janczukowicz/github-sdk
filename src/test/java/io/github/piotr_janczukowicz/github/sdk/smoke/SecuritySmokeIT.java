@@ -106,7 +106,7 @@ class SecuritySmokeIT {
     }
 
     @Test
-    void securitySwitches_shouldBeReadable_whenTheTokenAllowsIt() throws IOException {
+    void security_shouldBeReadable_whenTheTokenAllowsIt() throws IOException {
         final RepositorySecurity security =
                 ENV.sdk().repository(ENV.owner(), ENV.repo()).security();
 
