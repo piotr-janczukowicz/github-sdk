@@ -13,7 +13,7 @@ import static org.mockito.Mockito.verifyNoInteractions;
 import io.github.piotr_janczukowicz.github.api.GitHub;
 import io.github.piotr_janczukowicz.github.api.gists.GitHubGistApi;
 import io.github.piotr_janczukowicz.github.api.gists.GitHubGistSimple;
-import io.github.piotr_janczukowicz.github.api.gists.GitHubUpdatePayload;
+import io.github.piotr_janczukowicz.github.api.gists.GitHubUpdateGistPayload;
 import io.github.piotr_janczukowicz.github.sdk.GitHubSdk;
 import io.github.piotr_janczukowicz.github.sdk.fixtures.GistFixtures;
 import io.github.piotr_janczukowicz.json.OptionalNull;
@@ -34,13 +34,13 @@ class GistUpdateTest {
     void send_shouldSendOnlyTheDescription_whenOnlyTheDescriptionIsSet() throws IOException {
         final GitHubGistSimple updated = GistFixtures.gist();
         final GitHubGistApi api = github.gists().gist();
-        final AtomicReference<GitHubUpdatePayload> payload = new AtomicReference<>();
+        final AtomicReference<GitHubUpdateGistPayload> payload = new AtomicReference<>();
         doAnswer(invocation -> {
                     payload.set(invocation.getArgument(1));
                     return updated;
                 })
                 .when(api)
-                .update(eq(ID), any(GitHubUpdatePayload.class));
+                .update(eq(ID), any(GitHubUpdateGistPayload.class));
 
         final Gist result = gist.update().description("New").send();
 
@@ -54,13 +54,13 @@ class GistUpdateTest {
     @Test
     void send_shouldSendWritesRenamesAndDeletions_whenFilesAreChosen() throws IOException {
         final GitHubGistApi api = github.gists().gist();
-        final AtomicReference<GitHubUpdatePayload> payload = new AtomicReference<>();
+        final AtomicReference<GitHubUpdateGistPayload> payload = new AtomicReference<>();
         doAnswer(invocation -> {
                     payload.set(invocation.getArgument(1));
                     return GistFixtures.gist();
                 })
                 .when(api)
-                .update(eq(ID), any(GitHubUpdatePayload.class));
+                .update(eq(ID), any(GitHubUpdateGistPayload.class));
 
         gist.update()
                 .writeFile("a.txt", "new text")

@@ -26,7 +26,7 @@ import io.github.piotr_janczukowicz.github.api.issues.GitHubIssueUpdateState;
 import io.github.piotr_janczukowicz.github.api.issues.GitHubRemoveAssigneesPayload;
 import io.github.piotr_janczukowicz.github.api.issues.GitHubSetLabelsLabel;
 import io.github.piotr_janczukowicz.github.api.issues.GitHubSetLabelsPayload;
-import io.github.piotr_janczukowicz.github.api.issues.GitHubUpdatePayload;
+import io.github.piotr_janczukowicz.github.api.issues.GitHubUpdateIssuePayload;
 import io.github.piotr_janczukowicz.github.sdk.GitHubSdk;
 import io.github.piotr_janczukowicz.github.sdk.Repository;
 import io.github.piotr_janczukowicz.github.sdk.fixtures.IssuesFixtures;
@@ -85,7 +85,8 @@ class IssueTest {
         final GitHubIssue reloaded =
                 GitHubIssueBuilder.builder(response).state("closed").build();
         when(github.issues().issue().get(OWNER, NAME, NUMBER)).thenReturn(Optional.of(reloaded));
-        final ArgumentCaptor<GitHubUpdatePayload> payload = ArgumentCaptor.forClass(GitHubUpdatePayload.class);
+        final ArgumentCaptor<GitHubUpdateIssuePayload> payload =
+                ArgumentCaptor.forClass(GitHubUpdateIssuePayload.class);
 
         final Issue closed = sut.close();
 
@@ -102,7 +103,8 @@ class IssueTest {
         final GitHubIssue reloaded =
                 GitHubIssueBuilder.builder(response).state("open").build();
         when(github.issues().issue().get(OWNER, NAME, NUMBER)).thenReturn(Optional.of(reloaded));
-        final ArgumentCaptor<GitHubUpdatePayload> payload = ArgumentCaptor.forClass(GitHubUpdatePayload.class);
+        final ArgumentCaptor<GitHubUpdateIssuePayload> payload =
+                ArgumentCaptor.forClass(GitHubUpdateIssuePayload.class);
 
         final Issue reopened = sut.reopen();
 

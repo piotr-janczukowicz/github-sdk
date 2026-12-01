@@ -13,7 +13,7 @@ import static org.mockito.Mockito.when;
 
 import io.github.piotr_janczukowicz.github.api.GitHub;
 import io.github.piotr_janczukowicz.github.api.checks.GitHubCheckRun;
-import io.github.piotr_janczukowicz.github.api.checks.GitHubListForRefFilter;
+import io.github.piotr_janczukowicz.github.api.checks.GitHubListCheckRunsForRefFilter;
 import io.github.piotr_janczukowicz.github.api.commits.GitHubCombinedCommitStatus;
 import io.github.piotr_janczukowicz.github.api.commits.GitHubCommitStatus;
 import io.github.piotr_janczukowicz.github.api.commits.GitHubCommitStatusState;
@@ -67,10 +67,11 @@ class CommitChecksTest {
         when(github
                         .checks()
                         .runs()
-                        .listForRef(eq(OWNER), eq(NAME), eq(SHA), any(GitHubListForRefFilter.class))
+                        .listForRef(eq(OWNER), eq(NAME), eq(SHA), any(GitHubListCheckRunsForRefFilter.class))
                         .stream())
                 .thenReturn(Stream.of(listed));
-        final ArgumentCaptor<GitHubListForRefFilter> filter = ArgumentCaptor.forClass(GitHubListForRefFilter.class);
+        final ArgumentCaptor<GitHubListCheckRunsForRefFilter> filter =
+                ArgumentCaptor.forClass(GitHubListCheckRunsForRefFilter.class);
 
         final List<CheckRun> checkRuns = sut.checkRuns("build").toList();
 

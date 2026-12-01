@@ -11,8 +11,8 @@ import io.github.piotr_janczukowicz.github.api.common.GitHubFullRepository;
 import io.github.piotr_janczukowicz.github.api.common.GitHubLicenseSimple;
 import io.github.piotr_janczukowicz.github.api.licenses.GitHubGetAllCommonlyUsedFilter;
 import io.github.piotr_janczukowicz.github.api.licenses.GitHubLicense;
-import io.github.piotr_janczukowicz.github.api.repositories.GitHubCreateForAuthenticatedUserPayload;
-import io.github.piotr_janczukowicz.github.api.repositories.GitHubCreateInOrgPayload;
+import io.github.piotr_janczukowicz.github.api.repositories.GitHubCreateRepositoryForAuthenticatedUserPayload;
+import io.github.piotr_janczukowicz.github.api.repositories.GitHubCreateRepositoryInOrgPayload;
 import io.github.piotr_janczukowicz.github.api.securityadvisories.GitHubGlobalAdvisory;
 import io.github.piotr_janczukowicz.github.api.securityadvisories.GitHubListGlobalAdvisoriesFilter;
 import io.github.piotr_janczukowicz.github.client.GitHubCaller;
@@ -97,14 +97,15 @@ public final class GitHubSdk {
 
     /**
      * Creates a repository in the account of the authenticated user ({@code POST /user/repos}). To create one in an
-     * organization, use {@link Organization#createRepository(GitHubCreateInOrgPayload)}.
+     * organization, use {@link Organization#createRepository(GitHubCreateRepositoryInOrgPayload)}.
      *
      * @param payload the name and settings of the new repository
      * @return the new repository
      * @throws NullPointerException if {@code payload} is {@code null}
      * @throws IOException if the transport fails
      */
-    public Repository createRepository(final GitHubCreateForAuthenticatedUserPayload payload) throws IOException {
+    public Repository createRepository(final GitHubCreateRepositoryForAuthenticatedUserPayload payload)
+            throws IOException {
         requireNonNull(payload, "payload");
         final GitHubFullRepository created = github.repositories().repository().createForAuthenticatedUser(payload);
         return new Repository(this, created.owner().login(), created.name(), created);

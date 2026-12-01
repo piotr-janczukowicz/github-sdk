@@ -10,7 +10,7 @@ import io.github.piotr_janczukowicz.github.api.activity.GitHubEvent;
 import io.github.piotr_janczukowicz.github.api.apps.GitHubUserMarketplacePurchase;
 import io.github.piotr_janczukowicz.github.api.common.GitHubSimpleUser;
 import io.github.piotr_janczukowicz.github.api.packages.GitHubPackageType;
-import io.github.piotr_janczukowicz.github.api.repositories.GitHubListForAuthenticatedUserFilter;
+import io.github.piotr_janczukowicz.github.api.repositories.GitHubListRepositoriesForAuthenticatedUserFilter;
 import io.github.piotr_janczukowicz.github.api.users.GitHubCreateGpgKeyPayload;
 import io.github.piotr_janczukowicz.github.api.users.GitHubCreatePublicSshKeyPayload;
 import io.github.piotr_janczukowicz.github.api.users.GitHubCreateSshSigningKeyPayload;
@@ -86,7 +86,7 @@ public final class Me {
      * @throws IOException if the first page cannot be loaded
      */
     public Stream<Repository> repositories() throws IOException {
-        return repositories(GitHubListForAuthenticatedUserFilter.empty());
+        return repositories(GitHubListRepositoriesForAuthenticatedUserFilter.empty());
     }
 
     /**
@@ -98,7 +98,8 @@ public final class Me {
      * @throws NullPointerException if {@code filter} is {@code null}
      * @throws IOException if the first page cannot be loaded
      */
-    public Stream<Repository> repositories(final GitHubListForAuthenticatedUserFilter filter) throws IOException {
+    public Stream<Repository> repositories(final GitHubListRepositoriesForAuthenticatedUserFilter filter)
+            throws IOException {
         return github().repositories().repository().listForAuthenticatedUser(requireNonNull(filter, "filter")).stream()
                 .map(listed -> sdk.repository(listed.owner().login(), listed.name()));
     }

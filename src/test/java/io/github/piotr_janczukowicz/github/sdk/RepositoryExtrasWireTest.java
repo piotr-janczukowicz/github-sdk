@@ -12,9 +12,9 @@ import static io.github.piotr_janczukowicz.http.HttpMethod.PUT;
 import io.github.piotr_janczukowicz.github.api.actions.GitHubListWorkflowRunsForRepoFilter;
 import io.github.piotr_janczukowicz.github.api.activity.GitHubListRepoNotificationsForAuthenticatedUserFilter;
 import io.github.piotr_janczukowicz.github.api.checks.GitHubCreateCheckRunPayload;
-import io.github.piotr_janczukowicz.github.api.checks.GitHubSetSuitesPreferencesPayload;
+import io.github.piotr_janczukowicz.github.api.checks.GitHubSetCheckSuitePreferencesPayload;
 import io.github.piotr_janczukowicz.github.api.common.GitHubRepositoryRuleEnforcement;
-import io.github.piotr_janczukowicz.github.api.dependabot.GitHubListAlertsForRepoFilter;
+import io.github.piotr_janczukowicz.github.api.dependabot.GitHubListDependabotAlertsForRepoFilter;
 import io.github.piotr_janczukowicz.github.api.deployments.GitHubCreateDeploymentPayload;
 import io.github.piotr_janczukowicz.github.api.deployments.GitHubCreateOrUpdateEnvironmentPayload;
 import io.github.piotr_janczukowicz.github.api.deployments.GitHubListDeploymentsFilter;
@@ -69,7 +69,7 @@ class RepositoryExtrasWireTest {
                         PATCH,
                         REPO + "/check-suites/preferences",
                         sdk -> repository(sdk)
-                                .updateCheckSuitePreferences(Payloads.of(GitHubSetSuitesPreferencesPayload.class))),
+                                .updateCheckSuitePreferences(Payloads.of(GitHubSetCheckSuitePreferencesPayload.class))),
                 call(
                         "Repository.checkSuite(id)",
                         GET,
@@ -417,7 +417,7 @@ class RepositoryExtrasWireTest {
                         GET,
                         REPO + "/dependabot/alerts",
                         sdk -> repository(sdk)
-                                .dependabotAlerts(GitHubListAlertsForRepoFilter.empty())
+                                .dependabotAlerts(GitHubListDependabotAlertsForRepoFilter.empty())
                                 .toList()),
                 call(
                         "Repository.dependabotAlert(number)",

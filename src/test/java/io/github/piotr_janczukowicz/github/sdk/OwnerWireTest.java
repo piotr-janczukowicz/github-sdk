@@ -13,7 +13,7 @@ import io.github.piotr_janczukowicz.github.api.organizations.GitHubCreateOrgWebh
 import io.github.piotr_janczukowicz.github.api.organizations.GitHubOrganizationMembershipRole;
 import io.github.piotr_janczukowicz.github.api.organizations.GitHubUpdateOrgWebhookPayload;
 import io.github.piotr_janczukowicz.github.api.packages.GitHubPackageType;
-import io.github.piotr_janczukowicz.github.api.repositories.GitHubCreateInOrgPayload;
+import io.github.piotr_janczukowicz.github.api.repositories.GitHubCreateRepositoryInOrgPayload;
 import io.github.piotr_janczukowicz.github.api.teams.GitHubCreateTeamPayload;
 import io.github.piotr_janczukowicz.github.api.teams.GitHubTeamRole;
 import io.github.piotr_janczukowicz.github.api.teams.GitHubUpdateTeamPayload;
@@ -58,7 +58,8 @@ class OwnerWireTest {
                         "Organization.createRepository(payload)",
                         POST,
                         ORG + "/repos",
-                        sdk -> organization(sdk).createRepository(Payloads.of(GitHubCreateInOrgPayload.class, "new"))),
+                        sdk -> organization(sdk)
+                                .createRepository(Payloads.of(GitHubCreateRepositoryInOrgPayload.class, "new"))),
                 call(
                         "Organization.members()",
                         GET,

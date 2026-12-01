@@ -14,10 +14,10 @@ import static org.mockito.Mockito.when;
 import io.github.piotr_janczukowicz.github.api.GitHub;
 import io.github.piotr_janczukowicz.github.api.codescanning.GitHubCodeScanningAlert;
 import io.github.piotr_janczukowicz.github.api.codescanning.GitHubCodeScanningAlertItems;
-import io.github.piotr_janczukowicz.github.api.codescanning.GitHubCodeScanningCodeScanningApi;
+import io.github.piotr_janczukowicz.github.api.codescanning.GitHubCodeScanningAlertsApi;
 import io.github.piotr_janczukowicz.github.api.dependabot.GitHubDependabotAlert;
 import io.github.piotr_janczukowicz.github.api.dependabot.GitHubDependabotAlertsApi;
-import io.github.piotr_janczukowicz.github.api.dependabot.GitHubListAlertsForRepoFilter;
+import io.github.piotr_janczukowicz.github.api.dependabot.GitHubListDependabotAlertsForRepoFilter;
 import io.github.piotr_janczukowicz.github.api.secretscanning.GitHubListSecretScanningAlertsFilter;
 import io.github.piotr_janczukowicz.github.api.secretscanning.GitHubSecretScanningAlert;
 import io.github.piotr_janczukowicz.github.api.secretscanning.GitHubSecretScanningAlertWithMetadata;
@@ -49,7 +49,7 @@ class RepositoryAlertsTest {
         when(github
                         .dependabot()
                         .alerts()
-                        .listAlertsForRepo(eq(OWNER), eq(NAME), any(GitHubListAlertsForRepoFilter.class))
+                        .listAlertsForRepo(eq(OWNER), eq(NAME), any(GitHubListDependabotAlertsForRepoFilter.class))
                         .stream())
                 .thenReturn(Stream.of(listed));
 
@@ -171,9 +171,9 @@ class RepositoryAlertsTest {
         final GitHubCodeScanningAlertItems listed = mock(GitHubCodeScanningAlertItems.class);
         when(listed.number()).thenReturn(SecurityFixtures.CODE_NUMBER);
         final GitHubCodeScanningAlert loaded = SecurityFixtures.codeAlert();
-        when(github.codeScanning().codeScanning().listAlertsForRepo(OWNER, NAME).stream())
+        when(github.codeScanning().alerts().listAlertsForRepo(OWNER, NAME).stream())
                 .thenReturn(Stream.of(listed));
-        final GitHubCodeScanningCodeScanningApi api = github.codeScanning().codeScanning();
+        final GitHubCodeScanningAlertsApi api = github.codeScanning().alerts();
         doReturn(Optional.of(loaded)).when(api).getAlert(OWNER, NAME, SecurityFixtures.CODE_NUMBER);
 
         final List<CodeScanningAlert> alerts = sut.codeScanningAlerts().toList();
@@ -187,9 +187,9 @@ class RepositoryAlertsTest {
     void codeScanningAlerts_shouldSkipTheItem_whenAListedAlertIsGone() throws IOException {
         final GitHubCodeScanningAlertItems listed = mock(GitHubCodeScanningAlertItems.class);
         when(listed.number()).thenReturn(SecurityFixtures.CODE_NUMBER);
-        when(github.codeScanning().codeScanning().listAlertsForRepo(OWNER, NAME).stream())
+        when(github.codeScanning().alerts().listAlertsForRepo(OWNER, NAME).stream())
                 .thenReturn(Stream.of(listed));
-        final GitHubCodeScanningCodeScanningApi api = github.codeScanning().codeScanning();
+        final GitHubCodeScanningAlertsApi api = github.codeScanning().alerts();
         doReturn(Optional.empty()).when(api).getAlert(OWNER, NAME, SecurityFixtures.CODE_NUMBER);
 
         final long count = sut.codeScanningAlerts().count();
@@ -199,7 +199,7 @@ class RepositoryAlertsTest {
 
     @Test
     void codeScanningAlert_shouldReturnTheAlert_whenGitHubHasIt() throws IOException {
-        final GitHubCodeScanningCodeScanningApi api = github.codeScanning().codeScanning();
+        final GitHubCodeScanningAlertsApi api = github.codeScanning().alerts();
         final GitHubCodeScanningAlert loaded = SecurityFixtures.codeAlert();
         doReturn(Optional.of(loaded)).when(api).getAlert(OWNER, NAME, SecurityFixtures.CODE_NUMBER);
 
@@ -214,7 +214,7 @@ class RepositoryAlertsTest {
 
     @Test
     void codeScanningAlert_shouldBeEmpty_whenGitHubDoesNotHaveIt() throws IOException {
-        final GitHubCodeScanningCodeScanningApi api = github.codeScanning().codeScanning();
+        final GitHubCodeScanningAlertsApi api = github.codeScanning().alerts();
         doReturn(Optional.empty()).when(api).getAlert(OWNER, NAME, 1);
 
         final Optional<CodeScanningAlert> found = sut.codeScanningAlert(1);

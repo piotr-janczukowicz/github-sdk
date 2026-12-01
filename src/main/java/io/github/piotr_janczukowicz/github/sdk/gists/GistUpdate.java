@@ -4,7 +4,7 @@ import static io.github.piotr_janczukowicz.util.ValidationUtils.requireNonNull;
 import static io.github.piotr_janczukowicz.util.ValidationUtils.requireNotBlank;
 
 import io.github.piotr_janczukowicz.github.api.gists.GitHubUpdateGistFile;
-import io.github.piotr_janczukowicz.github.api.gists.GitHubUpdatePayloadBuilder;
+import io.github.piotr_janczukowicz.github.api.gists.GitHubUpdateGistPayloadBuilder;
 import io.github.piotr_janczukowicz.github.sdk.internal.UpdateState;
 import io.github.piotr_janczukowicz.json.OptionalNull;
 import java.io.IOException;
@@ -99,7 +99,7 @@ public final class GistUpdate {
                         .gist()
                         .update(
                                 gist.id(),
-                                GitHubUpdatePayloadBuilder.builder()
+                                GitHubUpdateGistPayloadBuilder.builder()
                                         .description(description)
                                         .files(sentFiles)
                                         .build()));

@@ -6,8 +6,8 @@ import static io.github.piotr_janczukowicz.util.ValidationUtils.requireNotBlank;
 import io.github.piotr_janczukowicz.github.api.issues.GitHubIssueMilestoneReference;
 import io.github.piotr_janczukowicz.github.api.issues.GitHubUpdateIssueAssignee;
 import io.github.piotr_janczukowicz.github.api.issues.GitHubUpdateIssueLabel;
+import io.github.piotr_janczukowicz.github.api.issues.GitHubUpdateIssuePayloadBuilder;
 import io.github.piotr_janczukowicz.github.api.issues.GitHubUpdateIssueTitle;
-import io.github.piotr_janczukowicz.github.api.issues.GitHubUpdatePayloadBuilder;
 import io.github.piotr_janczukowicz.github.sdk.internal.UpdateState;
 import io.github.piotr_janczukowicz.json.OptionalNull;
 import io.github.piotr_janczukowicz.util.ValidationUtils;
@@ -21,7 +21,7 @@ import java.util.List;
 public final class IssueUpdate {
 
     private final Issue issue;
-    private final GitHubUpdatePayloadBuilder payload = GitHubUpdatePayloadBuilder.builder();
+    private final GitHubUpdateIssuePayloadBuilder payload = GitHubUpdateIssuePayloadBuilder.builder();
     private final UpdateState state = new UpdateState();
 
     /**

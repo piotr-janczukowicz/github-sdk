@@ -11,7 +11,7 @@ import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 import io.github.piotr_janczukowicz.github.api.GitHub;
-import io.github.piotr_janczukowicz.github.api.reactions.GitHubCreateForCommitCommentPayload;
+import io.github.piotr_janczukowicz.github.api.reactions.GitHubCreateReactionPayload;
 import io.github.piotr_janczukowicz.github.api.reactions.GitHubReaction;
 import io.github.piotr_janczukowicz.github.api.reactions.GitHubReactionContent;
 import io.github.piotr_janczukowicz.github.sdk.GitHubSdk;
@@ -44,8 +44,8 @@ class PullRequestReviewCommentReactionsTest {
         final GitHubReaction created = ReactionsFixtures.reaction();
         when(github.reactions().createForPullRequestReviewComment(eq(OWNER), eq(NAME), eq(ID), any()))
                 .thenReturn(created);
-        final ArgumentCaptor<GitHubCreateForCommitCommentPayload> payload =
-                ArgumentCaptor.forClass(GitHubCreateForCommitCommentPayload.class);
+        final ArgumentCaptor<GitHubCreateReactionPayload> payload =
+                ArgumentCaptor.forClass(GitHubCreateReactionPayload.class);
 
         final Reaction reaction = sut.react(GitHubReactionContent.PLUS_ONE);
 

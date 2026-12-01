@@ -4,7 +4,7 @@ import static io.github.piotr_janczukowicz.util.ValidationUtils.requireNonNull;
 import static io.github.piotr_janczukowicz.util.ValidationUtils.requireNotBlank;
 
 import io.github.piotr_janczukowicz.github.api.repositories.GitHubRepositoryVisibility;
-import io.github.piotr_janczukowicz.github.api.repositories.GitHubUpdatePayloadBuilder;
+import io.github.piotr_janczukowicz.github.api.repositories.GitHubUpdateRepositoryPayloadBuilder;
 import io.github.piotr_janczukowicz.github.sdk.internal.UpdateState;
 import java.io.IOException;
 
@@ -15,7 +15,7 @@ import java.io.IOException;
 public final class RepositoryUpdate {
 
     private final Repository repository;
-    private final GitHubUpdatePayloadBuilder payload = GitHubUpdatePayloadBuilder.builder();
+    private final GitHubUpdateRepositoryPayloadBuilder payload = GitHubUpdateRepositoryPayloadBuilder.builder();
     private final UpdateState state = new UpdateState();
 
     RepositoryUpdate(final Repository repository) {

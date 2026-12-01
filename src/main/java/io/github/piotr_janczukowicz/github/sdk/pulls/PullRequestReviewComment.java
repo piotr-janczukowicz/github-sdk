@@ -9,7 +9,7 @@ import io.github.piotr_janczukowicz.github.api.common.GitHubPullRequestReviewCom
 import io.github.piotr_janczukowicz.github.api.common.GitHubSimpleUser;
 import io.github.piotr_janczukowicz.github.api.pullrequests.GitHubCreateReviewCommentReplyPayload;
 import io.github.piotr_janczukowicz.github.api.pullrequests.GitHubUpdateReviewCommentPayload;
-import io.github.piotr_janczukowicz.github.api.reactions.GitHubCreateForCommitCommentPayload;
+import io.github.piotr_janczukowicz.github.api.reactions.GitHubCreateReactionPayload;
 import io.github.piotr_janczukowicz.github.api.reactions.GitHubReaction;
 import io.github.piotr_janczukowicz.github.api.reactions.GitHubReactionContent;
 import io.github.piotr_janczukowicz.github.sdk.Repository;
@@ -182,8 +182,7 @@ public final class PullRequestReviewComment {
      * @throws IOException if the transport fails
      */
     public Reaction react(final GitHubReactionContent content) throws IOException {
-        final GitHubCreateForCommitCommentPayload payload =
-                new GitHubCreateForCommitCommentPayload(requireNonNull(content, "content"));
+        final GitHubCreateReactionPayload payload = new GitHubCreateReactionPayload(requireNonNull(content, "content"));
         final Repository repository = pullRequest.repository();
         return reaction(Internals.github(repository)
                 .reactions()

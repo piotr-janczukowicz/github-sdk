@@ -12,7 +12,7 @@ import static org.mockito.Mockito.when;
 import io.github.piotr_janczukowicz.github.api.GitHub;
 import io.github.piotr_janczukowicz.github.api.common.GitHubRepository;
 import io.github.piotr_janczukowicz.github.api.common.GitHubSimpleUser;
-import io.github.piotr_janczukowicz.github.api.repositories.GitHubListForAuthenticatedUserFilter;
+import io.github.piotr_janczukowicz.github.api.repositories.GitHubListRepositoriesForAuthenticatedUserFilter;
 import io.github.piotr_janczukowicz.github.sdk.GitHubSdk;
 import io.github.piotr_janczukowicz.github.sdk.Repository;
 import io.github.piotr_janczukowicz.testsupport.UnitTest;
@@ -37,7 +37,7 @@ class MeRepositoriesTest {
         when(github
                         .repositories()
                         .repository()
-                        .listForAuthenticatedUser(any(GitHubListForAuthenticatedUserFilter.class))
+                        .listForAuthenticatedUser(any(GitHubListRepositoriesForAuthenticatedUserFilter.class))
                         .stream())
                 .thenReturn(Stream.of(listed));
 
@@ -53,8 +53,8 @@ class MeRepositoriesTest {
 
     @Test
     void repositories_shouldUseTheFilter_whenCalledWithOne() throws IOException {
-        final GitHubListForAuthenticatedUserFilter filter =
-                new GitHubListForAuthenticatedUserFilter(null, "owner", null, null, null, null, null);
+        final GitHubListRepositoriesForAuthenticatedUserFilter filter =
+                new GitHubListRepositoriesForAuthenticatedUserFilter(null, "owner", null, null, null, null, null);
         final GitHubSimpleUser owner = mock(GitHubSimpleUser.class);
         when(owner.login()).thenReturn("octocat");
         final GitHubRepository listed = mock(GitHubRepository.class);

@@ -8,7 +8,7 @@ import io.github.piotr_janczukowicz.github.api.GitHub;
 import io.github.piotr_janczukowicz.github.api.commits.GitHubUpdateCommitCommentPayload;
 import io.github.piotr_janczukowicz.github.api.common.GitHubCommitComment;
 import io.github.piotr_janczukowicz.github.api.common.GitHubSimpleUser;
-import io.github.piotr_janczukowicz.github.api.reactions.GitHubCreateForCommitCommentPayload;
+import io.github.piotr_janczukowicz.github.api.reactions.GitHubCreateReactionPayload;
 import io.github.piotr_janczukowicz.github.api.reactions.GitHubReaction;
 import io.github.piotr_janczukowicz.github.api.reactions.GitHubReactionContent;
 import io.github.piotr_janczukowicz.github.sdk.Repository;
@@ -164,7 +164,7 @@ public final class CommitComment {
                         repository.owner(),
                         repository.name(),
                         id(),
-                        new GitHubCreateForCommitCommentPayload(requireNonNull(content, "content"))));
+                        new GitHubCreateReactionPayload(requireNonNull(content, "content"))));
     }
 
     /**

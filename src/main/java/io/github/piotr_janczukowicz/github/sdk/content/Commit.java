@@ -5,8 +5,8 @@ import static io.github.piotr_janczukowicz.util.ValidationUtils.requireNonNull;
 import static io.github.piotr_janczukowicz.util.ValidationUtils.requireNotBlank;
 
 import io.github.piotr_janczukowicz.github.api.GitHub;
-import io.github.piotr_janczukowicz.github.api.checks.GitHubListForRefFilter;
-import io.github.piotr_janczukowicz.github.api.checks.GitHubListForRefFilterBuilder;
+import io.github.piotr_janczukowicz.github.api.checks.GitHubListCheckRunsForRefFilter;
+import io.github.piotr_janczukowicz.github.api.checks.GitHubListCheckRunsForRefFilterBuilder;
 import io.github.piotr_janczukowicz.github.api.commits.GitHubCommitStatusState;
 import io.github.piotr_janczukowicz.github.api.commits.GitHubCreateCommitCommentPayload;
 import io.github.piotr_janczukowicz.github.api.commits.GitHubCreateCommitStatusPayload;
@@ -107,7 +107,7 @@ public final class Commit {
      * @throws IOException if the first page cannot be loaded
      */
     public Stream<CheckRun> checkRuns(final String name) throws IOException {
-        final GitHubListForRefFilter filter = GitHubListForRefFilterBuilder.builder()
+        final GitHubListCheckRunsForRefFilter filter = GitHubListCheckRunsForRefFilterBuilder.builder()
                 .checkName(requireNotBlank(name, "name"))
                 .build();
         return github().checks().runs().listForRef(repository.owner(), repository.name(), sha(), filter).stream()

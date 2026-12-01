@@ -15,11 +15,11 @@ import io.github.piotr_janczukowicz.github.api.common.GitHubFullRepository;
 import io.github.piotr_janczukowicz.github.api.common.GitHubIssue;
 import io.github.piotr_janczukowicz.github.api.common.GitHubPullRequestSimple;
 import io.github.piotr_janczukowicz.github.api.common.GitHubSimpleUser;
+import io.github.piotr_janczukowicz.github.api.issues.GitHubCreateIssuePayload;
+import io.github.piotr_janczukowicz.github.api.issues.GitHubCreateIssuePayloadBuilder;
 import io.github.piotr_janczukowicz.github.api.issues.GitHubCreateIssueTitle;
-import io.github.piotr_janczukowicz.github.api.issues.GitHubCreatePayload;
-import io.github.piotr_janczukowicz.github.api.issues.GitHubCreatePayloadBuilder;
-import io.github.piotr_janczukowicz.github.api.issues.GitHubListForRepoFilter;
-import io.github.piotr_janczukowicz.github.api.issues.GitHubListForRepoFilterBuilder;
+import io.github.piotr_janczukowicz.github.api.issues.GitHubListIssuesForRepoFilter;
+import io.github.piotr_janczukowicz.github.api.issues.GitHubListIssuesForRepoFilterBuilder;
 import io.github.piotr_janczukowicz.github.api.pullrequests.GitHubCreatePullRequestPayload;
 import io.github.piotr_janczukowicz.github.api.pullrequests.GitHubCreatePullRequestPayloadBuilder;
 import io.github.piotr_janczukowicz.github.api.pullrequests.GitHubListPullRequestsFilter;
@@ -108,8 +108,8 @@ class RepositoryTest {
     @Test
     void issues_shouldWrapEachIssue_whenCalledWithAFilter() throws IOException {
         final GitHubIssue response = IssuesFixtures.issue();
-        final GitHubListForRepoFilter filter =
-                GitHubListForRepoFilterBuilder.builder().labels("bug").build();
+        final GitHubListIssuesForRepoFilter filter =
+                GitHubListIssuesForRepoFilterBuilder.builder().labels("bug").build();
         when(github.issues().issue().listForRepo(eq(OWNER), eq(NAME), eq(filter)).stream())
                 .thenReturn(Stream.of(response));
 
@@ -125,7 +125,11 @@ class RepositoryTest {
     @Test
     void issues_shouldListWithAnEmptyFilter_whenCalledWithoutOne() throws IOException {
         final GitHubIssue response = IssuesFixtures.issue();
-        when(github.issues().issue().listForRepo(eq(OWNER), eq(NAME), eq(GitHubListForRepoFilter.empty())).stream())
+        when(github
+                        .issues()
+                        .issue()
+                        .listForRepo(eq(OWNER), eq(NAME), eq(GitHubListIssuesForRepoFilter.empty()))
+                        .stream())
                 .thenReturn(Stream.of(response));
 
         final List<Issue> issues = sut.issues().toList();
@@ -143,9 +147,10 @@ class RepositoryTest {
     @Test
     void createIssue_shouldSendTheTitle_whenCalledWithATitle() throws IOException {
         final GitHubIssue response = IssuesFixtures.issue();
-        when(github.issues().issue().create(eq(OWNER), eq(NAME), any(GitHubCreatePayload.class)))
+        when(github.issues().issue().create(eq(OWNER), eq(NAME), any(GitHubCreateIssuePayload.class)))
                 .thenReturn(response);
-        final ArgumentCaptor<GitHubCreatePayload> payload = ArgumentCaptor.forClass(GitHubCreatePayload.class);
+        final ArgumentCaptor<GitHubCreateIssuePayload> payload =
+                ArgumentCaptor.forClass(GitHubCreateIssuePayload.class);
 
         final Issue issue = sut.createIssue("Found a bug");
 
@@ -160,7 +165,7 @@ class RepositoryTest {
     @Test
     void createIssue_shouldSendThePayload_whenCalledWithAPayload() throws IOException {
         final GitHubIssue response = IssuesFixtures.issue();
-        final GitHubCreatePayload payload = GitHubCreatePayloadBuilder.builder()
+        final GitHubCreateIssuePayload payload = GitHubCreateIssuePayloadBuilder.builder()
                 .title(GitHubCreateIssueTitle.of("Found a bug"))
                 .body("Details")
                 .build();
@@ -180,7 +185,7 @@ class RepositoryTest {
 
     @Test
     void createIssue_shouldThrowNullPointerException_whenPayloadIsNull() {
-        final Throwable thrown = catchThrowable(() -> sut.createIssue((GitHubCreatePayload) null));
+        final Throwable thrown = catchThrowable(() -> sut.createIssue((GitHubCreateIssuePayload) null));
 
         assertThat(thrown).isInstanceOf(NullPointerException.class).hasMessageContaining("payload");
     }

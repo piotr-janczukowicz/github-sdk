@@ -16,7 +16,7 @@ import io.github.piotr_janczukowicz.github.api.checks.GitHubCheckSuite;
 import io.github.piotr_janczukowicz.github.api.checks.GitHubCheckSuitePreference;
 import io.github.piotr_janczukowicz.github.api.checks.GitHubCreateCheckRunPayload;
 import io.github.piotr_janczukowicz.github.api.checks.GitHubCreateSuitePayload;
-import io.github.piotr_janczukowicz.github.api.checks.GitHubSetSuitesPreferencesPayload;
+import io.github.piotr_janczukowicz.github.api.checks.GitHubSetCheckSuitePreferencesPayload;
 import io.github.piotr_janczukowicz.github.sdk.checks.CheckRun;
 import io.github.piotr_janczukowicz.github.sdk.checks.CheckSuite;
 import io.github.piotr_janczukowicz.github.sdk.fixtures.ChecksFixtures;
@@ -142,7 +142,7 @@ class RepositoryChecksTest {
 
     @Test
     void updateCheckSuitePreferences_shouldSendThePayload_whenCalled() throws IOException {
-        final GitHubSetSuitesPreferencesPayload payload = new GitHubSetSuitesPreferencesPayload(null);
+        final GitHubSetCheckSuitePreferencesPayload payload = new GitHubSetCheckSuitePreferencesPayload(null);
         final GitHubCheckSuitePreference preference = mock(GitHubCheckSuitePreference.class);
         when(github.checks().suites().setSuitesPreferences(OWNER, NAME, payload))
                 .thenReturn(preference);

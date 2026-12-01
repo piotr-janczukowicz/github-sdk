@@ -13,7 +13,7 @@ import static org.mockito.Mockito.when;
 import io.github.piotr_janczukowicz.github.api.GitHub;
 import io.github.piotr_janczukowicz.github.api.issues.GitHubIssueEventForIssue;
 import io.github.piotr_janczukowicz.github.api.issues.GitHubTimelineEvent;
-import io.github.piotr_janczukowicz.github.api.reactions.GitHubCreateForCommitCommentPayload;
+import io.github.piotr_janczukowicz.github.api.reactions.GitHubCreateReactionPayload;
 import io.github.piotr_janczukowicz.github.api.reactions.GitHubReaction;
 import io.github.piotr_janczukowicz.github.api.reactions.GitHubReactionContent;
 import io.github.piotr_janczukowicz.github.sdk.GitHubSdk;
@@ -44,8 +44,8 @@ class IssueReactionsTest {
         final GitHubReaction created = ReactionsFixtures.reaction();
         when(github.reactions().createForIssue(eq(OWNER), eq(NAME), eq(NUMBER), any()))
                 .thenReturn(created);
-        final ArgumentCaptor<GitHubCreateForCommitCommentPayload> payload =
-                ArgumentCaptor.forClass(GitHubCreateForCommitCommentPayload.class);
+        final ArgumentCaptor<GitHubCreateReactionPayload> payload =
+                ArgumentCaptor.forClass(GitHubCreateReactionPayload.class);
 
         final Reaction reaction = sut.react(GitHubReactionContent.ROCKET);
 

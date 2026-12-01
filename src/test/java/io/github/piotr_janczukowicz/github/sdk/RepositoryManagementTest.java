@@ -19,12 +19,12 @@ import io.github.piotr_janczukowicz.github.api.common.GitHubSimpleUser;
 import io.github.piotr_janczukowicz.github.api.deployments.GitHubEnvironment;
 import io.github.piotr_janczukowicz.github.api.repositories.GitHubContributor;
 import io.github.piotr_janczukowicz.github.api.repositories.GitHubCreateDispatchEventPayload;
-import io.github.piotr_janczukowicz.github.api.repositories.GitHubCreateUsingTemplatePayload;
+import io.github.piotr_janczukowicz.github.api.repositories.GitHubCreateRepositoryUsingTemplatePayload;
 import io.github.piotr_janczukowicz.github.api.repositories.GitHubReplaceAllTopicsPayload;
 import io.github.piotr_janczukowicz.github.api.repositories.GitHubRepositoryApi;
 import io.github.piotr_janczukowicz.github.api.repositories.GitHubRepositoryTopics;
-import io.github.piotr_janczukowicz.github.api.repositories.GitHubTransferPayload;
-import io.github.piotr_janczukowicz.github.api.repositories.GitHubUpdatePayload;
+import io.github.piotr_janczukowicz.github.api.repositories.GitHubTransferRepositoryPayload;
+import io.github.piotr_janczukowicz.github.api.repositories.GitHubUpdateRepositoryPayload;
 import io.github.piotr_janczukowicz.github.sdk.deployments.Environment;
 import io.github.piotr_janczukowicz.testsupport.UnitTest;
 import java.io.IOException;
@@ -50,8 +50,10 @@ class RepositoryManagementTest {
         final GitHubFullRepository archived = mock(GitHubFullRepository.class);
         when(archived.name()).thenReturn(NAME);
         final GitHubRepositoryApi api = github.repositories().repository();
-        when(api.update(eq(OWNER), eq(NAME), any(GitHubUpdatePayload.class))).thenReturn(archived);
-        final ArgumentCaptor<GitHubUpdatePayload> payload = ArgumentCaptor.forClass(GitHubUpdatePayload.class);
+        when(api.update(eq(OWNER), eq(NAME), any(GitHubUpdateRepositoryPayload.class)))
+                .thenReturn(archived);
+        final ArgumentCaptor<GitHubUpdateRepositoryPayload> payload =
+                ArgumentCaptor.forClass(GitHubUpdateRepositoryPayload.class);
 
         final Repository result = sut.archive();
 
@@ -76,7 +78,8 @@ class RepositoryManagementTest {
     void transfer_shouldKeepTheName_whenOnlyTheOwnerIsGiven() throws IOException {
         final GitHubRepositoryApi api = github.repositories().repository();
         stubTransfer(api, "hubot", NAME);
-        final ArgumentCaptor<GitHubTransferPayload> payload = ArgumentCaptor.forClass(GitHubTransferPayload.class);
+        final ArgumentCaptor<GitHubTransferRepositoryPayload> payload =
+                ArgumentCaptor.forClass(GitHubTransferRepositoryPayload.class);
 
         final Repository moved = sut.transfer("hubot");
 
@@ -93,7 +96,8 @@ class RepositoryManagementTest {
     void transfer_shouldRename_whenANewNameIsGiven() throws IOException {
         final GitHubRepositoryApi api = github.repositories().repository();
         stubTransfer(api, "hubot", "renamed");
-        final ArgumentCaptor<GitHubTransferPayload> payload = ArgumentCaptor.forClass(GitHubTransferPayload.class);
+        final ArgumentCaptor<GitHubTransferRepositoryPayload> payload =
+                ArgumentCaptor.forClass(GitHubTransferRepositoryPayload.class);
 
         final Repository moved = sut.transfer("hubot", "renamed");
 
@@ -278,9 +282,9 @@ class RepositoryManagementTest {
         final GitHubRepositoryApi api = github.repositories().repository();
         doReturn(created)
                 .when(api)
-                .createUsingTemplate(eq(OWNER), eq(NAME), any(GitHubCreateUsingTemplatePayload.class));
-        final ArgumentCaptor<GitHubCreateUsingTemplatePayload> payload =
-                ArgumentCaptor.forClass(GitHubCreateUsingTemplatePayload.class);
+                .createUsingTemplate(eq(OWNER), eq(NAME), any(GitHubCreateRepositoryUsingTemplatePayload.class));
+        final ArgumentCaptor<GitHubCreateRepositoryUsingTemplatePayload> payload =
+                ArgumentCaptor.forClass(GitHubCreateRepositoryUsingTemplatePayload.class);
 
         final Repository generated = sut.createFromTemplate("hubot", "from-template");
 
@@ -342,6 +346,6 @@ class RepositoryManagementTest {
         final GitHubMinimalRepository moved = mock(GitHubMinimalRepository.class);
         when(moved.owner()).thenReturn(owner);
         when(moved.name()).thenReturn(newName);
-        doReturn(moved).when(api).transfer(eq(OWNER), eq(NAME), any(GitHubTransferPayload.class));
+        doReturn(moved).when(api).transfer(eq(OWNER), eq(NAME), any(GitHubTransferRepositoryPayload.class));
     }
 }

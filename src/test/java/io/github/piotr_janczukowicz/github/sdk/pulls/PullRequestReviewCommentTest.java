@@ -16,7 +16,7 @@ import io.github.piotr_janczukowicz.github.api.common.GitHubPullRequestReviewCom
 import io.github.piotr_janczukowicz.github.api.common.GitHubPullRequestReviewCommentBuilder;
 import io.github.piotr_janczukowicz.github.api.common.GitHubSimpleUser;
 import io.github.piotr_janczukowicz.github.api.pullrequests.GitHubCreateReviewCommentReplyPayload;
-import io.github.piotr_janczukowicz.github.api.pullrequests.GitHubPullsCommentsApi;
+import io.github.piotr_janczukowicz.github.api.pullrequests.GitHubPullRequestsCommentsApi;
 import io.github.piotr_janczukowicz.github.api.pullrequests.GitHubUpdateReviewCommentPayload;
 import io.github.piotr_janczukowicz.github.sdk.GitHubSdk;
 import io.github.piotr_janczukowicz.github.sdk.Repository;
@@ -162,7 +162,7 @@ class PullRequestReviewCommentTest {
         final GitHubPullRequestReviewComment reloaded = GitHubPullRequestReviewCommentBuilder.builder(response)
                 .body("Edited elsewhere")
                 .build();
-        final GitHubPullsCommentsApi comments = github.pullRequests().comments();
+        final GitHubPullRequestsCommentsApi comments = github.pullRequests().comments();
         doReturn(Optional.of(reloaded)).when(comments).getReviewComment(OWNER, NAME, ID);
 
         final PullRequestReviewComment result = sut.refresh();
@@ -176,7 +176,7 @@ class PullRequestReviewCommentTest {
 
     @Test
     void refresh_shouldThrowIllegalStateException_whenTheCommentIsGone() throws IOException {
-        final GitHubPullsCommentsApi comments = github.pullRequests().comments();
+        final GitHubPullRequestsCommentsApi comments = github.pullRequests().comments();
         doReturn(Optional.empty()).when(comments).getReviewComment(OWNER, NAME, ID);
 
         final Throwable thrown = catchThrowable(sut::refresh);

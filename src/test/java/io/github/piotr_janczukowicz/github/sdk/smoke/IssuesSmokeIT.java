@@ -5,8 +5,8 @@ import static org.assertj.core.api.SoftAssertions.assertSoftly;
 
 import io.github.piotr_janczukowicz.github.api.common.GitHubIssueLabel;
 import io.github.piotr_janczukowicz.github.api.issues.GitHubCreateLabelPayload;
-import io.github.piotr_janczukowicz.github.api.issues.GitHubListForRepoFilter;
-import io.github.piotr_janczukowicz.github.api.issues.GitHubListForRepoFilterBuilder;
+import io.github.piotr_janczukowicz.github.api.issues.GitHubListIssuesForRepoFilter;
+import io.github.piotr_janczukowicz.github.api.issues.GitHubListIssuesForRepoFilterBuilder;
 import io.github.piotr_janczukowicz.github.api.issues.GitHubListIssuesState;
 import io.github.piotr_janczukowicz.github.sdk.Repository;
 import io.github.piotr_janczukowicz.github.sdk.issues.Issue;
@@ -140,7 +140,7 @@ class IssuesSmokeIT {
     @Test
     void issues_shouldListExistingIssuesOfTheRepository_whenTheyAreLoadedByNumber() throws IOException {
         final Repository repository = ENV.sdk().repository(ENV.owner(), ENV.repo());
-        final GitHubListForRepoFilter all = GitHubListForRepoFilterBuilder.builder()
+        final GitHubListIssuesForRepoFilter all = GitHubListIssuesForRepoFilterBuilder.builder()
                 .state(GitHubListIssuesState.ALL)
                 .build();
 

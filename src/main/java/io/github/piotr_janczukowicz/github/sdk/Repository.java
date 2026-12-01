@@ -17,7 +17,7 @@ import io.github.piotr_janczukowicz.github.api.branches.GitHubShortBranch;
 import io.github.piotr_janczukowicz.github.api.checks.GitHubCheckSuitePreference;
 import io.github.piotr_janczukowicz.github.api.checks.GitHubCreateCheckRunPayload;
 import io.github.piotr_janczukowicz.github.api.checks.GitHubCreateSuitePayload;
-import io.github.piotr_janczukowicz.github.api.checks.GitHubSetSuitesPreferencesPayload;
+import io.github.piotr_janczukowicz.github.api.checks.GitHubSetCheckSuitePreferencesPayload;
 import io.github.piotr_janczukowicz.github.api.codescanning.GitHubCodeScanningAlertItems;
 import io.github.piotr_janczukowicz.github.api.collaborators.GitHubAddCollaboratorPayload;
 import io.github.piotr_janczukowicz.github.api.collaborators.GitHubListCollaboratorsFilter;
@@ -34,7 +34,7 @@ import io.github.piotr_janczukowicz.github.api.common.GitHubRuleSuiteListItem;
 import io.github.piotr_janczukowicz.github.api.common.GitHubSimpleUser;
 import io.github.piotr_janczukowicz.github.api.common.GitHubTeam;
 import io.github.piotr_janczukowicz.github.api.common.GitHubWebhookConfig;
-import io.github.piotr_janczukowicz.github.api.dependabot.GitHubListAlertsForRepoFilter;
+import io.github.piotr_janczukowicz.github.api.dependabot.GitHubListDependabotAlertsForRepoFilter;
 import io.github.piotr_janczukowicz.github.api.deploykeys.GitHubCreateDeployKeyPayload;
 import io.github.piotr_janczukowicz.github.api.deployments.GitHubCreateDeploymentPayload;
 import io.github.piotr_janczukowicz.github.api.deployments.GitHubCreateDeploymentResult;
@@ -47,12 +47,12 @@ import io.github.piotr_janczukowicz.github.api.gitdatabase.GitHubCreateTagType;
 import io.github.piotr_janczukowicz.github.api.gitdatabase.GitHubGetTreeFilter;
 import io.github.piotr_janczukowicz.github.api.gitdatabase.GitHubGitTag;
 import io.github.piotr_janczukowicz.github.api.gitdatabase.GitHubGitTree;
+import io.github.piotr_janczukowicz.github.api.issues.GitHubCreateIssuePayload;
+import io.github.piotr_janczukowicz.github.api.issues.GitHubCreateIssuePayloadBuilder;
 import io.github.piotr_janczukowicz.github.api.issues.GitHubCreateIssueTitle;
 import io.github.piotr_janczukowicz.github.api.issues.GitHubCreateLabelPayload;
 import io.github.piotr_janczukowicz.github.api.issues.GitHubCreateMilestonePayload;
-import io.github.piotr_janczukowicz.github.api.issues.GitHubCreatePayload;
-import io.github.piotr_janczukowicz.github.api.issues.GitHubCreatePayloadBuilder;
-import io.github.piotr_janczukowicz.github.api.issues.GitHubListForRepoFilter;
+import io.github.piotr_janczukowicz.github.api.issues.GitHubListIssuesForRepoFilter;
 import io.github.piotr_janczukowicz.github.api.licenses.GitHubLicenseContent;
 import io.github.piotr_janczukowicz.github.api.metrics.GitHubCommunityProfile;
 import io.github.piotr_janczukowicz.github.api.pages.GitHubCreatePagesSitePayload;
@@ -74,7 +74,7 @@ import io.github.piotr_janczukowicz.github.api.repositories.GitHubCreateAutolink
 import io.github.piotr_janczukowicz.github.api.repositories.GitHubCreateDispatchEventPayload;
 import io.github.piotr_janczukowicz.github.api.repositories.GitHubCreateForkPayload;
 import io.github.piotr_janczukowicz.github.api.repositories.GitHubCreateOrUpdateFileContentsPayload;
-import io.github.piotr_janczukowicz.github.api.repositories.GitHubCreateUsingTemplatePayload;
+import io.github.piotr_janczukowicz.github.api.repositories.GitHubCreateRepositoryUsingTemplatePayload;
 import io.github.piotr_janczukowicz.github.api.repositories.GitHubCreateWebhookPayload;
 import io.github.piotr_janczukowicz.github.api.repositories.GitHubGetContentFilter;
 import io.github.piotr_janczukowicz.github.api.repositories.GitHubListActivitiesFilter;
@@ -83,9 +83,9 @@ import io.github.piotr_janczukowicz.github.api.repositories.GitHubReplaceAllTopi
 import io.github.piotr_janczukowicz.github.api.repositories.GitHubRepositoryActivity;
 import io.github.piotr_janczukowicz.github.api.repositories.GitHubRepositoryRulesetPayloadTarget;
 import io.github.piotr_janczukowicz.github.api.repositories.GitHubRepositoryTag;
-import io.github.piotr_janczukowicz.github.api.repositories.GitHubTransferPayload;
-import io.github.piotr_janczukowicz.github.api.repositories.GitHubUpdatePayload;
-import io.github.piotr_janczukowicz.github.api.repositories.GitHubUpdatePayloadBuilder;
+import io.github.piotr_janczukowicz.github.api.repositories.GitHubTransferRepositoryPayload;
+import io.github.piotr_janczukowicz.github.api.repositories.GitHubUpdateRepositoryPayload;
+import io.github.piotr_janczukowicz.github.api.repositories.GitHubUpdateRepositoryPayloadBuilder;
 import io.github.piotr_janczukowicz.github.api.secretscanning.GitHubListSecretScanningAlertsFilter;
 import io.github.piotr_janczukowicz.github.api.secretscanning.GitHubSecretScanningAlert;
 import io.github.piotr_janczukowicz.github.sdk.actions.Artifact;
@@ -240,7 +240,7 @@ public final class Repository {
      * @throws IOException if the transport fails
      */
     public Issue createIssue(final String title) throws IOException {
-        return createIssue(GitHubCreatePayloadBuilder.builder()
+        return createIssue(GitHubCreateIssuePayloadBuilder.builder()
                 .title(GitHubCreateIssueTitle.of(requireNotBlank(title, TITLE)))
                 .build());
     }
@@ -253,19 +253,19 @@ public final class Repository {
      * @throws NullPointerException if {@code payload} is {@code null}
      * @throws IOException if the transport fails
      */
-    public Issue createIssue(final GitHubCreatePayload payload) throws IOException {
+    public Issue createIssue(final GitHubCreateIssuePayload payload) throws IOException {
         return new Issue(this, sdk.github().issues().issue().create(owner, name, requireNonNull(payload, PAYLOAD)));
     }
 
     /**
      * Lists the open issues and pull requests ({@code GET /repos/{owner}/{repo}/issues}), the way GitHub lists them by
-     * default. See {@link #issues(GitHubListForRepoFilter)}.
+     * default. See {@link #issues(GitHubListIssuesForRepoFilter)}.
      *
      * @return the issues
      * @throws IOException if the first page cannot be loaded
      */
     public Stream<Issue> issues() throws IOException {
-        return issues(GitHubListForRepoFilter.empty());
+        return issues(GitHubListIssuesForRepoFilter.empty());
     }
 
     /**
@@ -278,7 +278,7 @@ public final class Repository {
      * @throws NullPointerException if {@code filter} is {@code null}
      * @throws IOException if the first page cannot be loaded
      */
-    public Stream<Issue> issues(final GitHubListForRepoFilter filter) throws IOException {
+    public Stream<Issue> issues(final GitHubListIssuesForRepoFilter filter) throws IOException {
         return sdk.github().issues().issue().listForRepo(owner, name, requireNonNull(filter, FILTER)).stream()
                 .map(listed -> new Issue(this, listed));
     }
@@ -535,7 +535,7 @@ public final class Repository {
      * @throws NullPointerException if {@code payload} is {@code null}
      * @throws IOException if the transport fails
      */
-    public GitHubCheckSuitePreference updateCheckSuitePreferences(final GitHubSetSuitesPreferencesPayload payload)
+    public GitHubCheckSuitePreference updateCheckSuitePreferences(final GitHubSetCheckSuitePreferencesPayload payload)
             throws IOException {
         return sdk.github().checks().suites().setSuitesPreferences(owner, name, requireNonNull(payload, PAYLOAD));
     }
@@ -1389,7 +1389,8 @@ public final class Repository {
      * @throws IOException if the transport fails
      */
     public Repository archive() throws IOException {
-        return apply(GitHubUpdatePayloadBuilder.builder().archived(true).build());
+        return apply(
+                GitHubUpdateRepositoryPayloadBuilder.builder().archived(true).build());
     }
 
     /**
@@ -1516,7 +1517,7 @@ public final class Repository {
 
     /**
      * Creates a new repository from this one, which must be a template. See
-     * {@link #createFromTemplate(GitHubCreateUsingTemplatePayload)}.
+     * {@link #createFromTemplate(GitHubCreateRepositoryUsingTemplatePayload)}.
      *
      * @param newOwner the owner of the new repository
      * @param newName the name of the new repository
@@ -1526,7 +1527,7 @@ public final class Repository {
      * @throws IOException if the transport fails
      */
     public Repository createFromTemplate(final String newOwner, final String newName) throws IOException {
-        return createFromTemplate(new GitHubCreateUsingTemplatePayload(
+        return createFromTemplate(new GitHubCreateRepositoryUsingTemplatePayload(
                 requireNotBlank(newOwner, "newOwner"), requireNotBlank(newName, "newName"), null, null, null, null));
     }
 
@@ -1539,7 +1540,7 @@ public final class Repository {
      * @throws NullPointerException if {@code payload} is {@code null}
      * @throws IOException if the transport fails
      */
-    public Repository createFromTemplate(final GitHubCreateUsingTemplatePayload payload) throws IOException {
+    public Repository createFromTemplate(final GitHubCreateRepositoryUsingTemplatePayload payload) throws IOException {
         final GitHubFullRepository created = sdk.github()
                 .repositories()
                 .repository()
@@ -2183,13 +2184,13 @@ public final class Repository {
 
     /**
      * Lists the Dependabot alerts ({@code GET /repos/{owner}/{repo}/dependabot/alerts}). See
-     * {@link #dependabotAlerts(GitHubListAlertsForRepoFilter)}.
+     * {@link #dependabotAlerts(GitHubListDependabotAlertsForRepoFilter)}.
      *
      * @return the alerts
      * @throws IOException if the first page cannot be loaded
      */
     public Stream<DependabotAlert> dependabotAlerts() throws IOException {
-        return dependabotAlerts(GitHubListAlertsForRepoFilter.empty());
+        return dependabotAlerts(GitHubListDependabotAlertsForRepoFilter.empty());
     }
 
     /**
@@ -2201,7 +2202,8 @@ public final class Repository {
      * @throws NullPointerException if {@code filter} is {@code null}
      * @throws IOException if the first page cannot be loaded
      */
-    public Stream<DependabotAlert> dependabotAlerts(final GitHubListAlertsForRepoFilter filter) throws IOException {
+    public Stream<DependabotAlert> dependabotAlerts(final GitHubListDependabotAlertsForRepoFilter filter)
+            throws IOException {
         return sdk
                 .github()
                 .dependabot()
@@ -2285,7 +2287,7 @@ public final class Repository {
      * @throws IOException if the first page cannot be loaded
      */
     public Stream<CodeScanningAlert> codeScanningAlerts() throws IOException {
-        return sdk.github().codeScanning().codeScanning().listAlertsForRepo(owner, name).stream()
+        return sdk.github().codeScanning().alerts().listAlertsForRepo(owner, name).stream()
                 .map(this::loadCodeScanningAlert)
                 .flatMap(Optional::stream);
     }
@@ -2300,7 +2302,7 @@ public final class Repository {
     public Optional<CodeScanningAlert> codeScanningAlert(final int number) throws IOException {
         return sdk.github()
                 .codeScanning()
-                .codeScanning()
+                .alerts()
                 .getAlert(owner, name, number)
                 .map(loaded -> new CodeScanningAlert(this, loaded));
     }
@@ -2650,7 +2652,7 @@ public final class Repository {
         return sdk.github().licenses().getForRepo(owner, name);
     }
 
-    Repository apply(final GitHubUpdatePayload payload) throws IOException {
+    Repository apply(final GitHubUpdateRepositoryPayload payload) throws IOException {
         final GitHubFullRepository updated =
                 sdk.github().repositories().repository().update(owner, name, payload);
         return new Repository(sdk, owner, updated.name(), updated);
@@ -2660,7 +2662,10 @@ public final class Repository {
         final GitHubMinimalRepository moved = sdk.github()
                 .repositories()
                 .repository()
-                .transfer(owner, name, new GitHubTransferPayload(requireNotBlank(newOwner, "newOwner"), newName, null));
+                .transfer(
+                        owner,
+                        name,
+                        new GitHubTransferRepositoryPayload(requireNotBlank(newOwner, "newOwner"), newName, null));
         return sdk.repository(moved.owner().login(), moved.name());
     }
 

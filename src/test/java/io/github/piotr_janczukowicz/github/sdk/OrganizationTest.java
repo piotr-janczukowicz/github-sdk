@@ -13,7 +13,7 @@ import io.github.piotr_janczukowicz.github.api.common.GitHubMinimalRepository;
 import io.github.piotr_janczukowicz.github.api.common.GitHubSimpleUser;
 import io.github.piotr_janczukowicz.github.api.common.GitHubTeam;
 import io.github.piotr_janczukowicz.github.api.organizations.GitHubOrganizationFull;
-import io.github.piotr_janczukowicz.github.api.repositories.GitHubCreateInOrgPayload;
+import io.github.piotr_janczukowicz.github.api.repositories.GitHubCreateRepositoryInOrgPayload;
 import io.github.piotr_janczukowicz.github.api.teams.GitHubTeamFull;
 import io.github.piotr_janczukowicz.github.sdk.fixtures.OrganizationFixtures;
 import io.github.piotr_janczukowicz.testsupport.UnitTest;
@@ -91,7 +91,7 @@ class OrganizationTest {
     @Test
     void createRepository_shouldReturnTheLoadedRepository_whenGitHubCreatesIt() throws IOException {
         when(response.login()).thenReturn(ORG);
-        final GitHubCreateInOrgPayload payload = mock(GitHubCreateInOrgPayload.class);
+        final GitHubCreateRepositoryInOrgPayload payload = mock(GitHubCreateRepositoryInOrgPayload.class);
         final GitHubFullRepository created = mock(GitHubFullRepository.class);
         when(created.name()).thenReturn("new-repo");
         when(github.repositories().repository().createInOrg(ORG, payload)).thenReturn(created);

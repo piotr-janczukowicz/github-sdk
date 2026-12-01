@@ -9,7 +9,7 @@ import static io.github.piotr_janczukowicz.http.HttpMethod.PATCH;
 import static io.github.piotr_janczukowicz.http.HttpMethod.POST;
 import static io.github.piotr_janczukowicz.http.HttpMethod.PUT;
 
-import io.github.piotr_janczukowicz.github.api.actions.GitHubGetActionsCacheListFilter;
+import io.github.piotr_janczukowicz.github.api.actions.GitHubListActionsCachesFilter;
 import io.github.piotr_janczukowicz.github.api.codequality.GitHubListFindingsForRepoState;
 import io.github.piotr_janczukowicz.github.api.codescanning.GitHubCodeScanningDefaultSetupUpdate;
 import io.github.piotr_janczukowicz.github.api.codescanning.GitHubListRecentAnalysesFilter;
@@ -363,7 +363,7 @@ class RepositoryHandlersWireTest {
                         REPO + "/actions/caches",
                         sdk -> repository(sdk)
                                 .actionsCache()
-                                .caches(GitHubGetActionsCacheListFilter.empty())
+                                .caches(GitHubListActionsCachesFilter.empty())
                                 .toList()),
                 call(
                         "RepositoryActionsCache.deleteByKey(key)",

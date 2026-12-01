@@ -13,7 +13,7 @@ import io.github.piotr_janczukowicz.github.api.common.GitHubFullRepository;
 import io.github.piotr_janczukowicz.github.api.common.GitHubSimpleUser;
 import io.github.piotr_janczukowicz.github.api.organizations.GitHubOrganizationFull;
 import io.github.piotr_janczukowicz.github.api.ratelimit.GitHubRateLimitOverview;
-import io.github.piotr_janczukowicz.github.api.repositories.GitHubCreateForAuthenticatedUserPayload;
+import io.github.piotr_janczukowicz.github.api.repositories.GitHubCreateRepositoryForAuthenticatedUserPayload;
 import io.github.piotr_janczukowicz.github.api.users.GitHubUser;
 import io.github.piotr_janczukowicz.github.api.users.GitHubUserView;
 import io.github.piotr_janczukowicz.github.client.GitHubCaller;
@@ -239,7 +239,8 @@ class GitHubSdkTest {
     @Test
     void createRepository_shouldReturnTheLoadedRepository_whenGitHubCreatesIt() throws IOException {
         final GitHub github = mock(GitHub.class, RETURNS_DEEP_STUBS);
-        final GitHubCreateForAuthenticatedUserPayload payload = mock(GitHubCreateForAuthenticatedUserPayload.class);
+        final GitHubCreateRepositoryForAuthenticatedUserPayload payload =
+                mock(GitHubCreateRepositoryForAuthenticatedUserPayload.class);
         final GitHubSimpleUser owner = mock(GitHubSimpleUser.class);
         when(owner.login()).thenReturn("octocat");
         final GitHubFullRepository created = mock(GitHubFullRepository.class);

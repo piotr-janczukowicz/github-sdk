@@ -11,9 +11,9 @@ import static org.mockito.Mockito.when;
 
 import io.github.piotr_janczukowicz.github.api.GitHub;
 import io.github.piotr_janczukowicz.github.api.branches.GitHubBranchProtection;
+import io.github.piotr_janczukowicz.github.api.branches.GitHubBranchProtectionApi;
 import io.github.piotr_janczukowicz.github.api.branches.GitHubBranchWithProtection;
 import io.github.piotr_janczukowicz.github.api.branches.GitHubBranchWithProtectionBuilder;
-import io.github.piotr_janczukowicz.github.api.branches.GitHubBranchesBranchProtectionApi;
 import io.github.piotr_janczukowicz.github.api.common.GitHubRepositoryRuleCreationType;
 import io.github.piotr_janczukowicz.github.api.repositories.GitHubRepositoryRuleCreationDetailed;
 import io.github.piotr_janczukowicz.github.api.repositories.GitHubRepositoryRuleDetailed;
@@ -90,7 +90,7 @@ class BranchTest {
     @Test
     void protection_shouldReturnTheRule_whenTheBranchHasOne() throws IOException {
         final GitHubBranchProtection held = ProtectionFixtures.protection();
-        final GitHubBranchesBranchProtectionApi api = github.branches().branchProtection();
+        final GitHubBranchProtectionApi api = github.branches().branchProtection();
         doReturn(Optional.of(held)).when(api).getBranchProtection("octocat", "hello-world", "main");
 
         final Optional<BranchProtection> protection = sut.protection();
@@ -104,7 +104,7 @@ class BranchTest {
 
     @Test
     void protection_shouldBeEmpty_whenTheBranchHasNoRule() throws IOException {
-        final GitHubBranchesBranchProtectionApi api = github.branches().branchProtection();
+        final GitHubBranchProtectionApi api = github.branches().branchProtection();
         doReturn(Optional.empty()).when(api).getBranchProtection("octocat", "hello-world", "main");
 
         final Optional<BranchProtection> protection = sut.protection();
@@ -126,7 +126,7 @@ class BranchTest {
 
     @Test
     void unprotect_shouldDeleteTheRule_whenCalled() throws IOException {
-        final GitHubBranchesBranchProtectionApi api = github.branches().branchProtection();
+        final GitHubBranchProtectionApi api = github.branches().branchProtection();
 
         sut.unprotect();
 

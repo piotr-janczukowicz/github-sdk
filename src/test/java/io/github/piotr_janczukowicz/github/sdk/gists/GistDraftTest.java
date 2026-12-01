@@ -9,8 +9,8 @@ import static org.mockito.Mockito.doAnswer;
 import static org.mockito.Mockito.mock;
 
 import io.github.piotr_janczukowicz.github.api.GitHub;
-import io.github.piotr_janczukowicz.github.api.gists.GitHubCreatePayload;
-import io.github.piotr_janczukowicz.github.api.gists.GitHubCreatePublic;
+import io.github.piotr_janczukowicz.github.api.gists.GitHubCreateGistPayload;
+import io.github.piotr_janczukowicz.github.api.gists.GitHubCreateGistPublic;
 import io.github.piotr_janczukowicz.github.api.gists.GitHubGistApi;
 import io.github.piotr_janczukowicz.github.api.gists.GitHubGistSimple;
 import io.github.piotr_janczukowicz.github.sdk.GitHubSdk;
@@ -30,13 +30,13 @@ class GistDraftTest {
     void send_shouldCreateASecretGistWithTheFiles_whenOnlyFilesAreAdded() throws IOException {
         final GitHubGistSimple created = GistFixtures.gist();
         final GitHubGistApi api = github.gists().gist();
-        final AtomicReference<GitHubCreatePayload> payload = new AtomicReference<>();
+        final AtomicReference<GitHubCreateGistPayload> payload = new AtomicReference<>();
         doAnswer(invocation -> {
                     payload.set(invocation.getArgument(0));
                     return created;
                 })
                 .when(api)
-                .create(any(GitHubCreatePayload.class));
+                .create(any(GitHubCreateGistPayload.class));
 
         final Gist gist =
                 sdk.newGist().file("a.txt", "one").file("b.txt", "two").send();
@@ -44,7 +44,7 @@ class GistDraftTest {
         assertSoftly(softly -> {
             softly.assertThat(payload.get().files()).containsOnlyKeys("a.txt", "b.txt");
             softly.assertThat(payload.get().files().get("a.txt").content()).isEqualTo("one");
-            softly.assertThat(payload.get().isPublic()).isEqualTo(GitHubCreatePublic.of(false));
+            softly.assertThat(payload.get().isPublic()).isEqualTo(GitHubCreateGistPublic.of(false));
             softly.assertThat(payload.get().description()).isNull();
             softly.assertThat(gist.response()).isSameAs(created);
         });
@@ -53,19 +53,19 @@ class GistDraftTest {
     @Test
     void send_shouldSendTheDescriptionAndListing_whenTheyAreSet() throws IOException {
         final GitHubGistApi api = github.gists().gist();
-        final AtomicReference<GitHubCreatePayload> payload = new AtomicReference<>();
+        final AtomicReference<GitHubCreateGistPayload> payload = new AtomicReference<>();
         doAnswer(invocation -> {
                     payload.set(invocation.getArgument(0));
                     return GistFixtures.gist();
                 })
                 .when(api)
-                .create(any(GitHubCreatePayload.class));
+                .create(any(GitHubCreateGistPayload.class));
 
         sdk.newGist().description("Notes").publicGist(true).file("a.txt", "one").send();
 
         assertSoftly(softly -> {
             softly.assertThat(payload.get().description()).isEqualTo("Notes");
-            softly.assertThat(payload.get().isPublic()).isEqualTo(GitHubCreatePublic.of(true));
+            softly.assertThat(payload.get().isPublic()).isEqualTo(GitHubCreateGistPublic.of(true));
         });
     }
 

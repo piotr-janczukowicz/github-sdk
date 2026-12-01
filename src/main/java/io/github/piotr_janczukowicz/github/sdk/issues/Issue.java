@@ -25,9 +25,9 @@ import io.github.piotr_janczukowicz.github.api.issues.GitHubReprioritizeSubIssue
 import io.github.piotr_janczukowicz.github.api.issues.GitHubSetLabelsLabel;
 import io.github.piotr_janczukowicz.github.api.issues.GitHubSetLabelsPayload;
 import io.github.piotr_janczukowicz.github.api.issues.GitHubTimelineEvent;
-import io.github.piotr_janczukowicz.github.api.issues.GitHubUpdatePayload;
-import io.github.piotr_janczukowicz.github.api.issues.GitHubUpdatePayloadBuilder;
-import io.github.piotr_janczukowicz.github.api.reactions.GitHubCreateForCommitCommentPayload;
+import io.github.piotr_janczukowicz.github.api.issues.GitHubUpdateIssuePayload;
+import io.github.piotr_janczukowicz.github.api.issues.GitHubUpdateIssuePayloadBuilder;
+import io.github.piotr_janczukowicz.github.api.reactions.GitHubCreateReactionPayload;
 import io.github.piotr_janczukowicz.github.api.reactions.GitHubReaction;
 import io.github.piotr_janczukowicz.github.api.reactions.GitHubReactionContent;
 import io.github.piotr_janczukowicz.github.sdk.Repository;
@@ -350,8 +350,7 @@ public final class Issue {
      * @throws IOException if the transport fails
      */
     public Reaction react(final GitHubReactionContent content) throws IOException {
-        final GitHubCreateForCommitCommentPayload payload =
-                new GitHubCreateForCommitCommentPayload(requireNonNull(content, "content"));
+        final GitHubCreateReactionPayload payload = new GitHubCreateReactionPayload(requireNonNull(content, "content"));
         return reaction(github().reactions().createForIssue(repository.owner(), repository.name(), number(), payload));
     }
 
@@ -597,7 +596,7 @@ public final class Issue {
         return response;
     }
 
-    Issue apply(final GitHubUpdatePayload payload) throws IOException {
+    Issue apply(final GitHubUpdateIssuePayload payload) throws IOException {
         github().issues().issue().update(repository.owner(), repository.name(), number(), payload);
         return refresh();
     }
@@ -624,7 +623,7 @@ public final class Issue {
     }
 
     private Issue changeState(final GitHubIssueUpdateState state) throws IOException {
-        return apply(GitHubUpdatePayloadBuilder.builder().state(state).build());
+        return apply(GitHubUpdateIssuePayloadBuilder.builder().state(state).build());
     }
 
     private GitHub github() {

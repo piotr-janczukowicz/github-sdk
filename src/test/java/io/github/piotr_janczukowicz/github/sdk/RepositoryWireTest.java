@@ -12,17 +12,17 @@ import static io.github.piotr_janczukowicz.http.HttpMethod.PUT;
 import io.github.piotr_janczukowicz.github.api.branches.GitHubListBranchesFilter;
 import io.github.piotr_janczukowicz.github.api.collaborators.GitHubListCollaboratorsFilter;
 import io.github.piotr_janczukowicz.github.api.commits.GitHubListCommitsFilter;
+import io.github.piotr_janczukowicz.github.api.issues.GitHubCreateIssuePayloadBuilder;
 import io.github.piotr_janczukowicz.github.api.issues.GitHubCreateIssueTitle;
 import io.github.piotr_janczukowicz.github.api.issues.GitHubCreateLabelPayload;
 import io.github.piotr_janczukowicz.github.api.issues.GitHubCreateMilestonePayload;
-import io.github.piotr_janczukowicz.github.api.issues.GitHubCreatePayloadBuilder;
-import io.github.piotr_janczukowicz.github.api.issues.GitHubListForRepoFilter;
+import io.github.piotr_janczukowicz.github.api.issues.GitHubListIssuesForRepoFilter;
 import io.github.piotr_janczukowicz.github.api.pullrequests.GitHubCreatePullRequestPayloadBuilder;
 import io.github.piotr_janczukowicz.github.api.pullrequests.GitHubListPullRequestsFilter;
 import io.github.piotr_janczukowicz.github.api.releases.GitHubCreateReleasePayloadBuilder;
 import io.github.piotr_janczukowicz.github.api.releases.GitHubGenerateReleaseNotesPayload;
 import io.github.piotr_janczukowicz.github.api.repositories.GitHubCreateForkPayload;
-import io.github.piotr_janczukowicz.github.api.repositories.GitHubCreateUsingTemplatePayload;
+import io.github.piotr_janczukowicz.github.api.repositories.GitHubCreateRepositoryUsingTemplatePayload;
 import io.github.piotr_janczukowicz.github.api.repositories.GitHubCreateWebhookPayload;
 import io.github.piotr_janczukowicz.github.api.repositories.GitHubListForksFilter;
 import io.github.piotr_janczukowicz.github.sdk.collaborators.RepositoryPermission;
@@ -56,7 +56,7 @@ class RepositoryWireTest {
                         POST,
                         REPO + "/issues",
                         sdk -> repository(sdk)
-                                .createIssue(GitHubCreatePayloadBuilder.builder()
+                                .createIssue(GitHubCreateIssuePayloadBuilder.builder()
                                         .title(GitHubCreateIssueTitle.of("Broken"))
                                         .build())),
                 call(
@@ -69,7 +69,7 @@ class RepositoryWireTest {
                         GET,
                         REPO + "/issues",
                         sdk -> repository(sdk)
-                                .issues(GitHubListForRepoFilter.empty())
+                                .issues(GitHubListIssuesForRepoFilter.empty())
                                 .toList()),
                 call(
                         "Repository.issue(number)",
@@ -439,8 +439,8 @@ class RepositoryWireTest {
                         POST,
                         REPO + "/generate",
                         sdk -> repository(sdk)
-                                .createFromTemplate(
-                                        Payloads.of(GitHubCreateUsingTemplatePayload.class, "acme", "from-template"))));
+                                .createFromTemplate(Payloads.of(
+                                        GitHubCreateRepositoryUsingTemplatePayload.class, "acme", "from-template"))));
     }
 
     @ParameterizedTest(name = "{0}")

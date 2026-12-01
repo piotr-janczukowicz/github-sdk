@@ -26,7 +26,7 @@ import io.github.piotr_janczukowicz.github.api.pullrequests.GitHubPullRequestMer
 import io.github.piotr_janczukowicz.github.api.pullrequests.GitHubPullRequestReview;
 import io.github.piotr_janczukowicz.github.api.pullrequests.GitHubPullRequestReviewEvent;
 import io.github.piotr_janczukowicz.github.api.pullrequests.GitHubPullRequestReviewRequest;
-import io.github.piotr_janczukowicz.github.api.pullrequests.GitHubPullsReviewsApi;
+import io.github.piotr_janczukowicz.github.api.pullrequests.GitHubPullRequestsReviewsApi;
 import io.github.piotr_janczukowicz.github.api.pullrequests.GitHubRemoveReviewersPayload;
 import io.github.piotr_janczukowicz.github.api.pullrequests.GitHubRequestReviewersPayload;
 import io.github.piotr_janczukowicz.github.api.pullrequests.GitHubUpdatePullRequestPayload;
@@ -222,7 +222,7 @@ class PullRequestTest {
     @Test
     void review_shouldReturnTheReview_whenTheIdExists() throws IOException {
         final GitHubPullRequestReview loaded = ReviewsFixtures.review();
-        final GitHubPullsReviewsApi reviews = github.pullRequests().reviews();
+        final GitHubPullRequestsReviewsApi reviews = github.pullRequests().reviews();
         doReturn(Optional.of(loaded)).when(reviews).getReview(OWNER, NAME, NUMBER, ReviewsFixtures.REVIEW_ID);
 
         final Optional<PullRequestReview> review = sut.review(ReviewsFixtures.REVIEW_ID);
@@ -232,7 +232,7 @@ class PullRequestTest {
 
     @Test
     void review_shouldBeEmpty_whenTheIdDoesNotExist() throws IOException {
-        final GitHubPullsReviewsApi reviews = github.pullRequests().reviews();
+        final GitHubPullRequestsReviewsApi reviews = github.pullRequests().reviews();
         doReturn(Optional.empty()).when(reviews).getReview(OWNER, NAME, NUMBER, ReviewsFixtures.REVIEW_ID);
 
         final Optional<PullRequestReview> review = sut.review(ReviewsFixtures.REVIEW_ID);

@@ -9,7 +9,7 @@ import static org.mockito.Mockito.mock;
 
 import io.github.piotr_janczukowicz.github.api.GitHub;
 import io.github.piotr_janczukowicz.github.api.branches.GitHubBranchProtection;
-import io.github.piotr_janczukowicz.github.api.branches.GitHubBranchesBranchProtectionApi;
+import io.github.piotr_janczukowicz.github.api.branches.GitHubBranchProtectionApi;
 import io.github.piotr_janczukowicz.github.sdk.GitHubSdk;
 import io.github.piotr_janczukowicz.github.sdk.Repository;
 import io.github.piotr_janczukowicz.github.sdk.fixtures.ProtectionFixtures;
@@ -105,7 +105,7 @@ class BranchProtectionTest {
     @Test
     void refresh_shouldReturnTheReloadedRule_whenItExists() throws IOException {
         final GitHubBranchProtection reloaded = ProtectionFixtures.bareProtection();
-        final GitHubBranchesBranchProtectionApi api = github.branches().branchProtection();
+        final GitHubBranchProtectionApi api = github.branches().branchProtection();
         doReturn(Optional.of(reloaded)).when(api).getBranchProtection(OWNER, NAME, "main");
 
         final BranchProtection result = sut.refresh();
@@ -118,7 +118,7 @@ class BranchProtectionTest {
 
     @Test
     void refresh_shouldThrowIllegalStateException_whenTheRuleIsGone() throws IOException {
-        final GitHubBranchesBranchProtectionApi api = github.branches().branchProtection();
+        final GitHubBranchProtectionApi api = github.branches().branchProtection();
         doReturn(Optional.empty()).when(api).getBranchProtection(OWNER, NAME, "main");
 
         final Throwable thrown = catchThrowable(sut::refresh);

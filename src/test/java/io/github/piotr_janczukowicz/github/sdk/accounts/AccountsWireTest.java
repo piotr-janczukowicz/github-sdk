@@ -8,7 +8,7 @@ import static io.github.piotr_janczukowicz.http.HttpMethod.POST;
 import static io.github.piotr_janczukowicz.http.HttpMethod.PUT;
 
 import io.github.piotr_janczukowicz.github.api.packages.GitHubPackageType;
-import io.github.piotr_janczukowicz.github.api.repositories.GitHubListForAuthenticatedUserFilter;
+import io.github.piotr_janczukowicz.github.api.repositories.GitHubListRepositoriesForAuthenticatedUserFilter;
 import io.github.piotr_janczukowicz.github.api.users.GitHubEmailVisibility;
 import io.github.piotr_janczukowicz.github.sdk.GitHubSdk;
 import io.github.piotr_janczukowicz.github.sdk.fixtures.AccountsFixtures;
@@ -49,7 +49,7 @@ class AccountsWireTest {
                         GET,
                         "/user/repos",
                         sdk -> sdk.me()
-                                .repositories(GitHubListForAuthenticatedUserFilter.empty())
+                                .repositories(GitHubListRepositoriesForAuthenticatedUserFilter.empty())
                                 .toList()),
                 call(
                         "Me.emails()",

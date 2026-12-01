@@ -23,7 +23,7 @@ import io.github.piotr_janczukowicz.github.api.organizations.GitHubOrganizationF
 import io.github.piotr_janczukowicz.github.api.organizations.GitHubOrganizationMembershipRole;
 import io.github.piotr_janczukowicz.github.api.organizations.GitHubSetOrganizationMembershipPayload;
 import io.github.piotr_janczukowicz.github.api.packages.GitHubPackageType;
-import io.github.piotr_janczukowicz.github.api.repositories.GitHubCreateInOrgPayload;
+import io.github.piotr_janczukowicz.github.api.repositories.GitHubCreateRepositoryInOrgPayload;
 import io.github.piotr_janczukowicz.github.api.securityadvisories.GitHubRepositoryAdvisory;
 import io.github.piotr_janczukowicz.github.api.teams.GitHubCreateTeamPayload;
 import io.github.piotr_janczukowicz.github.sdk.actions.SelfHostedRunners;
@@ -104,7 +104,7 @@ public final class Organization {
      * @throws NullPointerException if {@code payload} is {@code null}
      * @throws IOException if the transport fails
      */
-    public Repository createRepository(final GitHubCreateInOrgPayload payload) throws IOException {
+    public Repository createRepository(final GitHubCreateRepositoryInOrgPayload payload) throws IOException {
         final GitHubFullRepository created =
                 sdk.github().repositories().repository().createInOrg(login(), requireNonNull(payload, PAYLOAD));
         return new Repository(sdk, login(), created.name(), created);

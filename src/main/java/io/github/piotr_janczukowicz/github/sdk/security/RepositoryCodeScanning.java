@@ -55,11 +55,7 @@ public final class RepositoryCodeScanning {
      * @throws IOException if the first page cannot be loaded
      */
     public Stream<GitHubCodeScanningAnalysis> analyses() throws IOException {
-        return github()
-                .codeScanning()
-                .codeScanning()
-                .listRecentAnalyses(repository.owner(), repository.name())
-                .stream();
+        return github().codeScanning().alerts().listRecentAnalyses(repository.owner(), repository.name()).stream();
     }
 
     /**
@@ -73,7 +69,7 @@ public final class RepositoryCodeScanning {
     public Stream<GitHubCodeScanningAnalysis> analyses(final GitHubListRecentAnalysesFilter filter) throws IOException {
         return github()
                 .codeScanning()
-                .codeScanning()
+                .alerts()
                 .listRecentAnalyses(repository.owner(), repository.name(), requireNonNull(filter, "filter"))
                 .stream();
     }
@@ -86,7 +82,7 @@ public final class RepositoryCodeScanning {
      * @throws IOException if the transport fails
      */
     public Optional<GitHubCodeScanningAnalysis> analysis(final long id) throws IOException {
-        return github().codeScanning().codeScanning().getAnalysis(repository.owner(), repository.name(), id);
+        return github().codeScanning().alerts().getAnalysis(repository.owner(), repository.name(), id);
     }
 
     /**
@@ -97,7 +93,7 @@ public final class RepositoryCodeScanning {
      * @throws IOException if the transport fails
      */
     public Optional<String> sarif(final long id) throws IOException {
-        return github().codeScanning().codeScanning().getAnalysisSarif(repository.owner(), repository.name(), id);
+        return github().codeScanning().alerts().getAnalysisSarif(repository.owner(), repository.name(), id);
     }
 
     /**
@@ -110,7 +106,7 @@ public final class RepositoryCodeScanning {
      * @throws IOException if the transport fails
      */
     public GitHubCodeScanningAnalysisDeletion deleteAnalysis(final long id) throws IOException {
-        return github().codeScanning().codeScanning().deleteAnalysis(repository.owner(), repository.name(), id);
+        return github().codeScanning().alerts().deleteAnalysis(repository.owner(), repository.name(), id);
     }
 
     /**
@@ -126,7 +122,7 @@ public final class RepositoryCodeScanning {
      */
     public GitHubCodeScanningSarifsReceipt uploadSarif(final GitHubUploadSarifPayload payload) throws IOException {
         return github().codeScanning()
-                .codeScanning()
+                .alerts()
                 .uploadSarif(repository.owner(), repository.name(), requireNonNull(payload, "payload"));
     }
 
@@ -142,7 +138,7 @@ public final class RepositoryCodeScanning {
      */
     public Optional<GitHubCodeScanningSarifsStatus> sarifStatus(final String sarifId) throws IOException {
         return github().codeScanning()
-                .codeScanning()
+                .alerts()
                 .getSarif(repository.owner(), repository.name(), requireNotBlank(sarifId, "sarifId"));
     }
 
@@ -153,7 +149,7 @@ public final class RepositoryCodeScanning {
      * @throws IOException if the transport fails
      */
     public List<GitHubCodeScanningCodeqlDatabase> databases() throws IOException {
-        return github().codeScanning().codeScanning().listCodeqlDatabases(repository.owner(), repository.name());
+        return github().codeScanning().alerts().listCodeqlDatabases(repository.owner(), repository.name());
     }
 
     /**
@@ -167,7 +163,7 @@ public final class RepositoryCodeScanning {
      */
     public Optional<GitHubCodeScanningCodeqlDatabase> database(final String language) throws IOException {
         return github().codeScanning()
-                .codeScanning()
+                .alerts()
                 .getCodeqlDatabase(repository.owner(), repository.name(), requireNotBlank(language, LANGUAGE));
     }
 
@@ -184,7 +180,7 @@ public final class RepositoryCodeScanning {
      */
     public Path downloadDatabase(final String language, final Path target) throws IOException {
         return github().codeScanning()
-                .codeScanning()
+                .alerts()
                 .getCodeqlDatabaseZip(
                         repository.owner(),
                         repository.name(),
@@ -204,7 +200,7 @@ public final class RepositoryCodeScanning {
      */
     public long downloadDatabase(final String language, final OutputStream out) throws IOException {
         return github().codeScanning()
-                .codeScanning()
+                .alerts()
                 .getCodeqlDatabaseZip(
                         repository.owner(),
                         repository.name(),
@@ -223,7 +219,7 @@ public final class RepositoryCodeScanning {
      */
     public void deleteDatabase(final String language) throws IOException {
         github().codeScanning()
-                .codeScanning()
+                .alerts()
                 .deleteCodeqlDatabase(repository.owner(), repository.name(), requireNotBlank(language, LANGUAGE));
     }
 
@@ -234,7 +230,7 @@ public final class RepositoryCodeScanning {
      * @throws IOException if the transport fails
      */
     public GitHubCodeScanningDefaultSetup defaultSetup() throws IOException {
-        return github().codeScanning().codeScanning().getDefaultSetup(repository.owner(), repository.name());
+        return github().codeScanning().alerts().getDefaultSetup(repository.owner(), repository.name());
     }
 
     /**
@@ -249,7 +245,7 @@ public final class RepositoryCodeScanning {
     public Optional<GitHubCodeScanningDefaultSetupUpdateResponse> updateDefaultSetup(
             final GitHubCodeScanningDefaultSetupUpdate update) throws IOException {
         return github().codeScanning()
-                .codeScanning()
+                .alerts()
                 .updateDefaultSetup(repository.owner(), repository.name(), requireNonNull(update, "update"));
     }
 

@@ -11,7 +11,7 @@ import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 import io.github.piotr_janczukowicz.github.api.GitHub;
-import io.github.piotr_janczukowicz.github.api.reactions.GitHubCreateForReleasePayload;
+import io.github.piotr_janczukowicz.github.api.reactions.GitHubCreateReactionForReleasePayload;
 import io.github.piotr_janczukowicz.github.api.reactions.GitHubReaction;
 import io.github.piotr_janczukowicz.github.api.reactions.GitHubReactionContent;
 import io.github.piotr_janczukowicz.github.api.reactions.GitHubReleaseReactionContent;
@@ -45,8 +45,8 @@ class ReleaseReactionsTest {
         final GitHubReaction created = ReactionsFixtures.reaction();
         when(github.reactions().createForRelease(eq(OWNER), eq(NAME), eq(ID), any()))
                 .thenReturn(created);
-        final ArgumentCaptor<GitHubCreateForReleasePayload> payload =
-                ArgumentCaptor.forClass(GitHubCreateForReleasePayload.class);
+        final ArgumentCaptor<GitHubCreateReactionForReleasePayload> payload =
+                ArgumentCaptor.forClass(GitHubCreateReactionForReleasePayload.class);
 
         final Reaction reaction = sut.react(GitHubReactionContent.EYES);
 

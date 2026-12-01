@@ -17,8 +17,8 @@ import io.github.piotr_janczukowicz.github.api.pullrequests.GitHubDismissReviewP
 import io.github.piotr_janczukowicz.github.api.pullrequests.GitHubPullRequestReview;
 import io.github.piotr_janczukowicz.github.api.pullrequests.GitHubPullRequestReviewBuilder;
 import io.github.piotr_janczukowicz.github.api.pullrequests.GitHubPullRequestReviewEvent;
-import io.github.piotr_janczukowicz.github.api.pullrequests.GitHubPullsCommentsApi;
-import io.github.piotr_janczukowicz.github.api.pullrequests.GitHubPullsReviewsApi;
+import io.github.piotr_janczukowicz.github.api.pullrequests.GitHubPullRequestsCommentsApi;
+import io.github.piotr_janczukowicz.github.api.pullrequests.GitHubPullRequestsReviewsApi;
 import io.github.piotr_janczukowicz.github.api.pullrequests.GitHubReviewComment;
 import io.github.piotr_janczukowicz.github.api.pullrequests.GitHubSubmitReviewPayload;
 import io.github.piotr_janczukowicz.github.api.pullrequests.GitHubUpdateReviewPayload;
@@ -227,7 +227,7 @@ class PullRequestReviewTest {
         final GitHubPullRequestReviewComment loaded = ReviewsFixtures.comment();
         when(github.pullRequests().reviews().listCommentsForReview(OWNER, NAME, NUMBER, ID).stream())
                 .thenReturn(Stream.of(listed));
-        final GitHubPullsCommentsApi comments = github.pullRequests().comments();
+        final GitHubPullRequestsCommentsApi comments = github.pullRequests().comments();
         doReturn(Optional.of(loaded)).when(comments).getReviewComment(OWNER, NAME, ReviewsFixtures.COMMENT_ID);
 
         final List<PullRequestReviewComment> result = sut.comments().toList();
@@ -246,7 +246,7 @@ class PullRequestReviewTest {
         when(listed.id()).thenReturn(ReviewsFixtures.COMMENT_ID);
         when(github.pullRequests().reviews().listCommentsForReview(OWNER, NAME, NUMBER, ID).stream())
                 .thenReturn(Stream.of(listed));
-        final GitHubPullsCommentsApi comments = github.pullRequests().comments();
+        final GitHubPullRequestsCommentsApi comments = github.pullRequests().comments();
         doReturn(Optional.empty()).when(comments).getReviewComment(OWNER, NAME, ReviewsFixtures.COMMENT_ID);
 
         final long count = sut.comments().count();
@@ -257,7 +257,7 @@ class PullRequestReviewTest {
     @Test
     void refresh_shouldReturnTheReloadedReview_whenItExists() throws IOException {
         final GitHubPullRequestReview reloaded = review("DISMISSED").response();
-        final GitHubPullsReviewsApi reviews = github.pullRequests().reviews();
+        final GitHubPullRequestsReviewsApi reviews = github.pullRequests().reviews();
         doReturn(Optional.of(reloaded)).when(reviews).getReview(OWNER, NAME, NUMBER, ID);
 
         final PullRequestReview result = sut.refresh();
@@ -271,7 +271,7 @@ class PullRequestReviewTest {
 
     @Test
     void refresh_shouldThrowIllegalStateException_whenTheReviewIsGone() throws IOException {
-        final GitHubPullsReviewsApi reviews = github.pullRequests().reviews();
+        final GitHubPullRequestsReviewsApi reviews = github.pullRequests().reviews();
         doReturn(Optional.empty()).when(reviews).getReview(OWNER, NAME, NUMBER, ID);
 
         final Throwable thrown = catchThrowable(sut::refresh);

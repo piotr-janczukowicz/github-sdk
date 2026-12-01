@@ -5,7 +5,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 import io.github.piotr_janczukowicz.github.api.commits.GitHubListCommitsFilter;
 import io.github.piotr_janczukowicz.github.api.commits.GitHubListCommitsFilterBuilder;
-import io.github.piotr_janczukowicz.github.api.issues.GitHubListForRepoFilter;
+import io.github.piotr_janczukowicz.github.api.issues.GitHubListIssuesForRepoFilter;
 import io.github.piotr_janczukowicz.github.client.GitHubClient;
 import io.github.piotr_janczukowicz.github.sdk.content.Commit;
 import io.github.piotr_janczukowicz.github.sdk.fixtures.StubServerFixtures;
@@ -39,7 +39,7 @@ class RepositoryPagingTest {
         try (GitHubClient client = StubServerFixtures.client(HTTP)) {
             issues = GitHubSdk.of(client)
                     .repository(OWNER, NAME)
-                    .issues(GitHubListForRepoFilter.empty())
+                    .issues(GitHubListIssuesForRepoFilter.empty())
                     .toList();
         }
 

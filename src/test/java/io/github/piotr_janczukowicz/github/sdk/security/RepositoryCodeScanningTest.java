@@ -9,9 +9,9 @@ import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 import io.github.piotr_janczukowicz.github.api.GitHub;
+import io.github.piotr_janczukowicz.github.api.codescanning.GitHubCodeScanningAlertsApi;
 import io.github.piotr_janczukowicz.github.api.codescanning.GitHubCodeScanningAnalysis;
 import io.github.piotr_janczukowicz.github.api.codescanning.GitHubCodeScanningAnalysisDeletion;
-import io.github.piotr_janczukowicz.github.api.codescanning.GitHubCodeScanningCodeScanningApi;
 import io.github.piotr_janczukowicz.github.api.codescanning.GitHubCodeScanningCodeqlDatabase;
 import io.github.piotr_janczukowicz.github.api.codescanning.GitHubCodeScanningDefaultSetup;
 import io.github.piotr_janczukowicz.github.api.codescanning.GitHubCodeScanningDefaultSetupUpdate;
@@ -40,7 +40,7 @@ class RepositoryCodeScanningTest {
 
     private final GitHub github = mock(GitHub.class, RETURNS_DEEP_STUBS);
     private final Repository repository = GitHubSdk.of(github).repository(OWNER, NAME);
-    private final GitHubCodeScanningCodeScanningApi api = github.codeScanning().codeScanning();
+    private final GitHubCodeScanningAlertsApi api = github.codeScanning().alerts();
     private final RepositoryCodeScanning sut = repository.codeScanning();
 
     @Test

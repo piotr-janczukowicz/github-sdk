@@ -6,7 +6,7 @@ import static io.github.piotr_janczukowicz.util.ValidationUtils.requireNotBlank;
 
 import io.github.piotr_janczukowicz.github.api.GitHub;
 import io.github.piotr_janczukowicz.github.api.common.GitHubRelease;
-import io.github.piotr_janczukowicz.github.api.reactions.GitHubCreateForReleasePayload;
+import io.github.piotr_janczukowicz.github.api.reactions.GitHubCreateReactionForReleasePayload;
 import io.github.piotr_janczukowicz.github.api.reactions.GitHubReaction;
 import io.github.piotr_janczukowicz.github.api.reactions.GitHubReactionContent;
 import io.github.piotr_janczukowicz.github.api.releases.GitHubUpdateReleasePayload;
@@ -211,7 +211,7 @@ public final class Release {
                         repository.owner(),
                         repository.name(),
                         response.id(),
-                        new GitHubCreateForReleasePayload(
+                        new GitHubCreateReactionForReleasePayload(
                                 ClientValues.releaseReactionToClient(requireNonNull(content, "content")))));
     }
 

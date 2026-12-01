@@ -12,7 +12,7 @@ import static org.mockito.Mockito.verify;
 
 import io.github.piotr_janczukowicz.github.api.GitHub;
 import io.github.piotr_janczukowicz.github.api.branches.GitHubBranchProtection;
-import io.github.piotr_janczukowicz.github.api.branches.GitHubBranchesBranchProtectionApi;
+import io.github.piotr_janczukowicz.github.api.branches.GitHubBranchProtectionApi;
 import io.github.piotr_janczukowicz.github.api.branches.GitHubUpdateBranchProtectionPayload;
 import io.github.piotr_janczukowicz.github.sdk.GitHubSdk;
 import io.github.piotr_janczukowicz.github.sdk.Repository;
@@ -34,7 +34,7 @@ class BranchProtectionUpdateTest {
     private final GitHub github = mock(GitHub.class, RETURNS_DEEP_STUBS);
     private final Repository repository = GitHubSdk.of(github).repository(OWNER, NAME);
     private final Branch branch = new Branch(repository, RepositoryContentFixtures.branch());
-    private final GitHubBranchesBranchProtectionApi api = github.branches().branchProtection();
+    private final GitHubBranchProtectionApi api = github.branches().branchProtection();
 
     @Test
     void send_shouldSwitchEverythingOff_whenNothingIsChosen() throws IOException {

@@ -127,7 +127,7 @@ public final class CodeScanningAlert {
     public Stream<GitHubCodeScanningAlertInstanceList> instances() throws IOException {
         return github()
                 .codeScanning()
-                .codeScanning()
+                .alerts()
                 .listAlertInstances(repository.owner(), repository.name(), number())
                 .stream();
     }
@@ -194,7 +194,7 @@ public final class CodeScanningAlert {
         return new CodeScanningAlert(
                 repository,
                 github().codeScanning()
-                        .codeScanning()
+                        .alerts()
                         .updateAlert(
                                 repository.owner(),
                                 repository.name(),

@@ -9,7 +9,7 @@ import io.github.piotr_janczukowicz.github.api.actions.GitHubActionsCacheRetenti
 import io.github.piotr_janczukowicz.github.api.actions.GitHubActionsCacheStorageLimitForRepository;
 import io.github.piotr_janczukowicz.github.api.actions.GitHubActionsCacheUsageByRepository;
 import io.github.piotr_janczukowicz.github.api.actions.GitHubDeleteActionsCacheByKeyFilter;
-import io.github.piotr_janczukowicz.github.api.actions.GitHubGetActionsCacheListFilter;
+import io.github.piotr_janczukowicz.github.api.actions.GitHubListActionsCachesFilter;
 import io.github.piotr_janczukowicz.github.sdk.Repository;
 import io.github.piotr_janczukowicz.github.sdk.internal.Internals;
 import java.io.IOException;
@@ -58,7 +58,7 @@ public final class RepositoryActionsCache {
      * @throws NullPointerException if {@code filter} is {@code null}
      * @throws IOException if the first page cannot be loaded
      */
-    public Stream<ActionsCache> caches(final GitHubGetActionsCacheListFilter filter) throws IOException {
+    public Stream<ActionsCache> caches(final GitHubListActionsCachesFilter filter) throws IOException {
         return github()
                 .actions()
                 .cache()
