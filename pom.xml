@@ -18,15 +18,15 @@
   <url>https://github.com/piotr-janczukowicz/github-sdk</url>
 
   <properties>
-    <github-rest-client.version>2026.3.10.7</github-rest-client.version>
+    <github-api-internal.version>2026.3.10.7-SNAPSHOT</github-api-internal.version>
     <common-core.version>10-SNAPSHOT</common-core.version>
   </properties>
 
   <dependencies>
     <dependency>
       <groupId>io.github.piotr-janczukowicz</groupId>
-      <artifactId>github-rest-client</artifactId>
-      <version>${github-rest-client.version}</version>
+      <artifactId>github-api-internal</artifactId>
+      <version>${github-api-internal.version}</version>
       <scope>compile</scope>
     </dependency>
     <dependency>
