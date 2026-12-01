@@ -68,11 +68,10 @@ public final class ProjectItem {
     /**
      * Returns the content of the item as GitHub sent it, for example the title and number of an issue.
      *
-     * @return the content properties, empty when the response has none
+     * @return the content properties, unmodifiable at every depth; empty when the response has none
      */
     public Map<String, Object> content() {
-        final Map<String, Object> value = response.content();
-        return MapUtils.orEmpty(value);
+        return MapUtils.orEmpty(response.content());
     }
 
     /**
