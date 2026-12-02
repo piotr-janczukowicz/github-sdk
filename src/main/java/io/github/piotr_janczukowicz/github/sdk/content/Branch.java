@@ -58,7 +58,7 @@ public final class Branch {
      * @return {@code true} when protected
      */
     public boolean isProtected() {
-        return response.protectedBranch();
+        return response.isProtected();
     }
 
     /**

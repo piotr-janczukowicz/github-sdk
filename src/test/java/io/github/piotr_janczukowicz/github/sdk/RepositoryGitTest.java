@@ -234,9 +234,7 @@ class RepositoryGitTest {
     void tree_shouldLoadAllEntries_whenRecursive() throws IOException {
         final GitHubGitTree loaded = mock(GitHubGitTree.class);
         final GitHubGitTreesApi trees = github.gitDatabase().trees();
-        doReturn(Optional.of(loaded))
-                .when(trees)
-                .getTree(OWNER, NAME, GitFixtures.SHA, GitHubGetTreeFilter.recursively());
+        doReturn(Optional.of(loaded)).when(trees).getTree(OWNER, NAME, GitFixtures.SHA, new GitHubGetTreeFilter("1"));
 
         final Optional<GitHubGitTree> tree = sut.tree(GitFixtures.SHA, true);
 

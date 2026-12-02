@@ -154,7 +154,7 @@ public final class RepositoryContentFixtures {
                 .name("main")
                 .commit(commit())
                 .links(mock(GitHubBranchWithProtectionLinks.class))
-                .protectedBranch(false)
+                .isProtected(false)
                 .protection(mock(GitHubBranchProtection.class))
                 .protectionUrl(API + "/branches/main/protection")
                 .build();

@@ -84,7 +84,7 @@ public final class DependabotAlert {
      */
     public Optional<String> packageName() {
         return Optional.of(response.dependency())
-                .map(GitHubDependabotAlertDependency::dependencyPackage)
+                .map(GitHubDependabotAlertDependency::packageValue)
                 .map(GitHubDependabotAlertPackage::name);
     }
 

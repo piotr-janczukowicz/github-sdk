@@ -105,7 +105,7 @@ public final class DeploymentFixtures {
                 .cname("example.com")
                 .buildType(GitHubPagesBuildType.LEGACY)
                 .custom404(false)
-                .sitePublic(true)
+                .isPublic(true)
                 .httpsEnforced(true)
                 .build();
     }

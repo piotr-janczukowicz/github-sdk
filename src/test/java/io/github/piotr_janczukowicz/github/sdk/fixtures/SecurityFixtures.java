@@ -36,7 +36,7 @@ public final class SecurityFixtures {
         final GitHubDependabotAlertPackage dependencyPackage = mock(GitHubDependabotAlertPackage.class);
         lenient().when(dependencyPackage.name()).thenReturn("lodash");
         final GitHubDependabotAlertDependency dependency = mock(GitHubDependabotAlertDependency.class);
-        lenient().when(dependency.dependencyPackage()).thenReturn(dependencyPackage);
+        lenient().when(dependency.packageValue()).thenReturn(dependencyPackage);
         final GitHubDependabotAlertSecurityAdvisory advisory = mock(GitHubDependabotAlertSecurityAdvisory.class);
         lenient().when(advisory.severity()).thenReturn(GitHubDependabotAlertSeverity.HIGH);
         lenient().when(advisory.summary()).thenReturn("Prototype pollution");
@@ -51,7 +51,7 @@ public final class SecurityFixtures {
 
     public static GitHubDependabotAlert dependabotAlertWithoutPackage() {
         final GitHubDependabotAlertDependency dependency = mock(GitHubDependabotAlertDependency.class);
-        lenient().when(dependency.dependencyPackage()).thenReturn(null);
+        lenient().when(dependency.packageValue()).thenReturn(null);
         final GitHubDependabotAlert alert = mock(GitHubDependabotAlert.class);
         lenient().when(alert.number()).thenReturn(DEPENDABOT_NUMBER);
         lenient().when(alert.dependency()).thenReturn(dependency);

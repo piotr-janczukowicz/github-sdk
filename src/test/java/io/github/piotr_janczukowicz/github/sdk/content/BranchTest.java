@@ -51,7 +51,7 @@ class BranchTest {
     @Test
     void refresh_shouldReturnTheReloadedBranch_whenGitHubHasIt() throws IOException {
         final GitHubBranchWithProtection reloaded = GitHubBranchWithProtectionBuilder.builder(response)
-                .protectedBranch(true)
+                .isProtected(true)
                 .build();
         when(github.branches().branch().getBranch("octocat", "hello-world", "main"))
                 .thenReturn(Optional.of(reloaded));
@@ -79,7 +79,7 @@ class BranchTest {
         final Branch protectedBranch = new Branch(
                 repository,
                 GitHubBranchWithProtectionBuilder.builder(response)
-                        .protectedBranch(true)
+                        .isProtected(true)
                         .build());
 
         final boolean isProtected = protectedBranch.isProtected();

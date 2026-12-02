@@ -1853,7 +1853,7 @@ public final class Repository {
                         owner,
                         name,
                         ValidationUtils.requireSafePath(sha, SHA),
-                        isRecursive ? GitHubGetTreeFilter.recursively() : GitHubGetTreeFilter.empty());
+                        isRecursive ? new GitHubGetTreeFilter("1") : GitHubGetTreeFilter.empty());
     }
 
     /**

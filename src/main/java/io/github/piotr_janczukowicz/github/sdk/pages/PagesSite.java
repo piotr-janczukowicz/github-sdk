@@ -89,7 +89,7 @@ public final class PagesSite {
      * @return {@code true} when the site is public
      */
     public boolean isPublic() {
-        return response.sitePublic();
+        return response.isPublic();
     }
 
     /**
