@@ -32,6 +32,7 @@ import io.github.piotr_janczukowicz.github.api.reactions.GitHubCreateReactionPay
 import io.github.piotr_janczukowicz.github.api.reactions.GitHubReactionContent;
 import io.github.piotr_janczukowicz.github.sdk.Repository;
 import io.github.piotr_janczukowicz.github.sdk.internal.Internals;
+import io.github.piotr_janczukowicz.github.sdk.internal.RepositoryUrls;
 import io.github.piotr_janczukowicz.github.sdk.reactions.Reaction;
 import java.io.IOException;
 import java.util.Collection;
@@ -421,7 +422,7 @@ public final class Issue {
         return github().issues()
                 .subIssues()
                 .getParent(repository.owner(), repository.name(), number())
-                .map(repository::wrapIssue);
+                .map(this::bound);
     }
 
     /**
@@ -435,7 +436,7 @@ public final class Issue {
      */
     public Stream<Issue> subIssues() throws IOException {
         return github().issues().subIssues().listSubIssues(repository.owner(), repository.name(), number()).stream()
-                .map(repository::wrapIssue);
+                .map(this::bound);
     }
 
     /**
@@ -549,7 +550,7 @@ public final class Issue {
                 .issueDependencies()
                 .listDependenciesBlockedBy(repository.owner(), repository.name(), number())
                 .stream()
-                .map(repository::wrapIssue);
+                .map(this::bound);
     }
 
     /**
@@ -568,7 +569,7 @@ public final class Issue {
                 .issueDependencies()
                 .listDependenciesBlocking(repository.owner(), repository.name(), number())
                 .stream()
-                .map(repository::wrapIssue);
+                .map(this::bound);
     }
 
     /**
@@ -625,6 +626,19 @@ public final class Issue {
 
     private static long idOf(final Issue issue) {
         return requireNonNull(issue, "issue").response().id();
+    }
+
+    private Issue bound(final GitHubIssue related) {
+        return new Issue(repositoryOf(related), related);
+    }
+
+    private Repository repositoryOf(final GitHubIssue related) {
+        final RepositoryUrls.Coordinates coordinates = RepositoryUrls.parse(related.repositoryUrl());
+        final boolean isSameRepository = coordinates.owner().equals(repository.owner())
+                && coordinates.name().equals(repository.name());
+        return isSameRepository
+                ? repository
+                : Internals.sdk(repository).repository(coordinates.owner(), coordinates.name());
     }
 
     private Issue withResponse(final GitHubIssue updated) {

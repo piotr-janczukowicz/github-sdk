@@ -10,15 +10,18 @@ import java.util.function.Function;
 import org.jspecify.annotations.Nullable;
 
 /**
- * Gives the object packages of the SDK access to the wrapped {@link GitHub} client without exposing it in the public
- * API. This package is not exported by the module, so applications cannot name it. {@code Repository} and
- * {@code GitHubSdk} register the access when their classes are initialized, which always happens before an instance
- * exists. The package is hidden only when the module runs on the module path; on the classpath the accessors are
- * public, so the encapsulation is a convention and not a security boundary, and code in the same JVM is trusted.
+ * Gives the object packages of the SDK access to the wrapped {@link GitHub} client, and to the SDK that made a
+ * repository, without exposing either in the public API. This package is not exported by the module, so applications
+ * cannot name it. {@link GitHubSdk} and {@link Repository} each register their access when their class is initialized,
+ * which always happens before an instance exists. Only the first registration of each access counts, so code that
+ * registers later cannot redirect the objects. A handle to another repository of the same SDK is made through
+ * {@code sdk(repository).repository(owner, name)}. The package is hidden only when the module runs on the module path;
+ * on the classpath the accessors are public, so the encapsulation is a convention and not a security boundary, and code
+ * in the same JVM is trusted.
  */
 public final class Internals {
 
-    private static final AtomicReference<@Nullable Function<Repository, GitHub>> REPOSITORY_ACCESS =
+    private static final AtomicReference<@Nullable Function<Repository, GitHubSdk>> REPOSITORY_ACCESS =
             new AtomicReference<>();
     private static final AtomicReference<@Nullable Function<GitHubSdk, GitHub>> SDK_ACCESS = new AtomicReference<>();
 
@@ -27,12 +30,12 @@ public final class Internals {
     }
 
     /**
-     * Registers how to reach the client of a repository. Called by {@link Repository} when it is initialized. Only the
-     * first registration counts, so code that calls this later cannot redirect the objects to another client.
+     * Registers how to reach the SDK of a repository. Called by {@link Repository} when it is initialized. Only the
+     * first registration counts, so code that calls this later cannot redirect the objects to another SDK.
      *
-     * @param access the function that returns the client of a repository
+     * @param access the function that returns the SDK a repository was made by
      */
-    public static void registerRepositoryAccess(final Function<Repository, GitHub> access) {
+    public static void registerRepositoryAccess(final Function<Repository, GitHubSdk> access) {
         REPOSITORY_ACCESS.compareAndSet(null, access);
     }
 
@@ -47,13 +50,14 @@ public final class Internals {
     }
 
     /**
-     * Returns the client behind a repository.
+     * Returns the SDK a repository was made by, for example to make a handle to the repository of a related issue with
+     * {@code sdk(repository).repository(owner, name)}. No request is made.
      *
      * @param repository the repository
-     * @return the wrapped client
+     * @return the SDK of the repository
      * @throws NullPointerException if the repository access was never registered
      */
-    public static GitHub github(final Repository repository) {
+    public static GitHubSdk sdk(final Repository repository) {
         return requireNonNull(REPOSITORY_ACCESS.get(), "repositoryAccess").apply(repository);
     }
 
@@ -66,5 +70,16 @@ public final class Internals {
      */
     public static GitHub github(final GitHubSdk sdk) {
         return requireNonNull(SDK_ACCESS.get(), "sdkAccess").apply(sdk);
+    }
+
+    /**
+     * Returns the client behind a repository: the client of its SDK.
+     *
+     * @param repository the repository
+     * @return the wrapped client
+     * @throws NullPointerException if the repository or SDK access was never registered
+     */
+    public static GitHub github(final Repository repository) {
+        return github(sdk(repository));
     }
 }

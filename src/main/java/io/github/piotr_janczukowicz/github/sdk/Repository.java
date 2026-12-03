@@ -26,7 +26,6 @@ import io.github.piotr_janczukowicz.github.api.collaborators.GitHubRepositoryCol
 import io.github.piotr_janczukowicz.github.api.commits.GitHubListCommitsFilter;
 import io.github.piotr_janczukowicz.github.api.common.GitHubActionsSecret;
 import io.github.piotr_janczukowicz.github.api.common.GitHubFullRepository;
-import io.github.piotr_janczukowicz.github.api.common.GitHubIssue;
 import io.github.piotr_janczukowicz.github.api.common.GitHubMinimalRepository;
 import io.github.piotr_janczukowicz.github.api.common.GitHubPullRequestSimple;
 import io.github.piotr_janczukowicz.github.api.common.GitHubRepositoryRuleEnforcement;
@@ -126,7 +125,6 @@ import io.github.piotr_janczukowicz.github.sdk.git.Ref;
 import io.github.piotr_janczukowicz.github.sdk.interactions.RepositoryInteractions;
 import io.github.piotr_janczukowicz.github.sdk.internal.ClientValues;
 import io.github.piotr_janczukowicz.github.sdk.internal.Internals;
-import io.github.piotr_janczukowicz.github.sdk.internal.RepositoryUrls;
 import io.github.piotr_janczukowicz.github.sdk.issues.Issue;
 import io.github.piotr_janczukowicz.github.sdk.issues.Label;
 import io.github.piotr_janczukowicz.github.sdk.issues.Milestone;
@@ -178,7 +176,7 @@ public final class Repository {
     private static final String ENVIRONMENT_NAME = "environmentName";
 
     static {
-        Internals.registerRepositoryAccess(repository -> repository.sdk.github());
+        Internals.registerRepositoryAccess(repository -> repository.sdk);
     }
 
     private final GitHubSdk sdk;
@@ -313,23 +311,6 @@ public final class Repository {
      */
     public Optional<Issue> issue(final int number) throws IOException {
         return sdk.github().issues().issue().get(owner, name, number).map(loaded -> new Issue(this, loaded));
-    }
-
-    /**
-     * Wraps an issue response of this repository or of another one, for example a parent or a blocking issue. The
-     * repository is read from {@code repositoryUrl} of the response.
-     *
-     * @param response the issue response
-     * @return the issue, bound to the repository it belongs to
-     * @throws NullPointerException if {@code response} is {@code null}
-     * @throws IllegalArgumentException if the repository URL of the response is malformed
-     */
-    public Issue wrapIssue(final GitHubIssue response) {
-        final RepositoryUrls.Coordinates coordinates =
-                RepositoryUrls.parse(requireNonNull(response, "response").repositoryUrl());
-        final boolean isSameRepository =
-                coordinates.owner().equals(owner) && coordinates.name().equals(name);
-        return new Issue(isSameRepository ? this : sdk.repository(coordinates.owner(), coordinates.name()), response);
     }
 
     /**

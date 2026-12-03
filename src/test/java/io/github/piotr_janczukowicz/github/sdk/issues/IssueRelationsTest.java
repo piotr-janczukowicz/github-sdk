@@ -61,6 +61,50 @@ class IssueRelationsTest {
     }
 
     @Test
+    void parent_shouldBindTheParentToItsOwnRepository_whenOnlyTheNameDiffers() throws IOException {
+        final GitHubIssue sibling = GitHubIssueBuilder.builder(response)
+                .repositoryUrl("https://api.github.com/repos/octocat/linguist")
+                .build();
+        when(github.issues().subIssues().getParent(OWNER, NAME, NUMBER)).thenReturn(Optional.of(sibling));
+
+        final Optional<Issue> parent = sut.parent();
+
+        assertThat(parent)
+                .hasValueSatisfying(found -> assertSoftly(softly -> {
+                    softly.assertThat(found.repository().owner()).isEqualTo(OWNER);
+                    softly.assertThat(found.repository().name()).isEqualTo("linguist");
+                }));
+    }
+
+    @Test
+    void parent_shouldBindTheParentToItsOwnRepository_whenOnlyTheOwnerDiffers() throws IOException {
+        final GitHubIssue sibling = GitHubIssueBuilder.builder(response)
+                .repositoryUrl("https://api.github.com/repos/hubot/hello-world")
+                .build();
+        when(github.issues().subIssues().getParent(OWNER, NAME, NUMBER)).thenReturn(Optional.of(sibling));
+
+        final Optional<Issue> parent = sut.parent();
+
+        assertThat(parent)
+                .hasValueSatisfying(found -> assertSoftly(softly -> {
+                    softly.assertThat(found.repository().owner()).isEqualTo("hubot");
+                    softly.assertThat(found.repository().name()).isEqualTo(NAME);
+                }));
+    }
+
+    @Test
+    void parent_shouldThrowIllegalArgumentException_whenTheRepositoryUrlIsMalformed() throws IOException {
+        final GitHubIssue malformed = GitHubIssueBuilder.builder(response)
+                .repositoryUrl("hello-world")
+                .build();
+        when(github.issues().subIssues().getParent(OWNER, NAME, NUMBER)).thenReturn(Optional.of(malformed));
+
+        final Throwable thrown = catchThrowable(sut::parent);
+
+        assertThat(thrown).isInstanceOf(IllegalArgumentException.class).hasMessageContaining("hello-world");
+    }
+
+    @Test
     void parent_shouldReturnEmpty_whenTheIssueHasNone() throws IOException {
         when(github.issues().subIssues().getParent(OWNER, NAME, NUMBER)).thenReturn(Optional.empty());
 

@@ -2,6 +2,7 @@ package io.github.piotr_janczukowicz.github.sdk.internal;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.catchThrowable;
+import static org.assertj.core.api.SoftAssertions.assertSoftly;
 import static org.mockito.Mockito.mock;
 
 import io.github.piotr_janczukowicz.github.api.GitHub;
@@ -15,13 +16,15 @@ import org.junit.jupiter.api.Test;
 class InternalsTest {
 
     @Test
-    void github_shouldReturnTheClientOfTheRepository_whenTheRepositoryComesFromTheSdk() {
+    void sdk_shouldReturnTheSdkOfTheRepository_whenRepositoryIsGiven() {
         final GitHub github = mock(GitHub.class);
-        final Repository repository = GitHubSdk.of(github).repository("octocat", "hello-world");
+        final GitHubSdk sdk = GitHubSdk.of(github);
+        final Repository repository = sdk.repository("octocat", "hello-world");
 
-        final GitHub result = Internals.github(repository);
-
-        assertThat(result).isSameAs(github);
+        assertSoftly(softly -> {
+            softly.assertThat(Internals.sdk(repository)).isSameAs(sdk);
+            softly.assertThat(Internals.github(repository)).isSameAs(github);
+        });
     }
 
     @Test
@@ -46,14 +49,13 @@ class InternalsTest {
 
     @Test
     void registerRepositoryAccess_shouldKeepTheFirstAccess_whenAnotherOneIsRegisteredLater() {
-        final GitHub github = mock(GitHub.class);
-        final GitHub other = mock(GitHub.class);
-        final Repository repository = GitHubSdk.of(github).repository("octocat", "hello-world");
+        final GitHubSdk sdk = GitHubSdk.of(mock(GitHub.class));
+        final GitHubSdk other = GitHubSdk.of(mock(GitHub.class));
+        final Repository repository = sdk.repository("octocat", "hello-world");
 
         Internals.registerRepositoryAccess(ignored -> other);
 
-        final GitHub result = Internals.github(repository);
-        assertThat(result).isSameAs(github);
+        assertThat(Internals.sdk(repository)).isSameAs(sdk);
     }
 
     @Test
