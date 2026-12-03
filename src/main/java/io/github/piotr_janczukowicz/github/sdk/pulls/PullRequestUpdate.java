@@ -3,7 +3,7 @@ package io.github.piotr_janczukowicz.github.sdk.pulls;
 import static io.github.piotr_janczukowicz.util.ValidationUtils.requireNonNull;
 import static io.github.piotr_janczukowicz.util.ValidationUtils.requireNotBlank;
 
-import io.github.piotr_janczukowicz.github.api.pullrequests.GitHubUpdatePullRequestPayload;
+import io.github.piotr_janczukowicz.github.api.pullrequests.GitHubUpdatePullRequestPayloadBuilder;
 import io.github.piotr_janczukowicz.github.sdk.internal.UpdateState;
 import java.io.IOException;
 import org.jspecify.annotations.Nullable;
@@ -91,7 +91,12 @@ public final class PullRequestUpdate {
      */
     public PullRequest send() throws IOException {
         state.requireChange();
-        return pullRequest.apply(new GitHubUpdatePullRequestPayload(title, body, null, base, maintainerCanModify));
+        return pullRequest.apply(GitHubUpdatePullRequestPayloadBuilder.builder()
+                .title(title)
+                .body(body)
+                .base(base)
+                .maintainerCanModify(maintainerCanModify)
+                .build());
     }
 
     private PullRequestUpdate changed() {

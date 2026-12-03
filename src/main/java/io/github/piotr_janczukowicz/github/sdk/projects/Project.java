@@ -11,8 +11,9 @@ import io.github.piotr_janczukowicz.github.api.projects.GitHubAddProjectFieldBas
 import io.github.piotr_janczukowicz.github.api.projects.GitHubAddProjectFieldSingleSelect;
 import io.github.piotr_janczukowicz.github.api.projects.GitHubAddProjectFieldSingleSelectDataType;
 import io.github.piotr_janczukowicz.github.api.projects.GitHubAddProjectItemPayload;
-import io.github.piotr_janczukowicz.github.api.projects.GitHubCreateDraftItemPayload;
-import io.github.piotr_janczukowicz.github.api.projects.GitHubCreateProjectViewPayload;
+import io.github.piotr_janczukowicz.github.api.projects.GitHubAddProjectItemPayloadBuilder;
+import io.github.piotr_janczukowicz.github.api.projects.GitHubCreateDraftItemPayloadBuilder;
+import io.github.piotr_janczukowicz.github.api.projects.GitHubCreateProjectViewPayloadBuilder;
 import io.github.piotr_janczukowicz.github.api.projects.GitHubListProjectItemsFilter;
 import io.github.piotr_janczukowicz.github.api.projects.GitHubProject;
 import io.github.piotr_janczukowicz.github.api.projects.GitHubProjectFieldSingleSelectColor;
@@ -157,12 +158,12 @@ public final class Project {
      */
     public ProjectItem addIssue(final Issue issue) throws IOException {
         requireNonNull(issue, "issue");
-        return add(new GitHubAddProjectItemPayload(
-                GitHubProjectItemContentType.ISSUE,
-                null,
-                issue.repository().owner(),
-                issue.repository().name(),
-                issue.number()));
+        return add(GitHubAddProjectItemPayloadBuilder.builder()
+                .type(GitHubProjectItemContentType.ISSUE)
+                .owner(issue.repository().owner())
+                .repo(issue.repository().name())
+                .number(issue.number())
+                .build());
     }
 
     /**
@@ -176,12 +177,12 @@ public final class Project {
      */
     public ProjectItem addPullRequest(final PullRequest pullRequest) throws IOException {
         requireNonNull(pullRequest, "pullRequest");
-        return add(new GitHubAddProjectItemPayload(
-                GitHubProjectItemContentType.PULL_REQUEST,
-                null,
-                pullRequest.repository().owner(),
-                pullRequest.repository().name(),
-                pullRequest.number()));
+        return add(GitHubAddProjectItemPayloadBuilder.builder()
+                .type(GitHubProjectItemContentType.PULL_REQUEST)
+                .owner(pullRequest.repository().owner())
+                .repo(pullRequest.repository().name())
+                .number(pullRequest.number())
+                .build());
     }
 
     /**
@@ -198,7 +199,11 @@ public final class Project {
      */
     public ProjectItem addDraft(final String title, final @Nullable String body) throws IOException {
         final long id = gateway.addDraft(
-                        response, new GitHubCreateDraftItemPayload(requireNotBlank(title, "title"), body))
+                        response,
+                        GitHubCreateDraftItemPayloadBuilder.builder()
+                                .title(requireNotBlank(title, "title"))
+                                .body(body)
+                                .build())
                 .id();
         return loadItem(id);
     }
@@ -306,14 +311,10 @@ public final class Project {
                 this,
                 gateway.createView(
                         number(),
-                        new GitHubCreateProjectViewPayload(
-                                requireNotBlank(name, "name"),
-                                requireNonNull(layout, "layout"),
-                                null,
-                                null,
-                                null,
-                                null,
-                                null)));
+                        GitHubCreateProjectViewPayloadBuilder.builder()
+                                .name(requireNotBlank(name, "name"))
+                                .layout(requireNonNull(layout, "layout"))
+                                .build()));
     }
 
     /**

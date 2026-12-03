@@ -11,9 +11,9 @@ import io.github.piotr_janczukowicz.github.api.apps.GitHubUserMarketplacePurchas
 import io.github.piotr_janczukowicz.github.api.common.GitHubSimpleUser;
 import io.github.piotr_janczukowicz.github.api.packages.GitHubPackageType;
 import io.github.piotr_janczukowicz.github.api.repositories.GitHubListRepositoriesForAuthenticatedUserFilter;
-import io.github.piotr_janczukowicz.github.api.users.GitHubCreateGpgKeyPayload;
-import io.github.piotr_janczukowicz.github.api.users.GitHubCreatePublicSshKeyPayload;
-import io.github.piotr_janczukowicz.github.api.users.GitHubCreateSshSigningKeyPayload;
+import io.github.piotr_janczukowicz.github.api.users.GitHubCreateGpgKeyPayloadBuilder;
+import io.github.piotr_janczukowicz.github.api.users.GitHubCreatePublicSshKeyPayloadBuilder;
+import io.github.piotr_janczukowicz.github.api.users.GitHubCreateSshSigningKeyPayloadBuilder;
 import io.github.piotr_janczukowicz.github.api.users.GitHubEmail;
 import io.github.piotr_janczukowicz.github.api.users.GitHubEmailVisibility;
 import io.github.piotr_janczukowicz.github.api.users.GitHubSetPrimaryEmailVisibilityPayload;
@@ -199,8 +199,10 @@ public final class Me {
                 sdk,
                 github().users()
                         .keys()
-                        .createPublicSshKeyForAuthenticatedUser(new GitHubCreatePublicSshKeyPayload(
-                                requireNotBlank(title, TITLE), requireNotBlank(key, KEY))));
+                        .createPublicSshKeyForAuthenticatedUser(GitHubCreatePublicSshKeyPayloadBuilder.builder()
+                                .title(requireNotBlank(title, TITLE))
+                                .key(requireNotBlank(key, KEY))
+                                .build()));
     }
 
     /**
@@ -294,8 +296,10 @@ public final class Me {
                 sdk,
                 github().users()
                         .sshSigningKeys()
-                        .createSshSigningKeyForAuthenticatedUser(new GitHubCreateSshSigningKeyPayload(
-                                requireNotBlank(title, TITLE), requireNotBlank(key, KEY))));
+                        .createSshSigningKeyForAuthenticatedUser(GitHubCreateSshSigningKeyPayloadBuilder.builder()
+                                .title(requireNotBlank(title, TITLE))
+                                .key(requireNotBlank(key, KEY))
+                                .build()));
     }
 
     /**
@@ -527,8 +531,10 @@ public final class Me {
                 sdk,
                 github().users()
                         .gpgKeys()
-                        .createGpgKeyForAuthenticatedUser(
-                                new GitHubCreateGpgKeyPayload(name, requireNotBlank(armoredPublicKey, KEY))));
+                        .createGpgKeyForAuthenticatedUser(GitHubCreateGpgKeyPayloadBuilder.builder()
+                                .name(name)
+                                .armoredPublicKey(requireNotBlank(armoredPublicKey, KEY))
+                                .build()));
     }
 
     private GitHub github() {

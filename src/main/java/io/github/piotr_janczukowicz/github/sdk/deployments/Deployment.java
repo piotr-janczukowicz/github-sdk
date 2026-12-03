@@ -7,6 +7,7 @@ import io.github.piotr_janczukowicz.github.api.GitHub;
 import io.github.piotr_janczukowicz.github.api.common.GitHubDeployment;
 import io.github.piotr_janczukowicz.github.api.common.GitHubSimpleUser;
 import io.github.piotr_janczukowicz.github.api.deployments.GitHubCreateDeploymentStatusPayload;
+import io.github.piotr_janczukowicz.github.api.deployments.GitHubCreateDeploymentStatusPayloadBuilder;
 import io.github.piotr_janczukowicz.github.api.deployments.GitHubDeploymentStatus;
 import io.github.piotr_janczukowicz.github.api.deployments.GitHubDeploymentStatusState;
 import io.github.piotr_janczukowicz.github.sdk.Repository;
@@ -147,8 +148,9 @@ public final class Deployment {
      * @throws IOException if the transport fails
      */
     public GitHubDeploymentStatus createStatus(final GitHubDeploymentStatusState state) throws IOException {
-        return createStatus(new GitHubCreateDeploymentStatusPayload(
-                requireNonNull(state, "state"), null, null, null, null, null, null));
+        return createStatus(GitHubCreateDeploymentStatusPayloadBuilder.builder()
+                .state(requireNonNull(state, "state"))
+                .build());
     }
 
     /**
@@ -164,14 +166,10 @@ public final class Deployment {
      */
     public GitHubDeploymentStatus createStatus(final GitHubDeploymentStatusState state, final String description)
             throws IOException {
-        return createStatus(new GitHubCreateDeploymentStatusPayload(
-                requireNonNull(state, "state"),
-                null,
-                null,
-                requireNonNull(description, "description"),
-                null,
-                null,
-                null));
+        return createStatus(GitHubCreateDeploymentStatusPayloadBuilder.builder()
+                .state(requireNonNull(state, "state"))
+                .description(requireNonNull(description, "description"))
+                .build());
     }
 
     /**

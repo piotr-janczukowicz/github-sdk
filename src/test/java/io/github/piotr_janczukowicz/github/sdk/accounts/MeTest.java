@@ -14,8 +14,8 @@ import io.github.piotr_janczukowicz.github.api.GitHub;
 import io.github.piotr_janczukowicz.github.api.common.GitHubSimpleUser;
 import io.github.piotr_janczukowicz.github.api.packages.GitHubPackageType;
 import io.github.piotr_janczukowicz.github.api.users.GitHubCreateGpgKeyPayload;
-import io.github.piotr_janczukowicz.github.api.users.GitHubCreatePublicSshKeyPayload;
-import io.github.piotr_janczukowicz.github.api.users.GitHubCreateSshSigningKeyPayload;
+import io.github.piotr_janczukowicz.github.api.users.GitHubCreatePublicSshKeyPayloadBuilder;
+import io.github.piotr_janczukowicz.github.api.users.GitHubCreateSshSigningKeyPayloadBuilder;
 import io.github.piotr_janczukowicz.github.api.users.GitHubEmail;
 import io.github.piotr_janczukowicz.github.api.users.GitHubEmailVisibility;
 import io.github.piotr_janczukowicz.github.api.users.GitHubGpgKey;
@@ -178,8 +178,10 @@ class MeTest {
         final GitHubUsersKeysApi api = github.users().keys();
         doReturn(AccountsFixtures.sshKey())
                 .when(api)
-                .createPublicSshKeyForAuthenticatedUser(
-                        new GitHubCreatePublicSshKeyPayload("laptop", "ssh-ed25519 AAAA"));
+                .createPublicSshKeyForAuthenticatedUser(GitHubCreatePublicSshKeyPayloadBuilder.builder()
+                        .title("laptop")
+                        .key("ssh-ed25519 AAAA")
+                        .build());
 
         final SshKey key = sut.addSshKey("laptop", "ssh-ed25519 AAAA");
 
@@ -315,8 +317,10 @@ class MeTest {
         final GitHubUsersSshSigningKeysApi api = github.users().sshSigningKeys();
         doReturn(AccountsFixtures.signingKey())
                 .when(api)
-                .createSshSigningKeyForAuthenticatedUser(
-                        new GitHubCreateSshSigningKeyPayload("signing", "ssh-ed25519 AAAA"));
+                .createSshSigningKeyForAuthenticatedUser(GitHubCreateSshSigningKeyPayloadBuilder.builder()
+                        .title("signing")
+                        .key("ssh-ed25519 AAAA")
+                        .build());
 
         final SigningKey key = sut.addSigningKey("signing", "ssh-ed25519 AAAA");
 

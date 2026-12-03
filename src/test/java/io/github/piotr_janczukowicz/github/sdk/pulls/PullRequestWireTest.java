@@ -9,7 +9,7 @@ import static io.github.piotr_janczukowicz.http.HttpMethod.PATCH;
 import static io.github.piotr_janczukowicz.http.HttpMethod.POST;
 import static io.github.piotr_janczukowicz.http.HttpMethod.PUT;
 
-import io.github.piotr_janczukowicz.github.api.pullrequests.GitHubMergePullRequestAsyncPayload;
+import io.github.piotr_janczukowicz.github.api.pullrequests.GitHubMergePullRequestAsyncPayloadBuilder;
 import io.github.piotr_janczukowicz.github.api.pullrequests.GitHubPullRequestMergeMethod;
 import io.github.piotr_janczukowicz.github.api.pullrequests.GitHubPullRequestReviewEvent;
 import io.github.piotr_janczukowicz.github.api.reactions.GitHubReactionContent;
@@ -145,8 +145,9 @@ class PullRequestWireTest {
                         PUT,
                         PULL + "/merge-async",
                         sdk -> pullRequest(sdk)
-                                .mergeAsync(new GitHubMergePullRequestAsyncPayload(
-                                        null, null, null, GitHubPullRequestMergeMethod.SQUASH, null, null))),
+                                .mergeAsync(GitHubMergePullRequestAsyncPayloadBuilder.builder()
+                                        .mergeMethod(GitHubPullRequestMergeMethod.SQUASH)
+                                        .build())),
                 call(
                         "PullRequest.mergeAsyncResult(uuid)",
                         GET,

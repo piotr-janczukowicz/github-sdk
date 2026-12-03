@@ -5,15 +5,15 @@ import static io.github.piotr_janczukowicz.util.ValidationUtils.requireNonNull;
 import static io.github.piotr_janczukowicz.util.ValidationUtils.requireNotBlank;
 
 import io.github.piotr_janczukowicz.github.api.GitHub;
-import io.github.piotr_janczukowicz.github.api.gitdatabase.GitHubCreateBlobPayload;
-import io.github.piotr_janczukowicz.github.api.gitdatabase.GitHubCreateCommitPayload;
+import io.github.piotr_janczukowicz.github.api.gitdatabase.GitHubCreateBlobPayloadBuilder;
+import io.github.piotr_janczukowicz.github.api.gitdatabase.GitHubCreateCommitPayloadBuilder;
 import io.github.piotr_janczukowicz.github.api.gitdatabase.GitHubCreateTreeEntry;
 import io.github.piotr_janczukowicz.github.api.gitdatabase.GitHubCreateTreeEntryMode;
 import io.github.piotr_janczukowicz.github.api.gitdatabase.GitHubCreateTreeEntryType;
-import io.github.piotr_janczukowicz.github.api.gitdatabase.GitHubCreateTreePayload;
+import io.github.piotr_janczukowicz.github.api.gitdatabase.GitHubCreateTreePayloadBuilder;
 import io.github.piotr_janczukowicz.github.api.gitdatabase.GitHubGitTree;
 import io.github.piotr_janczukowicz.github.api.gitdatabase.GitHubGitTreeEntry;
-import io.github.piotr_janczukowicz.github.api.gitdatabase.GitHubUpdateRefPayload;
+import io.github.piotr_janczukowicz.github.api.gitdatabase.GitHubUpdateRefPayloadBuilder;
 import io.github.piotr_janczukowicz.github.sdk.Repository;
 import io.github.piotr_janczukowicz.github.sdk.content.Commit;
 import io.github.piotr_janczukowicz.github.sdk.internal.Internals;
@@ -136,16 +136,35 @@ public final class CommitDraft {
                 .sha();
         final String tree = github.gitDatabase()
                 .trees()
-                .createTree(owner, name, new GitHubCreateTreePayload(entries(github, baseTree), baseTree))
+                .createTree(
+                        owner,
+                        name,
+                        GitHubCreateTreePayloadBuilder.builder()
+                                .tree(entries(github, baseTree))
+                                .baseTree(baseTree)
+                                .build())
                 .sha();
         final String commit = github.gitDatabase()
                 .commits()
                 .createCommit(
-                        owner, name, new GitHubCreateCommitPayload(message, tree, List.of(headSha), null, null, null))
+                        owner,
+                        name,
+                        GitHubCreateCommitPayloadBuilder.builder()
+                                .message(message)
+                                .tree(tree)
+                                .parents(List.of(headSha))
+                                .build())
                 .sha();
         github.gitDatabase()
                 .refs()
-                .updateRef(owner, name, BRANCH_REF + branch, new GitHubUpdateRefPayload(commit, false));
+                .updateRef(
+                        owner,
+                        name,
+                        BRANCH_REF + branch,
+                        GitHubUpdateRefPayloadBuilder.builder()
+                                .sha(commit)
+                                .force(false)
+                                .build());
         return requirePresent(repository.commit(commit), "Commit " + commit);
     }
 
@@ -253,7 +272,10 @@ public final class CommitDraft {
                 .createBlob(
                         repository.owner(),
                         repository.name(),
-                        new GitHubCreateBlobPayload(EncodingUtils.encodeBase64(content), "base64"))
+                        GitHubCreateBlobPayloadBuilder.builder()
+                                .content(EncodingUtils.encodeBase64(content))
+                                .encoding("base64")
+                                .build())
                 .sha();
     }
 }

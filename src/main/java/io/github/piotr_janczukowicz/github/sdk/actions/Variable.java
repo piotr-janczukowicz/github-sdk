@@ -4,7 +4,7 @@ import static io.github.piotr_janczukowicz.github.sdk.internal.Resources.require
 import static io.github.piotr_janczukowicz.util.ValidationUtils.requireNonNull;
 
 import io.github.piotr_janczukowicz.github.api.GitHub;
-import io.github.piotr_janczukowicz.github.api.actions.GitHubUpdateRepoVariablePayload;
+import io.github.piotr_janczukowicz.github.api.actions.GitHubUpdateRepoVariablePayloadBuilder;
 import io.github.piotr_janczukowicz.github.api.common.GitHubActionsVariable;
 import io.github.piotr_janczukowicz.github.sdk.Repository;
 import io.github.piotr_janczukowicz.github.sdk.internal.Internals;
@@ -92,7 +92,10 @@ public final class Variable {
                         repository.owner(),
                         repository.name(),
                         name(),
-                        new GitHubUpdateRepoVariablePayload(name(), requireNonNull(value, "value")));
+                        GitHubUpdateRepoVariablePayloadBuilder.builder()
+                                .name(name())
+                                .value(requireNonNull(value, "value"))
+                                .build());
         return refresh();
     }
 

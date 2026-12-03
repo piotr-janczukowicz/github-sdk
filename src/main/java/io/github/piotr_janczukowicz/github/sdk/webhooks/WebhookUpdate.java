@@ -2,7 +2,7 @@ package io.github.piotr_janczukowicz.github.sdk.webhooks;
 
 import static io.github.piotr_janczukowicz.util.ValidationUtils.requireNonNull;
 
-import io.github.piotr_janczukowicz.github.api.repositories.GitHubUpdateWebhookPayload;
+import io.github.piotr_janczukowicz.github.api.repositories.GitHubUpdateWebhookPayloadBuilder;
 import io.github.piotr_janczukowicz.github.sdk.internal.UpdateState;
 import io.github.piotr_janczukowicz.util.ValidationUtils;
 import java.io.IOException;
@@ -96,7 +96,12 @@ public final class WebhookUpdate {
      */
     public Webhook send() throws IOException {
         state.requireChange();
-        return webhook.apply(new GitHubUpdateWebhookPayload(null, events, addEvents, removeEvents, active));
+        return webhook.apply(GitHubUpdateWebhookPayloadBuilder.builder()
+                .events(events)
+                .addEvents(addEvents)
+                .removeEvents(removeEvents)
+                .active(active)
+                .build());
     }
 
     private WebhookUpdate changed() {

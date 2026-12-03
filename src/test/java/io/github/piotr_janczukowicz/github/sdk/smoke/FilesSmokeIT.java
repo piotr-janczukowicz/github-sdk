@@ -4,7 +4,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.SoftAssertions.assertSoftly;
 
 import io.github.piotr_janczukowicz.github.api.GitHub;
-import io.github.piotr_janczukowicz.github.api.gitdatabase.GitHubCreateRefPayload;
+import io.github.piotr_janczukowicz.github.api.gitdatabase.GitHubCreateRefPayloadBuilder;
 import io.github.piotr_janczukowicz.github.sdk.Repository;
 import io.github.piotr_janczukowicz.github.sdk.content.RepositoryFile;
 import java.io.IOException;
@@ -36,7 +36,10 @@ class FilesSmokeIT {
                 .createRef(
                         ENV.owner(),
                         ENV.repo(),
-                        new GitHubCreateRefPayload("refs/heads/" + branch, headSha(github, base)));
+                        GitHubCreateRefPayloadBuilder.builder()
+                                .ref("refs/heads/" + branch)
+                                .sha(headSha(github, base))
+                                .build());
         try {
             final RepositoryFile created = repository.writeFile(path, binary, "smoke create", branch);
             final RepositoryFile updated =

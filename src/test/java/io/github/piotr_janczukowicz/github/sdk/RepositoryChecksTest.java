@@ -15,6 +15,7 @@ import io.github.piotr_janczukowicz.github.api.checks.GitHubCheckRun;
 import io.github.piotr_janczukowicz.github.api.checks.GitHubCheckSuite;
 import io.github.piotr_janczukowicz.github.api.checks.GitHubCheckSuitePreference;
 import io.github.piotr_janczukowicz.github.api.checks.GitHubCreateCheckRunPayload;
+import io.github.piotr_janczukowicz.github.api.checks.GitHubCreateCheckRunPayloadBuilder;
 import io.github.piotr_janczukowicz.github.api.checks.GitHubCreateSuitePayload;
 import io.github.piotr_janczukowicz.github.api.checks.GitHubSetCheckSuitePreferencesPayload;
 import io.github.piotr_janczukowicz.github.sdk.checks.CheckRun;
@@ -79,8 +80,10 @@ class RepositoryChecksTest {
 
     @Test
     void createCheckRun_shouldSendThePayload_whenGivenAPayload() throws IOException {
-        final GitHubCreateCheckRunPayload payload =
-                new GitHubCreateCheckRunPayload("build", "abc123", null, null, null, null, null, null, null, null);
+        final GitHubCreateCheckRunPayload payload = GitHubCreateCheckRunPayloadBuilder.builder()
+                .name("build")
+                .headSha("abc123")
+                .build();
         final GitHubCheckRun created = ChecksFixtures.checkRun();
         when(github.checks().runs().create(OWNER, NAME, payload)).thenReturn(created);
 

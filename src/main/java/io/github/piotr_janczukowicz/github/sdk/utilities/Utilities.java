@@ -6,7 +6,7 @@ import static io.github.piotr_janczukowicz.util.ValidationUtils.requireNotBlank;
 import io.github.piotr_janczukowicz.github.api.GitHub;
 import io.github.piotr_janczukowicz.github.api.gitignore.GitHubGitignoreTemplate;
 import io.github.piotr_janczukowicz.github.api.markdown.GitHubMarkdownMode;
-import io.github.piotr_janczukowicz.github.api.markdown.GitHubRenderMarkdownPayload;
+import io.github.piotr_janczukowicz.github.api.markdown.GitHubRenderMarkdownPayloadBuilder;
 import io.github.piotr_janczukowicz.github.api.meta.GitHubApiOverview;
 import io.github.piotr_janczukowicz.github.sdk.GitHubSdk;
 import io.github.piotr_janczukowicz.github.sdk.Repository;
@@ -76,8 +76,10 @@ public final class Utilities {
      */
     public String renderMarkdown(final String text) throws IOException {
         return github().markdown()
-                .render(new GitHubRenderMarkdownPayload(
-                        requireNonNull(text, "text"), GitHubMarkdownMode.MARKDOWN, null));
+                .render(GitHubRenderMarkdownPayloadBuilder.builder()
+                        .text(requireNonNull(text, "text"))
+                        .mode(GitHubMarkdownMode.MARKDOWN)
+                        .build());
     }
 
     /**
@@ -93,10 +95,11 @@ public final class Utilities {
     public String renderMarkdown(final String text, final Repository context) throws IOException {
         final Repository repository = requireNonNull(context, "context");
         return github().markdown()
-                .render(new GitHubRenderMarkdownPayload(
-                        requireNonNull(text, "text"),
-                        GitHubMarkdownMode.GFM,
-                        repository.owner() + "/" + repository.name()));
+                .render(GitHubRenderMarkdownPayloadBuilder.builder()
+                        .text(requireNonNull(text, "text"))
+                        .mode(GitHubMarkdownMode.GFM)
+                        .context(repository.owner() + "/" + repository.name())
+                        .build());
     }
 
     /**

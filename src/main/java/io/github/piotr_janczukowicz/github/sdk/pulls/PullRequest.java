@@ -13,19 +13,24 @@ import io.github.piotr_janczukowicz.github.api.common.GitHubDiffEntry;
 import io.github.piotr_janczukowicz.github.api.common.GitHubPullRequestUpdateState;
 import io.github.piotr_janczukowicz.github.api.common.GitHubSimpleUser;
 import io.github.piotr_janczukowicz.github.api.pullrequests.GitHubCreateReviewCommentPayload;
+import io.github.piotr_janczukowicz.github.api.pullrequests.GitHubCreateReviewCommentPayloadBuilder;
 import io.github.piotr_janczukowicz.github.api.pullrequests.GitHubCreateReviewPayload;
+import io.github.piotr_janczukowicz.github.api.pullrequests.GitHubCreateReviewPayloadBuilder;
 import io.github.piotr_janczukowicz.github.api.pullrequests.GitHubMergePullRequestAsyncPayload;
+import io.github.piotr_janczukowicz.github.api.pullrequests.GitHubMergePullRequestAsyncPayloadBuilder;
 import io.github.piotr_janczukowicz.github.api.pullrequests.GitHubMergePullRequestPayload;
+import io.github.piotr_janczukowicz.github.api.pullrequests.GitHubMergePullRequestPayloadBuilder;
 import io.github.piotr_janczukowicz.github.api.pullrequests.GitHubPullRequest;
 import io.github.piotr_janczukowicz.github.api.pullrequests.GitHubPullRequestBranchUpdateResult;
 import io.github.piotr_janczukowicz.github.api.pullrequests.GitHubPullRequestMergeAsyncResult;
 import io.github.piotr_janczukowicz.github.api.pullrequests.GitHubPullRequestMergeMethod;
 import io.github.piotr_janczukowicz.github.api.pullrequests.GitHubPullRequestReviewEvent;
 import io.github.piotr_janczukowicz.github.api.pullrequests.GitHubPullRequestReviewRequest;
-import io.github.piotr_janczukowicz.github.api.pullrequests.GitHubRemoveReviewersPayload;
-import io.github.piotr_janczukowicz.github.api.pullrequests.GitHubRequestReviewersPayload;
+import io.github.piotr_janczukowicz.github.api.pullrequests.GitHubRemoveReviewersPayloadBuilder;
+import io.github.piotr_janczukowicz.github.api.pullrequests.GitHubRequestReviewersPayloadBuilder;
 import io.github.piotr_janczukowicz.github.api.pullrequests.GitHubUpdatePullRequestBranchPayload;
 import io.github.piotr_janczukowicz.github.api.pullrequests.GitHubUpdatePullRequestPayload;
+import io.github.piotr_janczukowicz.github.api.pullrequests.GitHubUpdatePullRequestPayloadBuilder;
 import io.github.piotr_janczukowicz.github.sdk.Repository;
 import io.github.piotr_janczukowicz.github.sdk.internal.Internals;
 import io.github.piotr_janczukowicz.github.sdk.issues.Issue;
@@ -182,7 +187,9 @@ public final class PullRequest {
      * @throws IOException if the transport fails
      */
     public PullRequest close() throws IOException {
-        return apply(new GitHubUpdatePullRequestPayload(null, null, GitHubPullRequestUpdateState.CLOSED, null, null));
+        return apply(GitHubUpdatePullRequestPayloadBuilder.builder()
+                .state(GitHubPullRequestUpdateState.CLOSED)
+                .build());
     }
 
     /**
@@ -192,7 +199,9 @@ public final class PullRequest {
      * @throws IOException if the transport fails
      */
     public PullRequest reopen() throws IOException {
-        return apply(new GitHubUpdatePullRequestPayload(null, null, GitHubPullRequestUpdateState.OPEN, null, null));
+        return apply(GitHubUpdatePullRequestPayloadBuilder.builder()
+                .state(GitHubPullRequestUpdateState.OPEN)
+                .build());
     }
 
     /**
@@ -206,7 +215,9 @@ public final class PullRequest {
      * @throws IllegalStateException if the pull request is gone after the merge
      */
     public PullRequest merge(final GitHubPullRequestMergeMethod method) throws IOException {
-        return sendMerge(new GitHubMergePullRequestPayload(null, null, null, requireNonNull(method, METHOD_PARAMETER)));
+        return sendMerge(GitHubMergePullRequestPayloadBuilder.builder()
+                .mergeMethod(requireNonNull(method, METHOD_PARAMETER))
+                .build());
     }
 
     /**
@@ -221,8 +232,10 @@ public final class PullRequest {
      * @throws IllegalStateException if the pull request is gone after the merge
      */
     public PullRequest merge(final GitHubPullRequestMergeMethod method, final String commitMessage) throws IOException {
-        return sendMerge(new GitHubMergePullRequestPayload(
-                null, requireNonNull(commitMessage, "commitMessage"), null, requireNonNull(method, METHOD_PARAMETER)));
+        return sendMerge(GitHubMergePullRequestPayloadBuilder.builder()
+                .commitMessage(requireNonNull(commitMessage, "commitMessage"))
+                .mergeMethod(requireNonNull(method, METHOD_PARAMETER))
+                .build());
     }
 
     /**
@@ -278,7 +291,10 @@ public final class PullRequest {
      */
     public PullRequestReview createReview(final GitHubPullRequestReviewEvent event, final @Nullable String body)
             throws IOException {
-        return postReview(new GitHubCreateReviewPayload(null, body, requireNonNull(event, "event"), null));
+        return postReview(GitHubCreateReviewPayloadBuilder.builder()
+                .body(body)
+                .event(requireNonNull(event, "event"))
+                .build());
     }
 
     /**
@@ -291,7 +307,7 @@ public final class PullRequest {
      * @throws IOException if the transport fails
      */
     public PullRequestReview createPendingReview(final @Nullable String body) throws IOException {
-        return postReview(new GitHubCreateReviewPayload(null, body, null, null));
+        return postReview(GitHubCreateReviewPayloadBuilder.builder().body(body).build());
     }
 
     /**
@@ -328,17 +344,12 @@ public final class PullRequest {
     public PullRequestReviewComment commentOnLine(
             final String commitId, final String path, final int line, final String body) throws IOException {
         requireAtLeast(line, MINIMUM_LINE, "line");
-        final GitHubCreateReviewCommentPayload payload = new GitHubCreateReviewCommentPayload(
-                requireNotBlank(body, "body"),
-                requireNotBlank(commitId, "commitId"),
-                requireNotBlank(path, "path"),
-                null,
-                null,
-                line,
-                null,
-                null,
-                null,
-                null);
+        final GitHubCreateReviewCommentPayload payload = GitHubCreateReviewCommentPayloadBuilder.builder()
+                .body(requireNotBlank(body, "body"))
+                .commitId(requireNotBlank(commitId, "commitId"))
+                .path(requireNotBlank(path, "path"))
+                .line(line)
+                .build();
         return new PullRequestReviewComment(
                 this,
                 github().pullRequests()
@@ -377,7 +388,9 @@ public final class PullRequest {
                         repository.owner(),
                         repository.name(),
                         number(),
-                        new GitHubRequestReviewersPayload(requireLogins(logins), null));
+                        GitHubRequestReviewersPayloadBuilder.builder()
+                                .reviewers(requireLogins(logins))
+                                .build());
         return refresh();
     }
 
@@ -399,7 +412,9 @@ public final class PullRequest {
                         repository.owner(),
                         repository.name(),
                         number(),
-                        new GitHubRemoveReviewersPayload(requireLogins(logins), null));
+                        GitHubRemoveReviewersPayloadBuilder.builder()
+                                .reviewers(requireLogins(logins))
+                                .build());
         return refresh();
     }
 
@@ -483,8 +498,9 @@ public final class PullRequest {
      * @throws IOException if the transport fails
      */
     public GitHubPullRequestMergeAsyncResult mergeAsync(final GitHubPullRequestMergeMethod method) throws IOException {
-        return mergeAsync(new GitHubMergePullRequestAsyncPayload(
-                null, null, null, requireNonNull(method, METHOD_PARAMETER), null, null));
+        return mergeAsync(GitHubMergePullRequestAsyncPayloadBuilder.builder()
+                .mergeMethod(requireNonNull(method, METHOD_PARAMETER))
+                .build());
     }
 
     /**

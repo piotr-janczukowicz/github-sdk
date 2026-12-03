@@ -11,7 +11,7 @@ import io.github.piotr_janczukowicz.github.api.dependabot.GitHubDependabotAlertP
 import io.github.piotr_janczukowicz.github.api.dependabot.GitHubDependabotAlertSeverity;
 import io.github.piotr_janczukowicz.github.api.dependabot.GitHubDependabotAlertState;
 import io.github.piotr_janczukowicz.github.api.dependabot.GitHubDependabotAlertUpdateState;
-import io.github.piotr_janczukowicz.github.api.dependabot.GitHubUpdateAlertPayload;
+import io.github.piotr_janczukowicz.github.api.dependabot.GitHubUpdateAlertPayloadBuilder;
 import io.github.piotr_janczukowicz.github.sdk.Repository;
 import io.github.piotr_janczukowicz.github.sdk.internal.Internals;
 import java.io.IOException;
@@ -191,7 +191,11 @@ public final class DependabotAlert {
                                 repository.owner(),
                                 repository.name(),
                                 number(),
-                                new GitHubUpdateAlertPayload(state, reason, comment, null, null)));
+                                GitHubUpdateAlertPayloadBuilder.builder()
+                                        .state(state)
+                                        .dismissedReason(reason)
+                                        .dismissedComment(comment)
+                                        .build()));
     }
 
     private GitHub github() {

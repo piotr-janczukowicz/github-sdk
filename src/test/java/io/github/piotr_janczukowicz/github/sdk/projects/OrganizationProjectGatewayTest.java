@@ -12,6 +12,7 @@ import io.github.piotr_janczukowicz.github.api.projects.GitHubAddProjectFieldBas
 import io.github.piotr_janczukowicz.github.api.projects.GitHubAddProjectFieldSingleSelect;
 import io.github.piotr_janczukowicz.github.api.projects.GitHubAddProjectItemPayload;
 import io.github.piotr_janczukowicz.github.api.projects.GitHubCreateDraftItemPayload;
+import io.github.piotr_janczukowicz.github.api.projects.GitHubCreateDraftItemPayloadBuilder;
 import io.github.piotr_janczukowicz.github.api.projects.GitHubCreateProjectViewPayload;
 import io.github.piotr_janczukowicz.github.api.projects.GitHubListProjectItemsFilter;
 import io.github.piotr_janczukowicz.github.api.projects.GitHubProject;
@@ -123,7 +124,8 @@ class OrganizationProjectGatewayTest {
 
     @Test
     void addDraft_shouldReturnTheDraftItem_whenCalled() throws IOException {
-        final GitHubCreateDraftItemPayload payload = new GitHubCreateDraftItemPayload("Idea", null);
+        final GitHubCreateDraftItemPayload payload =
+                GitHubCreateDraftItemPayloadBuilder.builder().title("Idea").build();
         final GitHubProjectItemSimple added = ProjectFixtures.itemSimple();
         final GitHubProject project = ProjectFixtures.project();
         when(github.projects().drafts().createDraftItemForOrg(LOGIN, NUMBER, payload))

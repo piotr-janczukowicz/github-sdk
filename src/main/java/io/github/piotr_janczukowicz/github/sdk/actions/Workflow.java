@@ -6,6 +6,7 @@ import static io.github.piotr_janczukowicz.util.ValidationUtils.requireNotBlank;
 
 import io.github.piotr_janczukowicz.github.api.GitHub;
 import io.github.piotr_janczukowicz.github.api.actions.GitHubCreateWorkflowDispatchPayload;
+import io.github.piotr_janczukowicz.github.api.actions.GitHubCreateWorkflowDispatchPayloadBuilder;
 import io.github.piotr_janczukowicz.github.api.actions.GitHubListWorkflowRunsFilter;
 import io.github.piotr_janczukowicz.github.api.actions.GitHubWorkflow;
 import io.github.piotr_janczukowicz.github.api.actions.GitHubWorkflowState;
@@ -165,8 +166,10 @@ public final class Workflow {
      */
     public WorkflowRun dispatch(final String ref, final Map<String, Object> inputs) throws IOException {
         requireNonNull(inputs, "inputs").forEach((key, value) -> requireNonNull(value, "inputs[" + key + "]"));
-        final GitHubCreateWorkflowDispatchPayload payload =
-                new GitHubCreateWorkflowDispatchPayload(requireNotBlank(ref, REF), Map.copyOf(inputs));
+        final GitHubCreateWorkflowDispatchPayload payload = GitHubCreateWorkflowDispatchPayloadBuilder.builder()
+                .ref(requireNotBlank(ref, REF))
+                .inputs(Map.copyOf(inputs))
+                .build();
         final long runId = github().actions()
                 .workflows()
                 .createWorkflowDispatch(repository.owner(), repository.name(), key(), payload)

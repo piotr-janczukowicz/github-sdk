@@ -2,7 +2,7 @@ package io.github.piotr_janczukowicz.github.sdk.accounts;
 
 import static io.github.piotr_janczukowicz.util.ValidationUtils.requireNonNull;
 
-import io.github.piotr_janczukowicz.github.api.users.GitHubUpdateAuthenticatedUserPayload;
+import io.github.piotr_janczukowicz.github.api.users.GitHubUpdateAuthenticatedUserPayloadBuilder;
 import io.github.piotr_janczukowicz.github.sdk.User;
 import io.github.piotr_janczukowicz.github.sdk.internal.UpdateState;
 import java.io.IOException;
@@ -120,8 +120,15 @@ public final class MeUpdate {
      */
     public User send() throws IOException {
         state.requireChange();
-        return me.apply(
-                new GitHubUpdateAuthenticatedUserPayload(name, email, blog, null, company, location, hireable, bio));
+        return me.apply(GitHubUpdateAuthenticatedUserPayloadBuilder.builder()
+                .name(name)
+                .email(email)
+                .blog(blog)
+                .company(company)
+                .location(location)
+                .hireable(hireable)
+                .bio(bio)
+                .build());
     }
 
     private MeUpdate changed() {

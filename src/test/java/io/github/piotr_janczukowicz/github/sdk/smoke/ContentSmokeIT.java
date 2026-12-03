@@ -3,7 +3,7 @@ package io.github.piotr_janczukowicz.github.sdk.smoke;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.SoftAssertions.assertSoftly;
 
-import io.github.piotr_janczukowicz.github.api.gitdatabase.GitHubCreateRefPayload;
+import io.github.piotr_janczukowicz.github.api.gitdatabase.GitHubCreateRefPayloadBuilder;
 import io.github.piotr_janczukowicz.github.sdk.Repository;
 import io.github.piotr_janczukowicz.github.sdk.content.Branch;
 import io.github.piotr_janczukowicz.github.sdk.content.Commit;
@@ -106,7 +106,13 @@ class ContentSmokeIT {
         ENV.github()
                 .gitDatabase()
                 .refs()
-                .createRef(ENV.owner(), ENV.repo(), new GitHubCreateRefPayload("refs/heads/" + name, sha));
+                .createRef(
+                        ENV.owner(),
+                        ENV.repo(),
+                        GitHubCreateRefPayloadBuilder.builder()
+                                .ref("refs/heads/" + name)
+                                .sha(sha)
+                                .build());
         return name;
     }
 

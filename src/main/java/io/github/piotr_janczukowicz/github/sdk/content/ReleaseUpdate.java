@@ -3,7 +3,7 @@ package io.github.piotr_janczukowicz.github.sdk.content;
 import static io.github.piotr_janczukowicz.util.ValidationUtils.requireNonNull;
 import static io.github.piotr_janczukowicz.util.ValidationUtils.requireNotBlank;
 
-import io.github.piotr_janczukowicz.github.api.releases.GitHubUpdateReleasePayload;
+import io.github.piotr_janczukowicz.github.api.releases.GitHubUpdateReleasePayloadBuilder;
 import io.github.piotr_janczukowicz.github.sdk.internal.UpdateState;
 import java.io.IOException;
 import org.jspecify.annotations.Nullable;
@@ -101,7 +101,13 @@ public final class ReleaseUpdate {
      */
     public Release send() throws IOException {
         state.requireChange();
-        return release.apply(new GitHubUpdateReleasePayload(tagName, null, name, body, draft, prerelease, null, null));
+        return release.apply(GitHubUpdateReleasePayloadBuilder.builder()
+                .tagName(tagName)
+                .name(name)
+                .body(body)
+                .draft(draft)
+                .prerelease(prerelease)
+                .build());
     }
 
     private ReleaseUpdate changed() {

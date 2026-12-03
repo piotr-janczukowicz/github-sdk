@@ -6,7 +6,7 @@ import static io.github.piotr_janczukowicz.util.ValidationUtils.requireNonNull;
 import static io.github.piotr_janczukowicz.util.ValidationUtils.requireNotBlankElements;
 
 import io.github.piotr_janczukowicz.github.api.GitHub;
-import io.github.piotr_janczukowicz.github.api.apps.GitHubCreateInstallationAccessTokenPayload;
+import io.github.piotr_janczukowicz.github.api.apps.GitHubCreateInstallationAccessTokenPayloadBuilder;
 import io.github.piotr_janczukowicz.github.api.apps.GitHubInstallationToken;
 import io.github.piotr_janczukowicz.github.api.common.GitHubInstallation;
 import io.github.piotr_janczukowicz.github.sdk.GitHubSdk;
@@ -156,11 +156,10 @@ public final class Installation {
                 .app()
                 .createInstallationAccessToken(
                         id(),
-                        new GitHubCreateInstallationAccessTokenPayload(
-                                requireNonEmpty(
-                                        requireNotBlankElements(repositoryNames, "repositoryNames"), "repositoryNames"),
-                                null,
-                                null));
+                        GitHubCreateInstallationAccessTokenPayloadBuilder.builder()
+                                .repositories(requireNonEmpty(
+                                        requireNotBlankElements(repositoryNames, "repositoryNames"), "repositoryNames"))
+                                .build());
     }
 
     /**

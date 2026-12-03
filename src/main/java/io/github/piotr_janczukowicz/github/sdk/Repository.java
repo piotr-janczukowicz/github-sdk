@@ -4,18 +4,19 @@ import static io.github.piotr_janczukowicz.github.sdk.internal.Resources.require
 import static io.github.piotr_janczukowicz.util.ValidationUtils.requireNonNull;
 import static io.github.piotr_janczukowicz.util.ValidationUtils.requireNotBlank;
 
-import io.github.piotr_janczukowicz.github.api.actions.GitHubCreateRepoVariablePayload;
+import io.github.piotr_janczukowicz.github.api.actions.GitHubCreateRepoVariablePayloadBuilder;
 import io.github.piotr_janczukowicz.github.api.actions.GitHubListWorkflowRunsForRepoFilter;
 import io.github.piotr_janczukowicz.github.api.actions.GitHubOidcCustomSubRepo;
-import io.github.piotr_janczukowicz.github.api.actions.GitHubSetCustomOidcSubClaimForRepoPayload;
+import io.github.piotr_janczukowicz.github.api.actions.GitHubSetCustomOidcSubClaimForRepoPayloadBuilder;
 import io.github.piotr_janczukowicz.github.api.activity.GitHubEvent;
 import io.github.piotr_janczukowicz.github.api.activity.GitHubListRepoNotificationsForAuthenticatedUserFilter;
 import io.github.piotr_janczukowicz.github.api.activity.GitHubRepositorySubscription;
-import io.github.piotr_janczukowicz.github.api.activity.GitHubSetRepoSubscriptionPayload;
+import io.github.piotr_janczukowicz.github.api.activity.GitHubSetRepoSubscriptionPayloadBuilder;
 import io.github.piotr_janczukowicz.github.api.branches.GitHubListBranchesFilter;
 import io.github.piotr_janczukowicz.github.api.branches.GitHubShortBranch;
 import io.github.piotr_janczukowicz.github.api.checks.GitHubCheckSuitePreference;
 import io.github.piotr_janczukowicz.github.api.checks.GitHubCreateCheckRunPayload;
+import io.github.piotr_janczukowicz.github.api.checks.GitHubCreateCheckRunPayloadBuilder;
 import io.github.piotr_janczukowicz.github.api.checks.GitHubCreateSuitePayload;
 import io.github.piotr_janczukowicz.github.api.checks.GitHubSetCheckSuitePreferencesPayload;
 import io.github.piotr_janczukowicz.github.api.codescanning.GitHubCodeScanningAlertItems;
@@ -35,14 +36,16 @@ import io.github.piotr_janczukowicz.github.api.common.GitHubSimpleUser;
 import io.github.piotr_janczukowicz.github.api.common.GitHubTeam;
 import io.github.piotr_janczukowicz.github.api.common.GitHubWebhookConfig;
 import io.github.piotr_janczukowicz.github.api.dependabot.GitHubListDependabotAlertsForRepoFilter;
-import io.github.piotr_janczukowicz.github.api.deploykeys.GitHubCreateDeployKeyPayload;
+import io.github.piotr_janczukowicz.github.api.deploykeys.GitHubCreateDeployKeyPayloadBuilder;
 import io.github.piotr_janczukowicz.github.api.deployments.GitHubCreateDeploymentPayload;
+import io.github.piotr_janczukowicz.github.api.deployments.GitHubCreateDeploymentPayloadBuilder;
 import io.github.piotr_janczukowicz.github.api.deployments.GitHubCreateDeploymentResult;
 import io.github.piotr_janczukowicz.github.api.deployments.GitHubCreateOrUpdateEnvironmentPayload;
+import io.github.piotr_janczukowicz.github.api.deployments.GitHubCreateOrUpdateEnvironmentPayloadBuilder;
 import io.github.piotr_janczukowicz.github.api.deployments.GitHubListDeploymentsFilter;
 import io.github.piotr_janczukowicz.github.api.gitdatabase.GitHubBlob;
-import io.github.piotr_janczukowicz.github.api.gitdatabase.GitHubCreateRefPayload;
-import io.github.piotr_janczukowicz.github.api.gitdatabase.GitHubCreateTagPayload;
+import io.github.piotr_janczukowicz.github.api.gitdatabase.GitHubCreateRefPayloadBuilder;
+import io.github.piotr_janczukowicz.github.api.gitdatabase.GitHubCreateTagPayloadBuilder;
 import io.github.piotr_janczukowicz.github.api.gitdatabase.GitHubCreateTagType;
 import io.github.piotr_janczukowicz.github.api.gitdatabase.GitHubGetTreeFilter;
 import io.github.piotr_janczukowicz.github.api.gitdatabase.GitHubGitTag;
@@ -51,11 +54,14 @@ import io.github.piotr_janczukowicz.github.api.issues.GitHubCreateIssuePayload;
 import io.github.piotr_janczukowicz.github.api.issues.GitHubCreateIssuePayloadBuilder;
 import io.github.piotr_janczukowicz.github.api.issues.GitHubCreateIssueTitle;
 import io.github.piotr_janczukowicz.github.api.issues.GitHubCreateLabelPayload;
+import io.github.piotr_janczukowicz.github.api.issues.GitHubCreateLabelPayloadBuilder;
 import io.github.piotr_janczukowicz.github.api.issues.GitHubCreateMilestonePayload;
+import io.github.piotr_janczukowicz.github.api.issues.GitHubCreateMilestonePayloadBuilder;
 import io.github.piotr_janczukowicz.github.api.issues.GitHubListIssuesForRepoFilter;
 import io.github.piotr_janczukowicz.github.api.licenses.GitHubLicenseContent;
 import io.github.piotr_janczukowicz.github.api.metrics.GitHubCommunityProfile;
 import io.github.piotr_janczukowicz.github.api.pages.GitHubCreatePagesSitePayload;
+import io.github.piotr_janczukowicz.github.api.pages.GitHubCreatePagesSitePayloadBuilder;
 import io.github.piotr_janczukowicz.github.api.pages.GitHubCreatePagesSiteSource;
 import io.github.piotr_janczukowicz.github.api.pages.GitHubPagesSourcePath;
 import io.github.piotr_janczukowicz.github.api.pullrequests.GitHubCreatePullRequestPayload;
@@ -63,6 +69,7 @@ import io.github.piotr_janczukowicz.github.api.pullrequests.GitHubListPullReques
 import io.github.piotr_janczukowicz.github.api.releases.GitHubCreateReleasePayload;
 import io.github.piotr_janczukowicz.github.api.releases.GitHubCreateReleasePayloadBuilder;
 import io.github.piotr_janczukowicz.github.api.releases.GitHubGenerateReleaseNotesPayload;
+import io.github.piotr_janczukowicz.github.api.releases.GitHubGenerateReleaseNotesPayloadBuilder;
 import io.github.piotr_janczukowicz.github.api.releases.GitHubReleaseNotesContent;
 import io.github.piotr_janczukowicz.github.api.repositories.GitHubCodeownersErrors;
 import io.github.piotr_janczukowicz.github.api.repositories.GitHubContentFile;
@@ -70,12 +77,14 @@ import io.github.piotr_janczukowicz.github.api.repositories.GitHubContentResult;
 import io.github.piotr_janczukowicz.github.api.repositories.GitHubContentResultDetails;
 import io.github.piotr_janczukowicz.github.api.repositories.GitHubContentResultUnknown;
 import io.github.piotr_janczukowicz.github.api.repositories.GitHubContributor;
-import io.github.piotr_janczukowicz.github.api.repositories.GitHubCreateAutolinkPayload;
-import io.github.piotr_janczukowicz.github.api.repositories.GitHubCreateDispatchEventPayload;
+import io.github.piotr_janczukowicz.github.api.repositories.GitHubCreateAutolinkPayloadBuilder;
+import io.github.piotr_janczukowicz.github.api.repositories.GitHubCreateDispatchEventPayloadBuilder;
 import io.github.piotr_janczukowicz.github.api.repositories.GitHubCreateForkPayload;
-import io.github.piotr_janczukowicz.github.api.repositories.GitHubCreateOrUpdateFileContentsPayload;
+import io.github.piotr_janczukowicz.github.api.repositories.GitHubCreateOrUpdateFileContentsPayloadBuilder;
 import io.github.piotr_janczukowicz.github.api.repositories.GitHubCreateRepositoryUsingTemplatePayload;
+import io.github.piotr_janczukowicz.github.api.repositories.GitHubCreateRepositoryUsingTemplatePayloadBuilder;
 import io.github.piotr_janczukowicz.github.api.repositories.GitHubCreateWebhookPayload;
+import io.github.piotr_janczukowicz.github.api.repositories.GitHubCreateWebhookPayloadBuilder;
 import io.github.piotr_janczukowicz.github.api.repositories.GitHubGetContentFilter;
 import io.github.piotr_janczukowicz.github.api.repositories.GitHubListActivitiesFilter;
 import io.github.piotr_janczukowicz.github.api.repositories.GitHubListForksFilter;
@@ -83,7 +92,7 @@ import io.github.piotr_janczukowicz.github.api.repositories.GitHubReplaceAllTopi
 import io.github.piotr_janczukowicz.github.api.repositories.GitHubRepositoryActivity;
 import io.github.piotr_janczukowicz.github.api.repositories.GitHubRepositoryRulesetPayloadTarget;
 import io.github.piotr_janczukowicz.github.api.repositories.GitHubRepositoryTag;
-import io.github.piotr_janczukowicz.github.api.repositories.GitHubTransferRepositoryPayload;
+import io.github.piotr_janczukowicz.github.api.repositories.GitHubTransferRepositoryPayloadBuilder;
 import io.github.piotr_janczukowicz.github.api.repositories.GitHubUpdateRepositoryPayload;
 import io.github.piotr_janczukowicz.github.api.repositories.GitHubUpdateRepositoryPayloadBuilder;
 import io.github.piotr_janczukowicz.github.api.secretscanning.GitHubListSecretScanningAlertsFilter;
@@ -491,17 +500,10 @@ public final class Repository {
      * @throws IOException if the transport fails
      */
     public CheckRun createCheckRun(final String name, final String headSha) throws IOException {
-        return createCheckRun(new GitHubCreateCheckRunPayload(
-                requireNotBlank(name, NAME_ARGUMENT),
-                requireNotBlank(headSha, SHA),
-                null,
-                null,
-                null,
-                null,
-                null,
-                null,
-                null,
-                null));
+        return createCheckRun(GitHubCreateCheckRunPayloadBuilder.builder()
+                .name(requireNotBlank(name, NAME_ARGUMENT))
+                .headSha(requireNotBlank(headSha, SHA))
+                .build());
     }
 
     /**
@@ -699,7 +701,12 @@ public final class Repository {
                 .actions()
                 .variables()
                 .createRepoVariable(
-                        owner, name, new GitHubCreateRepoVariablePayload(validName, requireNonNull(value, "value")));
+                        owner,
+                        name,
+                        GitHubCreateRepoVariablePayloadBuilder.builder()
+                                .name(validName)
+                                .value(requireNonNull(value, "value"))
+                                .build());
         return requirePresent(variable(validName), "Variable " + validName);
     }
 
@@ -916,8 +923,9 @@ public final class Repository {
      * @throws IOException if the transport fails
      */
     public GitHubReleaseNotesContent generateReleaseNotes(final String tagName) throws IOException {
-        return generateReleaseNotes(
-                new GitHubGenerateReleaseNotesPayload(requireNotBlank(tagName, "tagName"), null, null, null));
+        return generateReleaseNotes(GitHubGenerateReleaseNotesPayloadBuilder.builder()
+                .tagName(requireNotBlank(tagName, "tagName"))
+                .build());
     }
 
     /**
@@ -985,8 +993,10 @@ public final class Repository {
      * @throws IOException if the transport fails
      */
     public Label createLabel(final String labelName, final String color) throws IOException {
-        return createLabel(new GitHubCreateLabelPayload(
-                requireNotBlank(labelName, NAME_ARGUMENT), requireNotBlank(color, "color"), null));
+        return createLabel(GitHubCreateLabelPayloadBuilder.builder()
+                .name(requireNotBlank(labelName, NAME_ARGUMENT))
+                .color(requireNotBlank(color, "color"))
+                .build());
     }
 
     /**
@@ -1039,7 +1049,9 @@ public final class Repository {
      * @throws IOException if the transport fails
      */
     public Milestone createMilestone(final String title) throws IOException {
-        return createMilestone(new GitHubCreateMilestonePayload(requireNotBlank(title, TITLE), null, null, null));
+        return createMilestone(GitHubCreateMilestonePayloadBuilder.builder()
+                .title(requireNotBlank(title, TITLE))
+                .build());
     }
 
     /**
@@ -1094,11 +1106,11 @@ public final class Repository {
      * @throws IOException if the transport fails
      */
     public Webhook createWebhook(final String payloadUrl, final List<String> events) throws IOException {
-        return createWebhook(new GitHubCreateWebhookPayload(
-                "web",
-                new GitHubWebhookConfig(requireNotBlank(payloadUrl, "payloadUrl"), "json", null, null),
-                ValidationUtils.requireNotBlankElements(events, "events"),
-                null));
+        return createWebhook(GitHubCreateWebhookPayloadBuilder.builder()
+                .name("web")
+                .config(new GitHubWebhookConfig(requireNotBlank(payloadUrl, "payloadUrl"), "json", null, null))
+                .events(ValidationUtils.requireNotBlankElements(events, "events"))
+                .build());
     }
 
     /**
@@ -1307,7 +1319,13 @@ public final class Repository {
         return sdk.github()
                 .activity()
                 .watching()
-                .setRepoSubscription(owner, name, new GitHubSetRepoSubscriptionPayload(true, false));
+                .setRepoSubscription(
+                        owner,
+                        name,
+                        GitHubSetRepoSubscriptionPayloadBuilder.builder()
+                                .subscribed(true)
+                                .ignored(false)
+                                .build());
     }
 
     /**
@@ -1321,7 +1339,13 @@ public final class Repository {
         return sdk.github()
                 .activity()
                 .watching()
-                .setRepoSubscription(owner, name, new GitHubSetRepoSubscriptionPayload(false, true));
+                .setRepoSubscription(
+                        owner,
+                        name,
+                        GitHubSetRepoSubscriptionPayloadBuilder.builder()
+                                .subscribed(false)
+                                .ignored(true)
+                                .build());
     }
 
     /**
@@ -1538,8 +1562,10 @@ public final class Repository {
      * @throws IOException if the transport fails
      */
     public Repository createFromTemplate(final String newOwner, final String newName) throws IOException {
-        return createFromTemplate(new GitHubCreateRepositoryUsingTemplatePayload(
-                requireNotBlank(newOwner, "newOwner"), requireNotBlank(newName, "newName"), null, null, null, null));
+        return createFromTemplate(GitHubCreateRepositoryUsingTemplatePayloadBuilder.builder()
+                .owner(requireNotBlank(newOwner, "newOwner"))
+                .name(requireNotBlank(newName, "newName"))
+                .build());
     }
 
     /**
@@ -1657,12 +1683,12 @@ public final class Repository {
                 .createTag(
                         owner,
                         name,
-                        new GitHubCreateTagPayload(
-                                requireNotBlank(tag, "tag"),
-                                requireNotBlank(message, "message"),
-                                ValidationUtils.requireSafePath(commitSha, SHA),
-                                GitHubCreateTagType.COMMIT,
-                                null));
+                        GitHubCreateTagPayloadBuilder.builder()
+                                .tag(requireNotBlank(tag, "tag"))
+                                .message(requireNotBlank(message, "message"))
+                                .object(ValidationUtils.requireSafePath(commitSha, SHA))
+                                .type(GitHubCreateTagType.COMMIT)
+                                .build());
     }
 
     /**
@@ -1806,9 +1832,10 @@ public final class Repository {
                         .createRef(
                                 owner,
                                 name,
-                                new GitHubCreateRefPayload(
-                                        ValidationUtils.requireSafePath(ref, REF),
-                                        ValidationUtils.requireSafePath(sha, SHA))));
+                                GitHubCreateRefPayloadBuilder.builder()
+                                        .ref(ValidationUtils.requireSafePath(ref, REF))
+                                        .sha(ValidationUtils.requireSafePath(sha, SHA))
+                                        .build()));
     }
 
     /**
@@ -1981,8 +2008,11 @@ public final class Repository {
                         .createDeployKey(
                                 owner,
                                 name,
-                                new GitHubCreateDeployKeyPayload(
-                                        requireNotBlank(title, TITLE), requireNotBlank(key, "key"), isReadOnly)));
+                                GitHubCreateDeployKeyPayloadBuilder.builder()
+                                        .title(requireNotBlank(title, TITLE))
+                                        .key(requireNotBlank(key, "key"))
+                                        .readOnly(isReadOnly)
+                                        .build()));
     }
 
     /**
@@ -2046,16 +2076,11 @@ public final class Repository {
      * @throws IOException if the transport fails
      */
     public Deployment createDeployment(final String ref, final String environment) throws IOException {
-        return createDeployment(new GitHubCreateDeploymentPayload(
-                ValidationUtils.requireSafePath(ref, REF),
-                null,
-                false,
-                null,
-                null,
-                requireNotBlank(environment, "environment"),
-                null,
-                null,
-                null));
+        return createDeployment(GitHubCreateDeploymentPayloadBuilder.builder()
+                .ref(ValidationUtils.requireSafePath(ref, REF))
+                .autoMerge(false)
+                .environment(requireNotBlank(environment, "environment"))
+                .build());
     }
 
     /**
@@ -2123,7 +2148,9 @@ public final class Repository {
         if (existing.isPresent()) {
             return existing.get();
         }
-        return saveEnvironment(environmentName, new GitHubCreateOrUpdateEnvironmentPayload(null, null, null, null));
+        return saveEnvironment(
+                environmentName,
+                GitHubCreateOrUpdateEnvironmentPayloadBuilder.builder().build());
     }
 
     /**
@@ -2174,10 +2201,10 @@ public final class Repository {
      * @throws IOException if the transport fails
      */
     public PagesSite enablePages(final String branch) throws IOException {
-        return enablePages(new GitHubCreatePagesSitePayload(
-                null,
-                new GitHubCreatePagesSiteSource(
-                        ValidationUtils.requireSafePath(branch, BRANCH), GitHubPagesSourcePath.ROOT)));
+        return enablePages(GitHubCreatePagesSitePayloadBuilder.builder()
+                .source(new GitHubCreatePagesSiteSource(
+                        ValidationUtils.requireSafePath(branch, BRANCH), GitHubPagesSourcePath.ROOT))
+                .build());
     }
 
     /**
@@ -2420,10 +2447,12 @@ public final class Repository {
                 .setCustomOidcSubClaimForRepo(
                         owner,
                         name,
-                        new GitHubSetCustomOidcSubClaimForRepoPayload(
-                                isDefaultUsed,
-                                ValidationUtils.requireNotBlankElements(includeClaimKeys, "includeClaimKeys"),
-                                isImmutableSubjectUsed));
+                        GitHubSetCustomOidcSubClaimForRepoPayloadBuilder.builder()
+                                .useDefault(isDefaultUsed)
+                                .includeClaimKeys(
+                                        ValidationUtils.requireNotBlankElements(includeClaimKeys, "includeClaimKeys"))
+                                .useImmutableSubject(isImmutableSubjectUsed)
+                                .build());
     }
 
     /**
@@ -2541,10 +2570,10 @@ public final class Repository {
                         .createAutolink(
                                 owner,
                                 name,
-                                new GitHubCreateAutolinkPayload(
-                                        requireNotBlank(keyPrefix, "keyPrefix"),
-                                        requireNotBlank(urlTemplate, "urlTemplate"),
-                                        null)));
+                                GitHubCreateAutolinkPayloadBuilder.builder()
+                                        .keyPrefix(requireNotBlank(keyPrefix, "keyPrefix"))
+                                        .urlTemplate(requireNotBlank(urlTemplate, "urlTemplate"))
+                                        .build()));
     }
 
     /**
@@ -2676,7 +2705,10 @@ public final class Repository {
                 .transfer(
                         owner,
                         name,
-                        new GitHubTransferRepositoryPayload(requireNotBlank(newOwner, "newOwner"), newName, null));
+                        GitHubTransferRepositoryPayloadBuilder.builder()
+                                .newOwner(requireNotBlank(newOwner, "newOwner"))
+                                .newName(newName)
+                                .build());
         return sdk.repository(moved.owner().login(), moved.name());
     }
 
@@ -2688,7 +2720,10 @@ public final class Repository {
                 .createDispatchEvent(
                         owner,
                         name,
-                        new GitHubCreateDispatchEventPayload(requireNotBlank(eventType, "eventType"), clientPayload));
+                        GitHubCreateDispatchEventPayloadBuilder.builder()
+                                .eventType(requireNotBlank(eventType, "eventType"))
+                                .clientPayload(clientPayload)
+                                .build());
     }
 
     private Optional<PullRequest> loadPullRequest(final GitHubPullRequestSimple listed) {
@@ -2742,8 +2777,12 @@ public final class Repository {
                         owner,
                         name,
                         path,
-                        new GitHubCreateOrUpdateFileContentsPayload(
-                                message, EncodingUtils.encodeBase64(content), sha, branch, null, null));
+                        GitHubCreateOrUpdateFileContentsPayloadBuilder.builder()
+                                .message(message)
+                                .content(EncodingUtils.encodeBase64(content))
+                                .sha(sha)
+                                .branch(branch)
+                                .build());
         return loadFile(path, branch)
                 .orElseThrow(() -> new IllegalStateException("File " + path + " is gone after the write"));
     }

@@ -4,7 +4,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.SoftAssertions.assertSoftly;
 
 import io.github.piotr_janczukowicz.github.api.common.GitHubIssueLabel;
-import io.github.piotr_janczukowicz.github.api.issues.GitHubCreateLabelPayload;
+import io.github.piotr_janczukowicz.github.api.issues.GitHubCreateLabelPayloadBuilder;
 import io.github.piotr_janczukowicz.github.api.issues.GitHubListIssuesForRepoFilter;
 import io.github.piotr_janczukowicz.github.api.issues.GitHubListIssuesForRepoFilterBuilder;
 import io.github.piotr_janczukowicz.github.api.issues.GitHubListIssuesState;
@@ -98,7 +98,13 @@ class IssuesSmokeIT {
         ENV.github()
                 .issues()
                 .labels()
-                .createLabel(ENV.owner(), ENV.repo(), new GitHubCreateLabelPayload(labelName, "ededed", null));
+                .createLabel(
+                        ENV.owner(),
+                        ENV.repo(),
+                        GitHubCreateLabelPayloadBuilder.builder()
+                                .name(labelName)
+                                .color("ededed")
+                                .build());
         final Issue created = repository.createIssue(ENV.name("labels"));
         try {
             final Issue added = created.addLabels(labelName);

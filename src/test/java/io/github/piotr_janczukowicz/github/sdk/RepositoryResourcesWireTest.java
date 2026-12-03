@@ -10,15 +10,15 @@ import static io.github.piotr_janczukowicz.http.HttpMethod.POST;
 import static io.github.piotr_janczukowicz.http.HttpMethod.PUT;
 
 import io.github.piotr_janczukowicz.github.api.checks.GitHubUpdateCheckRunConclusion;
-import io.github.piotr_janczukowicz.github.api.checks.GitHubUpdateCheckRunPayload;
+import io.github.piotr_janczukowicz.github.api.checks.GitHubUpdateCheckRunPayloadBuilder;
 import io.github.piotr_janczukowicz.github.api.codescanning.GitHubCodeScanningAlertDismissedReason;
 import io.github.piotr_janczukowicz.github.api.common.GitHubRepositoryRuleEnforcement;
 import io.github.piotr_janczukowicz.github.api.dependabot.GitHubDependabotAlertDismissedReason;
-import io.github.piotr_janczukowicz.github.api.deployments.GitHubCreateDeploymentStatusPayload;
+import io.github.piotr_janczukowicz.github.api.deployments.GitHubCreateDeploymentStatusPayloadBuilder;
 import io.github.piotr_janczukowicz.github.api.deployments.GitHubDeploymentStatusState;
-import io.github.piotr_janczukowicz.github.api.pages.GitHubUpdatePagesSitePayload;
+import io.github.piotr_janczukowicz.github.api.pages.GitHubUpdatePagesSitePayloadBuilder;
 import io.github.piotr_janczukowicz.github.api.secretscanning.GitHubSecretScanningAlertResolution;
-import io.github.piotr_janczukowicz.github.api.securityadvisories.GitHubUpdateRepositoryAdvisoryPayload;
+import io.github.piotr_janczukowicz.github.api.securityadvisories.GitHubUpdateRepositoryAdvisoryPayloadBuilder;
 import io.github.piotr_janczukowicz.github.sdk.advisories.Advisory;
 import io.github.piotr_janczukowicz.github.sdk.checks.CheckRun;
 import io.github.piotr_janczukowicz.github.sdk.checks.CheckSuite;
@@ -35,7 +35,6 @@ import io.github.piotr_janczukowicz.github.sdk.fixtures.DeploymentFixtures;
 import io.github.piotr_janczukowicz.github.sdk.fixtures.ExtrasFixtures;
 import io.github.piotr_janczukowicz.github.sdk.fixtures.GitFixtures;
 import io.github.piotr_janczukowicz.github.sdk.fixtures.NotificationFixtures;
-import io.github.piotr_janczukowicz.github.sdk.fixtures.Payloads;
 import io.github.piotr_janczukowicz.github.sdk.fixtures.RepositoryContentFixtures;
 import io.github.piotr_janczukowicz.github.sdk.fixtures.RulesetFixtures;
 import io.github.piotr_janczukowicz.github.sdk.fixtures.SecurityFixtures;
@@ -93,7 +92,10 @@ class RepositoryResourcesWireTest {
                         "CheckRun.update(payload)",
                         PATCH,
                         CHECK_RUN,
-                        sdk -> checkRun(sdk).update(Payloads.of(GitHubUpdateCheckRunPayload.class, "renamed"))),
+                        sdk -> checkRun(sdk)
+                                .update(GitHubUpdateCheckRunPayloadBuilder.builder()
+                                        .name("renamed")
+                                        .build())),
                 call(
                         "CheckRun.complete(conclusion)",
                         PATCH,
@@ -164,8 +166,9 @@ class RepositoryResourcesWireTest {
                         POST,
                         DEPLOYMENT + "/statuses",
                         sdk -> deployment(sdk)
-                                .createStatus(Payloads.of(
-                                        GitHubCreateDeploymentStatusPayload.class, GitHubDeploymentStatusState.ERROR))),
+                                .createStatus(GitHubCreateDeploymentStatusPayloadBuilder.builder()
+                                        .state(GitHubDeploymentStatusState.ERROR)
+                                        .build())),
                 call(
                         "Deployment.refresh()",
                         GET,
@@ -191,7 +194,10 @@ class RepositoryResourcesWireTest {
                         "PagesSite.update(payload)",
                         PUT,
                         PAGES,
-                        sdk -> pages(sdk).update(Payloads.of(GitHubUpdatePagesSitePayload.class, null, true))),
+                        sdk -> pages(sdk)
+                                .update(GitHubUpdatePagesSitePayloadBuilder.builder()
+                                        .httpsEnforced(true)
+                                        .build())),
                 call("PagesSite.delete()", DELETE, PAGES, sdk -> pages(sdk).delete()),
                 call(
                         "PagesSite.builds()",
@@ -227,7 +233,9 @@ class RepositoryResourcesWireTest {
                         "Advisory.update(payload)",
                         PATCH,
                         ADVISORY,
-                        sdk -> advisory(sdk).update(Payloads.of(GitHubUpdateRepositoryAdvisoryPayload.class))),
+                        sdk -> advisory(sdk)
+                                .update(GitHubUpdateRepositoryAdvisoryPayloadBuilder.builder()
+                                        .build())),
                 call(
                         "Advisory.comments()",
                         GET,

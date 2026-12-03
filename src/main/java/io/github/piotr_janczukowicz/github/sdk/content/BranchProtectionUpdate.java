@@ -4,6 +4,7 @@ import static io.github.piotr_janczukowicz.util.ValidationUtils.requireBetween;
 
 import io.github.piotr_janczukowicz.github.api.GitHub;
 import io.github.piotr_janczukowicz.github.api.branches.GitHubUpdateBranchProtectionPayload;
+import io.github.piotr_janczukowicz.github.api.branches.GitHubUpdateBranchProtectionPayloadBuilder;
 import io.github.piotr_janczukowicz.github.api.branches.GitHubUpdateBranchProtectionRequiredPullRequestReviews;
 import io.github.piotr_janczukowicz.github.api.branches.GitHubUpdateBranchProtectionRequiredStatusChecks;
 import io.github.piotr_janczukowicz.github.api.branches.GitHubUpdateBranchProtectionRestrictions;
@@ -208,18 +209,19 @@ public final class BranchProtectionUpdate {
     }
 
     private GitHubUpdateBranchProtectionPayload payload() {
-        return new GitHubUpdateBranchProtectionPayload(
-                optionalNull(statusChecks),
-                OptionalNull.of(isAdminsEnforced),
-                optionalNull(pullRequestReviews),
-                optionalNull(restrictions),
-                isLinearHistoryRequired,
-                OptionalNull.of(isForcePushAllowed),
-                isDeletionAllowed,
-                isCreationBlocked,
-                isConversationResolutionRequired,
-                isLocked,
-                isForkSyncingAllowed);
+        return GitHubUpdateBranchProtectionPayloadBuilder.builder()
+                .requiredStatusChecks(optionalNull(statusChecks))
+                .enforceAdmins(OptionalNull.of(isAdminsEnforced))
+                .requiredPullRequestReviews(optionalNull(pullRequestReviews))
+                .restrictions(optionalNull(restrictions))
+                .requiredLinearHistory(isLinearHistoryRequired)
+                .allowForcePushes(OptionalNull.of(isForcePushAllowed))
+                .allowDeletions(isDeletionAllowed)
+                .blockCreations(isCreationBlocked)
+                .requiredConversationResolution(isConversationResolutionRequired)
+                .lockBranch(isLocked)
+                .allowForkSyncing(isForkSyncingAllowed)
+                .build();
     }
 
     private static <T> OptionalNull<T> optionalNull(final @Nullable T value) {

@@ -4,7 +4,7 @@ import static io.github.piotr_janczukowicz.util.ValidationUtils.requireNonNull;
 import static io.github.piotr_janczukowicz.util.ValidationUtils.requireNotBlank;
 
 import io.github.piotr_janczukowicz.github.api.repositories.GitHubContentFile;
-import io.github.piotr_janczukowicz.github.api.repositories.GitHubDeleteFilePayload;
+import io.github.piotr_janczukowicz.github.api.repositories.GitHubDeleteFilePayloadBuilder;
 import io.github.piotr_janczukowicz.github.sdk.Repository;
 import io.github.piotr_janczukowicz.github.sdk.internal.Internals;
 import io.github.piotr_janczukowicz.util.EncodingUtils;
@@ -151,6 +151,10 @@ public final class RepositoryFile {
                         repository.owner(),
                         repository.name(),
                         response.path(),
-                        new GitHubDeleteFilePayload(message, response.sha(), branch, null, null));
+                        GitHubDeleteFilePayloadBuilder.builder()
+                                .message(message)
+                                .sha(response.sha())
+                                .branch(branch)
+                                .build());
     }
 }

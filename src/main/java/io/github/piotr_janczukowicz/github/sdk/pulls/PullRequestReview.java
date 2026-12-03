@@ -7,10 +7,12 @@ import static io.github.piotr_janczukowicz.util.ValidationUtils.requireNotBlank;
 import io.github.piotr_janczukowicz.github.api.GitHub;
 import io.github.piotr_janczukowicz.github.api.common.GitHubSimpleUser;
 import io.github.piotr_janczukowicz.github.api.pullrequests.GitHubDismissReviewPayload;
+import io.github.piotr_janczukowicz.github.api.pullrequests.GitHubDismissReviewPayloadBuilder;
 import io.github.piotr_janczukowicz.github.api.pullrequests.GitHubPullRequestReview;
 import io.github.piotr_janczukowicz.github.api.pullrequests.GitHubPullRequestReviewEvent;
 import io.github.piotr_janczukowicz.github.api.pullrequests.GitHubReviewComment;
 import io.github.piotr_janczukowicz.github.api.pullrequests.GitHubSubmitReviewPayload;
+import io.github.piotr_janczukowicz.github.api.pullrequests.GitHubSubmitReviewPayloadBuilder;
 import io.github.piotr_janczukowicz.github.api.pullrequests.GitHubUpdateReviewPayload;
 import io.github.piotr_janczukowicz.github.sdk.Repository;
 import io.github.piotr_janczukowicz.github.sdk.internal.Internals;
@@ -166,7 +168,10 @@ public final class PullRequestReview {
      */
     public PullRequestReview submit(final GitHubPullRequestReviewEvent event, final @Nullable String body)
             throws IOException {
-        final GitHubSubmitReviewPayload payload = new GitHubSubmitReviewPayload(body, requireNonNull(event, "event"));
+        final GitHubSubmitReviewPayload payload = GitHubSubmitReviewPayloadBuilder.builder()
+                .body(body)
+                .event(requireNonNull(event, "event"))
+                .build();
         final Repository repository = pullRequest.repository();
         final GitHub github = Internals.github(repository);
         return new PullRequestReview(
@@ -187,8 +192,9 @@ public final class PullRequestReview {
      * @throws IOException if the transport fails
      */
     public PullRequestReview dismiss(final String message) throws IOException {
-        final GitHubDismissReviewPayload payload =
-                new GitHubDismissReviewPayload(requireNotBlank(message, "message"), null);
+        final GitHubDismissReviewPayload payload = GitHubDismissReviewPayloadBuilder.builder()
+                .message(requireNotBlank(message, "message"))
+                .build();
         final Repository repository = pullRequest.repository();
         final GitHub github = Internals.github(repository);
         return new PullRequestReview(

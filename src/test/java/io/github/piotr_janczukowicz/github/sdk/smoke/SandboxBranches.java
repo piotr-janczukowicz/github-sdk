@@ -1,10 +1,10 @@
 package io.github.piotr_janczukowicz.github.sdk.smoke;
 
 import io.github.piotr_janczukowicz.github.api.GitHub;
-import io.github.piotr_janczukowicz.github.api.gitdatabase.GitHubCreateRefPayload;
+import io.github.piotr_janczukowicz.github.api.gitdatabase.GitHubCreateRefPayloadBuilder;
 import io.github.piotr_janczukowicz.github.api.pullrequests.GitHubCreatePullRequestPayload;
 import io.github.piotr_janczukowicz.github.api.pullrequests.GitHubCreatePullRequestPayloadBuilder;
-import io.github.piotr_janczukowicz.github.api.repositories.GitHubCreateOrUpdateFileContentsPayload;
+import io.github.piotr_janczukowicz.github.api.repositories.GitHubCreateOrUpdateFileContentsPayloadBuilder;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.util.Base64;
@@ -38,7 +38,13 @@ final class SandboxBranches {
         env.github()
                 .gitDatabase()
                 .refs()
-                .createRef(env.owner(), env.repo(), new GitHubCreateRefPayload("refs/heads/" + branch, sha));
+                .createRef(
+                        env.owner(),
+                        env.repo(),
+                        GitHubCreateRefPayloadBuilder.builder()
+                                .ref("refs/heads/" + branch)
+                                .sha(sha)
+                                .build());
     }
 
     static void deleteBranch(final SmokeEnvironment env, final String branch) throws IOException {
@@ -54,12 +60,10 @@ final class SandboxBranches {
                         env.owner(),
                         env.repo(),
                         path,
-                        new GitHubCreateOrUpdateFileContentsPayload(
-                                "smoke commit",
-                                Base64.getEncoder().encodeToString("smoke".getBytes(StandardCharsets.UTF_8)),
-                                null,
-                                branch,
-                                null,
-                                null));
+                        GitHubCreateOrUpdateFileContentsPayloadBuilder.builder()
+                                .message("smoke commit")
+                                .content(Base64.getEncoder().encodeToString("smoke".getBytes(StandardCharsets.UTF_8)))
+                                .branch(branch)
+                                .build());
     }
 }

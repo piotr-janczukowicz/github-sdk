@@ -18,7 +18,7 @@ import io.github.piotr_janczukowicz.github.api.actions.GitHubActionsVariablesApi
 import io.github.piotr_janczukowicz.github.api.actions.GitHubActionsWorkflowRunsApi;
 import io.github.piotr_janczukowicz.github.api.actions.GitHubActionsWorkflowsApi;
 import io.github.piotr_janczukowicz.github.api.actions.GitHubArtifact;
-import io.github.piotr_janczukowicz.github.api.actions.GitHubCreateRepoVariablePayload;
+import io.github.piotr_janczukowicz.github.api.actions.GitHubCreateRepoVariablePayloadBuilder;
 import io.github.piotr_janczukowicz.github.api.actions.GitHubListWorkflowRunsForRepoFilter;
 import io.github.piotr_janczukowicz.github.api.actions.GitHubWorkflow;
 import io.github.piotr_janczukowicz.github.api.actions.GitHubWorkflowRun;
@@ -262,7 +262,14 @@ class RepositoryActionsTest {
             softly.assertThat(result.response()).isSameAs(created);
             softly.assertThat(result.repository()).isSameAs(sut);
         });
-        verify(variables).createRepoVariable(OWNER, NAME, new GitHubCreateRepoVariablePayload(VARIABLE, "staging"));
+        verify(variables)
+                .createRepoVariable(
+                        OWNER,
+                        NAME,
+                        GitHubCreateRepoVariablePayloadBuilder.builder()
+                                .name(VARIABLE)
+                                .value("staging")
+                                .build());
     }
 
     @Test

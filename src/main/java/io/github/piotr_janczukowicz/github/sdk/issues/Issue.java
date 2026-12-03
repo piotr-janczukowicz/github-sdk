@@ -15,13 +15,14 @@ import io.github.piotr_janczukowicz.github.api.issues.GitHubAddAssigneesPayload;
 import io.github.piotr_janczukowicz.github.api.issues.GitHubAddBlockedByDependencyPayload;
 import io.github.piotr_janczukowicz.github.api.issues.GitHubAddLabelsLabel;
 import io.github.piotr_janczukowicz.github.api.issues.GitHubAddLabelsPayload;
-import io.github.piotr_janczukowicz.github.api.issues.GitHubAddSubIssuePayload;
+import io.github.piotr_janczukowicz.github.api.issues.GitHubAddSubIssuePayloadBuilder;
 import io.github.piotr_janczukowicz.github.api.issues.GitHubCreateCommentPayload;
 import io.github.piotr_janczukowicz.github.api.issues.GitHubIssueEventForIssue;
 import io.github.piotr_janczukowicz.github.api.issues.GitHubIssueUpdateState;
 import io.github.piotr_janczukowicz.github.api.issues.GitHubRemoveAssigneesPayload;
 import io.github.piotr_janczukowicz.github.api.issues.GitHubRemoveSubIssuePayload;
 import io.github.piotr_janczukowicz.github.api.issues.GitHubReprioritizeSubIssuePayload;
+import io.github.piotr_janczukowicz.github.api.issues.GitHubReprioritizeSubIssuePayloadBuilder;
 import io.github.piotr_janczukowicz.github.api.issues.GitHubSetLabelsLabel;
 import io.github.piotr_janczukowicz.github.api.issues.GitHubSetLabelsPayload;
 import io.github.piotr_janczukowicz.github.api.issues.GitHubTimelineEvent;
@@ -470,7 +471,10 @@ public final class Issue {
                         repository.owner(),
                         repository.name(),
                         number(),
-                        new GitHubAddSubIssuePayload(idOf(child), replaceParent)));
+                        GitHubAddSubIssuePayloadBuilder.builder()
+                                .subIssueId(idOf(child))
+                                .replaceParent(replaceParent)
+                                .build()));
     }
 
     /**
@@ -503,7 +507,10 @@ public final class Issue {
      * @throws IOException if the transport fails
      */
     public Issue moveSubIssueAfter(final Issue child, final Issue other) throws IOException {
-        return reprioritize(new GitHubReprioritizeSubIssuePayload(idOf(child), idOf(other), null));
+        return reprioritize(GitHubReprioritizeSubIssuePayloadBuilder.builder()
+                .subIssueId(idOf(child))
+                .afterId(idOf(other))
+                .build());
     }
 
     /**
@@ -519,7 +526,10 @@ public final class Issue {
      * @throws IOException if the transport fails
      */
     public Issue moveSubIssueBefore(final Issue child, final Issue other) throws IOException {
-        return reprioritize(new GitHubReprioritizeSubIssuePayload(idOf(child), null, idOf(other)));
+        return reprioritize(GitHubReprioritizeSubIssuePayloadBuilder.builder()
+                .subIssueId(idOf(child))
+                .beforeId(idOf(other))
+                .build());
     }
 
     /**

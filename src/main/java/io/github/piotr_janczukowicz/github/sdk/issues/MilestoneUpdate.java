@@ -3,7 +3,7 @@ package io.github.piotr_janczukowicz.github.sdk.issues;
 import static io.github.piotr_janczukowicz.util.ValidationUtils.requireNonNull;
 import static io.github.piotr_janczukowicz.util.ValidationUtils.requireNotBlank;
 
-import io.github.piotr_janczukowicz.github.api.issues.GitHubUpdateMilestonePayload;
+import io.github.piotr_janczukowicz.github.api.issues.GitHubUpdateMilestonePayloadBuilder;
 import io.github.piotr_janczukowicz.github.sdk.internal.UpdateState;
 import java.io.IOException;
 import java.time.Instant;
@@ -78,7 +78,11 @@ public final class MilestoneUpdate {
      */
     public Milestone send() throws IOException {
         state.requireChange();
-        return milestone.apply(new GitHubUpdateMilestonePayload(title, null, description, dueOn));
+        return milestone.apply(GitHubUpdateMilestonePayloadBuilder.builder()
+                .title(title)
+                .description(description)
+                .dueOn(dueOn)
+                .build());
     }
 
     private MilestoneUpdate changed() {

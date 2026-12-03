@@ -14,19 +14,18 @@ import io.github.piotr_janczukowicz.github.api.collaborators.GitHubListCollabora
 import io.github.piotr_janczukowicz.github.api.commits.GitHubListCommitsFilter;
 import io.github.piotr_janczukowicz.github.api.issues.GitHubCreateIssuePayloadBuilder;
 import io.github.piotr_janczukowicz.github.api.issues.GitHubCreateIssueTitle;
-import io.github.piotr_janczukowicz.github.api.issues.GitHubCreateLabelPayload;
-import io.github.piotr_janczukowicz.github.api.issues.GitHubCreateMilestonePayload;
+import io.github.piotr_janczukowicz.github.api.issues.GitHubCreateLabelPayloadBuilder;
+import io.github.piotr_janczukowicz.github.api.issues.GitHubCreateMilestonePayloadBuilder;
 import io.github.piotr_janczukowicz.github.api.issues.GitHubListIssuesForRepoFilter;
 import io.github.piotr_janczukowicz.github.api.pullrequests.GitHubCreatePullRequestPayloadBuilder;
 import io.github.piotr_janczukowicz.github.api.pullrequests.GitHubListPullRequestsFilter;
 import io.github.piotr_janczukowicz.github.api.releases.GitHubCreateReleasePayloadBuilder;
-import io.github.piotr_janczukowicz.github.api.releases.GitHubGenerateReleaseNotesPayload;
-import io.github.piotr_janczukowicz.github.api.repositories.GitHubCreateForkPayload;
-import io.github.piotr_janczukowicz.github.api.repositories.GitHubCreateRepositoryUsingTemplatePayload;
-import io.github.piotr_janczukowicz.github.api.repositories.GitHubCreateWebhookPayload;
+import io.github.piotr_janczukowicz.github.api.releases.GitHubGenerateReleaseNotesPayloadBuilder;
+import io.github.piotr_janczukowicz.github.api.repositories.GitHubCreateForkPayloadBuilder;
+import io.github.piotr_janczukowicz.github.api.repositories.GitHubCreateRepositoryUsingTemplatePayloadBuilder;
+import io.github.piotr_janczukowicz.github.api.repositories.GitHubCreateWebhookPayloadBuilder;
 import io.github.piotr_janczukowicz.github.api.repositories.GitHubListForksFilter;
 import io.github.piotr_janczukowicz.github.sdk.collaborators.RepositoryPermission;
-import io.github.piotr_janczukowicz.github.sdk.fixtures.Payloads;
 import io.github.piotr_janczukowicz.github.sdk.fixtures.WireCall;
 import io.github.piotr_janczukowicz.test.http.StubHttpServer;
 import io.github.piotr_janczukowicz.testsupport.IntegrationTest;
@@ -210,7 +209,9 @@ class RepositoryWireTest {
                         POST,
                         REPO + "/releases/generate-notes",
                         sdk -> repository(sdk)
-                                .generateReleaseNotes(Payloads.of(GitHubGenerateReleaseNotesPayload.class, "v2"))),
+                                .generateReleaseNotes(GitHubGenerateReleaseNotesPayloadBuilder.builder()
+                                        .tagName("v2")
+                                        .build())),
                 call(
                         "Repository.tags()",
                         GET,
@@ -235,7 +236,10 @@ class RepositoryWireTest {
                         "Repository.createLabel(payload)",
                         POST,
                         REPO + "/labels",
-                        sdk -> repository(sdk).createLabel(Payloads.of(GitHubCreateLabelPayload.class, "bug"))),
+                        sdk -> repository(sdk)
+                                .createLabel(GitHubCreateLabelPayloadBuilder.builder()
+                                        .name("bug")
+                                        .build())),
                 call(
                         "Repository.milestone(number)",
                         GET,
@@ -255,7 +259,10 @@ class RepositoryWireTest {
                         "Repository.createMilestone(payload)",
                         POST,
                         REPO + "/milestones",
-                        sdk -> repository(sdk).createMilestone(Payloads.of(GitHubCreateMilestonePayload.class, "v1"))),
+                        sdk -> repository(sdk)
+                                .createMilestone(GitHubCreateMilestonePayloadBuilder.builder()
+                                        .title("v1")
+                                        .build())),
                 call(
                         "Repository.webhook(id)",
                         GET,
@@ -276,8 +283,10 @@ class RepositoryWireTest {
                         POST,
                         REPO + "/hooks",
                         sdk -> repository(sdk)
-                                .createWebhook(
-                                        Payloads.of(GitHubCreateWebhookPayload.class, "web", null, List.of("push")))),
+                                .createWebhook(GitHubCreateWebhookPayloadBuilder.builder()
+                                        .name("web")
+                                        .events(List.of("push"))
+                                        .build())),
                 call(
                         "Repository.collaborators()",
                         GET,
@@ -381,7 +390,8 @@ class RepositoryWireTest {
                         "Repository.fork(payload)",
                         POST,
                         REPO + "/forks",
-                        sdk -> repository(sdk).fork(Payloads.of(GitHubCreateForkPayload.class))),
+                        sdk -> repository(sdk)
+                                .fork(GitHubCreateForkPayloadBuilder.builder().build())),
                 call(
                         "Repository.update().send()",
                         PATCH,
@@ -439,8 +449,10 @@ class RepositoryWireTest {
                         POST,
                         REPO + "/generate",
                         sdk -> repository(sdk)
-                                .createFromTemplate(Payloads.of(
-                                        GitHubCreateRepositoryUsingTemplatePayload.class, "acme", "from-template"))));
+                                .createFromTemplate(GitHubCreateRepositoryUsingTemplatePayloadBuilder.builder()
+                                        .owner("acme")
+                                        .name("from-template")
+                                        .build())));
     }
 
     @ParameterizedTest(name = "{0}")

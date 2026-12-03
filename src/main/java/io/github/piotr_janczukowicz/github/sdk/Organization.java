@@ -6,11 +6,11 @@ import static io.github.piotr_janczukowicz.util.ValidationUtils.requireNotBlank;
 
 import io.github.piotr_janczukowicz.github.api.actions.GitHubActionsCacheUsageByRepository;
 import io.github.piotr_janczukowicz.github.api.actions.GitHubActionsCacheUsageOrgEnterprise;
-import io.github.piotr_janczukowicz.github.api.actions.GitHubCreateOrgVariablePayload;
+import io.github.piotr_janczukowicz.github.api.actions.GitHubCreateOrgVariablePayloadBuilder;
 import io.github.piotr_janczukowicz.github.api.actions.GitHubOidcCustomPropertyInclusion;
 import io.github.piotr_janczukowicz.github.api.actions.GitHubOidcCustomPropertyInclusionInput;
 import io.github.piotr_janczukowicz.github.api.actions.GitHubOidcCustomSub;
-import io.github.piotr_janczukowicz.github.api.actions.GitHubUpdateOidcCustomSubTemplateForOrgPayload;
+import io.github.piotr_janczukowicz.github.api.actions.GitHubUpdateOidcCustomSubTemplateForOrgPayloadBuilder;
 import io.github.piotr_janczukowicz.github.api.activity.GitHubEvent;
 import io.github.piotr_janczukowicz.github.api.common.GitHubFullRepository;
 import io.github.piotr_janczukowicz.github.api.common.GitHubOrganizationActionsSecret;
@@ -18,6 +18,7 @@ import io.github.piotr_janczukowicz.github.api.common.GitHubSimpleUser;
 import io.github.piotr_janczukowicz.github.api.common.GitHubTeam;
 import io.github.piotr_janczukowicz.github.api.organizations.GitHubCreateOrgWebhookPayload;
 import io.github.piotr_janczukowicz.github.api.organizations.GitHubCreateOrganizationInvitationPayload;
+import io.github.piotr_janczukowicz.github.api.organizations.GitHubCreateOrganizationInvitationPayloadBuilder;
 import io.github.piotr_janczukowicz.github.api.organizations.GitHubOrgMembership;
 import io.github.piotr_janczukowicz.github.api.organizations.GitHubOrganizationFull;
 import io.github.piotr_janczukowicz.github.api.organizations.GitHubOrganizationMembershipRole;
@@ -26,6 +27,7 @@ import io.github.piotr_janczukowicz.github.api.packages.GitHubPackageType;
 import io.github.piotr_janczukowicz.github.api.repositories.GitHubCreateRepositoryInOrgPayload;
 import io.github.piotr_janczukowicz.github.api.securityadvisories.GitHubRepositoryAdvisory;
 import io.github.piotr_janczukowicz.github.api.teams.GitHubCreateTeamPayload;
+import io.github.piotr_janczukowicz.github.api.teams.GitHubCreateTeamPayloadBuilder;
 import io.github.piotr_janczukowicz.github.sdk.actions.SelfHostedRunners;
 import io.github.piotr_janczukowicz.github.sdk.internal.ClientValues;
 import io.github.piotr_janczukowicz.github.sdk.organizations.InvitationRole;
@@ -239,11 +241,10 @@ public final class Organization {
      * @throws IOException if the transport fails
      */
     public OrganizationInvitation inviteByEmail(final String email, final InvitationRole role) throws IOException {
-        return invite(new GitHubCreateOrganizationInvitationPayload(
-                null,
-                requireNotBlank(email, "email"),
-                ClientValues.invitationRoleToClient(requireNonNull(role, ROLE)),
-                null));
+        return invite(GitHubCreateOrganizationInvitationPayloadBuilder.builder()
+                .email(requireNotBlank(email, "email"))
+                .role(ClientValues.invitationRoleToClient(requireNonNull(role, ROLE)))
+                .build());
     }
 
     /**
@@ -256,8 +257,10 @@ public final class Organization {
      * @throws IOException if the transport fails
      */
     public OrganizationInvitation inviteUser(final long userId, final InvitationRole role) throws IOException {
-        return invite(new GitHubCreateOrganizationInvitationPayload(
-                userId, null, ClientValues.invitationRoleToClient(requireNonNull(role, ROLE)), null));
+        return invite(GitHubCreateOrganizationInvitationPayloadBuilder.builder()
+                .inviteeId(userId)
+                .role(ClientValues.invitationRoleToClient(requireNonNull(role, ROLE)))
+                .build());
     }
 
     /**
@@ -283,8 +286,9 @@ public final class Organization {
      * @throws IOException if the transport fails
      */
     public Team createTeam(final String name) throws IOException {
-        return createTeam(new GitHubCreateTeamPayload(
-                requireNotBlank(name, "name"), null, null, null, null, null, null, null, null));
+        return createTeam(GitHubCreateTeamPayloadBuilder.builder()
+                .name(requireNotBlank(name, "name"))
+                .build());
     }
 
     /**
@@ -390,11 +394,12 @@ public final class Organization {
                 .variables()
                 .createOrgVariable(
                         login(),
-                        new GitHubCreateOrgVariablePayload(
-                                validName,
-                                requireNonNull(value, "value"),
-                                ClientValues.variableVisibilityToClient(requireNonNull(visibility, "visibility")),
-                                null));
+                        GitHubCreateOrgVariablePayloadBuilder.builder()
+                                .name(validName)
+                                .value(requireNonNull(value, "value"))
+                                .visibility(ClientValues.variableVisibilityToClient(
+                                        requireNonNull(visibility, "visibility")))
+                                .build());
         return requirePresent(variable(validName), "Organization variable " + validName);
     }
 
@@ -533,9 +538,11 @@ public final class Organization {
                 .oidc()
                 .updateOidcCustomSubTemplateForOrg(
                         login(),
-                        new GitHubUpdateOidcCustomSubTemplateForOrgPayload(
-                                ValidationUtils.requireNotBlankElements(includeClaimKeys, "includeClaimKeys"),
-                                isImmutableSubjectUsed));
+                        GitHubUpdateOidcCustomSubTemplateForOrgPayloadBuilder.builder()
+                                .includeClaimKeys(
+                                        ValidationUtils.requireNotBlankElements(includeClaimKeys, "includeClaimKeys"))
+                                .useImmutableSubject(isImmutableSubjectUsed)
+                                .build());
     }
 
     /**

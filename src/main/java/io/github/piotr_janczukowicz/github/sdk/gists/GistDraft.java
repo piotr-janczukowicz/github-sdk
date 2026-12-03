@@ -5,7 +5,7 @@ import static io.github.piotr_janczukowicz.util.ValidationUtils.requireNonNull;
 import static io.github.piotr_janczukowicz.util.ValidationUtils.requireNotBlank;
 
 import io.github.piotr_janczukowicz.github.api.gists.GitHubCreateGistFile;
-import io.github.piotr_janczukowicz.github.api.gists.GitHubCreateGistPayload;
+import io.github.piotr_janczukowicz.github.api.gists.GitHubCreateGistPayloadBuilder;
 import io.github.piotr_janczukowicz.github.api.gists.GitHubCreateGistPublic;
 import io.github.piotr_janczukowicz.github.sdk.GitHubSdk;
 import io.github.piotr_janczukowicz.github.sdk.internal.Internals;
@@ -91,6 +91,10 @@ public final class GistDraft {
                 Internals.github(sdk)
                         .gists()
                         .gist()
-                        .create(new GitHubCreateGistPayload(description, files, GitHubCreateGistPublic.of(isPublic))));
+                        .create(GitHubCreateGistPayloadBuilder.builder()
+                                .description(description)
+                                .files(files)
+                                .isPublic(GitHubCreateGistPublic.of(isPublic))
+                                .build()));
     }
 }

@@ -5,7 +5,7 @@ import static io.github.piotr_janczukowicz.util.ValidationUtils.requireNonNull;
 import static io.github.piotr_janczukowicz.util.ValidationUtils.requireNotBlank;
 
 import io.github.piotr_janczukowicz.github.api.GitHub;
-import io.github.piotr_janczukowicz.github.api.actions.GitHubUpdateOrgVariablePayload;
+import io.github.piotr_janczukowicz.github.api.actions.GitHubUpdateOrgVariablePayloadBuilder;
 import io.github.piotr_janczukowicz.github.api.common.GitHubOrganizationActionsVariable;
 import io.github.piotr_janczukowicz.github.api.common.GitHubOrganizationActionsVariableVisibility;
 import io.github.piotr_janczukowicz.github.sdk.GitHubSdk;
@@ -106,7 +106,9 @@ public final class OrganizationVariable {
                 .updateOrgVariable(
                         organization,
                         name(),
-                        new GitHubUpdateOrgVariablePayload(null, requireNonNull(value, "value"), null, null));
+                        GitHubUpdateOrgVariablePayloadBuilder.builder()
+                                .value(requireNonNull(value, "value"))
+                                .build());
         return refresh();
     }
 

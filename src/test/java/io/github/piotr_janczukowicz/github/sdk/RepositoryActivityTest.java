@@ -17,6 +17,7 @@ import io.github.piotr_janczukowicz.github.api.common.GitHubFullRepository;
 import io.github.piotr_janczukowicz.github.api.common.GitHubMinimalRepository;
 import io.github.piotr_janczukowicz.github.api.common.GitHubSimpleUser;
 import io.github.piotr_janczukowicz.github.api.repositories.GitHubCreateForkPayload;
+import io.github.piotr_janczukowicz.github.api.repositories.GitHubCreateForkPayloadBuilder;
 import io.github.piotr_janczukowicz.github.api.repositories.GitHubListForksFilter;
 import io.github.piotr_janczukowicz.testsupport.UnitTest;
 import java.io.IOException;
@@ -194,7 +195,11 @@ class RepositoryActivityTest {
 
     @Test
     void fork_shouldSendThePayload_whenOneIsGiven() throws IOException {
-        final GitHubCreateForkPayload payload = new GitHubCreateForkPayload("my-org", "renamed", true);
+        final GitHubCreateForkPayload payload = GitHubCreateForkPayloadBuilder.builder()
+                .organization("my-org")
+                .name("renamed")
+                .defaultBranchOnly(true)
+                .build();
         final GitHubFullRepository created = forked();
         when(github.repositories().forks().createFork(OWNER, NAME, payload)).thenReturn(created);
 

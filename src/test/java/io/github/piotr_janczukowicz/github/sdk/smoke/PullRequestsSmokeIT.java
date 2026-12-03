@@ -6,10 +6,10 @@ import static org.assertj.core.api.SoftAssertions.assertSoftly;
 import io.github.piotr_janczukowicz.github.api.GitHub;
 import io.github.piotr_janczukowicz.github.api.common.GitHubDiffEntry;
 import io.github.piotr_janczukowicz.github.api.common.GitHubPullRequestUpdateState;
-import io.github.piotr_janczukowicz.github.api.gitdatabase.GitHubCreateRefPayload;
+import io.github.piotr_janczukowicz.github.api.gitdatabase.GitHubCreateRefPayloadBuilder;
 import io.github.piotr_janczukowicz.github.api.pullrequests.GitHubCreatePullRequestPayloadBuilder;
-import io.github.piotr_janczukowicz.github.api.pullrequests.GitHubUpdatePullRequestPayload;
-import io.github.piotr_janczukowicz.github.api.repositories.GitHubCreateOrUpdateFileContentsPayload;
+import io.github.piotr_janczukowicz.github.api.pullrequests.GitHubUpdatePullRequestPayloadBuilder;
+import io.github.piotr_janczukowicz.github.api.repositories.GitHubCreateOrUpdateFileContentsPayloadBuilder;
 import io.github.piotr_janczukowicz.github.sdk.Repository;
 import io.github.piotr_janczukowicz.github.sdk.pulls.PullRequest;
 import io.github.piotr_janczukowicz.github.sdk.pulls.PullRequestState;
@@ -47,7 +47,13 @@ class PullRequestsSmokeIT {
                 .sha();
         github.gitDatabase()
                 .refs()
-                .createRef(ENV.owner(), ENV.repo(), new GitHubCreateRefPayload("refs/heads/" + branch, sha));
+                .createRef(
+                        ENV.owner(),
+                        ENV.repo(),
+                        GitHubCreateRefPayloadBuilder.builder()
+                                .ref("refs/heads/" + branch)
+                                .sha(sha)
+                                .build());
         PullRequest created = null;
         try {
             github.repositories()
@@ -56,13 +62,11 @@ class PullRequestsSmokeIT {
                             ENV.owner(),
                             ENV.repo(),
                             path,
-                            new GitHubCreateOrUpdateFileContentsPayload(
-                                    "smoke pr",
-                                    Base64.getEncoder().encodeToString("pr".getBytes(StandardCharsets.UTF_8)),
-                                    null,
-                                    branch,
-                                    null,
-                                    null));
+                            GitHubCreateOrUpdateFileContentsPayloadBuilder.builder()
+                                    .message("smoke pr")
+                                    .content(Base64.getEncoder().encodeToString("pr".getBytes(StandardCharsets.UTF_8)))
+                                    .branch(branch)
+                                    .build());
             created = repository.createPullRequest(GitHubCreatePullRequestPayloadBuilder.builder()
                     .head(branch)
                     .base(base)
@@ -97,8 +101,9 @@ class PullRequestsSmokeIT {
                                 ENV.owner(),
                                 ENV.repo(),
                                 created.number(),
-                                new GitHubUpdatePullRequestPayload(
-                                        null, null, GitHubPullRequestUpdateState.CLOSED, null, null));
+                                GitHubUpdatePullRequestPayloadBuilder.builder()
+                                        .state(GitHubPullRequestUpdateState.CLOSED)
+                                        .build());
             }
             github.gitDatabase().refs().deleteRef(ENV.owner(), ENV.repo(), "heads/" + branch);
         }

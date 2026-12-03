@@ -9,7 +9,9 @@ import io.github.piotr_janczukowicz.github.api.checks.GitHubListCheckRunsForRefF
 import io.github.piotr_janczukowicz.github.api.checks.GitHubListCheckRunsForRefFilterBuilder;
 import io.github.piotr_janczukowicz.github.api.commits.GitHubCommitStatusState;
 import io.github.piotr_janczukowicz.github.api.commits.GitHubCreateCommitCommentPayload;
+import io.github.piotr_janczukowicz.github.api.commits.GitHubCreateCommitCommentPayloadBuilder;
 import io.github.piotr_janczukowicz.github.api.commits.GitHubCreateCommitStatusPayload;
+import io.github.piotr_janczukowicz.github.api.commits.GitHubCreateCommitStatusPayloadBuilder;
 import io.github.piotr_janczukowicz.github.api.common.GitHubCommit;
 import io.github.piotr_janczukowicz.github.api.common.GitHubSimpleUser;
 import io.github.piotr_janczukowicz.github.sdk.Repository;
@@ -177,11 +179,12 @@ public final class Commit {
             final @Nullable String description,
             final @Nullable String targetUrl)
             throws IOException {
-        final GitHubCreateCommitStatusPayload payload = new GitHubCreateCommitStatusPayload(
-                requireNonNull(state, "state"),
-                targetUrl == null ? null : OptionalNull.of(targetUrl),
-                description == null ? null : OptionalNull.of(description),
-                requireNotBlank(context, "context"));
+        final GitHubCreateCommitStatusPayload payload = GitHubCreateCommitStatusPayloadBuilder.builder()
+                .state(requireNonNull(state, "state"))
+                .targetUrl(targetUrl == null ? null : OptionalNull.of(targetUrl))
+                .description(description == null ? null : OptionalNull.of(description))
+                .context(requireNotBlank(context, "context"))
+                .build();
         return new CommitStatus(
                 this,
                 github().commits()
@@ -216,7 +219,9 @@ public final class Commit {
      * @throws IOException if the transport fails
      */
     public CommitComment comment(final String body) throws IOException {
-        return createComment(new GitHubCreateCommitCommentPayload(requireNotBlank(body, "body"), null, null, null));
+        return createComment(GitHubCreateCommitCommentPayloadBuilder.builder()
+                .body(requireNotBlank(body, "body"))
+                .build());
     }
 
     /**
@@ -231,8 +236,11 @@ public final class Commit {
      * @throws IOException if the transport fails
      */
     public CommitComment comment(final String body, final String path, final int line) throws IOException {
-        return createComment(new GitHubCreateCommitCommentPayload(
-                requireNotBlank(body, "body"), requireNotBlank(path, "path"), null, requireAtLeast(line, 1, "line")));
+        return createComment(GitHubCreateCommitCommentPayloadBuilder.builder()
+                .body(requireNotBlank(body, "body"))
+                .path(requireNotBlank(path, "path"))
+                .line(requireAtLeast(line, 1, "line"))
+                .build());
     }
 
     /**

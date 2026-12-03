@@ -16,6 +16,7 @@ import io.github.piotr_janczukowicz.github.api.common.GitHubReleaseAsset;
 import io.github.piotr_janczukowicz.github.api.releases.GitHubCreateReleasePayload;
 import io.github.piotr_janczukowicz.github.api.releases.GitHubCreateReleasePayloadBuilder;
 import io.github.piotr_janczukowicz.github.api.releases.GitHubGenerateReleaseNotesPayload;
+import io.github.piotr_janczukowicz.github.api.releases.GitHubGenerateReleaseNotesPayloadBuilder;
 import io.github.piotr_janczukowicz.github.api.releases.GitHubReleaseNotesContent;
 import io.github.piotr_janczukowicz.github.api.repositories.GitHubRepositoryTag;
 import io.github.piotr_janczukowicz.github.sdk.content.Release;
@@ -188,8 +189,10 @@ class RepositoryReleasesTest {
 
     @Test
     void generateReleaseNotes_shouldSendThePayload_whenCalledWithOne() throws IOException {
-        final GitHubGenerateReleaseNotesPayload payload =
-                new GitHubGenerateReleaseNotesPayload("v2.0.0", null, "v1.0.0", null);
+        final GitHubGenerateReleaseNotesPayload payload = GitHubGenerateReleaseNotesPayloadBuilder.builder()
+                .tagName("v2.0.0")
+                .previousTagName("v1.0.0")
+                .build();
         final GitHubReleaseNotesContent notes = new GitHubReleaseNotesContent("v2.0.0", "What changed");
         when(github.releases().release().generateReleaseNotes(OWNER, NAME, payload))
                 .thenReturn(notes);

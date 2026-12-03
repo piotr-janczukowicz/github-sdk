@@ -9,18 +9,17 @@ import static io.github.piotr_janczukowicz.http.HttpMethod.POST;
 import static io.github.piotr_janczukowicz.http.HttpMethod.PUT;
 
 import io.github.piotr_janczukowicz.github.api.organizations.GitHubCreateOrgWebhookConfig;
-import io.github.piotr_janczukowicz.github.api.organizations.GitHubCreateOrgWebhookPayload;
+import io.github.piotr_janczukowicz.github.api.organizations.GitHubCreateOrgWebhookPayloadBuilder;
 import io.github.piotr_janczukowicz.github.api.organizations.GitHubOrganizationMembershipRole;
-import io.github.piotr_janczukowicz.github.api.organizations.GitHubUpdateOrgWebhookPayload;
+import io.github.piotr_janczukowicz.github.api.organizations.GitHubUpdateOrgWebhookPayloadBuilder;
 import io.github.piotr_janczukowicz.github.api.packages.GitHubPackageType;
-import io.github.piotr_janczukowicz.github.api.repositories.GitHubCreateRepositoryInOrgPayload;
-import io.github.piotr_janczukowicz.github.api.teams.GitHubCreateTeamPayload;
+import io.github.piotr_janczukowicz.github.api.repositories.GitHubCreateRepositoryInOrgPayloadBuilder;
+import io.github.piotr_janczukowicz.github.api.teams.GitHubCreateTeamPayloadBuilder;
 import io.github.piotr_janczukowicz.github.api.teams.GitHubTeamRole;
-import io.github.piotr_janczukowicz.github.api.teams.GitHubUpdateTeamPayload;
+import io.github.piotr_janczukowicz.github.api.teams.GitHubUpdateTeamPayloadBuilder;
 import io.github.piotr_janczukowicz.github.sdk.collaborators.RepositoryPermission;
 import io.github.piotr_janczukowicz.github.sdk.fixtures.AccountsFixtures;
 import io.github.piotr_janczukowicz.github.sdk.fixtures.OrganizationFixtures;
-import io.github.piotr_janczukowicz.github.sdk.fixtures.Payloads;
 import io.github.piotr_janczukowicz.github.sdk.fixtures.WireCall;
 import io.github.piotr_janczukowicz.github.sdk.organizations.InvitationRole;
 import io.github.piotr_janczukowicz.github.sdk.organizations.OrganizationInvitation;
@@ -59,7 +58,9 @@ class OwnerWireTest {
                         POST,
                         ORG + "/repos",
                         sdk -> organization(sdk)
-                                .createRepository(Payloads.of(GitHubCreateRepositoryInOrgPayload.class, "new"))),
+                                .createRepository(GitHubCreateRepositoryInOrgPayloadBuilder.builder()
+                                        .name("new")
+                                        .build())),
                 call(
                         "Organization.members()",
                         GET,
@@ -124,7 +125,10 @@ class OwnerWireTest {
                         "Organization.createTeam(payload)",
                         POST,
                         ORG + "/teams",
-                        sdk -> organization(sdk).createTeam(Payloads.of(GitHubCreateTeamPayload.class, "core"))),
+                        sdk -> organization(sdk)
+                                .createTeam(GitHubCreateTeamPayloadBuilder.builder()
+                                        .name("core")
+                                        .build())),
                 call(
                         "Organization.webhooks()",
                         GET,
@@ -140,11 +144,11 @@ class OwnerWireTest {
                         POST,
                         ORG + "/hooks",
                         sdk -> organization(sdk)
-                                .createWebhook(Payloads.of(
-                                        GitHubCreateOrgWebhookPayload.class,
-                                        "web",
-                                        new GitHubCreateOrgWebhookConfig(
-                                                "https://example.com/hook", null, null, null, null, null)))),
+                                .createWebhook(GitHubCreateOrgWebhookPayloadBuilder.builder()
+                                        .name("web")
+                                        .config(new GitHubCreateOrgWebhookConfig(
+                                                "https://example.com/hook", null, null, null, null, null))
+                                        .build())),
                 call(
                         "Organization.variables()",
                         GET,
@@ -266,7 +270,9 @@ class OwnerWireTest {
                         "OrganizationWebhook.update(payload)",
                         PATCH,
                         HOOK,
-                        sdk -> webhook(sdk).update(Payloads.of(GitHubUpdateOrgWebhookPayload.class))),
+                        sdk -> webhook(sdk)
+                                .update(GitHubUpdateOrgWebhookPayloadBuilder.builder()
+                                        .build())),
                 call(
                         "OrganizationWebhook.ping()",
                         POST,
@@ -301,7 +307,8 @@ class OwnerWireTest {
                         "Team.update(payload)",
                         PATCH,
                         TEAM,
-                        sdk -> team(sdk).update(Payloads.of(GitHubUpdateTeamPayload.class))),
+                        sdk -> team(sdk)
+                                .update(GitHubUpdateTeamPayloadBuilder.builder().build())),
                 call("Team.delete()", DELETE, TEAM, sdk -> team(sdk).delete()),
                 call(
                         "Team.addMember(login)",

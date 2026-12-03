@@ -10,13 +10,12 @@ import static io.github.piotr_janczukowicz.http.HttpMethod.POST;
 import static io.github.piotr_janczukowicz.http.HttpMethod.PUT;
 
 import io.github.piotr_janczukowicz.github.api.activity.GitHubListNotificationsForAuthenticatedUserFilter;
-import io.github.piotr_janczukowicz.github.api.repositories.GitHubCreateRepositoryForAuthenticatedUserPayload;
+import io.github.piotr_janczukowicz.github.api.repositories.GitHubCreateRepositoryForAuthenticatedUserPayloadBuilder;
 import io.github.piotr_janczukowicz.github.api.securityadvisories.GitHubListGlobalAdvisoriesFilter;
 import io.github.piotr_janczukowicz.github.sdk.apps.App;
 import io.github.piotr_janczukowicz.github.sdk.apps.Installation;
 import io.github.piotr_janczukowicz.github.sdk.fixtures.AppFixtures;
 import io.github.piotr_janczukowicz.github.sdk.fixtures.NotificationFixtures;
-import io.github.piotr_janczukowicz.github.sdk.fixtures.Payloads;
 import io.github.piotr_janczukowicz.github.sdk.fixtures.WireCall;
 import io.github.piotr_janczukowicz.github.sdk.notifications.Notification;
 import io.github.piotr_janczukowicz.test.http.StubHttpServer;
@@ -42,8 +41,9 @@ class GitHubSdkWireTest {
                         "GitHubSdk.createRepository(payload)",
                         POST,
                         "/user/repos",
-                        sdk -> sdk.createRepository(
-                                Payloads.of(GitHubCreateRepositoryForAuthenticatedUserPayload.class, "new-repo"))),
+                        sdk -> sdk.createRepository(GitHubCreateRepositoryForAuthenticatedUserPayloadBuilder.builder()
+                                .name("new-repo")
+                                .build())),
                 call("GitHubSdk.user(login)", GET, "/users/octocat", sdk -> sdk.user("octocat")),
                 call("GitHubSdk.organization(login)", GET, "/orgs/acme", sdk -> sdk.organization("acme")),
                 call("GitHubSdk.gist(id)", GET, "/gists/aa5a315d", sdk -> sdk.gist("aa5a315d")),

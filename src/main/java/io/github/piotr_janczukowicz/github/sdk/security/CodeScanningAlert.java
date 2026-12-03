@@ -9,7 +9,7 @@ import io.github.piotr_janczukowicz.github.api.codescanning.GitHubCodeScanningAl
 import io.github.piotr_janczukowicz.github.api.codescanning.GitHubCodeScanningAlertInstanceList;
 import io.github.piotr_janczukowicz.github.api.codescanning.GitHubCodeScanningAlertSetState;
 import io.github.piotr_janczukowicz.github.api.codescanning.GitHubCodeScanningAlertState;
-import io.github.piotr_janczukowicz.github.api.codescanning.GitHubUpdateAlertPayload;
+import io.github.piotr_janczukowicz.github.api.codescanning.GitHubUpdateAlertPayloadBuilder;
 import io.github.piotr_janczukowicz.github.sdk.Repository;
 import io.github.piotr_janczukowicz.github.sdk.internal.Internals;
 import io.github.piotr_janczukowicz.json.OptionalNull;
@@ -199,7 +199,11 @@ public final class CodeScanningAlert {
                                 repository.owner(),
                                 repository.name(),
                                 number(),
-                                new GitHubUpdateAlertPayload(state, sentReason, sentComment, null, null)));
+                                GitHubUpdateAlertPayloadBuilder.builder()
+                                        .state(state)
+                                        .dismissedReason(sentReason)
+                                        .dismissedComment(sentComment)
+                                        .build()));
     }
 
     private GitHub github() {

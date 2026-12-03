@@ -10,6 +10,7 @@ import io.github.piotr_janczukowicz.github.api.common.GitHubRepositoryRulesetByp
 import io.github.piotr_janczukowicz.github.api.common.GitHubRepositoryRulesetConditions;
 import io.github.piotr_janczukowicz.github.api.common.GitHubRepositoryRulesetConditionsRefName;
 import io.github.piotr_janczukowicz.github.api.repositories.GitHubCreateRepoRulesetPayload;
+import io.github.piotr_janczukowicz.github.api.repositories.GitHubCreateRepoRulesetPayloadBuilder;
 import io.github.piotr_janczukowicz.github.api.repositories.GitHubRepositoryRulesetPayloadTarget;
 import io.github.piotr_janczukowicz.github.sdk.Repository;
 import io.github.piotr_janczukowicz.github.sdk.internal.Internals;
@@ -156,13 +157,14 @@ public final class RulesetDraft {
     }
 
     private GitHubCreateRepoRulesetPayload payload() {
-        return new GitHubCreateRepoRulesetPayload(
-                name,
-                target,
-                enforcement,
-                bypassActors.isEmpty() ? null : List.copyOf(bypassActors),
-                conditions(),
-                List.copyOf(rules));
+        return GitHubCreateRepoRulesetPayloadBuilder.builder()
+                .name(name)
+                .target(target)
+                .enforcement(enforcement)
+                .bypassActors(bypassActors.isEmpty() ? null : List.copyOf(bypassActors))
+                .conditions(conditions())
+                .rules(List.copyOf(rules))
+                .build();
     }
 
     private @Nullable GitHubRepositoryRulesetConditions conditions() {

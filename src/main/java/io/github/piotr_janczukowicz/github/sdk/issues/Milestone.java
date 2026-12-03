@@ -6,6 +6,7 @@ import static io.github.piotr_janczukowicz.util.ValidationUtils.requireNonNull;
 import io.github.piotr_janczukowicz.github.api.common.GitHubMilestone;
 import io.github.piotr_janczukowicz.github.api.common.GitHubMilestoneState;
 import io.github.piotr_janczukowicz.github.api.issues.GitHubUpdateMilestonePayload;
+import io.github.piotr_janczukowicz.github.api.issues.GitHubUpdateMilestonePayloadBuilder;
 import io.github.piotr_janczukowicz.github.sdk.Repository;
 import io.github.piotr_janczukowicz.github.sdk.internal.Internals;
 import java.io.IOException;
@@ -99,7 +100,9 @@ public final class Milestone {
      * @throws IOException if the transport fails
      */
     public Milestone close() throws IOException {
-        return apply(new GitHubUpdateMilestonePayload(null, GitHubMilestoneState.CLOSED, null, null));
+        return apply(GitHubUpdateMilestonePayloadBuilder.builder()
+                .state(GitHubMilestoneState.CLOSED)
+                .build());
     }
 
     /**
@@ -110,7 +113,9 @@ public final class Milestone {
      * @throws IOException if the transport fails
      */
     public Milestone reopen() throws IOException {
-        return apply(new GitHubUpdateMilestonePayload(null, GitHubMilestoneState.OPEN, null, null));
+        return apply(GitHubUpdateMilestonePayloadBuilder.builder()
+                .state(GitHubMilestoneState.OPEN)
+                .build());
     }
 
     /**

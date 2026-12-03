@@ -13,6 +13,7 @@ import static org.mockito.Mockito.when;
 
 import io.github.piotr_janczukowicz.github.api.GitHub;
 import io.github.piotr_janczukowicz.github.api.pullrequests.GitHubMergePullRequestAsyncPayload;
+import io.github.piotr_janczukowicz.github.api.pullrequests.GitHubMergePullRequestAsyncPayloadBuilder;
 import io.github.piotr_janczukowicz.github.api.pullrequests.GitHubPullRequestBranchUpdateResult;
 import io.github.piotr_janczukowicz.github.api.pullrequests.GitHubPullRequestMergeAsyncResult;
 import io.github.piotr_janczukowicz.github.api.pullrequests.GitHubPullRequestMergeMethod;
@@ -117,8 +118,9 @@ class PullRequestDiffAndMergeTest {
 
     @Test
     void mergeAsync_shouldSendThePayload_whenCalledWithOne() throws IOException {
-        final GitHubMergePullRequestAsyncPayload payload =
-                new GitHubMergePullRequestAsyncPayload(null, null, null, null, null, true);
+        final GitHubMergePullRequestAsyncPayload payload = GitHubMergePullRequestAsyncPayloadBuilder.builder()
+                .bypassRules(true)
+                .build();
         final GitHubPullRequestMergeAsyncResult result = mock(GitHubPullRequestMergeAsyncResult.class);
         when(github.pullRequests().pullRequest().mergeAsync(OWNER, NAME, NUMBER, payload))
                 .thenReturn(result);

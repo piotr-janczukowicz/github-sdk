@@ -20,6 +20,7 @@ import io.github.piotr_janczukowicz.github.api.checks.GitHubCheckRunStatus;
 import io.github.piotr_janczukowicz.github.api.checks.GitHubChecksRunsApi;
 import io.github.piotr_janczukowicz.github.api.checks.GitHubUpdateCheckRunConclusion;
 import io.github.piotr_janczukowicz.github.api.checks.GitHubUpdateCheckRunPayload;
+import io.github.piotr_janczukowicz.github.api.checks.GitHubUpdateCheckRunPayloadBuilder;
 import io.github.piotr_janczukowicz.github.api.checks.GitHubUpdateCheckRunStatus;
 import io.github.piotr_janczukowicz.github.sdk.GitHubSdk;
 import io.github.piotr_janczukowicz.github.sdk.Repository;
@@ -168,7 +169,7 @@ class CheckRunTest {
     @Test
     void update_shouldSendThePayload_whenCalledWithOne() throws IOException {
         final GitHubUpdateCheckRunPayload payload =
-                new GitHubUpdateCheckRunPayload("build", null, null, null, null, null, null, null, null);
+                GitHubUpdateCheckRunPayloadBuilder.builder().name("build").build();
         final GitHubCheckRun updated = ChecksFixtures.checkRun();
         when(github.checks().runs().update(OWNER, NAME, ID, payload)).thenReturn(updated);
 

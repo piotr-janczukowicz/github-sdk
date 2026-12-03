@@ -15,6 +15,7 @@ import io.github.piotr_janczukowicz.github.api.GitHub;
 import io.github.piotr_janczukowicz.github.api.common.GitHubDeployment;
 import io.github.piotr_janczukowicz.github.api.common.GitHubDeploymentBuilder;
 import io.github.piotr_janczukowicz.github.api.deployments.GitHubCreateDeploymentStatusPayload;
+import io.github.piotr_janczukowicz.github.api.deployments.GitHubCreateDeploymentStatusPayloadBuilder;
 import io.github.piotr_janczukowicz.github.api.deployments.GitHubDeploymentApi;
 import io.github.piotr_janczukowicz.github.api.deployments.GitHubDeploymentStatus;
 import io.github.piotr_janczukowicz.github.api.deployments.GitHubDeploymentStatusBuilder;
@@ -144,8 +145,10 @@ class DeploymentTest {
 
     @Test
     void createStatus_shouldSendThePayloadAsGiven_whenCalledWithAPayload() throws IOException {
-        final GitHubCreateDeploymentStatusPayload given = new GitHubCreateDeploymentStatusPayload(
-                GitHubDeploymentStatusState.SUCCESS, null, null, "Done", null, null, null);
+        final GitHubCreateDeploymentStatusPayload given = GitHubCreateDeploymentStatusPayloadBuilder.builder()
+                .state(GitHubDeploymentStatusState.SUCCESS)
+                .description("Done")
+                .build();
         final GitHubDeploymentStatus created = DeploymentFixtures.status();
         final GitHubDeploymentsStatusesApi api = github.deployments().statuses();
         doReturn(created).when(api).createDeploymentStatus(OWNER, NAME, ID, given);

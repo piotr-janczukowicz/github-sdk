@@ -5,7 +5,7 @@ import static io.github.piotr_janczukowicz.util.ValidationUtils.requireNonNull;
 
 import io.github.piotr_janczukowicz.github.api.projects.GitHubProjectItem;
 import io.github.piotr_janczukowicz.github.api.projects.GitHubProjectItemContentType;
-import io.github.piotr_janczukowicz.github.api.projects.GitHubUpdateProjectItemFieldPayload;
+import io.github.piotr_janczukowicz.github.api.projects.GitHubUpdateProjectItemFieldPayloadBuilder;
 import io.github.piotr_janczukowicz.github.api.projects.GitHubUpdateProjectItemFieldValue;
 import io.github.piotr_janczukowicz.github.api.projects.GitHubUpdateProjectItemPayload;
 import io.github.piotr_janczukowicz.json.OptionalNull;
@@ -135,7 +135,10 @@ public final class ProjectItem {
     private ProjectItem update(final long fieldId, final OptionalNull<GitHubUpdateProjectItemFieldValue> value)
             throws IOException {
         final GitHubUpdateProjectItemPayload payload =
-                new GitHubUpdateProjectItemPayload(List.of(new GitHubUpdateProjectItemFieldPayload(fieldId, value)));
+                new GitHubUpdateProjectItemPayload(List.of(GitHubUpdateProjectItemFieldPayloadBuilder.builder()
+                        .id(fieldId)
+                        .value(value)
+                        .build()));
         return new ProjectItem(project, project.gateway().updateItem(project.number(), id(), payload));
     }
 }

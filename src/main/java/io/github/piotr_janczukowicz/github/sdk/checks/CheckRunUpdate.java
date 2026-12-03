@@ -6,6 +6,7 @@ import static io.github.piotr_janczukowicz.util.ValidationUtils.requireNotBlank;
 import io.github.piotr_janczukowicz.github.api.checks.GitHubUpdateCheckRunConclusion;
 import io.github.piotr_janczukowicz.github.api.checks.GitHubUpdateCheckRunOutput;
 import io.github.piotr_janczukowicz.github.api.checks.GitHubUpdateCheckRunPayload;
+import io.github.piotr_janczukowicz.github.api.checks.GitHubUpdateCheckRunPayloadBuilder;
 import io.github.piotr_janczukowicz.github.api.checks.GitHubUpdateCheckRunStatus;
 import io.github.piotr_janczukowicz.github.sdk.internal.UpdateState;
 import java.io.IOException;
@@ -152,8 +153,16 @@ public final class CheckRunUpdate {
      */
     public CheckRun send() throws IOException {
         state.requireChange();
-        return checkRun.apply(new GitHubUpdateCheckRunPayload(
-                name, detailsUrl, externalId, startedAt, status, conclusion, completedAt, output, null));
+        return checkRun.apply(GitHubUpdateCheckRunPayloadBuilder.builder()
+                .name(name)
+                .detailsUrl(detailsUrl)
+                .externalId(externalId)
+                .startedAt(startedAt)
+                .status(status)
+                .conclusion(conclusion)
+                .completedAt(completedAt)
+                .output(output)
+                .build());
     }
 
     private CheckRunUpdate changed() {

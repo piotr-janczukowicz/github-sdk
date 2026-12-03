@@ -11,19 +11,18 @@ import static io.github.piotr_janczukowicz.http.HttpMethod.PUT;
 
 import io.github.piotr_janczukowicz.github.api.actions.GitHubListWorkflowRunsForRepoFilter;
 import io.github.piotr_janczukowicz.github.api.activity.GitHubListRepoNotificationsForAuthenticatedUserFilter;
-import io.github.piotr_janczukowicz.github.api.checks.GitHubCreateCheckRunPayload;
-import io.github.piotr_janczukowicz.github.api.checks.GitHubSetCheckSuitePreferencesPayload;
+import io.github.piotr_janczukowicz.github.api.checks.GitHubCreateCheckRunPayloadBuilder;
+import io.github.piotr_janczukowicz.github.api.checks.GitHubSetCheckSuitePreferencesPayloadBuilder;
 import io.github.piotr_janczukowicz.github.api.common.GitHubRepositoryRuleEnforcement;
 import io.github.piotr_janczukowicz.github.api.dependabot.GitHubListDependabotAlertsForRepoFilter;
-import io.github.piotr_janczukowicz.github.api.deployments.GitHubCreateDeploymentPayload;
-import io.github.piotr_janczukowicz.github.api.deployments.GitHubCreateOrUpdateEnvironmentPayload;
+import io.github.piotr_janczukowicz.github.api.deployments.GitHubCreateDeploymentPayloadBuilder;
+import io.github.piotr_janczukowicz.github.api.deployments.GitHubCreateOrUpdateEnvironmentPayloadBuilder;
 import io.github.piotr_janczukowicz.github.api.deployments.GitHubListDeploymentsFilter;
-import io.github.piotr_janczukowicz.github.api.pages.GitHubCreatePagesSitePayload;
+import io.github.piotr_janczukowicz.github.api.pages.GitHubCreatePagesSitePayloadBuilder;
 import io.github.piotr_janczukowicz.github.api.pages.GitHubPagesBuildType;
 import io.github.piotr_janczukowicz.github.api.repositories.GitHubListActivitiesFilter;
 import io.github.piotr_janczukowicz.github.api.repositories.GitHubRepositoryRulesetPayloadTarget;
 import io.github.piotr_janczukowicz.github.api.secretscanning.GitHubListSecretScanningAlertsFilter;
-import io.github.piotr_janczukowicz.github.sdk.fixtures.Payloads;
 import io.github.piotr_janczukowicz.github.sdk.fixtures.WireCall;
 import io.github.piotr_janczukowicz.test.http.StubHttpServer;
 import io.github.piotr_janczukowicz.testsupport.IntegrationTest;
@@ -53,7 +52,10 @@ class RepositoryExtrasWireTest {
                         POST,
                         REPO + "/check-runs",
                         sdk -> repository(sdk)
-                                .createCheckRun(Payloads.of(GitHubCreateCheckRunPayload.class, "build", "abc123"))),
+                                .createCheckRun(GitHubCreateCheckRunPayloadBuilder.builder()
+                                        .name("build")
+                                        .headSha("abc123")
+                                        .build())),
                 call(
                         "Repository.checkRun(id)",
                         GET,
@@ -69,7 +71,8 @@ class RepositoryExtrasWireTest {
                         PATCH,
                         REPO + "/check-suites/preferences",
                         sdk -> repository(sdk)
-                                .updateCheckSuitePreferences(Payloads.of(GitHubSetCheckSuitePreferencesPayload.class))),
+                                .updateCheckSuitePreferences(GitHubSetCheckSuitePreferencesPayloadBuilder.builder()
+                                        .build())),
                 call(
                         "Repository.checkSuite(id)",
                         GET,
@@ -367,7 +370,9 @@ class RepositoryExtrasWireTest {
                         POST,
                         REPO + "/deployments",
                         sdk -> repository(sdk)
-                                .createDeployment(Payloads.of(GitHubCreateDeploymentPayload.class, "main"))),
+                                .createDeployment(GitHubCreateDeploymentPayloadBuilder.builder()
+                                        .ref("main")
+                                        .build())),
                 call(
                         "Repository.environments()",
                         GET,
@@ -389,7 +394,9 @@ class RepositoryExtrasWireTest {
                         REPO + "/environments/production",
                         sdk -> repository(sdk)
                                 .saveEnvironment(
-                                        "production", Payloads.of(GitHubCreateOrUpdateEnvironmentPayload.class))),
+                                        "production",
+                                        GitHubCreateOrUpdateEnvironmentPayloadBuilder.builder()
+                                                .build())),
                 call(
                         "Repository.pages()",
                         GET,
@@ -405,8 +412,9 @@ class RepositoryExtrasWireTest {
                         POST,
                         REPO + "/pages",
                         sdk -> repository(sdk)
-                                .enablePages(Payloads.of(
-                                        GitHubCreatePagesSitePayload.class, GitHubPagesBuildType.WORKFLOW))),
+                                .enablePages(GitHubCreatePagesSitePayloadBuilder.builder()
+                                        .buildType(GitHubPagesBuildType.WORKFLOW)
+                                        .build())),
                 call(
                         "Repository.dependabotAlerts()",
                         GET,

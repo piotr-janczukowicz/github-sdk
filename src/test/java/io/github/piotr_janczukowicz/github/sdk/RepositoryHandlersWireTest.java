@@ -11,18 +11,17 @@ import static io.github.piotr_janczukowicz.http.HttpMethod.PUT;
 
 import io.github.piotr_janczukowicz.github.api.actions.GitHubListActionsCachesFilter;
 import io.github.piotr_janczukowicz.github.api.codequality.GitHubListFindingsForRepoState;
-import io.github.piotr_janczukowicz.github.api.codescanning.GitHubCodeScanningDefaultSetupUpdate;
+import io.github.piotr_janczukowicz.github.api.codescanning.GitHubCodeScanningDefaultSetupUpdateBuilder;
 import io.github.piotr_janczukowicz.github.api.codescanning.GitHubListRecentAnalysesFilter;
-import io.github.piotr_janczukowicz.github.api.codescanning.GitHubUploadSarifPayload;
-import io.github.piotr_janczukowicz.github.api.dependencygraph.GitHubCreateRepositorySnapshotPayload;
+import io.github.piotr_janczukowicz.github.api.codescanning.GitHubUploadSarifPayloadBuilder;
+import io.github.piotr_janczukowicz.github.api.dependencygraph.GitHubCreateRepositorySnapshotPayloadBuilder;
 import io.github.piotr_janczukowicz.github.api.dependencygraph.GitHubSnapshotDetector;
 import io.github.piotr_janczukowicz.github.api.dependencygraph.GitHubSnapshotJob;
 import io.github.piotr_janczukowicz.github.api.interactions.GitHubInteractionExpiry;
 import io.github.piotr_janczukowicz.github.api.interactions.GitHubInteractionGroup;
 import io.github.piotr_janczukowicz.github.api.metrics.GitHubTrafficPer;
-import io.github.piotr_janczukowicz.github.api.securityadvisories.GitHubCreatePrivateVulnerabilityReportPayload;
-import io.github.piotr_janczukowicz.github.api.securityadvisories.GitHubCreateRepositoryAdvisoryPayload;
-import io.github.piotr_janczukowicz.github.sdk.fixtures.Payloads;
+import io.github.piotr_janczukowicz.github.api.securityadvisories.GitHubCreatePrivateVulnerabilityReportPayloadBuilder;
+import io.github.piotr_janczukowicz.github.api.securityadvisories.GitHubCreateRepositoryAdvisoryPayloadBuilder;
 import io.github.piotr_janczukowicz.github.sdk.fixtures.WireCall;
 import io.github.piotr_janczukowicz.test.http.StubHttpServer;
 import io.github.piotr_janczukowicz.testsupport.IntegrationTest;
@@ -108,22 +107,21 @@ class RepositoryHandlersWireTest {
                         REPO + "/security-advisories",
                         sdk -> repository(sdk)
                                 .advisories()
-                                .create(Payloads.of(
-                                        GitHubCreateRepositoryAdvisoryPayload.class,
-                                        "Summary",
-                                        "Description",
-                                        null,
-                                        List.of()))),
+                                .create(GitHubCreateRepositoryAdvisoryPayloadBuilder.builder()
+                                        .summary("Summary")
+                                        .description("Description")
+                                        .vulnerabilities(List.of())
+                                        .build())),
                 call(
                         "RepositoryAdvisories.report(payload)",
                         POST,
                         REPO + "/security-advisories/reports",
                         sdk -> repository(sdk)
                                 .advisories()
-                                .report(Payloads.of(
-                                        GitHubCreatePrivateVulnerabilityReportPayload.class,
-                                        "Summary",
-                                        "Description"))),
+                                .report(GitHubCreatePrivateVulnerabilityReportPayloadBuilder.builder()
+                                        .summary("Summary")
+                                        .description("Description")
+                                        .build())),
                 call(
                         "RepositoryDependencies.requestSbomReport()",
                         GET,
@@ -145,16 +143,14 @@ class RepositoryHandlersWireTest {
                         REPO + "/dependency-graph/snapshots",
                         sdk -> repository(sdk)
                                 .dependencies()
-                                .submitSnapshot(Payloads.of(
-                                        GitHubCreateRepositorySnapshotPayload.class,
-                                        1,
-                                        new GitHubSnapshotJob("1", "build", null),
-                                        SHA,
-                                        "refs/heads/main",
-                                        new GitHubSnapshotDetector("detector", "1.0", "https://example.com"),
-                                        null,
-                                        null,
-                                        Instant.parse("2026-01-01T00:00:00Z")))),
+                                .submitSnapshot(GitHubCreateRepositorySnapshotPayloadBuilder.builder()
+                                        .version(1)
+                                        .job(new GitHubSnapshotJob("1", "build", null))
+                                        .sha(SHA)
+                                        .ref("refs/heads/main")
+                                        .detector(new GitHubSnapshotDetector("detector", "1.0", "https://example.com"))
+                                        .scanned(Instant.parse("2026-01-01T00:00:00Z"))
+                                        .build())),
                 call(
                         "RepositoryCodeScanning.analyses()",
                         GET,
@@ -189,8 +185,11 @@ class RepositoryHandlersWireTest {
                         REPO + "/code-scanning/sarifs",
                         sdk -> repository(sdk)
                                 .codeScanning()
-                                .uploadSarif(
-                                        Payloads.of(GitHubUploadSarifPayload.class, SHA, "refs/heads/main", "H4sI"))),
+                                .uploadSarif(GitHubUploadSarifPayloadBuilder.builder()
+                                        .commitSha(SHA)
+                                        .ref("refs/heads/main")
+                                        .sarif("H4sI")
+                                        .build())),
                 call(
                         "RepositoryCodeScanning.sarifStatus(sarifId)",
                         GET,
@@ -236,7 +235,8 @@ class RepositoryHandlersWireTest {
                         REPO + "/code-scanning/default-setup",
                         sdk -> repository(sdk)
                                 .codeScanning()
-                                .updateDefaultSetup(Payloads.of(GitHubCodeScanningDefaultSetupUpdate.class))),
+                                .updateDefaultSetup(GitHubCodeScanningDefaultSetupUpdateBuilder.builder()
+                                        .build())),
                 call(
                         "RepositorySecurity.isVulnerabilityAlertsEnabled()",
                         GET,

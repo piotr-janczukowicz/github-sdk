@@ -9,11 +9,10 @@ import static io.github.piotr_janczukowicz.http.HttpMethod.PATCH;
 import static io.github.piotr_janczukowicz.http.HttpMethod.POST;
 import static io.github.piotr_janczukowicz.http.HttpMethod.PUT;
 
-import io.github.piotr_janczukowicz.github.api.actions.GitHubActionsCache;
+import io.github.piotr_janczukowicz.github.api.actions.GitHubActionsCacheBuilder;
 import io.github.piotr_janczukowicz.github.api.actions.GitHubListWorkflowRunsFilter;
 import io.github.piotr_janczukowicz.github.sdk.GitHubSdk;
 import io.github.piotr_janczukowicz.github.sdk.fixtures.ActionsFixtures;
-import io.github.piotr_janczukowicz.github.sdk.fixtures.Payloads;
 import io.github.piotr_janczukowicz.github.sdk.fixtures.RunnerFixtures;
 import io.github.piotr_janczukowicz.github.sdk.fixtures.WireCall;
 import io.github.piotr_janczukowicz.test.http.StubHttpServer;
@@ -130,7 +129,10 @@ class ActionsWireTest {
                         DELETE,
                         REPO + "/actions/caches/55",
                         sdk -> new ActionsCache(
-                                        repository(sdk).actionsCache(), Payloads.of(GitHubActionsCache.class, 55L))
+                                        repository(sdk).actionsCache(),
+                                        GitHubActionsCacheBuilder.builder()
+                                                .id(55L)
+                                                .build())
                                 .delete()),
                 call(
                         "SelfHostedRunners.all() for a repository",

@@ -10,6 +10,7 @@ import io.github.piotr_janczukowicz.github.api.common.GitHubRepositoryRulesetCon
 import io.github.piotr_janczukowicz.github.api.common.GitHubRepositoryRulesetConditionsRefName;
 import io.github.piotr_janczukowicz.github.api.common.GitHubRepositoryRulesetTarget;
 import io.github.piotr_janczukowicz.github.api.repositories.GitHubUpdateRepoRulesetPayload;
+import io.github.piotr_janczukowicz.github.api.repositories.GitHubUpdateRepoRulesetPayloadBuilder;
 import io.github.piotr_janczukowicz.github.sdk.Repository;
 import io.github.piotr_janczukowicz.github.sdk.internal.Internals;
 import io.github.piotr_janczukowicz.util.ValidationUtils;
@@ -125,8 +126,12 @@ public final class RulesetUpdate {
     }
 
     private GitHubUpdateRepoRulesetPayload payload() throws IOException {
-        return new GitHubUpdateRepoRulesetPayload(
-                name, null, enforcement, null, conditions(), areRulesChanged() ? changedRules() : null);
+        return GitHubUpdateRepoRulesetPayloadBuilder.builder()
+                .name(name)
+                .enforcement(enforcement)
+                .conditions(conditions())
+                .rules(areRulesChanged() ? changedRules() : null)
+                .build();
     }
 
     private @Nullable GitHubRepositoryRulesetConditions conditions() {

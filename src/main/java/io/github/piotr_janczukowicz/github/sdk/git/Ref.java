@@ -6,7 +6,7 @@ import static io.github.piotr_janczukowicz.util.ValidationUtils.requireNotBlank;
 
 import io.github.piotr_janczukowicz.github.api.GitHub;
 import io.github.piotr_janczukowicz.github.api.gitdatabase.GitHubGitRef;
-import io.github.piotr_janczukowicz.github.api.gitdatabase.GitHubUpdateRefPayload;
+import io.github.piotr_janczukowicz.github.api.gitdatabase.GitHubUpdateRefPayloadBuilder;
 import io.github.piotr_janczukowicz.github.sdk.Repository;
 import io.github.piotr_janczukowicz.github.sdk.internal.Internals;
 import java.io.IOException;
@@ -118,7 +118,10 @@ public final class Ref {
                                 repository.owner(),
                                 repository.name(),
                                 key(),
-                                new GitHubUpdateRefPayload(requireNotBlank(sha, "sha"), isForced)));
+                                GitHubUpdateRefPayloadBuilder.builder()
+                                        .sha(requireNotBlank(sha, "sha"))
+                                        .force(isForced)
+                                        .build()));
     }
 
     /**
