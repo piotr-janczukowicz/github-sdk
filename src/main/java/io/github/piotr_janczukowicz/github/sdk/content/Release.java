@@ -7,7 +7,6 @@ import static io.github.piotr_janczukowicz.util.ValidationUtils.requireNotBlank;
 import io.github.piotr_janczukowicz.github.api.GitHub;
 import io.github.piotr_janczukowicz.github.api.common.GitHubRelease;
 import io.github.piotr_janczukowicz.github.api.reactions.GitHubCreateReactionForReleasePayload;
-import io.github.piotr_janczukowicz.github.api.reactions.GitHubReaction;
 import io.github.piotr_janczukowicz.github.api.reactions.GitHubReactionContent;
 import io.github.piotr_janczukowicz.github.api.releases.GitHubUpdateReleasePayload;
 import io.github.piotr_janczukowicz.github.api.releases.GitHubUploadReleaseAssetFilter;
@@ -206,13 +205,15 @@ public final class Release {
      * @throws IOException if the transport fails
      */
     public Reaction react(final GitHubReactionContent content) throws IOException {
-        return reaction(github().reactions()
-                .createForRelease(
-                        repository.owner(),
-                        repository.name(),
-                        response.id(),
-                        new GitHubCreateReactionForReleasePayload(
-                                ClientValues.releaseReactionToClient(requireNonNull(content, "content")))));
+        return new Reaction(
+                this,
+                github().reactions()
+                        .createForRelease(
+                                repository.owner(),
+                                repository.name(),
+                                response.id(),
+                                new GitHubCreateReactionForReleasePayload(
+                                        ClientValues.releaseReactionToClient(requireNonNull(content, "content")))));
     }
 
     /**
@@ -225,7 +226,7 @@ public final class Release {
      */
     public Stream<Reaction> reactions() throws IOException {
         return github().reactions().listForRelease(repository.owner(), repository.name(), response.id()).stream()
-                .map(this::reaction);
+                .map(reaction -> new Reaction(this, reaction));
     }
 
     /**
@@ -243,13 +244,6 @@ public final class Release {
                 github().releases()
                         .release()
                         .updateRelease(repository.owner(), repository.name(), response.id(), payload));
-    }
-
-    private Reaction reaction(final GitHubReaction listed) {
-        return new Reaction(
-                listed,
-                reactionId -> github().reactions()
-                        .deleteForRelease(repository.owner(), repository.name(), response.id(), reactionId));
     }
 
     private GitHub github() {

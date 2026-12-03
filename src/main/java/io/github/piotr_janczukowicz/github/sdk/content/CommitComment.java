@@ -9,7 +9,6 @@ import io.github.piotr_janczukowicz.github.api.commits.GitHubUpdateCommitComment
 import io.github.piotr_janczukowicz.github.api.common.GitHubCommitComment;
 import io.github.piotr_janczukowicz.github.api.common.GitHubSimpleUser;
 import io.github.piotr_janczukowicz.github.api.reactions.GitHubCreateReactionPayload;
-import io.github.piotr_janczukowicz.github.api.reactions.GitHubReaction;
 import io.github.piotr_janczukowicz.github.api.reactions.GitHubReactionContent;
 import io.github.piotr_janczukowicz.github.sdk.Repository;
 import io.github.piotr_janczukowicz.github.sdk.internal.Internals;
@@ -158,13 +157,15 @@ public final class CommitComment {
      * @throws IOException if the transport fails
      */
     public Reaction react(final GitHubReactionContent content) throws IOException {
-        return reaction(Internals.github(repository)
-                .reactions()
-                .createForCommitComment(
-                        repository.owner(),
-                        repository.name(),
-                        id(),
-                        new GitHubCreateReactionPayload(requireNonNull(content, "content"))));
+        return new Reaction(
+                this,
+                Internals.github(repository)
+                        .reactions()
+                        .createForCommitComment(
+                                repository.owner(),
+                                repository.name(),
+                                id(),
+                                new GitHubCreateReactionPayload(requireNonNull(content, "content"))));
     }
 
     /**
@@ -180,7 +181,7 @@ public final class CommitComment {
                 .reactions()
                 .listForCommitComment(repository.owner(), repository.name(), id())
                 .stream()
-                .map(this::reaction);
+                .map(reaction -> new Reaction(this, reaction));
     }
 
     /**
@@ -190,13 +191,5 @@ public final class CommitComment {
      */
     public GitHubCommitComment response() {
         return response;
-    }
-
-    private Reaction reaction(final GitHubReaction listed) {
-        return new Reaction(
-                listed,
-                reactionId -> Internals.github(repository)
-                        .reactions()
-                        .deleteForCommitComment(repository.owner(), repository.name(), id(), reactionId));
     }
 }

@@ -10,7 +10,6 @@ import io.github.piotr_janczukowicz.github.api.common.GitHubSimpleUser;
 import io.github.piotr_janczukowicz.github.api.pullrequests.GitHubCreateReviewCommentReplyPayload;
 import io.github.piotr_janczukowicz.github.api.pullrequests.GitHubUpdateReviewCommentPayload;
 import io.github.piotr_janczukowicz.github.api.reactions.GitHubCreateReactionPayload;
-import io.github.piotr_janczukowicz.github.api.reactions.GitHubReaction;
 import io.github.piotr_janczukowicz.github.api.reactions.GitHubReactionContent;
 import io.github.piotr_janczukowicz.github.sdk.Repository;
 import io.github.piotr_janczukowicz.github.sdk.internal.Internals;
@@ -184,9 +183,11 @@ public final class PullRequestReviewComment {
     public Reaction react(final GitHubReactionContent content) throws IOException {
         final GitHubCreateReactionPayload payload = new GitHubCreateReactionPayload(requireNonNull(content, "content"));
         final Repository repository = pullRequest.repository();
-        return reaction(Internals.github(repository)
-                .reactions()
-                .createForPullRequestReviewComment(repository.owner(), repository.name(), id(), payload));
+        return new Reaction(
+                this,
+                Internals.github(repository)
+                        .reactions()
+                        .createForPullRequestReviewComment(repository.owner(), repository.name(), id(), payload));
     }
 
     /**
@@ -203,7 +204,7 @@ public final class PullRequestReviewComment {
                 .reactions()
                 .listForPullRequestReviewComment(repository.owner(), repository.name(), id())
                 .stream()
-                .map(this::reaction);
+                .map(reaction -> new Reaction(this, reaction));
     }
 
     /**
@@ -213,14 +214,5 @@ public final class PullRequestReviewComment {
      */
     public GitHubPullRequestReviewComment response() {
         return response;
-    }
-
-    private Reaction reaction(final GitHubReaction listed) {
-        final Repository repository = pullRequest.repository();
-        return new Reaction(
-                listed,
-                reactionId -> Internals.github(repository)
-                        .reactions()
-                        .deleteForPullRequestComment(repository.owner(), repository.name(), id(), reactionId));
     }
 }

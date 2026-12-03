@@ -9,7 +9,6 @@ import io.github.piotr_janczukowicz.github.api.common.GitHubIssueComment;
 import io.github.piotr_janczukowicz.github.api.common.GitHubSimpleUser;
 import io.github.piotr_janczukowicz.github.api.issues.GitHubUpdateCommentPayload;
 import io.github.piotr_janczukowicz.github.api.reactions.GitHubCreateReactionPayload;
-import io.github.piotr_janczukowicz.github.api.reactions.GitHubReaction;
 import io.github.piotr_janczukowicz.github.api.reactions.GitHubReactionContent;
 import io.github.piotr_janczukowicz.github.sdk.Repository;
 import io.github.piotr_janczukowicz.github.sdk.internal.Internals;
@@ -136,9 +135,11 @@ public final class IssueComment {
     public Reaction react(final GitHubReactionContent content) throws IOException {
         final GitHubCreateReactionPayload payload = new GitHubCreateReactionPayload(requireNonNull(content, "content"));
         final Repository repository = issue.repository();
-        return reaction(Internals.github(repository)
-                .reactions()
-                .createForIssueComment(repository.owner(), repository.name(), id(), payload));
+        return new Reaction(
+                this,
+                Internals.github(repository)
+                        .reactions()
+                        .createForIssueComment(repository.owner(), repository.name(), id(), payload));
     }
 
     /**
@@ -155,7 +156,7 @@ public final class IssueComment {
                 .reactions()
                 .listForIssueComment(repository.owner(), repository.name(), id())
                 .stream()
-                .map(this::reaction);
+                .map(reaction -> new Reaction(this, reaction));
     }
 
     /**
@@ -192,14 +193,5 @@ public final class IssueComment {
      */
     public GitHubIssueComment response() {
         return response;
-    }
-
-    private Reaction reaction(final GitHubReaction listed) {
-        final Repository repository = issue.repository();
-        return new Reaction(
-                listed,
-                reactionId -> Internals.github(repository)
-                        .reactions()
-                        .deleteForIssueComment(repository.owner(), repository.name(), id(), reactionId));
     }
 }

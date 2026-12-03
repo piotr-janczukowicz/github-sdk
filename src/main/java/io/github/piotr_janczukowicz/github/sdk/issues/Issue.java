@@ -29,7 +29,6 @@ import io.github.piotr_janczukowicz.github.api.issues.GitHubTimelineEvent;
 import io.github.piotr_janczukowicz.github.api.issues.GitHubUpdateIssuePayload;
 import io.github.piotr_janczukowicz.github.api.issues.GitHubUpdateIssuePayloadBuilder;
 import io.github.piotr_janczukowicz.github.api.reactions.GitHubCreateReactionPayload;
-import io.github.piotr_janczukowicz.github.api.reactions.GitHubReaction;
 import io.github.piotr_janczukowicz.github.api.reactions.GitHubReactionContent;
 import io.github.piotr_janczukowicz.github.sdk.Repository;
 import io.github.piotr_janczukowicz.github.sdk.internal.Internals;
@@ -364,7 +363,8 @@ public final class Issue {
      */
     public Reaction react(final GitHubReactionContent content) throws IOException {
         final GitHubCreateReactionPayload payload = new GitHubCreateReactionPayload(requireNonNull(content, "content"));
-        return reaction(github().reactions().createForIssue(repository.owner(), repository.name(), number(), payload));
+        return new Reaction(
+                this, github().reactions().createForIssue(repository.owner(), repository.name(), number(), payload));
     }
 
     /**
@@ -377,7 +377,7 @@ public final class Issue {
      */
     public Stream<Reaction> reactions() throws IOException {
         return github().reactions().listForIssue(repository.owner(), repository.name(), number()).stream()
-                .map(this::reaction);
+                .map(reaction -> new Reaction(this, reaction));
     }
 
     /**
@@ -635,13 +635,6 @@ public final class Issue {
         return withResponse(github().issues()
                 .subIssues()
                 .reprioritizeSubIssue(repository.owner(), repository.name(), number(), payload));
-    }
-
-    private Reaction reaction(final GitHubReaction listed) {
-        return new Reaction(
-                listed,
-                reactionId -> github().reactions()
-                        .deleteForIssue(repository.owner(), repository.name(), number(), reactionId));
     }
 
     private Issue changeState(final GitHubIssueUpdateState state) throws IOException {
