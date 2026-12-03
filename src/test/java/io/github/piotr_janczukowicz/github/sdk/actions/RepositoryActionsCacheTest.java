@@ -230,19 +230,19 @@ class RepositoryActionsCacheTest {
     }
 
     @Test
-    void constructor_shouldThrowNullPointerException_whenTheCacheResponseHasNoId() {
+    void id_shouldThrowNullPointerException_whenTheCacheResponseHasNoId() {
         final GitHubActionsCache noId = mock(GitHubActionsCache.class);
         when(noId.id()).thenReturn(null);
+        final ActionsCache cache = new ActionsCache(sut, noId);
 
-        final Throwable thrown = catchThrowable(() -> new ActionsCache(sut, noId));
+        final Throwable thrown = catchThrowable(cache::id);
 
-        assertThat(thrown).isInstanceOf(NullPointerException.class).hasMessageContaining("response.id");
+        assertThat(thrown).isInstanceOf(NullPointerException.class).hasMessageContaining("id");
     }
 
     @Test
     void key_shouldBeEmpty_whenTheCacheResponseHasNoKey() {
         final GitHubActionsCache noKey = mock(GitHubActionsCache.class);
-        when(noKey.id()).thenReturn(7L);
         final ActionsCache cache = new ActionsCache(sut, noKey);
 
         final Optional<String> key = cache.key();
@@ -253,7 +253,6 @@ class RepositoryActionsCacheTest {
     @Test
     void ref_shouldBeEmpty_whenTheCacheResponseHasNoRef() {
         final GitHubActionsCache noRef = mock(GitHubActionsCache.class);
-        when(noRef.id()).thenReturn(7L);
         final ActionsCache cache = new ActionsCache(sut, noRef);
 
         final Optional<String> ref = cache.ref();

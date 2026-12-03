@@ -238,10 +238,10 @@ class AppTest {
     }
 
     @Test
-    void constructor_shouldThrowNullPointerException_whenTheSlugIsNull() {
-        final GitHubIntegration withoutSlug = mock(GitHubIntegration.class);
+    void slug_shouldThrowNullPointerException_whenTheSlugIsNull() {
+        final App withoutSlug = new App(sdk, mock(GitHubIntegration.class));
 
-        final Throwable thrown = catchThrowable(() -> new App(sdk, withoutSlug));
+        final Throwable thrown = catchThrowable(withoutSlug::slug);
 
         assertThat(thrown).isInstanceOf(NullPointerException.class).hasMessageContaining("slug");
     }

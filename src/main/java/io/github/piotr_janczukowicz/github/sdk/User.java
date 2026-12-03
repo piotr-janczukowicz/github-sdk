@@ -1,5 +1,6 @@
 package io.github.piotr_janczukowicz.github.sdk;
 
+import static io.github.piotr_janczukowicz.github.sdk.internal.Resources.requirePresent;
 import static io.github.piotr_janczukowicz.util.ValidationUtils.requireNonNull;
 
 import io.github.piotr_janczukowicz.github.api.activity.GitHubEvent;
@@ -282,6 +283,17 @@ public final class User {
      */
     public Optional<Project> project(final long number) throws IOException {
         return Projects.forUser(sdk, login()).find(number);
+    }
+
+    /**
+     * Loads the user again ({@code GET /users/{username}}). This object is not changed.
+     *
+     * @return the user as GitHub holds it now
+     * @throws IllegalStateException if the user is gone
+     * @throws IOException if the transport fails
+     */
+    public User refresh() throws IOException {
+        return requirePresent(sdk.user(login()), "User " + login());
     }
 
     /**

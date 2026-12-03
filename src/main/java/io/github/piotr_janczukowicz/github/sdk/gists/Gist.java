@@ -36,12 +36,11 @@ public final class Gist {
      *
      * @param sdk the SDK that makes the calls
      * @param response the response record the object is built from
-     * @throws NullPointerException if an argument or the id of the response is {@code null}
+     * @throws NullPointerException if an argument is {@code null}
      */
     public Gist(final GitHubSdk sdk, final GitHubGistSimple response) {
         this.sdk = requireNonNull(sdk, "sdk");
         this.response = requireNonNull(response, "response");
-        requireNonNull(response.id(), "response.id");
     }
 
     /**

@@ -19,13 +19,13 @@ public final class ActionsCache {
     ActionsCache(final RepositoryActionsCache caches, final GitHubActionsCache response) {
         this.caches = requireNonNull(caches, "caches");
         this.response = requireNonNull(response, "response");
-        requireNonNull(response.id(), "response.id");
     }
 
     /**
      * Returns the cache id.
      *
      * @return the id
+     * @throws NullPointerException if the response has no id
      */
     public long id() {
         return requireNonNull(response.id(), "id");

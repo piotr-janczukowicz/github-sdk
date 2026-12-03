@@ -218,6 +218,17 @@ public final class Repository {
     }
 
     /**
+     * Loads the repository again ({@code GET /repos/{owner}/{repo}}). This object is not changed.
+     *
+     * @return the loaded repository
+     * @throws IllegalStateException if the repository is gone
+     * @throws IOException if the transport fails
+     */
+    public Repository refresh() throws IOException {
+        return requirePresent(find(), "Repository " + owner + "/" + name);
+    }
+
+    /**
      * Returns the complete response of a loaded repository.
      *
      * @return the response record

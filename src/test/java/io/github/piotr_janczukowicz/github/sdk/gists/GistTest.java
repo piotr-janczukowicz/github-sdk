@@ -167,11 +167,11 @@ class GistTest {
     }
 
     @Test
-    void constructor_shouldThrowNullPointerException_whenResponseHasNoId() {
-        final GitHubGistSimple withoutId =
-                GitHubGistSimpleBuilder.builder(response).id(null).build();
+    void id_shouldThrowNullPointerException_whenResponseHasNoId() {
+        final Gist withoutId =
+                new Gist(sdk, GitHubGistSimpleBuilder.builder(response).id(null).build());
 
-        final Throwable thrown = catchThrowable(() -> new Gist(sdk, withoutId));
+        final Throwable thrown = catchThrowable(withoutId::id);
 
         assertThat(thrown).isInstanceOf(NullPointerException.class).hasMessageContaining("id");
     }

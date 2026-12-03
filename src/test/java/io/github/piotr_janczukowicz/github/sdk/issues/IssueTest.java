@@ -81,6 +81,18 @@ class IssueTest {
     }
 
     @Test
+    void stateName_shouldReturnRawState_whenStateIsUnknown() {
+        final Issue unknown = new Issue(
+                repository,
+                GitHubIssueBuilder.builder(response).state("archived").build());
+
+        assertSoftly(softly -> {
+            softly.assertThat(unknown.stateName()).isEqualTo("archived");
+            softly.assertThat(catchThrowable(unknown::state)).isInstanceOf(IllegalArgumentException.class);
+        });
+    }
+
+    @Test
     void close_shouldSendClosedAndReturnTheReloadedIssue_whenUpdateSucceeds() throws IOException {
         final GitHubIssue reloaded =
                 GitHubIssueBuilder.builder(response).state("closed").build();

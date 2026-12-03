@@ -91,10 +91,21 @@ public final class Issue {
      * Returns the issue state.
      *
      * @return the state
-     * @throws IllegalArgumentException if GitHub returns a state other than {@code open} or {@code closed}
+     * @throws IllegalArgumentException if GitHub returns a state other than {@code open} or {@code closed};
+     *     {@link #stateName()} still returns it
      */
     public IssueState state() {
-        return IssueState.of(response.state());
+        return IssueState.of(stateName());
+    }
+
+    /**
+     * Returns the state exactly as GitHub spelled it, such as {@code open}. Use it when {@link #state()} throws
+     * {@link IllegalArgumentException} because GitHub returned a state this SDK does not know yet.
+     *
+     * @return the raw state name
+     */
+    public String stateName() {
+        return response.state();
     }
 
     /**

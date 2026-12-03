@@ -314,4 +314,29 @@ class RepositoryTest {
 
         assertThat(thrown).isInstanceOf(IllegalArgumentException.class).hasMessageContaining("title");
     }
+
+    @Test
+    void refresh_shouldReturnLoadedRepository_whenGitHubHasIt() throws IOException {
+        final GitHubSimpleUser owner = mock(GitHubSimpleUser.class);
+        when(owner.login()).thenReturn(OWNER);
+        final GitHubFullRepository response = mock(GitHubFullRepository.class);
+        when(response.owner()).thenReturn(owner);
+        when(response.name()).thenReturn(NAME);
+        when(github.repositories().repository().get(OWNER, NAME)).thenReturn(Optional.of(response));
+
+        final Repository refreshed = sut.refresh();
+
+        assertThat(refreshed.response()).isSameAs(response);
+    }
+
+    @Test
+    void refresh_shouldThrowIllegalStateException_whenRepositoryIsGone() throws IOException {
+        when(github.repositories().repository().get(OWNER, NAME)).thenReturn(Optional.empty());
+
+        final Throwable thrown = catchThrowable(sut::refresh);
+
+        assertThat(thrown)
+                .isInstanceOf(IllegalStateException.class)
+                .hasMessageContaining("octocat/hello-world is gone");
+    }
 }

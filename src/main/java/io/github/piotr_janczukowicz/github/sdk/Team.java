@@ -1,5 +1,6 @@
 package io.github.piotr_janczukowicz.github.sdk;
 
+import static io.github.piotr_janczukowicz.github.sdk.internal.Resources.requirePresent;
 import static io.github.piotr_janczukowicz.util.ValidationUtils.requireNonNull;
 import static io.github.piotr_janczukowicz.util.ValidationUtils.requireNotBlank;
 
@@ -99,6 +100,17 @@ public final class Team {
         return github().teams().team().listChildInOrg(organization.login(), slug()).stream()
                 .map(organization::loadTeam)
                 .flatMap(Optional::stream);
+    }
+
+    /**
+     * Loads the team again ({@code GET /orgs/{org}/teams/{team_slug}}). This object is not changed.
+     *
+     * @return the team as GitHub holds it now
+     * @throws IllegalStateException if the team is gone
+     * @throws IOException if the transport fails
+     */
+    public Team refresh() throws IOException {
+        return requirePresent(organization.team(slug()), "Team " + slug());
     }
 
     /**

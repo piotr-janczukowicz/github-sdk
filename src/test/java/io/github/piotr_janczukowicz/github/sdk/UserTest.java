@@ -233,4 +233,29 @@ class UserTest {
                 .singleElement()
                 .satisfies(gist -> assertThat(gist.response()).isSameAs(loaded));
     }
+
+    @Test
+    void refresh_shouldReturnReloadedUser_whenGitHubHasIt() throws IOException {
+        final GitHubUser response = mock(GitHubUser.class);
+        when(response.login()).thenReturn("octocat");
+        final GitHubUser reloaded = mock(GitHubUser.class);
+        when(github.users().user().getByUsername("octocat")).thenReturn(Optional.of(reloaded));
+        final User sut = new User(sdk, response);
+
+        final User refreshed = sut.refresh();
+
+        assertThat(refreshed.response()).isSameAs(reloaded);
+    }
+
+    @Test
+    void refresh_shouldThrowIllegalStateException_whenUserIsGone() throws IOException {
+        final GitHubUser response = mock(GitHubUser.class);
+        when(response.login()).thenReturn("octocat");
+        when(github.users().user().getByUsername("octocat")).thenReturn(Optional.empty());
+        final User sut = new User(sdk, response);
+
+        final Throwable thrown = catchThrowable(sut::refresh);
+
+        assertThat(thrown).isInstanceOf(IllegalStateException.class).hasMessageContaining("User octocat is gone");
+    }
 }

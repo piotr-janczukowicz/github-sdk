@@ -1,6 +1,7 @@
 package io.github.piotr_janczukowicz.github.sdk;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.catchThrowable;
 import static org.assertj.core.api.SoftAssertions.assertSoftly;
 import static org.mockito.Mockito.RETURNS_DEEP_STUBS;
 import static org.mockito.Mockito.mock;
@@ -15,6 +16,7 @@ import io.github.piotr_janczukowicz.github.api.teams.GitHubTeamMember;
 import io.github.piotr_janczukowicz.testsupport.UnitTest;
 import java.io.IOException;
 import java.util.List;
+import java.util.Optional;
 import java.util.stream.Stream;
 import org.junit.jupiter.api.Test;
 
@@ -74,5 +76,31 @@ class TeamTest {
             softly.assertThat(repositories.getFirst().owner()).isEqualTo(ORG);
             softly.assertThat(repositories.getFirst().name()).isEqualTo("hello-world");
         });
+    }
+
+    @Test
+    void refresh_shouldReturnReloadedTeam_whenGitHubHasIt() throws IOException {
+        when(organizationResponse.login()).thenReturn(ORG);
+        when(response.slug()).thenReturn(SLUG);
+        final GitHubTeamFull reloaded = mock(GitHubTeamFull.class);
+        when(github.teams().team().getByName(ORG, SLUG)).thenReturn(Optional.of(reloaded));
+
+        final Team refreshed = sut.refresh();
+
+        assertSoftly(softly -> {
+            softly.assertThat(refreshed.response()).isSameAs(reloaded);
+            softly.assertThat(refreshed.organization()).isSameAs(organization);
+        });
+    }
+
+    @Test
+    void refresh_shouldThrowIllegalStateException_whenTeamIsGone() throws IOException {
+        when(organizationResponse.login()).thenReturn(ORG);
+        when(response.slug()).thenReturn(SLUG);
+        when(github.teams().team().getByName(ORG, SLUG)).thenReturn(Optional.empty());
+
+        final Throwable thrown = catchThrowable(sut::refresh);
+
+        assertThat(thrown).isInstanceOf(IllegalStateException.class).hasMessageContaining("Team core is gone");
     }
 }
