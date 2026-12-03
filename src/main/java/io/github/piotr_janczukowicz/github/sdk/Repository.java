@@ -148,6 +148,7 @@ import io.github.piotr_janczukowicz.util.EncodingUtils;
 import io.github.piotr_janczukowicz.util.IoUtils;
 import io.github.piotr_janczukowicz.util.ValidationUtils;
 import java.io.IOException;
+import java.util.Collection;
 import java.util.Collections;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -1105,7 +1106,7 @@ public final class Repository {
      * @throws NullPointerException if {@code payloadUrl}, {@code events} or an event name is {@code null}
      * @throws IOException if the transport fails
      */
-    public Webhook createWebhook(final String payloadUrl, final List<String> events) throws IOException {
+    public Webhook createWebhook(final String payloadUrl, final Collection<String> events) throws IOException {
         return createWebhook(GitHubCreateWebhookPayloadBuilder.builder()
                 .name("web")
                 .config(new GitHubWebhookConfig(requireNotBlank(payloadUrl, "payloadUrl"), "json", null, null))
@@ -1489,7 +1490,7 @@ public final class Repository {
      * @throws IllegalArgumentException if a topic is blank
      * @throws IOException if the transport fails
      */
-    public List<String> replaceTopics(final List<String> topics) throws IOException {
+    public List<String> replaceTopics(final Collection<String> topics) throws IOException {
         return sdk.github()
                 .repositories()
                 .repository()
@@ -2352,7 +2353,7 @@ public final class Repository {
      * @return the interaction limit
      */
     public RepositoryInteractions interactions() {
-        return new RepositoryInteractions(this);
+        return RepositoryInteractions.forRepository(this);
     }
 
     /**
@@ -2362,7 +2363,7 @@ public final class Repository {
      * @return the code quality handle
      */
     public RepositoryCodeQuality codeQuality() {
-        return new RepositoryCodeQuality(this);
+        return RepositoryCodeQuality.forRepository(this);
     }
 
     /**
@@ -2372,7 +2373,7 @@ public final class Repository {
      * @return the advisories
      */
     public RepositoryAdvisories advisories() {
-        return new RepositoryAdvisories(this);
+        return RepositoryAdvisories.forRepository(this);
     }
 
     /**
@@ -2382,7 +2383,7 @@ public final class Repository {
      * @return the dependency graph
      */
     public RepositoryDependencies dependencies() {
-        return new RepositoryDependencies(this);
+        return RepositoryDependencies.forRepository(this);
     }
 
     /**
@@ -2392,7 +2393,7 @@ public final class Repository {
      * @return the Actions caches
      */
     public RepositoryActionsCache actionsCache() {
-        return new RepositoryActionsCache(this);
+        return RepositoryActionsCache.forRepository(this);
     }
 
     /**
@@ -2402,7 +2403,7 @@ public final class Repository {
      * @return the code scanning handle
      */
     public RepositoryCodeScanning codeScanning() {
-        return new RepositoryCodeScanning(this);
+        return RepositoryCodeScanning.forRepository(this);
     }
 
     /**
@@ -2462,7 +2463,7 @@ public final class Repository {
      * @return the security switches
      */
     public RepositorySecurity security() {
-        return new RepositorySecurity(this);
+        return RepositorySecurity.forRepository(this);
     }
 
     /**
@@ -2472,7 +2473,7 @@ public final class Repository {
      * @return the traffic
      */
     public RepositoryTraffic traffic() {
-        return new RepositoryTraffic(this);
+        return RepositoryTraffic.forRepository(this);
     }
 
     /**
@@ -2482,7 +2483,7 @@ public final class Repository {
      * @return the statistics
      */
     public RepositoryStatistics statistics() {
-        return new RepositoryStatistics(this);
+        return RepositoryStatistics.forRepository(this);
     }
 
     /**

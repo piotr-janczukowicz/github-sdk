@@ -32,13 +32,12 @@ public final class CheckRunUpdate {
     private final UpdateState state = new UpdateState();
 
     /**
-     * Starts a change of one object. Applications normally get it from the {@code update()} method of that object.
-     * Nothing is sent until {@code send()}.
+     * Starts a change of one object. Nothing is sent until {@code send()}.
      *
      * @param checkRun the check run
      * @throws NullPointerException if {@code checkRun} is {@code null}
      */
-    public CheckRunUpdate(final CheckRun checkRun) {
+    CheckRunUpdate(final CheckRun checkRun) {
         this.checkRun = requireNonNull(checkRun, "checkRun");
     }
 

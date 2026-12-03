@@ -107,8 +107,8 @@ class RepositoryTrafficTest {
     }
 
     @Test
-    void constructor_shouldThrowNullPointerException_whenRepositoryIsNull() {
-        final Throwable thrown = catchThrowable(() -> new RepositoryTraffic(null));
+    void forRepository_shouldThrowNullPointerException_whenRepositoryIsNull() {
+        final Throwable thrown = catchThrowable(() -> RepositoryTraffic.forRepository(null));
 
         assertThat(thrown).isInstanceOf(NullPointerException.class).hasMessageContaining("repository");
     }

@@ -81,12 +81,12 @@ public final class Gist {
     }
 
     /**
-     * Returns the login of the owner.
+     * Returns the user who owns the gist.
      *
-     * @return the login, or empty when the gist has no owner, which is the case for an anonymous gist
+     * @return the owner, or empty when the gist has no owner, which is the case for an anonymous gist
      */
-    public Optional<String> owner() {
-        return Optional.ofNullable(response.owner()).map(GitHubSimpleUser::login);
+    public Optional<GitHubSimpleUser> owner() {
+        return Optional.ofNullable(response.owner());
     }
 
     /**

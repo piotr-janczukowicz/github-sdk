@@ -53,7 +53,8 @@ class DeploymentTest {
             softly.assertThat(sut.sha()).isEqualTo(DeploymentFixtures.SHA);
             softly.assertThat(sut.environment()).isEqualTo("staging");
             softly.assertThat(sut.description()).hasValue("Release");
-            softly.assertThat(sut.creator()).hasValue("octocat");
+            softly.assertThat(sut.creator())
+                    .hasValueSatisfying(user -> assertThat(user.login()).isEqualTo("octocat"));
             softly.assertThat(sut.isProduction()).isTrue();
             softly.assertThat(sut.response()).isSameAs(response);
         });

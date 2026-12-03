@@ -13,6 +13,7 @@ import static org.mockito.Mockito.when;
 import io.github.piotr_janczukowicz.github.api.GitHub;
 import io.github.piotr_janczukowicz.github.api.common.GitHubBaseGist;
 import io.github.piotr_janczukowicz.github.api.common.GitHubBaseGistBuilder;
+import io.github.piotr_janczukowicz.github.api.common.GitHubSimpleUser;
 import io.github.piotr_janczukowicz.github.api.gists.GitHubCreateCommentPayload;
 import io.github.piotr_janczukowicz.github.api.gists.GitHubGistApi;
 import io.github.piotr_janczukowicz.github.api.gists.GitHubGistComment;
@@ -88,17 +89,17 @@ class GistTest {
     }
 
     @Test
-    void owner_shouldReturnTheLogin_whenGistHasOwner() {
-        final Optional<String> owner = sut.owner();
+    void owner_shouldReturnTheUser_whenGistHasOwner() {
+        final Optional<GitHubSimpleUser> owner = sut.owner();
 
-        assertThat(owner).hasValue("octocat");
+        assertThat(owner).hasValueSatisfying(user -> assertThat(user.login()).isEqualTo("octocat"));
     }
 
     @Test
     void owner_shouldBeEmpty_whenGitHubReportsNone() {
         final Gist bare = new Gist(sdk, GistFixtures.bareGist());
 
-        final Optional<String> owner = bare.owner();
+        final Optional<GitHubSimpleUser> owner = bare.owner();
 
         assertThat(owner).isEmpty();
     }

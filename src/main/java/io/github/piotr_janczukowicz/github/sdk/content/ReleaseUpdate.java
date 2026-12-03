@@ -23,13 +23,12 @@ public final class ReleaseUpdate {
     private final UpdateState state = new UpdateState();
 
     /**
-     * Starts a change of one object. Applications normally get it from the {@code update()} method of that object.
-     * Nothing is sent until {@code send()}.
+     * Starts a change of one object. Nothing is sent until {@code send()}.
      *
      * @param release the release
      * @throws NullPointerException if {@code release} is {@code null}
      */
-    public ReleaseUpdate(final Release release) {
+    ReleaseUpdate(final Release release) {
         this.release = requireNonNull(release, "release");
     }
 

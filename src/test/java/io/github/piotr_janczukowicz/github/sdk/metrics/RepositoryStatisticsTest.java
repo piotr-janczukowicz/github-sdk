@@ -108,8 +108,8 @@ class RepositoryStatisticsTest {
     }
 
     @Test
-    void constructor_shouldThrowNullPointerException_whenRepositoryIsNull() {
-        final Throwable thrown = catchThrowable(() -> new RepositoryStatistics(null));
+    void forRepository_shouldThrowNullPointerException_whenRepositoryIsNull() {
+        final Throwable thrown = catchThrowable(() -> RepositoryStatistics.forRepository(null));
 
         assertThat(thrown).isInstanceOf(NullPointerException.class).hasMessageContaining("repository");
     }

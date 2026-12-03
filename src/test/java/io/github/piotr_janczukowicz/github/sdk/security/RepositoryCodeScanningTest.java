@@ -269,8 +269,8 @@ class RepositoryCodeScanningTest {
     }
 
     @Test
-    void constructor_shouldThrowNullPointerException_whenRepositoryIsNull() {
-        final Throwable thrown = catchThrowable(() -> new RepositoryCodeScanning(null));
+    void forRepository_shouldThrowNullPointerException_whenRepositoryIsNull() {
+        final Throwable thrown = catchThrowable(() -> RepositoryCodeScanning.forRepository(null));
 
         assertThat(thrown).isInstanceOf(NullPointerException.class).hasMessageContaining("repository");
     }

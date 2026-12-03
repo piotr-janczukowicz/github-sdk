@@ -39,7 +39,8 @@ class CommitCommentTest {
             softly.assertThat(sut.id()).isEqualTo(ID);
             softly.assertThat(sut.body()).isEqualTo("Nice");
             softly.assertThat(sut.commitId()).isEqualTo(ExtrasFixtures.SHA);
-            softly.assertThat(sut.author()).hasValue("octocat");
+            softly.assertThat(sut.author())
+                    .hasValueSatisfying(user -> assertThat(user.login()).isEqualTo("octocat"));
             softly.assertThat(sut.path()).isEmpty();
             softly.assertThat(sut.line()).isEmpty();
             softly.assertThat(sut.response()).isSameAs(response);

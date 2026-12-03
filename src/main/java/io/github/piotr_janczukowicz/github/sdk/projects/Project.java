@@ -24,6 +24,7 @@ import io.github.piotr_janczukowicz.github.api.projects.GitHubProjectViewLayout;
 import io.github.piotr_janczukowicz.github.sdk.issues.Issue;
 import io.github.piotr_janczukowicz.github.sdk.pulls.PullRequest;
 import java.io.IOException;
+import java.util.Collection;
 import java.util.List;
 import java.util.Optional;
 import java.util.stream.Stream;
@@ -279,7 +280,7 @@ public final class Project {
      * @throws IllegalArgumentException if {@code name} or an option is blank, or {@code options} is empty
      * @throws IOException if the transport fails
      */
-    public ProjectField addSingleSelectField(final String name, final List<String> options) throws IOException {
+    public ProjectField addSingleSelectField(final String name, final Collection<String> options) throws IOException {
         final List<GitHubProjectFieldSingleSelectOption> choices =
                 requireNonEmpty(requireNotBlankElements(options, "options"), "options").stream()
                         .map(option -> new GitHubProjectFieldSingleSelectOption(

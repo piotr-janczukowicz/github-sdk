@@ -6,6 +6,7 @@ import io.github.piotr_janczukowicz.github.api.repositories.GitHubUpdateWebhookP
 import io.github.piotr_janczukowicz.github.sdk.internal.UpdateState;
 import io.github.piotr_janczukowicz.util.ValidationUtils;
 import java.io.IOException;
+import java.util.Collection;
 import java.util.List;
 import org.jspecify.annotations.Nullable;
 
@@ -26,13 +27,12 @@ public final class WebhookUpdate {
     private final UpdateState state = new UpdateState();
 
     /**
-     * Starts a change of one object. Applications normally get it from the {@code update()} method of that object.
-     * Nothing is sent until {@code send()}.
+     * Starts a change of one object. Nothing is sent until {@code send()}.
      *
      * @param webhook the webhook
      * @throws NullPointerException if {@code webhook} is {@code null}
      */
-    public WebhookUpdate(final Webhook webhook) {
+    WebhookUpdate(final Webhook webhook) {
         this.webhook = requireNonNull(webhook, "webhook");
     }
 
@@ -44,7 +44,7 @@ public final class WebhookUpdate {
      * @throws NullPointerException if {@code events} or an event name is {@code null}
      * @throws IllegalArgumentException if an event name is blank
      */
-    public WebhookUpdate events(final List<String> events) {
+    public WebhookUpdate events(final Collection<String> events) {
         this.events = ValidationUtils.requireNotBlankElements(events, EVENTS_ARGUMENT);
         return changed();
     }
@@ -57,7 +57,7 @@ public final class WebhookUpdate {
      * @throws NullPointerException if {@code events} or an event name is {@code null}
      * @throws IllegalArgumentException if an event name is blank
      */
-    public WebhookUpdate addEvents(final List<String> events) {
+    public WebhookUpdate addEvents(final String... events) {
         this.addEvents = ValidationUtils.requireNotBlankElements(events, EVENTS_ARGUMENT);
         return changed();
     }
@@ -70,7 +70,7 @@ public final class WebhookUpdate {
      * @throws NullPointerException if {@code events} or an event name is {@code null}
      * @throws IllegalArgumentException if an event name is blank
      */
-    public WebhookUpdate removeEvents(final List<String> events) {
+    public WebhookUpdate removeEvents(final String... events) {
         this.removeEvents = ValidationUtils.requireNotBlankElements(events, EVENTS_ARGUMENT);
         return changed();
     }

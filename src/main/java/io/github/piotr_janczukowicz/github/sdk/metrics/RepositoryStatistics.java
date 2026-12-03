@@ -22,15 +22,19 @@ public final class RepositoryStatistics {
 
     private final Repository repository;
 
+    private RepositoryStatistics(final Repository repository) {
+        this.repository = requireNonNull(repository, "repository");
+    }
+
     /**
-     * Creates the handle. Applications normally get it from the object it belongs to. Nothing is requested until a
-     * method is called.
+     * Returns the handle. Nothing is requested until a method is called.
      *
      * @param repository the repository the object belongs to
-     * @throws NullPointerException if an argument is {@code null}
+     * @return the handle
+     * @throws NullPointerException if {@code repository} is {@code null}
      */
-    public RepositoryStatistics(final Repository repository) {
-        this.repository = requireNonNull(repository, "repository");
+    public static RepositoryStatistics forRepository(final Repository repository) {
+        return new RepositoryStatistics(repository);
     }
 
     /**

@@ -32,7 +32,7 @@ class WebhooksSmokeIT {
         try {
             final boolean isListed = repository.webhooks().anyMatch(listed -> listed.id() == created.id());
             final Webhook updated =
-                    created.update().addEvents(List.of("issues")).active(false).send();
+                    created.update().addEvents("issues").active(false).send();
             final Webhook refreshed = updated.refresh();
             refreshed.delete();
             isDeleted = true;

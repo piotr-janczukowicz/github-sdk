@@ -94,12 +94,12 @@ public final class Deployment {
     }
 
     /**
-     * Returns the login of the user or app that created the deployment.
+     * Returns the user or app that created the deployment.
      *
-     * @return the login, or empty when GitHub reports no creator
+     * @return the creator, or empty when GitHub reports none
      */
-    public Optional<String> creator() {
-        return Optional.ofNullable(response.creator()).map(GitHubSimpleUser::login);
+    public Optional<GitHubSimpleUser> creator() {
+        return Optional.ofNullable(response.creator());
     }
 
     /**

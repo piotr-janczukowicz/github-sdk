@@ -78,12 +78,12 @@ public final class CommitComment {
     }
 
     /**
-     * Returns the login of the author.
+     * Returns the user who wrote the comment.
      *
-     * @return the login, or empty when GitHub reports no author
+     * @return the author, or empty when GitHub reports none
      */
-    public Optional<String> author() {
-        return Optional.ofNullable(response.user()).map(GitHubSimpleUser::login);
+    public Optional<GitHubSimpleUser> author() {
+        return Optional.ofNullable(response.user());
     }
 
     /**

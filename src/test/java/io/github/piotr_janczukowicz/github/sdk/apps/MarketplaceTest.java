@@ -24,7 +24,7 @@ import org.junit.jupiter.api.Test;
 class MarketplaceTest {
 
     private final GitHub github = mock(GitHub.class, RETURNS_DEEP_STUBS);
-    private final Marketplace sut = new Marketplace(GitHubSdk.of(github));
+    private final Marketplace sut = Marketplace.forSdk(GitHubSdk.of(github));
 
     @Test
     void plans_shouldStreamThePlans_whenTheyExist() throws IOException {
@@ -71,8 +71,8 @@ class MarketplaceTest {
     }
 
     @Test
-    void constructor_shouldThrowNullPointerException_whenSdkIsNull() {
-        final Throwable thrown = catchThrowable(() -> new Marketplace(null));
+    void forSdk_shouldThrowNullPointerException_whenSdkIsNull() {
+        final Throwable thrown = catchThrowable(() -> Marketplace.forSdk(null));
 
         assertThat(thrown).isInstanceOf(NullPointerException.class).hasMessageContaining("sdk");
     }

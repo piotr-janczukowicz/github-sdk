@@ -10,6 +10,7 @@ import io.github.piotr_janczukowicz.github.api.actions.GitHubRunner;
 import io.github.piotr_janczukowicz.github.api.actions.GitHubRunnerLabel;
 import io.github.piotr_janczukowicz.github.api.actions.GitHubRunnerLabels;
 import java.io.IOException;
+import java.util.Collection;
 import java.util.List;
 
 /**
@@ -100,7 +101,7 @@ public final class SelfHostedRunner {
      * @throws IllegalArgumentException if {@code labels} is empty or a label is blank
      * @throws IOException if the transport fails
      */
-    public GitHubRunnerLabels addLabels(final List<String> labels) throws IOException {
+    public GitHubRunnerLabels addLabels(final String... labels) throws IOException {
         return runners.gateway().addLabels(id(), requireNonEmpty(requireNotBlankElements(labels, "labels"), "labels"));
     }
 
@@ -113,7 +114,7 @@ public final class SelfHostedRunner {
      * @throws IllegalArgumentException if a label is blank
      * @throws IOException if the transport fails
      */
-    public GitHubRunnerLabels replaceLabels(final List<String> labels) throws IOException {
+    public GitHubRunnerLabels replaceLabels(final Collection<String> labels) throws IOException {
         return runners.gateway().replaceLabels(id(), requireNotBlankElements(labels, "labels"));
     }
 

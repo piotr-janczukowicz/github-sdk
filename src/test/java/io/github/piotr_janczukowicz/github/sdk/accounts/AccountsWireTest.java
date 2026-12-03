@@ -15,7 +15,6 @@ import io.github.piotr_janczukowicz.github.sdk.fixtures.AccountsFixtures;
 import io.github.piotr_janczukowicz.github.sdk.fixtures.WireCall;
 import io.github.piotr_janczukowicz.test.http.StubHttpServer;
 import io.github.piotr_janczukowicz.testsupport.IntegrationTest;
-import java.util.List;
 import java.util.stream.Stream;
 import org.junit.jupiter.api.extension.RegisterExtension;
 import org.junit.jupiter.params.ParameterizedTest;
@@ -163,12 +162,12 @@ class AccountsWireTest {
                         "Me.addSocialAccounts(urls)",
                         POST,
                         "/user/social_accounts",
-                        sdk -> sdk.me().addSocialAccounts(List.of("https://example.social/@octocat"))),
+                        sdk -> sdk.me().addSocialAccounts("https://example.social/@octocat")),
                 call(
                         "Me.removeSocialAccounts(urls)",
                         DELETE,
                         "/user/social_accounts",
-                        sdk -> sdk.me().removeSocialAccounts(List.of("https://example.social/@octocat"))),
+                        sdk -> sdk.me().removeSocialAccounts("https://example.social/@octocat")),
                 call(
                         "Me.registryPackages(type)",
                         GET,

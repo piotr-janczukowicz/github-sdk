@@ -70,10 +70,7 @@ class WebhookUpdateTest {
         final ArgumentCaptor<GitHubUpdateWebhookPayload> payload =
                 ArgumentCaptor.forClass(GitHubUpdateWebhookPayload.class);
 
-        webhook.update()
-                .addEvents(List.of("issues"))
-                .removeEvents(List.of("push"))
-                .send();
+        webhook.update().addEvents("issues").removeEvents("push").send();
 
         verify(github.repositories().webhooks()).updateWebhook(eq(OWNER), eq(NAME), eq(ID), payload.capture());
         assertSoftly(softly -> {
@@ -144,7 +141,7 @@ class WebhookUpdateTest {
         final WebhookUpdate update = webhook.update();
         final List<String> events = Arrays.asList("push", null);
 
-        final Throwable thrown = catchThrowable(() -> update.addEvents(events));
+        final Throwable thrown = catchThrowable(() -> update.addEvents(events.toArray(String[]::new)));
 
         assertThat(thrown).isInstanceOf(NullPointerException.class).hasMessageContaining("events");
     }
@@ -154,7 +151,7 @@ class WebhookUpdateTest {
         final WebhookUpdate update = webhook.update();
         final List<String> events = Arrays.asList("push", null);
 
-        final Throwable thrown = catchThrowable(() -> update.removeEvents(events));
+        final Throwable thrown = catchThrowable(() -> update.removeEvents(events.toArray(String[]::new)));
 
         assertThat(thrown).isInstanceOf(NullPointerException.class).hasMessageContaining("events");
     }

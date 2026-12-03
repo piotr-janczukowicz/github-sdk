@@ -12,7 +12,7 @@ import io.github.piotr_janczukowicz.github.api.common.GitHubInstallation;
 import io.github.piotr_janczukowicz.github.sdk.GitHubSdk;
 import io.github.piotr_janczukowicz.github.sdk.internal.Internals;
 import java.io.IOException;
-import java.util.List;
+import java.util.Collection;
 
 /**
  * An installation of an {@link App} on an organization or user account. All methods need the App JWT of the app that
@@ -151,7 +151,7 @@ public final class Installation {
      * @throws IllegalArgumentException if {@code repositoryNames} is empty or a name is blank
      * @throws IOException if the transport fails
      */
-    public GitHubInstallationToken createAccessToken(final List<String> repositoryNames) throws IOException {
+    public GitHubInstallationToken createAccessToken(final Collection<String> repositoryNames) throws IOException {
         return github().apps()
                 .app()
                 .createInstallationAccessToken(

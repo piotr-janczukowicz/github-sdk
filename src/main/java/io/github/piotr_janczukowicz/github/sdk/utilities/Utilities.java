@@ -25,15 +25,19 @@ public final class Utilities {
 
     private final GitHubSdk sdk;
 
+    private Utilities(final GitHubSdk sdk) {
+        this.sdk = requireNonNull(sdk, "sdk");
+    }
+
     /**
-     * Creates the handle. Applications normally get it from the object it belongs to. Nothing is requested until a
-     * method is called.
+     * Returns the handle. Nothing is requested until a method is called.
      *
      * @param sdk the SDK that makes the calls
-     * @throws NullPointerException if an argument is {@code null}
+     * @return the handle
+     * @throws NullPointerException if {@code sdk} is {@code null}
      */
-    public Utilities(final GitHubSdk sdk) {
-        this.sdk = requireNonNull(sdk, "sdk");
+    public static Utilities forSdk(final GitHubSdk sdk) {
+        return new Utilities(sdk);
     }
 
     /**

@@ -46,15 +46,19 @@ public final class Me {
 
     private final GitHubSdk sdk;
 
+    private Me(final GitHubSdk sdk) {
+        this.sdk = requireNonNull(sdk, "sdk");
+    }
+
     /**
-     * Creates the handle. Applications normally get it from the object it belongs to. Nothing is requested until a
-     * method is called.
+     * Returns the handle. Nothing is requested until a method is called.
      *
      * @param sdk the SDK that makes the calls
-     * @throws NullPointerException if an argument is {@code null}
+     * @return the handle
+     * @throws NullPointerException if {@code sdk} is {@code null}
      */
-    public Me(final GitHubSdk sdk) {
-        this.sdk = requireNonNull(sdk, "sdk");
+    public static Me forSdk(final GitHubSdk sdk) {
+        return new Me(sdk);
     }
 
     /**
@@ -431,7 +435,7 @@ public final class Me {
      * @throws IllegalArgumentException if {@code urls} is empty or a URL is blank
      * @throws IOException if the transport fails
      */
-    public List<GitHubSocialAccount> addSocialAccounts(final List<String> urls) throws IOException {
+    public List<GitHubSocialAccount> addSocialAccounts(final String... urls) throws IOException {
         return github().users()
                 .socialAccounts()
                 .addSocialAccountForAuthenticatedUser(new GitHubUpdateSocialAccountsPayload(requireUrls(urls)));
@@ -445,7 +449,7 @@ public final class Me {
      * @throws IllegalArgumentException if {@code urls} is empty or a URL is blank
      * @throws IOException if the transport fails
      */
-    public void removeSocialAccounts(final List<String> urls) throws IOException {
+    public void removeSocialAccounts(final String... urls) throws IOException {
         github().users()
                 .socialAccounts()
                 .deleteSocialAccountForAuthenticatedUser(new GitHubUpdateSocialAccountsPayload(requireUrls(urls)));
@@ -541,7 +545,7 @@ public final class Me {
         return Internals.github(sdk);
     }
 
-    private static List<String> requireUrls(final List<String> urls) {
+    private static List<String> requireUrls(final String... urls) {
         return requireNonEmpty(requireNotBlankElements(urls, "urls"), "urls");
     }
 }

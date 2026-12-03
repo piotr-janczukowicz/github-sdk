@@ -9,6 +9,7 @@ import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.verify;
 
 import io.github.piotr_janczukowicz.github.api.GitHub;
+import io.github.piotr_janczukowicz.github.api.common.GitHubSimpleUser;
 import io.github.piotr_janczukowicz.github.api.gists.GitHubGistComment;
 import io.github.piotr_janczukowicz.github.api.gists.GitHubGistCommentBuilder;
 import io.github.piotr_janczukowicz.github.api.gists.GitHubGistsCommentsApi;
@@ -53,17 +54,17 @@ class GistCommentTest {
     }
 
     @Test
-    void author_shouldReturnTheLogin_whenCommentHasAuthor() {
-        final Optional<String> author = sut.author();
+    void author_shouldReturnTheUser_whenCommentHasAuthor() {
+        final Optional<GitHubSimpleUser> author = sut.author();
 
-        assertThat(author).hasValue("octocat");
+        assertThat(author).hasValueSatisfying(user -> assertThat(user.login()).isEqualTo("octocat"));
     }
 
     @Test
     void author_shouldBeEmpty_whenGitHubReportsNone() {
         final GistComment anonymous = new GistComment(gist, GistFixtures.commentWithoutAuthor());
 
-        final Optional<String> author = anonymous.author();
+        final Optional<GitHubSimpleUser> author = anonymous.author();
 
         assertThat(author).isEmpty();
     }

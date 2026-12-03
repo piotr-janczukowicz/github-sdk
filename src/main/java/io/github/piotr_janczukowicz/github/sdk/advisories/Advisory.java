@@ -94,7 +94,7 @@ public final class Advisory {
      * @throws IllegalStateException if the advisory is gone
      */
     public Advisory refresh() throws IOException {
-        return requirePresent(new RepositoryAdvisories(repository).find(ghsaId()), "Advisory " + ghsaId());
+        return requirePresent(RepositoryAdvisories.forRepository(repository).find(ghsaId()), "Advisory " + ghsaId());
     }
 
     /**

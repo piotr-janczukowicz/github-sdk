@@ -35,6 +35,7 @@ import io.github.piotr_janczukowicz.github.sdk.Repository;
 import io.github.piotr_janczukowicz.github.sdk.internal.Internals;
 import io.github.piotr_janczukowicz.github.sdk.reactions.Reaction;
 import java.io.IOException;
+import java.util.Collection;
 import java.util.List;
 import java.util.Optional;
 import java.util.stream.Stream;
@@ -169,7 +170,7 @@ public final class Issue {
      * @throws IOException if the transport fails
      * @throws IllegalStateException if the issue is gone after the change
      */
-    public Issue replaceLabels(final List<String> names) throws IOException {
+    public Issue replaceLabels(final Collection<String> names) throws IOException {
         final List<GitHubSetLabelsLabel> labels = requireNotBlankElements(names, "names").stream()
                 .map(GitHubSetLabelsLabel::of)
                 .toList();

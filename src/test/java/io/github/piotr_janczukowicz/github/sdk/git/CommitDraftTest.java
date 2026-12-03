@@ -224,7 +224,7 @@ class CommitDraftTest {
     void send_shouldThrowIllegalStateException_whenNothingIsChosen() {
         final Throwable thrown = catchThrowable(() -> sut.send());
 
-        assertThat(thrown).isInstanceOf(IllegalStateException.class).hasMessageContaining("nothing to commit");
+        assertThat(thrown).isInstanceOf(IllegalStateException.class).hasMessageContaining("at least one file change");
     }
 
     @Test
@@ -274,10 +274,10 @@ class CommitDraftTest {
     }
 
     @Test
-    void writeFile_shouldThrowNullPointerException_whenTextIsNull() {
+    void writeFile_shouldThrowNullPointerException_whenContentIsNull() {
         final Throwable thrown = catchThrowable(() -> sut.writeFile("a.txt", (String) null));
 
-        assertThat(thrown).isInstanceOf(NullPointerException.class).hasMessageContaining("text");
+        assertThat(thrown).isInstanceOf(NullPointerException.class).hasMessageContaining("content");
     }
 
     @Test

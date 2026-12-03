@@ -176,7 +176,7 @@ class ActionsWireTest {
                         "SelfHostedRunner.addLabels(labels) for a repository",
                         POST,
                         REPO_RUNNERS + "/101/labels",
-                        sdk -> repositoryRunner(sdk).addLabels(List.of("gpu"))),
+                        sdk -> repositoryRunner(sdk).addLabels("gpu")),
                 call(
                         "SelfHostedRunner.replaceLabels(labels) for a repository",
                         PUT,
@@ -240,7 +240,7 @@ class ActionsWireTest {
                         "SelfHostedRunner.addLabels(labels) for an organization",
                         POST,
                         ORG_RUNNERS + "/101/labels",
-                        sdk -> organizationRunner(sdk).addLabels(List.of("gpu"))),
+                        sdk -> organizationRunner(sdk).addLabels("gpu")),
                 call(
                         "SelfHostedRunner.replaceLabels(labels) for an organization",
                         PUT,

@@ -13,6 +13,7 @@ import io.github.piotr_janczukowicz.github.sdk.internal.Internals;
 import io.github.piotr_janczukowicz.json.OptionalNull;
 import io.github.piotr_janczukowicz.util.ValidationUtils;
 import java.io.IOException;
+import java.util.Collection;
 import java.util.List;
 import org.jspecify.annotations.Nullable;
 
@@ -52,7 +53,7 @@ public final class BranchProtectionUpdate {
      * @throws NullPointerException if {@code contexts} or a context is {@code null}
      * @throws IllegalArgumentException if a context is blank
      */
-    public BranchProtectionUpdate requireStatusChecks(final boolean isStrict, final List<String> contexts) {
+    public BranchProtectionUpdate requireStatusChecks(final boolean isStrict, final Collection<String> contexts) {
         this.statusChecks = new GitHubUpdateBranchProtectionRequiredStatusChecks(
                 isStrict, ValidationUtils.requireNotBlankElements(contexts, "contexts"), null);
         return this;

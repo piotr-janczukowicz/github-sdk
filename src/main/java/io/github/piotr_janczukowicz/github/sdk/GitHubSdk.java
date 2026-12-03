@@ -118,7 +118,7 @@ public final class GitHubSdk {
      * @return the authenticated account
      */
     public Me me() {
-        return new Me(this);
+        return Me.forSdk(this);
     }
 
     /**
@@ -370,7 +370,7 @@ public final class GitHubSdk {
      * @return the Marketplace listing
      */
     public Marketplace marketplace() {
-        return new Marketplace(this);
+        return Marketplace.forSdk(this);
     }
 
     /**
@@ -380,7 +380,7 @@ public final class GitHubSdk {
      * @return the utilities
      */
     public Utilities utilities() {
-        return new Utilities(this);
+        return Utilities.forSdk(this);
     }
 
     /**

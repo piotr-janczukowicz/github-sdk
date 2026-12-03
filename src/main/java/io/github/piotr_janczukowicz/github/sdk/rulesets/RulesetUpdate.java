@@ -16,6 +16,7 @@ import io.github.piotr_janczukowicz.github.sdk.internal.Internals;
 import io.github.piotr_janczukowicz.util.ValidationUtils;
 import java.io.IOException;
 import java.util.ArrayList;
+import java.util.Collection;
 import java.util.List;
 import org.jspecify.annotations.Nullable;
 
@@ -73,7 +74,7 @@ public final class RulesetUpdate {
      * @throws NullPointerException if {@code include}, {@code exclude} or a pattern is {@code null}
      * @throws IllegalArgumentException if a pattern is blank
      */
-    public RulesetUpdate refs(final List<String> include, final List<String> exclude) {
+    public RulesetUpdate refs(final Collection<String> include, final Collection<String> exclude) {
         this.includedRefs = ValidationUtils.requireNotBlankElements(include, "include");
         this.excludedRefs = ValidationUtils.requireNotBlankElements(exclude, "exclude");
         return this;

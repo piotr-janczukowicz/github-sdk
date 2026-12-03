@@ -450,7 +450,7 @@ class MeTest {
                 .addSocialAccountForAuthenticatedUser(
                         new GitHubUpdateSocialAccountsPayload(List.of("https://example.social/@octocat")));
 
-        final List<GitHubSocialAccount> accounts = sut.addSocialAccounts(List.of("https://example.social/@octocat"));
+        final List<GitHubSocialAccount> accounts = sut.addSocialAccounts("https://example.social/@octocat");
 
         assertThat(accounts).containsExactly(account);
     }
@@ -459,7 +459,7 @@ class MeTest {
     void removeSocialAccounts_shouldSendTheUrls_whenCalled() throws IOException {
         final GitHubUsersSocialAccountsApi api = github.users().socialAccounts();
 
-        sut.removeSocialAccounts(List.of("https://example.social/@octocat"));
+        sut.removeSocialAccounts("https://example.social/@octocat");
 
         verify(api)
                 .deleteSocialAccountForAuthenticatedUser(
@@ -481,8 +481,8 @@ class MeTest {
     }
 
     @Test
-    void constructor_shouldThrowNullPointerException_whenSdkIsNull() {
-        final Throwable thrown = catchThrowable(() -> new Me(null));
+    void forSdk_shouldThrowNullPointerException_whenSdkIsNull() {
+        final Throwable thrown = catchThrowable(() -> Me.forSdk(null));
 
         assertThat(thrown).isInstanceOf(NullPointerException.class).hasMessageContaining("sdk");
     }
@@ -491,7 +491,7 @@ class MeTest {
     void addSocialAccounts_shouldThrowIllegalArgumentException_whenTheListIsEmpty() {
         final List<String> urls = List.of();
 
-        final Throwable thrown = catchThrowable(() -> sut.addSocialAccounts(urls));
+        final Throwable thrown = catchThrowable(() -> sut.addSocialAccounts(urls.toArray(String[]::new)));
 
         assertThat(thrown).isInstanceOf(IllegalArgumentException.class).hasMessageContaining("urls");
     }
@@ -500,7 +500,7 @@ class MeTest {
     void addSocialAccounts_shouldThrowIllegalArgumentException_whenAUrlIsBlank() {
         final List<String> urls = List.of(" ");
 
-        final Throwable thrown = catchThrowable(() -> sut.addSocialAccounts(urls));
+        final Throwable thrown = catchThrowable(() -> sut.addSocialAccounts(urls.toArray(String[]::new)));
 
         assertThat(thrown).isInstanceOf(IllegalArgumentException.class).hasMessageContaining("urls");
     }
@@ -509,7 +509,7 @@ class MeTest {
     void removeSocialAccounts_shouldThrowIllegalArgumentException_whenTheListIsEmpty() {
         final List<String> urls = List.of();
 
-        final Throwable thrown = catchThrowable(() -> sut.removeSocialAccounts(urls));
+        final Throwable thrown = catchThrowable(() -> sut.removeSocialAccounts(urls.toArray(String[]::new)));
 
         assertThat(thrown).isInstanceOf(IllegalArgumentException.class).hasMessageContaining("urls");
     }
@@ -518,7 +518,7 @@ class MeTest {
     void removeSocialAccounts_shouldThrowIllegalArgumentException_whenAUrlIsBlank() {
         final List<String> urls = List.of(" ");
 
-        final Throwable thrown = catchThrowable(() -> sut.removeSocialAccounts(urls));
+        final Throwable thrown = catchThrowable(() -> sut.removeSocialAccounts(urls.toArray(String[]::new)));
 
         assertThat(thrown).isInstanceOf(IllegalArgumentException.class).hasMessageContaining("urls");
     }

@@ -84,14 +84,14 @@ public final class CommitDraft {
      * Writes a text file, encoded as UTF-8. See {@link #writeFile(String, byte[])}.
      *
      * @param path the path in the repository
-     * @param text the new content
+     * @param content the new content
      * @return these changes
-     * @throws NullPointerException if {@code path} or {@code text} is {@code null}
+     * @throws NullPointerException if {@code path} or {@code content} is {@code null}
      * @throws IllegalArgumentException if {@code path} is blank, has a control character, has a {@code .} or {@code ..}
      *     segment or has an empty segment
      */
-    public CommitDraft writeFile(final String path, final String text) {
-        return writeFile(path, requireNonNull(text, "text").getBytes(StandardCharsets.UTF_8));
+    public CommitDraft writeFile(final String path, final String content) {
+        return writeFile(path, requireNonNull(content, "content").getBytes(StandardCharsets.UTF_8));
     }
 
     /**
@@ -121,7 +121,7 @@ public final class CommitDraft {
      */
     public Commit send() throws IOException {
         if (changes.isEmpty()) {
-            throw new IllegalStateException("There is nothing to commit");
+            throw new IllegalStateException("A commit needs at least one file change");
         }
         final GitHub github = Internals.github(repository);
         final String owner = repository.owner();

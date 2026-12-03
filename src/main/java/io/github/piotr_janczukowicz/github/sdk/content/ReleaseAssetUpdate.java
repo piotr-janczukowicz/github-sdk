@@ -20,13 +20,12 @@ public final class ReleaseAssetUpdate {
     private final UpdateState state = new UpdateState();
 
     /**
-     * Starts a change of one object. Applications normally get it from the {@code update()} method of that object.
-     * Nothing is sent until {@code send()}.
+     * Starts a change of one object. Nothing is sent until {@code send()}.
      *
      * @param asset the asset
      * @throws NullPointerException if {@code asset} is {@code null}
      */
-    public ReleaseAssetUpdate(final ReleaseAsset asset) {
+    ReleaseAssetUpdate(final ReleaseAsset asset) {
         this.asset = requireNonNull(asset, "asset");
     }
 

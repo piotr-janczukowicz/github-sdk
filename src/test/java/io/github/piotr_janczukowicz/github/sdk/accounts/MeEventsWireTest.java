@@ -41,7 +41,7 @@ class MeEventsWireTest {
     void events_shouldRequestTheEventsOfTheProfileLogin_whenCalled() throws IOException {
         final List<GitHubEvent> events;
         try (GitHubClient client = StubServerFixtures.client(HTTP)) {
-            events = new Me(GitHubSdk.of(client)).events().toList();
+            events = Me.forSdk(GitHubSdk.of(client)).events().toList();
         }
 
         assertThat(events).isEmpty();
@@ -52,7 +52,7 @@ class MeEventsWireTest {
     void receivedEvents_shouldRequestTheReceivedEventsOfTheProfileLogin_whenCalled() throws IOException {
         final List<GitHubEvent> events;
         try (GitHubClient client = StubServerFixtures.client(HTTP)) {
-            events = new Me(GitHubSdk.of(client)).receivedEvents().toList();
+            events = Me.forSdk(GitHubSdk.of(client)).receivedEvents().toList();
         }
 
         assertThat(events).isEmpty();

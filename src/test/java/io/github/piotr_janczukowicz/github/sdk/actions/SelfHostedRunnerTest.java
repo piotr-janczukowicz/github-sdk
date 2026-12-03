@@ -90,7 +90,7 @@ class SelfHostedRunnerTest {
                                 new GitHubAddCustomLabelsToSelfHostedRunnerForRepoPayload(List.of("gpu"))))
                 .thenReturn(labels);
 
-        final GitHubRunnerLabels result = sut.addLabels(List.of("gpu"));
+        final GitHubRunnerLabels result = sut.addLabels("gpu");
 
         assertThat(result).isSameAs(labels);
     }
@@ -166,7 +166,7 @@ class SelfHostedRunnerTest {
     void addLabels_shouldThrowNullPointerException_whenALabelIsNull() {
         final List<String> labels = Arrays.asList("gpu", null);
 
-        final Throwable thrown = catchThrowable(() -> sut.addLabels(labels));
+        final Throwable thrown = catchThrowable(() -> sut.addLabels(labels.toArray(String[]::new)));
 
         assertThat(thrown).isInstanceOf(NullPointerException.class).hasMessageContaining("labels");
     }
@@ -196,7 +196,7 @@ class SelfHostedRunnerTest {
 
     @Test
     void addLabels_shouldThrowIllegalArgumentException_whenTheListIsEmpty() {
-        final Throwable thrown = catchThrowable(() -> sut.addLabels(List.of()));
+        final Throwable thrown = catchThrowable(() -> sut.addLabels());
 
         assertThat(thrown).isInstanceOf(IllegalArgumentException.class).hasMessageContaining("labels");
     }
@@ -205,7 +205,7 @@ class SelfHostedRunnerTest {
     void addLabels_shouldThrowIllegalArgumentException_whenALabelIsBlank() {
         final List<String> labels = List.of("gpu", " ");
 
-        final Throwable thrown = catchThrowable(() -> sut.addLabels(labels));
+        final Throwable thrown = catchThrowable(() -> sut.addLabels(labels.toArray(String[]::new)));
 
         assertThat(thrown).isInstanceOf(IllegalArgumentException.class).hasMessageContaining("labels");
     }
