@@ -17,7 +17,7 @@ import io.github.piotr_janczukowicz.github.api.securityadvisories.GitHubGlobalAd
 import io.github.piotr_janczukowicz.github.api.securityadvisories.GitHubListGlobalAdvisoriesFilter;
 import io.github.piotr_janczukowicz.github.client.GitHubCaller;
 import io.github.piotr_janczukowicz.github.client.GitHubClient;
-import io.github.piotr_janczukowicz.github.sdk.accounts.Me;
+import io.github.piotr_janczukowicz.github.sdk.account.Me;
 import io.github.piotr_janczukowicz.github.sdk.apps.App;
 import io.github.piotr_janczukowicz.github.sdk.apps.Marketplace;
 import io.github.piotr_janczukowicz.github.sdk.gists.Gist;

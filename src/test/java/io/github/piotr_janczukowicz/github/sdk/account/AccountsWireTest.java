@@ -1,4 +1,4 @@
-package io.github.piotr_janczukowicz.github.sdk.accounts;
+package io.github.piotr_janczukowicz.github.sdk.account;
 
 import static io.github.piotr_janczukowicz.github.sdk.wire.WireCall.call;
 import static io.github.piotr_janczukowicz.http.HttpMethod.DELETE;

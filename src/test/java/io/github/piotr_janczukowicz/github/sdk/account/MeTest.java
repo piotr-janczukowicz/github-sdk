@@ -1,4 +1,4 @@
-package io.github.piotr_janczukowicz.github.sdk.accounts;
+package io.github.piotr_janczukowicz.github.sdk.account;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.catchThrowable;
