@@ -37,7 +37,7 @@ operations. The differences are in the foundation. The hub4j column is taken fro
 | Objects | Immutable; an operation returns a new object built from GitHub's answer, and `response()` gives the full typed record | Its own model classes |
 | Escape hatch | The `github-rest-client` is underneath, so any operation without an object is one call away | Its own API |
 | Java | 21 | 11 |
-| Maturity | New. Smoke-tested live, not yet proven in production; see the [Disclaimer](#disclaimer) | Long-established and widely used |
+| Maturity | New; unit-tested; not yet proven in production; see the [Disclaimer](#disclaimer) | Long-established and widely used |
 
 Choose hub4j/github-api if you need Java 11 or a library with a long track record. Choose this SDK if you want
 immutable objects over a client that follows GitHub's own descriptions, with the full typed response always within reach.
@@ -98,8 +98,7 @@ Each area below is an object you reach from `sdk`, a `Repository`, an `Organizat
 | **Platform** | search, rate limit, events, GitHub Apps and Marketplace, licenses, Markdown rendering |
 
 Not covered: Copilot, codespaces, billing, Enterprise Server administration and everything that needs GraphQL, such as
-discussions. Use `github-rest-client` for the REST ones. Which areas ran against the real GitHub API is listed in
-[Live smoke tests](docs/guide/smoke-tests.md).
+discussions. Use `github-rest-client` for the REST ones.
 
 ## When the SDK does not cover a call
 
@@ -169,7 +168,7 @@ All objects behave the same way, so you learn them once:
   need a GitHub App.
 - **Keep secrets out of logs.** `response()` of a secret scanning alert, the payload URL of a webhook, runner tokens and the
   signed links of artifacts and logs can carry credentials; the Javadoc of each says so.
-- **Try an integration on a throwaway repository first.** The [live smoke tests](docs/guide/smoke-tests.md) show how.
+- **Try an integration on a throwaway repository first.**
 
 ## Configure the client
 
@@ -218,6 +217,6 @@ The SDK is a thin layer over `github-rest-client`, which is built on the OpenAPI
 [github/rest-api-description](https://github.com/github/rest-api-description/tree/main/descriptions-next); the caveats of
 that project apply here too.
 
-**Only smoke tests have been run on the live GitHub environment, covering particular feature sets. Not every operation
-has been tested. This library is new and not yet proven in production. Verify the behavior of anything you depend on before using it in
-production.**
+**This SDK is tested with unit tests against recorded and mocked responses. It sends its requests through
+`github-rest-client`. Verify the behavior of any operation you depend on before using it in production. This library is
+new and not yet proven in production.**

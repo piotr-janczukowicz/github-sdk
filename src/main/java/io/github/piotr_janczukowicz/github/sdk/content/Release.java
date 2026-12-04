@@ -193,9 +193,9 @@ public final class Release {
 
     /**
      * Reacts to the release ({@code POST /repos/{owner}/{repo}/releases/{release_id}/reactions}). A release accepts six
-     * emojis, which {@link GitHubReleaseReactionContent} lists. A draft release refuses reactions with HTTP 403
-     * (checked live), so publish the release first. If the current user already reacted with the same emoji, GitHub
-     * returns that reaction. This object is not changed.
+     * emojis, which {@link GitHubReleaseReactionContent} lists. GitHub refuses a reaction on a draft release with HTTP
+     * 403, so publish the release first. If the current user already reacted with the same emoji, GitHub returns that
+     * reaction. This object is not changed.
      *
      * @param content the emoji
      * @return the reaction

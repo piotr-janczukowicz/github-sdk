@@ -65,5 +65,4 @@ permission is text, because custom repository roles are valid: `Repository.addCo
 | `App`, `Installation`, `Marketplace` | `sdk.app()` is the GitHub App the SDK is authenticated as, `sdk.app(slug)` a public app. The installation and webhook calls need an App JWT: `installations()`, `installation(id)`, `organizationInstallation(...)`, `repositoryInstallation(...)`, `userInstallation(...)`, `installationRequests()`, `webhookConfig()`, `webhookDeliveries()`, `webhookDelivery(id)`, `redeliver(id)`; an `Installation` has `suspend()`, `unsuspend()`, `delete()`, `refresh()` and `createAccessToken()` and `createAccessToken(repositoryNames)` (a collection). `sdk.marketplace()` reads the Marketplace plans and purchases of the app, and `sdk.me().marketplaceSubscriptions()` those of the account. Creating an app from a manifest and the OAuth app token calls are not here, because they take client secrets |
 
 Copilot, codespaces, GitHub Enterprise Server administration, billing, enterprise administration and everything that
-needs GraphQL, such as discussions, have no objects here yet; use `github-rest-client` for the REST ones. Which areas ran
-against the real GitHub API is listed in [Live smoke tests](smoke-tests.md).
+needs GraphQL, such as discussions, have no objects here yet; use `github-rest-client` for the REST ones.
