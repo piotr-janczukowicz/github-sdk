@@ -94,8 +94,8 @@ public final class Invitation {
 
     /**
      * Loads the invitation again, from the pending invitations of the repository ({@code GET
-     * /repos/{owner}/{repo}/invitations}), because GitHub has no endpoint for one invitation. This object is not
-     * changed.
+     * /repos/{owner}/{repo}/invitations}), because GitHub has no endpoint for one invitation. A transport failure after
+     * the first page surfaces as {@link java.io.UncheckedIOException}. This object is not changed.
      *
      * @return the invitation as GitHub holds it now
      * @throws IllegalStateException if the invitation is no longer pending
