@@ -1766,13 +1766,13 @@ public final class Repository {
 
     /**
      * Lists the references that start with a prefix ({@code GET /repos/{owner}/{repo}/git/matching-refs/{ref}}). The
-     * stream is lazy and can be used once.
+     * stream can be used once.
      *
      * @param prefix the start of the reference name without {@code refs/}, such as {@code heads/} or {@code tags/}
      * @return the references
      * @throws NullPointerException if {@code prefix} is {@code null}
      * @throws IllegalArgumentException if {@code prefix} is blank or has a {@code .} or {@code ..} segment
-     * @throws IOException if the first page cannot be loaded
+     * @throws IOException if the request fails
      */
     public Stream<Ref> refs(final String prefix) throws IOException {
         return sdk
