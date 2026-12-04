@@ -12,6 +12,7 @@ import java.io.IOException;
  * Collects changes to a {@link Repository} and sends them in one request. Only the fields that were set are sent, and
  * nothing is sent until {@link #send()}. Archiving is {@link Repository#archive()}, because GitHub cannot undo it.
  */
+@SuppressWarnings("PMD.LinguisticNaming")
 public final class RepositoryUpdate {
 
     private final Repository repository;
@@ -90,7 +91,7 @@ public final class RepositoryUpdate {
      * @param isIssues {@code true} to enable issues
      * @return this update
      */
-    public RepositoryUpdate issuesEnabled(final boolean isIssues) {
+    public RepositoryUpdate hasIssues(final boolean isIssues) {
         payload.hasIssues(isIssues);
         return changed();
     }
@@ -101,7 +102,7 @@ public final class RepositoryUpdate {
      * @param isProjects {@code true} to enable projects
      * @return this update
      */
-    public RepositoryUpdate projectsEnabled(final boolean isProjects) {
+    public RepositoryUpdate hasProjects(final boolean isProjects) {
         payload.hasProjects(isProjects);
         return changed();
     }
@@ -112,7 +113,7 @@ public final class RepositoryUpdate {
      * @param isWiki {@code true} to enable the wiki
      * @return this update
      */
-    public RepositoryUpdate wikiEnabled(final boolean isWiki) {
+    public RepositoryUpdate hasWiki(final boolean isWiki) {
         payload.hasWiki(isWiki);
         return changed();
     }
@@ -123,7 +124,7 @@ public final class RepositoryUpdate {
      * @param isTemplate {@code true} to make it a template
      * @return this update
      */
-    public RepositoryUpdate templateEnabled(final boolean isTemplate) {
+    public RepositoryUpdate isTemplate(final boolean isTemplate) {
         payload.isTemplate(isTemplate);
         return changed();
     }

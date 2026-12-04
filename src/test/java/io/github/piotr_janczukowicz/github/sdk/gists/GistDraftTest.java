@@ -61,7 +61,7 @@ class GistDraftTest {
                 .when(api)
                 .create(any(GitHubCreateGistPayload.class));
 
-        sdk.newGist().description("Notes").publicGist(true).file("a.txt", "one").send();
+        sdk.newGist().description("Notes").isPublic(true).file("a.txt", "one").send();
 
         assertSoftly(softly -> {
             softly.assertThat(payload.get().description()).isEqualTo("Notes");

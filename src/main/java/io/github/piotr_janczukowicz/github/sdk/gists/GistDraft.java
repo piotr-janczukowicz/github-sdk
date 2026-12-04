@@ -16,7 +16,7 @@ import org.jspecify.annotations.Nullable;
 
 /**
  * Collects the description and files of a new {@link Gist} and creates it in one request. Nothing is sent until
- * {@link #send()}. The gist is secret unless {@link #publicGist(boolean)} says otherwise.
+ * {@link #send()}. The gist is secret unless {@link #isPublic(boolean)} says otherwise.
  */
 public final class GistDraft {
 
@@ -70,7 +70,8 @@ public final class GistDraft {
      * @param isPublic {@code true} for a public gist, {@code false} for a secret one
      * @return this draft
      */
-    public GistDraft publicGist(final boolean isPublic) {
+    @SuppressWarnings("PMD.LinguisticNaming")
+    public GistDraft isPublic(final boolean isPublic) {
         this.isPublic = isPublic;
         return this;
     }
