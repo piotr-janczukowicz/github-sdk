@@ -2,13 +2,12 @@ package io.github.piotr_janczukowicz.github.sdk.organizations;
 
 import static io.github.piotr_janczukowicz.github.sdk.internal.Resources.requirePresent;
 import static io.github.piotr_janczukowicz.util.ValidationUtils.requireNonNull;
-import static io.github.piotr_janczukowicz.util.ValidationUtils.requireNotBlank;
 
 import io.github.piotr_janczukowicz.github.api.GitHub;
 import io.github.piotr_janczukowicz.github.api.actions.GitHubUpdateOrgVariablePayloadBuilder;
 import io.github.piotr_janczukowicz.github.api.common.GitHubOrganizationActionsVariable;
 import io.github.piotr_janczukowicz.github.api.common.GitHubOrganizationActionsVariableVisibility;
-import io.github.piotr_janczukowicz.github.sdk.GitHubSdk;
+import io.github.piotr_janczukowicz.github.sdk.Organization;
 import io.github.piotr_janczukowicz.github.sdk.internal.Internals;
 import java.io.IOException;
 
@@ -18,33 +17,28 @@ import java.io.IOException;
  */
 public final class OrganizationVariable {
 
-    private final GitHubSdk sdk;
-    private final String organization;
+    private final Organization organization;
     private final GitHubOrganizationActionsVariable response;
 
     /**
      * Wraps a response. Applications normally get this object from the object that owns it; call the constructor only
      * to wrap a response that was loaded some other way.
      *
-     * @param sdk the SDK that makes the calls
-     * @param organization the login of the organization the object belongs to
+     * @param organization the organization the object belongs to
      * @param response the response record the object is built from
      * @throws NullPointerException if an argument is {@code null}
-     * @throws IllegalArgumentException if a text argument is blank
      */
-    public OrganizationVariable(
-            final GitHubSdk sdk, final String organization, final GitHubOrganizationActionsVariable response) {
-        this.sdk = requireNonNull(sdk, "sdk");
-        this.organization = requireNotBlank(organization, "organization");
+    public OrganizationVariable(final Organization organization, final GitHubOrganizationActionsVariable response) {
+        this.organization = requireNonNull(organization, "organization");
         this.response = requireNonNull(response, "response");
     }
 
     /**
-     * Returns the login of the organization the variable belongs to.
+     * Returns the organization variable belongs to.
      *
-     * @return the organization login
+     * @return the organization
      */
-    public String organization() {
+    public Organization organization() {
         return organization;
     }
 
@@ -83,12 +77,7 @@ public final class OrganizationVariable {
      * @throws IllegalStateException if the variable is gone
      */
     public OrganizationVariable refresh() throws IOException {
-        return requirePresent(
-                github().actions()
-                        .variables()
-                        .getOrgVariable(organization, name())
-                        .map(reloaded -> new OrganizationVariable(sdk, organization, reloaded)),
-                "Organization variable " + name());
+        return requirePresent(organization.variable(name()), "Organization variable " + name());
     }
 
     /**
@@ -104,7 +93,7 @@ public final class OrganizationVariable {
         github().actions()
                 .variables()
                 .updateOrgVariable(
-                        organization,
+                        organization.login(),
                         name(),
                         GitHubUpdateOrgVariablePayloadBuilder.builder()
                                 .value(requireNonNull(value, "value"))
@@ -118,7 +107,7 @@ public final class OrganizationVariable {
      * @throws IOException if the transport fails
      */
     public void delete() throws IOException {
-        github().actions().variables().deleteOrgVariable(organization, name());
+        github().actions().variables().deleteOrgVariable(organization.login(), name());
     }
 
     /**
@@ -131,6 +120,6 @@ public final class OrganizationVariable {
     }
 
     private GitHub github() {
-        return Internals.github(sdk);
+        return Internals.github(organization);
     }
 }

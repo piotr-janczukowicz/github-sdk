@@ -463,14 +463,14 @@ class OwnerWireTest {
     }
 
     private static OrganizationInvitation invitation(final GitHubSdk sdk) {
-        return new OrganizationInvitation(sdk, "acme", OrganizationFixtures.invitation());
+        return new OrganizationInvitation(organization(sdk), OrganizationFixtures.invitation());
     }
 
     private static OrganizationVariable organizationVariable(final GitHubSdk sdk) {
-        return new OrganizationVariable(sdk, "acme", OrganizationFixtures.variable());
+        return new OrganizationVariable(organization(sdk), OrganizationFixtures.variable());
     }
 
     private static OrganizationWebhook webhook(final GitHubSdk sdk) {
-        return new OrganizationWebhook(sdk, "acme", OrganizationFixtures.hook());
+        return new OrganizationWebhook(organization(sdk), OrganizationFixtures.hook());
     }
 }

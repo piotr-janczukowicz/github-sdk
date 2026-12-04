@@ -154,7 +154,7 @@ class OrganizationManagementTest {
             softly.assertThat(payload.getValue().email()).isEqualTo("new@example.com");
             softly.assertThat(payload.getValue().inviteeId()).isNull();
             softly.assertThat(payload.getValue().role()).isEqualTo(GitHubOrganizationInvitationRole.ADMIN);
-            softly.assertThat(invitation.organization()).isEqualTo(ORG);
+            softly.assertThat(invitation.organization()).isSameAs(sut);
         });
     }
 
@@ -203,7 +203,7 @@ class OrganizationManagementTest {
                 .singleElement()
                 .satisfies(invitation -> assertSoftly(softly -> {
                     softly.assertThat(invitation.response()).isSameAs(listed);
-                    softly.assertThat(invitation.organization()).isEqualTo(ORG);
+                    softly.assertThat(invitation.organization()).isSameAs(sut);
                 }));
     }
 
@@ -250,7 +250,7 @@ class OrganizationManagementTest {
                 .singleElement()
                 .satisfies(webhook -> assertSoftly(softly -> {
                     softly.assertThat(webhook.response()).isSameAs(listed);
-                    softly.assertThat(webhook.organization()).isEqualTo(ORG);
+                    softly.assertThat(webhook.organization()).isSameAs(sut);
                 }));
     }
 
@@ -265,7 +265,7 @@ class OrganizationManagementTest {
         assertThat(found)
                 .hasValueSatisfying(webhook -> assertSoftly(softly -> {
                     softly.assertThat(webhook.response()).isSameAs(hook);
-                    softly.assertThat(webhook.organization()).isEqualTo(ORG);
+                    softly.assertThat(webhook.organization()).isSameAs(sut);
                 }));
     }
 
@@ -309,7 +309,7 @@ class OrganizationManagementTest {
                 .singleElement()
                 .satisfies(variable -> assertSoftly(softly -> {
                     softly.assertThat(variable.name()).isEqualTo("DEPLOY_ENV");
-                    softly.assertThat(variable.organization()).isEqualTo(ORG);
+                    softly.assertThat(variable.organization()).isSameAs(sut);
                 }));
     }
 
@@ -323,7 +323,7 @@ class OrganizationManagementTest {
         assertThat(found)
                 .hasValueSatisfying(variable -> assertSoftly(softly -> {
                     softly.assertThat(variable.name()).isEqualTo("DEPLOY_ENV");
-                    softly.assertThat(variable.organization()).isEqualTo(ORG);
+                    softly.assertThat(variable.organization()).isSameAs(sut);
                 }));
     }
 

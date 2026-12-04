@@ -323,7 +323,7 @@ public final class Organization {
      */
     public Stream<OrganizationInvitation> invitations() throws IOException {
         return sdk.github().organizations().members().listPendingInvitations(login()).stream()
-                .map(listed -> new OrganizationInvitation(sdk, login(), listed));
+                .map(listed -> new OrganizationInvitation(this, listed));
     }
 
     /**
@@ -363,7 +363,7 @@ public final class Organization {
      */
     public Stream<OrganizationWebhook> webhooks() throws IOException {
         return sdk.github().organizations().webhooks().listWebhooks(login()).stream()
-                .map(listed -> new OrganizationWebhook(sdk, login(), listed));
+                .map(listed -> new OrganizationWebhook(this, listed));
     }
 
     /**
@@ -378,7 +378,7 @@ public final class Organization {
                 .organizations()
                 .webhooks()
                 .getWebhook(login(), id)
-                .map(loaded -> new OrganizationWebhook(sdk, login(), loaded));
+                .map(loaded -> new OrganizationWebhook(this, loaded));
     }
 
     /**
@@ -391,9 +391,7 @@ public final class Organization {
      */
     public OrganizationWebhook createWebhook(final GitHubCreateOrgWebhookPayload payload) throws IOException {
         return new OrganizationWebhook(
-                sdk,
-                login(),
-                sdk.github().organizations().webhooks().createWebhook(login(), requireNonNull(payload, PAYLOAD)));
+                this, sdk.github().organizations().webhooks().createWebhook(login(), requireNonNull(payload, PAYLOAD)));
     }
 
     /**
@@ -405,7 +403,7 @@ public final class Organization {
      */
     public Stream<OrganizationVariable> variables() throws IOException {
         return sdk.github().actions().variables().listOrgVariables(login()).stream()
-                .map(listed -> new OrganizationVariable(sdk, login(), listed));
+                .map(listed -> new OrganizationVariable(this, listed));
     }
 
     /**
@@ -422,7 +420,7 @@ public final class Organization {
                 .actions()
                 .variables()
                 .getOrgVariable(login(), requireNotBlank(variableName, VARIABLE_NAME))
-                .map(loaded -> new OrganizationVariable(sdk, login(), loaded));
+                .map(loaded -> new OrganizationVariable(this, loaded));
     }
 
     /**
@@ -702,6 +700,6 @@ public final class Organization {
 
     private OrganizationInvitation invite(final GitHubCreateOrganizationInvitationPayload payload) throws IOException {
         return new OrganizationInvitation(
-                sdk, login(), sdk.github().organizations().members().createInvitation(login(), payload));
+                this, sdk.github().organizations().members().createInvitation(login(), payload));
     }
 }

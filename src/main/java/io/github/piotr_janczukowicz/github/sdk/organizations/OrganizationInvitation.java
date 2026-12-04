@@ -1,11 +1,10 @@
 package io.github.piotr_janczukowicz.github.sdk.organizations;
 
 import static io.github.piotr_janczukowicz.util.ValidationUtils.requireNonNull;
-import static io.github.piotr_janczukowicz.util.ValidationUtils.requireNotBlank;
 
 import io.github.piotr_janczukowicz.github.api.GitHub;
 import io.github.piotr_janczukowicz.github.api.common.GitHubOrganizationInvitation;
-import io.github.piotr_janczukowicz.github.sdk.GitHubSdk;
+import io.github.piotr_janczukowicz.github.sdk.Organization;
 import io.github.piotr_janczukowicz.github.sdk.internal.Internals;
 import java.io.IOException;
 import java.util.Optional;
@@ -17,33 +16,28 @@ import java.util.Optional;
  */
 public final class OrganizationInvitation {
 
-    private final GitHubSdk sdk;
-    private final String organization;
+    private final Organization organization;
     private final GitHubOrganizationInvitation response;
 
     /**
      * Wraps a response. Applications normally get this object from the object that owns it; call the constructor only
      * to wrap a response that was loaded some other way.
      *
-     * @param sdk the SDK that makes the calls
-     * @param organization the login of the organization the object belongs to
+     * @param organization the organization the object belongs to
      * @param response the response record the object is built from
      * @throws NullPointerException if an argument is {@code null}
-     * @throws IllegalArgumentException if a text argument is blank
      */
-    public OrganizationInvitation(
-            final GitHubSdk sdk, final String organization, final GitHubOrganizationInvitation response) {
-        this.sdk = requireNonNull(sdk, "sdk");
-        this.organization = requireNotBlank(organization, "organization");
+    public OrganizationInvitation(final Organization organization, final GitHubOrganizationInvitation response) {
+        this.organization = requireNonNull(organization, "organization");
         this.response = requireNonNull(response, "response");
     }
 
     /**
-     * Returns the login of the organization that sent the invitation.
+     * Returns the organization invitation is for.
      *
-     * @return the organization login
+     * @return the organization
      */
-    public String organization() {
+    public Organization organization() {
         return organization;
     }
 
@@ -98,8 +92,8 @@ public final class OrganizationInvitation {
      * @throws IOException if the transport fails
      */
     public void cancel() throws IOException {
-        final GitHub github = Internals.github(sdk);
-        github.organizations().members().cancelInvitation(organization, id());
+        final GitHub github = Internals.github(organization);
+        github.organizations().members().cancelInvitation(organization.login(), id());
     }
 
     /**
