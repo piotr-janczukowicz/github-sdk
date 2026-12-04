@@ -176,7 +176,7 @@ public final class GitHubSdk {
 
     /**
      * Lists the public gists of everyone ({@code GET /gists/public}). See {@link #gists()} for the cost per gist. A
-     * gist that is deleted after it was listed is skipped.
+     * gist that is deleted after it was listed is skipped. The stream is lazy and can be used once.
      *
      * @return the gists, most recently updated first
      * @throws IOException if the first page cannot be loaded
@@ -187,7 +187,7 @@ public final class GitHubSdk {
 
     /**
      * Lists the gists the authenticated user starred ({@code GET /gists/starred}). See {@link #gists()} for the cost
-     * per gist. A gist that is deleted after it was listed is skipped.
+     * per gist. A gist that is deleted after it was listed is skipped. The stream is lazy and can be used once.
      *
      * @return the starred gists
      * @throws IOException if the first page cannot be loaded
@@ -305,7 +305,8 @@ public final class GitHubSdk {
     }
 
     /**
-     * Lists the advisories of the GitHub Advisory Database that match a filter, such as an ecosystem or a severity.
+     * Lists the advisories of the GitHub Advisory Database that match a filter, such as an ecosystem or a severity. The
+     * stream is lazy and can be used once.
      *
      * @param filter the client filter record
      * @return the matching advisories

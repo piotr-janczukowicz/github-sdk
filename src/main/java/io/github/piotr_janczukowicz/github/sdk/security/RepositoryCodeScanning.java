@@ -63,7 +63,8 @@ public final class RepositoryCodeScanning {
     }
 
     /**
-     * Lists the recent analyses that match a filter, such as a tool, a ref or a pull request.
+     * Lists the recent analyses that match a filter, such as a tool, a ref or a pull request. The stream is lazy and
+     * can be used once.
      *
      * @param filter the client filter record
      * @return the matching analyses

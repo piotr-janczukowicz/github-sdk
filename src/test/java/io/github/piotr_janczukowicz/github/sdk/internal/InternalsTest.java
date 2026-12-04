@@ -71,8 +71,7 @@ class InternalsTest {
 
         Internals.registerSdkAccess(ignored -> other);
 
-        final GitHub result = Internals.github(sdk);
-        assertThat(result).isSameAs(github);
+        assertThat(Internals.github(sdk)).isSameAs(github);
     }
 
     @Test

@@ -313,7 +313,7 @@ public final class Issue {
     /**
      * Lists the comments of the issue ({@code GET /repos/{owner}/{repo}/issues/{issue_number}/comments}). Pages are
      * fetched only as the stream is consumed, so {@code Stream.limit} on the result stops further requests. Transport
-     * failures surface as {@link java.io.UncheckedIOException}.
+     * failures surface as {@link java.io.UncheckedIOException}. The stream is lazy and can be used once.
      *
      * @return the comments, oldest first
      * @throws IOException if the first page cannot be loaded

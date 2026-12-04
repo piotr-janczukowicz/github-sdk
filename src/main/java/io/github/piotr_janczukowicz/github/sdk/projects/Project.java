@@ -145,7 +145,7 @@ public final class Project {
 
     /**
      * Lists the items that match a search query, in the syntax of the project filter bar, for example {@code is:issue
-     * label:bug}.
+     * label:bug}. The stream is lazy and can be used once.
      *
      * @param query the query
      * @return the matching items

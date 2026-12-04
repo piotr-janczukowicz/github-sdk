@@ -65,7 +65,7 @@ public final class SelfHostedRunners {
     }
 
     /**
-     * Lists the runners with an exact name.
+     * Lists the runners with an exact name. The stream is lazy and can be used once.
      *
      * @param name the runner name
      * @return the matching runners

@@ -55,7 +55,8 @@ public final class RepositoryActionsCache {
     }
 
     /**
-     * Lists the caches that match a filter, such as a key prefix or a ref, sorted as the filter says.
+     * Lists the caches that match a filter, such as a key prefix or a ref, sorted as the filter says. The stream is
+     * lazy and can be used once.
      *
      * @param filter the client filter record
      * @return the matching caches

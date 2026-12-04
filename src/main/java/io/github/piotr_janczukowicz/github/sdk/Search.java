@@ -37,7 +37,7 @@ public final class Search {
     /**
      * Searches issues and pull requests. GitHub's hits hold only a summary, so every hit is loaded with one more
      * request as the stream reaches it; a {@code limit} on the stream bounds the cost. A hit that is gone before it is
-     * loaded is skipped.
+     * loaded is skipped. The stream is lazy and can be used once.
      *
      * @param query the search query, in GitHub's search syntax
      * @return the issues
@@ -57,7 +57,7 @@ public final class Search {
 
     /**
      * Searches repositories. The repositories are handles built from the hits and hold no data; call
-     * {@link Repository#find()} to load one.
+     * {@link Repository#find()} to load one. The stream is lazy and can be used once.
      *
      * @param query the search query, in GitHub's search syntax
      * @return the repository handles
@@ -81,7 +81,7 @@ public final class Search {
     /**
      * Searches users and organizations. GitHub's hits hold only a summary, so every hit is loaded with one more request
      * as the stream reaches it; a {@code limit} on the stream bounds the cost. A hit that is gone before it is loaded
-     * is skipped.
+     * is skipped. The stream is lazy and can be used once.
      *
      * @param query the search query, in GitHub's search syntax
      * @return the users
@@ -96,7 +96,7 @@ public final class Search {
     }
 
     /**
-     * Searches code and returns GitHub's hits as they are.
+     * Searches code and returns GitHub's hits as they are. The stream is lazy and can be used once.
      *
      * @param query the search query, in GitHub's search syntax
      * @return the hits
@@ -109,7 +109,7 @@ public final class Search {
     }
 
     /**
-     * Searches commits and returns GitHub's hits as they are.
+     * Searches commits and returns GitHub's hits as they are. The stream is lazy and can be used once.
      *
      * @param query the search query, in GitHub's search syntax
      * @return the hits

@@ -50,7 +50,7 @@ public final class RepositoryCodeQuality {
     }
 
     /**
-     * Lists the findings in one state, open or dismissed.
+     * Lists the findings in one state, open or dismissed. The stream is lazy and can be used once.
      *
      * @param state the state to list
      * @return the findings

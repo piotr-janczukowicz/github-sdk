@@ -30,13 +30,14 @@ class PayloadArchitectureTest {
         noClasses()
                 .should()
                 .callConstructorWhere(isMultiComponentPayloadConstructor())
-                .because("a payload with several components is built with its generated builder, not by position")
+                .because(
+                        "a request record with several components is built with its generated builder, not by position")
                 .check(production);
     }
 
     private static DescribedPredicate<JavaConstructorCall> isMultiComponentPayloadConstructor() {
         return DescribedPredicate.describe(
-                "a constructor of a payload record with several components",
+                "a constructor of a request record with several components",
                 call -> call.getTargetOwner().getSimpleName().endsWith("Payload")
                         && call.getTarget().getRawParameterTypes().size() > 1);
     }

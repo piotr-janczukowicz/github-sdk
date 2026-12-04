@@ -18,11 +18,12 @@ public final class WireSweep {
         } catch (final Exception e) {
             thrown = e;
         }
+        final String path = call.path();
         try {
-            server.verifyRequested(call.method(), call.path());
+            server.verifyRequested(call.method(), path);
         } catch (final RuntimeException | AssertionError missing) {
             final AssertionError failure =
-                    new AssertionError(call.name() + " did not send " + call.method() + " " + call.path(), missing);
+                    new AssertionError(call.name() + " did not send " + call.method() + " " + path, missing);
             if (thrown != null) {
                 failure.addSuppressed(thrown);
             }

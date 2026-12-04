@@ -470,7 +470,8 @@ public final class Repository {
     /**
      * Lists issues ({@code GET /repos/{owner}/{repo}/issues}). GitHub also returns pull requests here, as it does for
      * the endpoint. Pages are fetched only as the stream is consumed, so {@code limit} stops further requests;
-     * transport failures during iteration are {@link java.io.UncheckedIOException}.
+     * transport failures during iteration are {@link java.io.UncheckedIOException}. The stream is lazy and can be used
+     * once.
      *
      * @param filter the list filter
      * @return the issues
@@ -548,7 +549,7 @@ public final class Repository {
      * Lists pull requests ({@code GET /repos/{owner}/{repo}/pulls}). GitHub's list holds only a summary of each pull
      * request, so every listed pull request is loaded with one more request as the stream reaches it; a {@code limit}
      * on the stream bounds the cost. A transport failure during iteration is an {@link java.io.UncheckedIOException},
-     * and a listed pull request that is gone before it is loaded is skipped.
+     * and a listed pull request that is gone before it is loaded is skipped. The stream is lazy and can be used once.
      *
      * @param filter the list filter
      * @return the pull requests
@@ -605,7 +606,7 @@ public final class Repository {
      * Lists branches ({@code GET /repos/{owner}/{repo}/branches}). GitHub's list holds only a summary of each branch,
      * so every listed branch is loaded with one more request as the stream reaches it; a {@code limit} on the stream
      * bounds the cost. A transport failure during iteration is an {@link java.io.UncheckedIOException}, and a listed
-     * branch that is gone before it is loaded is skipped.
+     * branch that is gone before it is loaded is skipped. The stream is lazy and can be used once.
      *
      * @param filter the list filter
      * @return the branches
@@ -2649,7 +2650,8 @@ public final class Repository {
 
     /**
      * Lists the autolink references ({@code GET /repos/{owner}/{repo}/autolinks}). GitHub answers with one response, so
-     * the whole list is loaded by this call and the stream reads it from memory.
+     * the whole list is loaded by this call and the stream reads it from memory. The stream is lazy and can be used
+     * once.
      *
      * @return the autolinks
      * @throws IOException if the transport fails
