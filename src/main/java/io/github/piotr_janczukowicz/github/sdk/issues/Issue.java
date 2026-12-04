@@ -445,18 +445,18 @@ public final class Issue {
     }
 
     /**
-     * Makes an issue a sub-issue of this one and, with {@code replaceParent}, takes it from its current parent
+     * Makes an issue a sub-issue of this one and, with {@code isParentReplaced}, takes it from its current parent
      * ({@code POST /repos/{owner}/{repo}/issues/{issue_number}/sub_issues}). This object is not changed. Available on
      * GitHub.com and GitHub Enterprise Cloud only.
      *
      * @param child the issue to add, which may be in another repository
-     * @param replaceParent {@code true} to move the issue when it already has a parent
+     * @param isParentReplaced {@code true} to move the issue when it already has a parent
      * @return this issue as GitHub holds it afterwards
      * @throws NullPointerException if {@code child} is {@code null}
      * @throws UnsupportedOperationException if the client is limited to another flavor of GitHub
      * @throws IOException if the transport fails
      */
-    public Issue addSubIssue(final Issue child, final boolean replaceParent) throws IOException {
+    public Issue addSubIssue(final Issue child, final boolean isParentReplaced) throws IOException {
         return withResponse(github().issues()
                 .subIssues()
                 .addSubIssue(
@@ -465,7 +465,7 @@ public final class Issue {
                         number(),
                         GitHubAddSubIssuePayloadBuilder.builder()
                                 .subIssueId(idOf(child))
-                                .replaceParent(replaceParent)
+                                .replaceParent(isParentReplaced)
                                 .build()));
     }
 
