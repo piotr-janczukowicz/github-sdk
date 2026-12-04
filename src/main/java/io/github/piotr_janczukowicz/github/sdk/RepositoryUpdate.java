@@ -3,7 +3,7 @@ package io.github.piotr_janczukowicz.github.sdk;
 import static io.github.piotr_janczukowicz.util.ValidationUtils.requireNonNull;
 import static io.github.piotr_janczukowicz.util.ValidationUtils.requireNotBlank;
 
-import io.github.piotr_janczukowicz.github.api.repositories.GitHubRepositoryVisibility;
+import io.github.piotr_janczukowicz.github.api.common.GitHubRepositoryVisibility;
 import io.github.piotr_janczukowicz.github.api.repositories.GitHubUpdateRepositoryPayloadBuilder;
 import io.github.piotr_janczukowicz.github.sdk.internal.UpdateState;
 import java.io.IOException;

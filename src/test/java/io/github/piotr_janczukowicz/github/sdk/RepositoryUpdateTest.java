@@ -13,8 +13,8 @@ import static org.mockito.Mockito.when;
 
 import io.github.piotr_janczukowicz.github.api.GitHub;
 import io.github.piotr_janczukowicz.github.api.common.GitHubFullRepository;
+import io.github.piotr_janczukowicz.github.api.common.GitHubRepositoryVisibility;
 import io.github.piotr_janczukowicz.github.api.repositories.GitHubRepositoryApi;
-import io.github.piotr_janczukowicz.github.api.repositories.GitHubRepositoryVisibility;
 import io.github.piotr_janczukowicz.github.api.repositories.GitHubUpdateRepositoryPayload;
 import io.github.piotr_janczukowicz.testsupport.UnitTest;
 import java.io.IOException;
