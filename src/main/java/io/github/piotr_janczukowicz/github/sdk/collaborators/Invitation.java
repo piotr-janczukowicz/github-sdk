@@ -1,5 +1,6 @@
 package io.github.piotr_janczukowicz.github.sdk.collaborators;
 
+import static io.github.piotr_janczukowicz.github.sdk.internal.Resources.requirePresent;
 import static io.github.piotr_janczukowicz.util.ValidationUtils.requireNonNull;
 
 import io.github.piotr_janczukowicz.github.api.GitHub;
@@ -12,11 +13,11 @@ import io.github.piotr_janczukowicz.github.sdk.internal.Internals;
 import java.io.IOException;
 import java.time.Instant;
 import java.util.Optional;
+import java.util.stream.Stream;
 
 /**
  * A pending invitation to collaborate on a {@link Repository}, as GitHub returned it. The object is immutable, and
- * {@link #response()} gives the complete response for every field the accessors here do not cover. There is no
- * {@code refresh()}, because GitHub has no endpoint that loads one invitation.
+ * {@link #response()} gives the complete response for every field the accessors here do not cover.
  */
 public final class Invitation {
 
@@ -89,6 +90,21 @@ public final class Invitation {
      */
     public boolean isExpired() {
         return Boolean.TRUE.equals(response.expired());
+    }
+
+    /**
+     * Loads the invitation again, from the pending invitations of the repository ({@code GET
+     * /repos/{owner}/{repo}/invitations}), because GitHub has no endpoint for one invitation. This object is not
+     * changed.
+     *
+     * @return the invitation as GitHub holds it now
+     * @throws IllegalStateException if the invitation is no longer pending
+     * @throws IOException if the transport fails
+     */
+    public Invitation refresh() throws IOException {
+        try (Stream<Invitation> pending = repository.invitations()) {
+            return requirePresent(pending.filter(listed -> listed.id() == id()).findFirst(), "Invitation " + id());
+        }
     }
 
     /**

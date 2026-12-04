@@ -21,6 +21,7 @@ import io.github.piotr_janczukowicz.github.sdk.Repository;
 import io.github.piotr_janczukowicz.testsupport.UnitTest;
 import java.io.IOException;
 import java.util.Optional;
+import java.util.stream.Stream;
 import org.junit.jupiter.api.Test;
 import org.mockito.ArgumentCaptor;
 
@@ -121,6 +122,35 @@ class InvitationTest {
         final Throwable thrown = catchThrowable(() -> sut.updatePermission(null));
 
         assertThat(thrown).isInstanceOf(NullPointerException.class).hasMessageContaining("permission");
+    }
+
+    @Test
+    void refresh_shouldReturnTheListedInvitationOfTheSameId_whenItIsStillPending() throws IOException {
+        final GitHubRepositoryInvitation other =
+                GitHubRepositoryInvitationBuilder.builder(response).id(ID + 1).build();
+        final GitHubRepositoryInvitation current = GitHubRepositoryInvitationBuilder.builder(response)
+                .permissions(GitHubRepositoryInvitationPermission.ADMIN)
+                .build();
+        when(github.collaborators().invitations().listInvitations(OWNER, NAME).stream())
+                .thenReturn(Stream.of(other, current));
+
+        final Invitation refreshed = sut.refresh();
+
+        assertSoftly(softly -> {
+            softly.assertThat(refreshed.response()).isSameAs(current);
+            softly.assertThat(refreshed.repository()).isSameAs(repository);
+            softly.assertThat(sut.response()).isSameAs(response);
+        });
+    }
+
+    @Test
+    void refresh_shouldThrowIllegalStateException_whenTheInvitationIsNoLongerPending() throws IOException {
+        when(github.collaborators().invitations().listInvitations(OWNER, NAME).stream())
+                .thenReturn(Stream.empty());
+
+        final Throwable thrown = catchThrowable(sut::refresh);
+
+        assertThat(thrown).isInstanceOf(IllegalStateException.class).hasMessageContaining(String.valueOf(ID));
     }
 
     @Test
