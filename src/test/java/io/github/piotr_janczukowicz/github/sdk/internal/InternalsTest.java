@@ -143,10 +143,10 @@ class InternalsTest {
 
     @Test
     void initialize_shouldThrowIllegalStateException_whenTheClassIsNotAccessible() throws ClassNotFoundException {
-        final Class<?> hidden = Class.forName("io.github.piotr_janczukowicz.github.sdk.packages.PackageGateway");
+        final Class<?> hidden = Class.forName("io.github.piotr_janczukowicz.github.sdk.reactions.ReactionTarget");
 
         final Throwable thrown = catchThrowable(() -> Internals.initialize(hidden));
 
-        assertThat(thrown).isInstanceOf(IllegalStateException.class).hasMessageContaining("PackageGateway");
+        assertThat(thrown).isInstanceOf(IllegalStateException.class).hasMessageContaining("ReactionTarget");
     }
 }
