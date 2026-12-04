@@ -113,19 +113,13 @@ public final class PagesSite {
     }
 
     /**
-     * Changes the site ({@code PUT /repos/{owner}/{repo}/pages}) and loads it again. This object is not changed.
+     * Starts a change of the custom domain, HTTPS enforcement, build type, source or visibility. Nothing is sent until
+     * {@link PagesSiteUpdate#send()}.
      *
-     * @param payload the changes, as the client defines them
-     * @return the site as GitHub holds it afterwards
-     * @throws NullPointerException if {@code payload} is {@code null}
-     * @throws IOException if the transport fails
-     * @throws IllegalStateException if the repository has no Pages site any more
+     * @return the update builder
      */
-    public PagesSite update(final GitHubUpdatePagesSitePayload payload) throws IOException {
-        github().pages()
-                .updateInformationAboutPagesSite(
-                        repository.owner(), repository.name(), requireNonNull(payload, "payload"));
-        return refresh();
+    public PagesSiteUpdate update() {
+        return new PagesSiteUpdate(this);
     }
 
     /**
@@ -177,6 +171,11 @@ public final class PagesSite {
      */
     public GitHubPagesSite response() {
         return response;
+    }
+
+    PagesSite apply(final GitHubUpdatePagesSitePayload payload) throws IOException {
+        github().pages().updateInformationAboutPagesSite(repository.owner(), repository.name(), payload);
+        return refresh();
     }
 
     private GitHub github() {

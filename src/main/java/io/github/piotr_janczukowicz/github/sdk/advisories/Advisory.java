@@ -98,21 +98,12 @@ public final class Advisory {
     }
 
     /**
-     * Changes the advisory ({@code PATCH /repos/{owner}/{repo}/security-advisories/{ghsa_id}}). Fields left
-     * {@code null} in the payload stay as they are. This object is not changed.
+     * Starts a change of the advisory. Nothing is sent until {@link AdvisoryUpdate#send()}.
      *
-     * @param payload the changes, as the client record
-     * @return the advisory as GitHub holds it afterwards
-     * @throws NullPointerException if {@code payload} is {@code null}
-     * @throws IOException if the transport fails
+     * @return the update builder
      */
-    public Advisory update(final GitHubUpdateRepositoryAdvisoryPayload payload) throws IOException {
-        return new Advisory(
-                repository,
-                github().securityAdvisories()
-                        .repositoryAdvisories()
-                        .updateRepositoryAdvisory(
-                                repository.owner(), repository.name(), ghsaId(), requireNonNull(payload, "payload")));
+    public AdvisoryUpdate update() {
+        return new AdvisoryUpdate(this);
     }
 
     /**
@@ -169,6 +160,14 @@ public final class Advisory {
      */
     public GitHubRepositoryAdvisory response() {
         return response;
+    }
+
+    Advisory apply(final GitHubUpdateRepositoryAdvisoryPayload payload) throws IOException {
+        return new Advisory(
+                repository,
+                github().securityAdvisories()
+                        .repositoryAdvisories()
+                        .updateRepositoryAdvisory(repository.owner(), repository.name(), ghsaId(), payload));
     }
 
     private GitHub github() {

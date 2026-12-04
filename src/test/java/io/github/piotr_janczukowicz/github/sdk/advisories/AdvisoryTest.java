@@ -17,7 +17,6 @@ import io.github.piotr_janczukowicz.github.api.securityadvisories.GitHubReposito
 import io.github.piotr_janczukowicz.github.api.securityadvisories.GitHubRepositoryAdvisorySeverity;
 import io.github.piotr_janczukowicz.github.api.securityadvisories.GitHubRepositoryAdvisoryState;
 import io.github.piotr_janczukowicz.github.api.securityadvisories.GitHubSecurityAdvisoriesRepositoryAdvisoriesApi;
-import io.github.piotr_janczukowicz.github.api.securityadvisories.GitHubUpdateRepositoryAdvisoryPayload;
 import io.github.piotr_janczukowicz.github.sdk.GitHubSdk;
 import io.github.piotr_janczukowicz.github.sdk.Repository;
 import io.github.piotr_janczukowicz.github.sdk.fixtures.AdvisoryFixtures;
@@ -90,24 +89,6 @@ class AdvisoryTest {
         final Throwable thrown = catchThrowable(sut::refresh);
 
         assertThat(thrown).isInstanceOf(IllegalStateException.class).hasMessageContaining("is gone");
-    }
-
-    @Test
-    void update_shouldSendThePayloadAndReturnTheAdvisory_whenCalled() throws IOException {
-        final GitHubUpdateRepositoryAdvisoryPayload payload = mock(GitHubUpdateRepositoryAdvisoryPayload.class);
-        final GitHubRepositoryAdvisory updated = AdvisoryFixtures.advisory();
-        when(api.updateRepositoryAdvisory(OWNER, NAME, GHSA, payload)).thenReturn(updated);
-
-        final Advisory result = sut.update(payload);
-
-        assertThat(result.response()).isSameAs(updated);
-    }
-
-    @Test
-    void update_shouldThrowNullPointerException_whenPayloadIsNull() {
-        final Throwable thrown = catchThrowable(() -> sut.update(null));
-
-        assertThat(thrown).isInstanceOf(NullPointerException.class).hasMessageContaining("payload");
     }
 
     @Test

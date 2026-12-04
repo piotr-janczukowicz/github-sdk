@@ -17,7 +17,6 @@ import io.github.piotr_janczukowicz.github.api.pages.GitHubPagesApi;
 import io.github.piotr_janczukowicz.github.api.pages.GitHubPagesBuildType;
 import io.github.piotr_janczukowicz.github.api.pages.GitHubPagesSite;
 import io.github.piotr_janczukowicz.github.api.pages.GitHubPagesSiteStatus;
-import io.github.piotr_janczukowicz.github.api.pages.GitHubUpdatePagesSitePayload;
 import io.github.piotr_janczukowicz.github.sdk.GitHubSdk;
 import io.github.piotr_janczukowicz.github.sdk.Repository;
 import io.github.piotr_janczukowicz.github.sdk.fixtures.DeploymentFixtures;
@@ -82,37 +81,6 @@ class PagesSiteTest {
         final Throwable thrown = catchThrowable(sut::refresh);
 
         assertThat(thrown).isInstanceOf(IllegalStateException.class).hasMessageContaining("no Pages site");
-    }
-
-    @Test
-    void update_shouldSendThePayloadAndReturnTheSite_whenCalled() throws IOException {
-        final GitHubPagesSite reloaded = DeploymentFixtures.barePagesSite();
-        final GitHubPagesApi api = github.pages();
-        doReturn(Optional.of(reloaded)).when(api).getPages(OWNER, NAME);
-        final GitHubUpdatePagesSitePayload payload = mock(GitHubUpdatePagesSitePayload.class);
-
-        final PagesSite result = sut.update(payload);
-
-        verify(api).updateInformationAboutPagesSite(OWNER, NAME, payload);
-        assertThat(result.response()).isSameAs(reloaded);
-    }
-
-    @Test
-    void update_shouldThrowIllegalStateException_whenThereIsNoSiteAfterTheUpdate() throws IOException {
-        final GitHubPagesApi api = github.pages();
-        doReturn(Optional.empty()).when(api).getPages(OWNER, NAME);
-        final GitHubUpdatePagesSitePayload payload = mock(GitHubUpdatePagesSitePayload.class);
-
-        final Throwable thrown = catchThrowable(() -> sut.update(payload));
-
-        assertThat(thrown).isInstanceOf(IllegalStateException.class).hasMessageContaining("no Pages site");
-    }
-
-    @Test
-    void update_shouldThrowNullPointerException_whenPayloadIsNull() {
-        final Throwable thrown = catchThrowable(() -> sut.update(null));
-
-        assertThat(thrown).isInstanceOf(NullPointerException.class).hasMessageContaining("payload");
     }
 
     @Test

@@ -112,17 +112,13 @@ public final class Team {
     }
 
     /**
-     * Changes the team ({@code PATCH /orgs/{org}/teams/{team_slug}}). This object is not changed.
+     * Starts a change of the name, description, privacy, notification setting or parent team. Nothing is sent until
+     * {@link TeamUpdate#send()}.
      *
-     * @param payload the changes, as the client defines them
-     * @return the team as GitHub holds it afterwards
-     * @throws NullPointerException if {@code payload} is {@code null}
-     * @throws IOException if the transport fails
+     * @return the update builder
      */
-    public Team update(final GitHubUpdateTeamPayload payload) throws IOException {
-        return new Team(
-                organization,
-                github().teams().team().updateInOrg(organization.login(), slug(), requireNonNull(payload, "payload")));
+    public TeamUpdate update() {
+        return new TeamUpdate(this);
     }
 
     /**
@@ -260,6 +256,10 @@ public final class Team {
      */
     public GitHubTeamFull response() {
         return response;
+    }
+
+    Team apply(final GitHubUpdateTeamPayload payload) throws IOException {
+        return new Team(organization, github().teams().team().updateInOrg(organization.login(), slug(), payload));
     }
 
     private GitHub github() {

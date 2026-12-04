@@ -2,7 +2,6 @@ package io.github.piotr_janczukowicz.github.sdk;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.catchThrowable;
-import static org.assertj.core.api.SoftAssertions.assertSoftly;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.RETURNS_DEEP_STUBS;
@@ -19,7 +18,6 @@ import io.github.piotr_janczukowicz.github.api.teams.GitHubTeamFull;
 import io.github.piotr_janczukowicz.github.api.teams.GitHubTeamMembership;
 import io.github.piotr_janczukowicz.github.api.teams.GitHubTeamRole;
 import io.github.piotr_janczukowicz.github.api.teams.GitHubTeamsMembersApi;
-import io.github.piotr_janczukowicz.github.api.teams.GitHubUpdateTeamPayload;
 import io.github.piotr_janczukowicz.github.api.teams.GitHubUpsertTeamMembershipPayload;
 import io.github.piotr_janczukowicz.github.api.teams.GitHubUpsertTeamRepositoryPermissionPayload;
 import io.github.piotr_janczukowicz.github.sdk.fixtures.OrganizationFixtures;
@@ -68,28 +66,6 @@ class TeamManagementTest {
         final List<Team> children = sut.childTeams().toList();
 
         assertThat(children).isEmpty();
-    }
-
-    @Test
-    void update_shouldSendThePayloadAndReturnTheTeam_whenCalled() throws IOException {
-        final GitHubUpdateTeamPayload payload = mock(GitHubUpdateTeamPayload.class);
-        final GitHubTeamFull updated = mock(GitHubTeamFull.class);
-        final GitHubTeamApi api = github.teams().team();
-        doReturn(updated).when(api).updateInOrg(ORG, SLUG, payload);
-
-        final Team result = sut.update(payload);
-
-        assertSoftly(softly -> {
-            softly.assertThat(result.response()).isSameAs(updated);
-            softly.assertThat(result.organization()).isSameAs(organization);
-        });
-    }
-
-    @Test
-    void update_shouldThrowNullPointerException_whenPayloadIsNull() {
-        final Throwable thrown = catchThrowable(() -> sut.update(null));
-
-        assertThat(thrown).isInstanceOf(NullPointerException.class).hasMessageContaining("payload");
     }
 
     @Test

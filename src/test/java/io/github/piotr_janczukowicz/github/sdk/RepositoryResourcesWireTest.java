@@ -17,9 +17,7 @@ import io.github.piotr_janczukowicz.github.api.common.GitHubRepositoryRuleEnforc
 import io.github.piotr_janczukowicz.github.api.dependabot.GitHubDependabotAlertDismissedReason;
 import io.github.piotr_janczukowicz.github.api.deployments.GitHubCreateDeploymentStatusPayloadBuilder;
 import io.github.piotr_janczukowicz.github.api.deployments.GitHubDeploymentStatusState;
-import io.github.piotr_janczukowicz.github.api.pages.GitHubUpdatePagesSitePayloadBuilder;
 import io.github.piotr_janczukowicz.github.api.secretscanning.GitHubSecretScanningAlertResolution;
-import io.github.piotr_janczukowicz.github.api.securityadvisories.GitHubUpdateRepositoryAdvisoryPayloadBuilder;
 import io.github.piotr_janczukowicz.github.sdk.advisories.Advisory;
 import io.github.piotr_janczukowicz.github.sdk.checks.CheckRun;
 import io.github.piotr_janczukowicz.github.sdk.checks.CheckSuite;
@@ -191,13 +189,10 @@ class RepositoryResourcesWireTest {
                         sdk -> environment(sdk).delete()),
                 call("PagesSite.refresh()", GET, PAGES, sdk -> pages(sdk).refresh()),
                 call(
-                        "PagesSite.update(payload)",
+                        "PagesSiteUpdate.send()",
                         PUT,
                         PAGES,
-                        sdk -> pages(sdk)
-                                .update(GitHubUpdatePagesSitePayloadBuilder.builder()
-                                        .httpsEnforced(true)
-                                        .build())),
+                        sdk -> pages(sdk).update().httpsEnforced(true).send()),
                 call("PagesSite.delete()", DELETE, PAGES, sdk -> pages(sdk).delete()),
                 call(
                         "PagesSite.builds()",
@@ -230,12 +225,13 @@ class RepositoryResourcesWireTest {
                         sdk -> comparison(sdk).patch()),
                 call("Advisory.refresh()", GET, ADVISORY, sdk -> advisory(sdk).refresh()),
                 call(
-                        "Advisory.update(payload)",
+                        "AdvisoryUpdate.send()",
                         PATCH,
                         ADVISORY,
                         sdk -> advisory(sdk)
-                                .update(GitHubUpdateRepositoryAdvisoryPayloadBuilder.builder()
-                                        .build())),
+                                .update()
+                                .summary("Injection in parser")
+                                .send()),
                 call(
                         "Advisory.comments()",
                         GET,

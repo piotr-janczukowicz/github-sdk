@@ -83,19 +83,13 @@ public final class OrganizationWebhook {
     }
 
     /**
-     * Changes the webhook ({@code PATCH /orgs/{org}/hooks/{hook_id}}). This object is not changed.
+     * Starts a change of the subscribed events or the active state. Nothing is sent until
+     * {@link OrganizationWebhookUpdate#send()}.
      *
-     * @param payload the changes, as the client defines them
-     * @return the webhook as GitHub holds it afterwards
-     * @throws NullPointerException if {@code payload} is {@code null}
-     * @throws IOException if the transport fails
+     * @return the update builder
      */
-    public OrganizationWebhook update(final GitHubUpdateOrgWebhookPayload payload) throws IOException {
-        return new OrganizationWebhook(
-                organization,
-                github().organizations()
-                        .webhooks()
-                        .updateWebhook(organization.login(), id(), requireNonNull(payload, "payload")));
+    public OrganizationWebhookUpdate update() {
+        return new OrganizationWebhookUpdate(this);
     }
 
     /**
@@ -135,6 +129,11 @@ public final class OrganizationWebhook {
      */
     public GitHubOrgHook response() {
         return response;
+    }
+
+    OrganizationWebhook apply(final GitHubUpdateOrgWebhookPayload payload) throws IOException {
+        return new OrganizationWebhook(
+                organization, github().organizations().webhooks().updateWebhook(organization.login(), id(), payload));
     }
 
     private GitHub github() {

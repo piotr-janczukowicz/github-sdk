@@ -20,7 +20,6 @@ import io.github.piotr_janczukowicz.github.api.common.GitHubOrganizationInvitati
 import io.github.piotr_janczukowicz.github.api.organizations.GitHubOrgHook;
 import io.github.piotr_janczukowicz.github.api.organizations.GitHubOrganizationsMembersApi;
 import io.github.piotr_janczukowicz.github.api.organizations.GitHubOrganizationsWebhooksApi;
-import io.github.piotr_janczukowicz.github.api.organizations.GitHubUpdateOrgWebhookPayload;
 import io.github.piotr_janczukowicz.github.sdk.GitHubSdk;
 import io.github.piotr_janczukowicz.github.sdk.Organization;
 import io.github.piotr_janczukowicz.github.sdk.fixtures.OrganizationFixtures;
@@ -124,29 +123,6 @@ class OrganizationObjectsTest {
         final Throwable thrown = catchThrowable(sut::refresh);
 
         assertThat(thrown).isInstanceOf(IllegalStateException.class).hasMessageContaining("is gone");
-    }
-
-    @Test
-    void update_shouldSendThePayloadAndReturnTheWebhook_whenUpdated() throws IOException {
-        final GitHubOrgHook updated = OrganizationFixtures.hook();
-        final GitHubUpdateOrgWebhookPayload payload = mock(GitHubUpdateOrgWebhookPayload.class);
-        final GitHubOrganizationsWebhooksApi api = github.organizations().webhooks();
-        doReturn(updated).when(api).updateWebhook(ORG, OrganizationFixtures.HOOK_ID, payload);
-
-        final OrganizationWebhook sut = new OrganizationWebhook(organization, OrganizationFixtures.hook());
-
-        final OrganizationWebhook result = sut.update(payload);
-
-        assertThat(result.response()).isSameAs(updated);
-    }
-
-    @Test
-    void update_shouldThrowNullPointerException_whenUpdatePayloadIsNull() {
-        final OrganizationWebhook sut = new OrganizationWebhook(organization, OrganizationFixtures.hook());
-
-        final Throwable thrown = catchThrowable(() -> sut.update(null));
-
-        assertThat(thrown).isInstanceOf(NullPointerException.class).hasMessageContaining("payload");
     }
 
     @Test

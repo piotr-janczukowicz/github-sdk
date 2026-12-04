@@ -13,12 +13,10 @@ import io.github.piotr_janczukowicz.github.api.organizations.GitHubCreateOrgWebh
 import io.github.piotr_janczukowicz.github.api.organizations.GitHubCreateOrgWebhookPayloadBuilder;
 import io.github.piotr_janczukowicz.github.api.organizations.GitHubOrganizationInvitationRole;
 import io.github.piotr_janczukowicz.github.api.organizations.GitHubOrganizationMembershipRole;
-import io.github.piotr_janczukowicz.github.api.organizations.GitHubUpdateOrgWebhookPayloadBuilder;
 import io.github.piotr_janczukowicz.github.api.packages.GitHubPackageType;
 import io.github.piotr_janczukowicz.github.api.repositories.GitHubCreateRepositoryInOrgPayloadBuilder;
 import io.github.piotr_janczukowicz.github.api.teams.GitHubCreateTeamPayloadBuilder;
 import io.github.piotr_janczukowicz.github.api.teams.GitHubTeamRole;
-import io.github.piotr_janczukowicz.github.api.teams.GitHubUpdateTeamPayloadBuilder;
 import io.github.piotr_janczukowicz.github.sdk.fixtures.AccountsFixtures;
 import io.github.piotr_janczukowicz.github.sdk.fixtures.OrganizationFixtures;
 import io.github.piotr_janczukowicz.github.sdk.fixtures.WireCall;
@@ -277,12 +275,10 @@ class OwnerWireTest {
                         HOOK,
                         sdk -> webhook(sdk).refresh()),
                 call(
-                        "OrganizationWebhook.update(payload)",
+                        "OrganizationWebhookUpdate.send()",
                         PATCH,
                         HOOK,
-                        sdk -> webhook(sdk)
-                                .update(GitHubUpdateOrgWebhookPayloadBuilder.builder()
-                                        .build())),
+                        sdk -> webhook(sdk).update().active(false).send()),
                 call(
                         "OrganizationWebhook.ping()",
                         POST,
@@ -314,11 +310,10 @@ class OwnerWireTest {
                         TEAM + "/teams",
                         sdk -> team(sdk).childTeams().toList()),
                 call(
-                        "Team.update(payload)",
+                        "TeamUpdate.send()",
                         PATCH,
                         TEAM,
-                        sdk -> team(sdk)
-                                .update(GitHubUpdateTeamPayloadBuilder.builder().build())),
+                        sdk -> team(sdk).update().description("Core team").send()),
                 call("Team.delete()", DELETE, TEAM, sdk -> team(sdk).delete()),
                 call(
                         "Team.addMember(login)",
