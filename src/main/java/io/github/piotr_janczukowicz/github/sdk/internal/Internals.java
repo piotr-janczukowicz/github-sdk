@@ -3,22 +3,30 @@ package io.github.piotr_janczukowicz.github.sdk.internal;
 import static io.github.piotr_janczukowicz.util.ValidationUtils.requireNonNull;
 
 import io.github.piotr_janczukowicz.github.api.GitHub;
+import io.github.piotr_janczukowicz.github.api.common.GitHubRepositoryRuleEnforcement;
+import io.github.piotr_janczukowicz.github.api.repositories.GitHubRepositoryRulesetPayloadTarget;
 import io.github.piotr_janczukowicz.github.sdk.GitHubSdk;
 import io.github.piotr_janczukowicz.github.sdk.Organization;
 import io.github.piotr_janczukowicz.github.sdk.Repository;
+import io.github.piotr_janczukowicz.github.sdk.gists.GistDraft;
+import io.github.piotr_janczukowicz.github.sdk.git.CommitDraft;
+import io.github.piotr_janczukowicz.github.sdk.rulesets.RulesetDraft;
+import java.lang.invoke.MethodHandles;
 import java.util.concurrent.atomic.AtomicReference;
 import java.util.function.Function;
 import org.jspecify.annotations.Nullable;
 
 /**
  * Gives the object packages of the SDK access to the wrapped {@link GitHub} client, and to the SDK that made a
- * repository or an organization, without exposing either in the public API. This package is not exported by the module,
- * so applications cannot name it. {@link GitHubSdk}, {@link Repository} and {@link Organization} each register their
- * access when their class is initialized, which always happens before an instance exists. Only the first registration
- * of each access counts, so code that registers later cannot redirect the objects. A handle to another repository of
- * the same SDK is made through {@code sdk(repository).repository(owner, name)}. The package is hidden only when the
- * module runs on the module path; on the classpath the accessors are public, so the encapsulation is a convention and
- * not a security boundary, and code in the same JVM is trusted.
+ * repository or an organization, and lets the SDK roots create the drafts, without exposing any of it in the public
+ * API. This package is not exported by the module, so applications cannot name it. {@link GitHubSdk},
+ * {@link Repository} and {@link Organization} each register their access when their class is initialized, which always
+ * happens before an instance exists. The draft classes register their factories the same way, and the {@code new...}
+ * method of a draft initializes the draft class first, because no instance exists yet when the factory is needed. Only
+ * the first registration of each access or factory counts, so code that registers later cannot redirect the objects. A
+ * handle to another repository of the same SDK is made through {@code sdk(repository).repository(owner, name)}. The
+ * package is hidden only when the module runs on the module path; on the classpath the accessors are public, so the
+ * encapsulation is a convention and not a security boundary, and code in the same JVM is trusted.
  */
 public final class Internals {
 
@@ -27,6 +35,10 @@ public final class Internals {
     private static final AtomicReference<@Nullable Function<Organization, GitHubSdk>> ORGANIZATION_ACCESS =
             new AtomicReference<>();
     private static final AtomicReference<@Nullable Function<GitHubSdk, GitHub>> SDK_ACCESS = new AtomicReference<>();
+    private static final AtomicReference<@Nullable Function<GitHubSdk, GistDraft>> GIST_DRAFTS =
+            new AtomicReference<>();
+    private static final AtomicReference<@Nullable CommitDraftFactory> COMMIT_DRAFTS = new AtomicReference<>();
+    private static final AtomicReference<@Nullable RulesetDraftFactory> RULESET_DRAFTS = new AtomicReference<>();
 
     private Internals() {
         throw new UnsupportedOperationException("Utility class");
@@ -116,5 +128,126 @@ public final class Internals {
      */
     public static GitHub github(final Organization organization) {
         return github(sdk(organization));
+    }
+
+    /**
+     * Registers how to create a gist draft. Called by {@link GistDraft} when it is initialized. Only the first
+     * registration counts.
+     *
+     * @param factory the function that returns a draft bound to an SDK
+     */
+    public static void registerGistDraftFactory(final Function<GitHubSdk, GistDraft> factory) {
+        GIST_DRAFTS.compareAndSet(null, factory);
+    }
+
+    /**
+     * Registers how to create a commit draft. Called by {@link CommitDraft} when it is initialized. Only the first
+     * registration counts.
+     *
+     * @param factory the factory of commit drafts
+     */
+    public static void registerCommitDraftFactory(final CommitDraftFactory factory) {
+        COMMIT_DRAFTS.compareAndSet(null, factory);
+    }
+
+    /**
+     * Registers how to create a ruleset draft. Called by {@link RulesetDraft} when it is initialized. Only the first
+     * registration counts.
+     *
+     * @param factory the factory of ruleset drafts
+     */
+    public static void registerRulesetDraftFactory(final RulesetDraftFactory factory) {
+        RULESET_DRAFTS.compareAndSet(null, factory);
+    }
+
+    /**
+     * Creates a gist draft bound to an SDK. No request is made.
+     *
+     * @param sdk the SDK that makes the calls
+     * @return the draft
+     * @throws NullPointerException if {@code sdk} is {@code null}
+     */
+    public static GistDraft newGistDraft(final GitHubSdk sdk) {
+        initialize(GistDraft.class);
+        return requireNonNull(GIST_DRAFTS.get(), "gistDraftFactory").apply(sdk);
+    }
+
+    /**
+     * Creates a commit draft for a branch of a repository. No request is made.
+     *
+     * @param repository the repository to commit to
+     * @param branch the branch to commit to
+     * @param message the commit message
+     * @return the draft
+     * @throws NullPointerException if an argument is {@code null}
+     * @throws IllegalArgumentException if {@code branch} or {@code message} is blank
+     */
+    public static CommitDraft newCommitDraft(final Repository repository, final String branch, final String message) {
+        initialize(CommitDraft.class);
+        return requireNonNull(COMMIT_DRAFTS.get(), "commitDraftFactory").create(repository, branch, message);
+    }
+
+    /**
+     * Creates a ruleset draft for a repository. No request is made.
+     *
+     * @param repository the repository the ruleset belongs to
+     * @param name the name of the ruleset
+     * @param target the target of the ruleset
+     * @param enforcement the enforcement of the ruleset
+     * @return the draft
+     * @throws NullPointerException if an argument is {@code null}
+     * @throws IllegalArgumentException if {@code name} is blank
+     */
+    public static RulesetDraft newRulesetDraft(
+            final Repository repository,
+            final String name,
+            final GitHubRepositoryRulesetPayloadTarget target,
+            final GitHubRepositoryRuleEnforcement enforcement) {
+        initialize(RulesetDraft.class);
+        return requireNonNull(RULESET_DRAFTS.get(), "rulesetDraftFactory")
+                .create(repository, name, target, enforcement);
+    }
+
+    static void initialize(final Class<?> type) {
+        try {
+            MethodHandles.lookup().ensureInitialized(type);
+        } catch (final IllegalAccessException e) {
+            throw new IllegalStateException("Cannot initialize " + type.getName(), e);
+        }
+    }
+
+    /** Creates a {@link CommitDraft}. */
+    @FunctionalInterface
+    public interface CommitDraftFactory {
+
+        /**
+         * Creates a commit draft.
+         *
+         * @param repository the repository the draft commits to
+         * @param branch the branch to commit to
+         * @param message the commit message
+         * @return the draft
+         */
+        CommitDraft create(Repository repository, String branch, String message);
+    }
+
+    /** Creates a {@link RulesetDraft}. */
+    @FunctionalInterface
+    public interface RulesetDraftFactory {
+
+        /**
+         * Creates a ruleset draft.
+         *
+         * @param repository the repository the ruleset belongs to
+         * @param name the name of the ruleset
+         * @param target the target of the ruleset
+         * @param enforcement the enforcement of the ruleset
+         * @return the draft
+         */
+        RulesetDraft create(
+                Repository repository,
+                String name,
+                GitHubRepositoryRulesetPayloadTarget target,
+                GitHubRepositoryRuleEnforcement enforcement);
     }
 }

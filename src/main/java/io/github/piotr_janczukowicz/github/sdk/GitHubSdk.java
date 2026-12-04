@@ -203,7 +203,7 @@ public final class GitHubSdk {
      * @return a new, empty draft
      */
     public GistDraft newGist() {
-        return new GistDraft(this);
+        return Internals.newGistDraft(this);
     }
 
     /**

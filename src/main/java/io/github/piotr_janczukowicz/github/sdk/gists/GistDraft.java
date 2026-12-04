@@ -20,6 +20,10 @@ import org.jspecify.annotations.Nullable;
  */
 public final class GistDraft {
 
+    static {
+        Internals.registerGistDraftFactory(GistDraft::new);
+    }
+
     private final GitHubSdk sdk;
     private final Map<String, GitHubCreateGistFile> files = new LinkedHashMap<>();
     private @Nullable String description;
@@ -32,7 +36,7 @@ public final class GistDraft {
      * @param sdk the SDK that makes the calls
      * @throws NullPointerException if an argument is {@code null}
      */
-    public GistDraft(final GitHubSdk sdk) {
+    GistDraft(final GitHubSdk sdk) {
         this.sdk = requireNonNull(sdk, "sdk");
     }
 

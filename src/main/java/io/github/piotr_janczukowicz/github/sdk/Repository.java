@@ -1572,7 +1572,7 @@ public final class Repository {
      *     character or a {@code .} or {@code ..} segment
      */
     public CommitDraft newCommit(final String branch, final String message) {
-        return new CommitDraft(this, branch, message);
+        return Internals.newCommitDraft(this, branch, message);
     }
 
     /**
@@ -1708,7 +1708,7 @@ public final class Repository {
                 .repositories()
                 .contents()
                 .getReadme(owner, name)
-                .map(loaded -> new RepositoryFile(this, loaded, null));
+                .map(loaded -> new RepositoryFile(this, null, loaded));
     }
 
     /**
@@ -1725,7 +1725,7 @@ public final class Repository {
                 .repositories()
                 .contents()
                 .getReadmeInDirectory(owner, name, requireNotBlank(directory, "directory"))
-                .map(loaded -> new RepositoryFile(this, loaded, null));
+                .map(loaded -> new RepositoryFile(this, null, loaded));
     }
 
     /**
@@ -2583,7 +2583,7 @@ public final class Repository {
             final String rulesetName,
             final GitHubRepositoryRulesetPayloadTarget target,
             final GitHubRepositoryRuleEnforcement enforcement) {
-        return new RulesetDraft(this, rulesetName, target, enforcement);
+        return Internals.newRulesetDraft(this, rulesetName, target, enforcement);
     }
 
     /**
@@ -2718,7 +2718,7 @@ public final class Repository {
                 .contents()
                 .getContent(owner, name, path, new GitHubGetContentFilter(ref))
                 .flatMap(result -> switch (result) {
-                    case GitHubContentFile file -> Optional.of(new RepositoryFile(this, file, ref));
+                    case GitHubContentFile file -> Optional.of(new RepositoryFile(this, ref, file));
                     case GitHubContentResultDetails ignored -> Optional.empty();
                     case GitHubContentResult.Items ignored -> Optional.empty();
                     case GitHubContentResultUnknown ignored -> Optional.empty();

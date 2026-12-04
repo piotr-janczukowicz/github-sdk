@@ -35,6 +35,10 @@ import org.jspecify.annotations.Nullable;
  */
 public final class CommitDraft {
 
+    static {
+        Internals.registerCommitDraftFactory(CommitDraft::new);
+    }
+
     private static final String BRANCH_REF = "heads/";
     private static final String TREE = "tree";
     private static final String EXECUTABLE_MODE = "100755";
@@ -56,7 +60,7 @@ public final class CommitDraft {
      * @throws NullPointerException if an argument is {@code null}
      * @throws IllegalArgumentException if a text argument is blank
      */
-    public CommitDraft(final Repository repository, final String branch, final String message) {
+    CommitDraft(final Repository repository, final String branch, final String message) {
         this.repository = requireNonNull(repository, "repository");
         this.branch = requireNotBlank(branch, "branch");
         this.message = requireNotBlank(message, "message");

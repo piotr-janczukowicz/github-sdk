@@ -31,6 +31,10 @@ import org.jspecify.annotations.Nullable;
  */
 public final class RulesetDraft {
 
+    static {
+        Internals.registerRulesetDraftFactory(RulesetDraft::new);
+    }
+
     private static final String PATTERNS = "patterns";
 
     private final Repository repository;
@@ -53,7 +57,7 @@ public final class RulesetDraft {
      * @throws NullPointerException if an argument is {@code null}
      * @throws IllegalArgumentException if a text argument is blank
      */
-    public RulesetDraft(
+    RulesetDraft(
             final Repository repository,
             final String name,
             final GitHubRepositoryRulesetPayloadTarget target,
