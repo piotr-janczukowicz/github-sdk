@@ -48,6 +48,16 @@ class OwnerWireTest {
     static Stream<WireCall> calls() {
         return Stream.of(
                 call(
+                        "Organization.find()",
+                        GET,
+                        ORG,
+                        sdk -> sdk.organization("acme").find()),
+                call(
+                        "Organization.refresh()",
+                        GET,
+                        ORG,
+                        sdk -> sdk.organization("acme").refresh()),
+                call(
                         "Organization.repositories()",
                         GET,
                         ORG + "/repos",
@@ -441,7 +451,7 @@ class OwnerWireTest {
     }
 
     private static Organization organization(final GitHubSdk sdk) {
-        return new Organization(sdk, OrganizationFixtures.organization());
+        return sdk.organization(OrganizationFixtures.ORG);
     }
 
     private static Team team(final GitHubSdk sdk) {

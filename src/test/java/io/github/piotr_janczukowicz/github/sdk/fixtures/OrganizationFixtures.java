@@ -9,7 +9,6 @@ import io.github.piotr_janczukowicz.github.api.common.GitHubOrganizationInvitati
 import io.github.piotr_janczukowicz.github.api.common.GitHubSimpleUser;
 import io.github.piotr_janczukowicz.github.api.common.GitHubTeam;
 import io.github.piotr_janczukowicz.github.api.organizations.GitHubOrgHook;
-import io.github.piotr_janczukowicz.github.api.organizations.GitHubOrganizationFull;
 import io.github.piotr_janczukowicz.github.api.teams.GitHubTeamFull;
 import java.time.Instant;
 import java.util.List;
@@ -25,12 +24,6 @@ public final class OrganizationFixtures {
 
     private OrganizationFixtures() {
         throw new UnsupportedOperationException("Utility class");
-    }
-
-    public static GitHubOrganizationFull organization() {
-        final GitHubOrganizationFull organization = mock(GitHubOrganizationFull.class);
-        lenient().when(organization.login()).thenReturn(ORG);
-        return organization;
     }
 
     public static GitHubTeamFull team() {

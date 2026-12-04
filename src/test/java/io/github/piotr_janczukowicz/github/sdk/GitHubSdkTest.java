@@ -11,7 +11,6 @@ import static org.mockito.Mockito.when;
 import io.github.piotr_janczukowicz.github.api.GitHub;
 import io.github.piotr_janczukowicz.github.api.common.GitHubFullRepository;
 import io.github.piotr_janczukowicz.github.api.common.GitHubSimpleUser;
-import io.github.piotr_janczukowicz.github.api.organizations.GitHubOrganizationFull;
 import io.github.piotr_janczukowicz.github.api.ratelimit.GitHubRateLimitOverview;
 import io.github.piotr_janczukowicz.github.api.repositories.GitHubCreateRepositoryForAuthenticatedUserPayload;
 import io.github.piotr_janczukowicz.github.api.users.GitHubUser;
@@ -164,26 +163,14 @@ class GitHubSdkTest {
     }
 
     @Test
-    void organization_shouldReturnTheOrganization_whenGitHubHasTheLogin() throws IOException {
-        final GitHub github = mock(GitHub.class, RETURNS_DEEP_STUBS);
-        final GitHubOrganizationFull response = mock(GitHubOrganizationFull.class);
-        when(github.organizations().organization().get("octo-org")).thenReturn(Optional.of(response));
+    void organization_shouldReturnHandleWithoutRequest_whenLoginIsValid() {
+        final GitHub github = mock(GitHub.class);
         final GitHubSdk sut = GitHubSdk.of(github);
 
-        final Optional<Organization> organization = sut.organization("octo-org");
+        final Organization organization = sut.organization("octo-org");
 
-        assertThat(organization).map(Organization::response).containsSame(response);
-    }
-
-    @Test
-    void organization_shouldReturnEmpty_whenGitHubAnswersNotFound() throws IOException {
-        final GitHub github = mock(GitHub.class, RETURNS_DEEP_STUBS);
-        when(github.organizations().organization().get("ghost-org")).thenReturn(Optional.empty());
-        final GitHubSdk sut = GitHubSdk.of(github);
-
-        final Optional<Organization> organization = sut.organization("ghost-org");
-
-        assertThat(organization).isEmpty();
+        assertThat(organization.login()).isEqualTo("octo-org");
+        verifyNoInteractions(github);
     }
 
     @Test

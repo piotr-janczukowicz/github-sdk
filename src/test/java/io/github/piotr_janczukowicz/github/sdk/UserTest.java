@@ -186,6 +186,7 @@ class UserTest {
     @Test
     void organizations_shouldLoadEachListedOrganization_whenTheUserBelongsToSome() throws IOException {
         final GitHubOrganizationFull organizationResponse = mock(GitHubOrganizationFull.class);
+        when(organizationResponse.login()).thenReturn("octo-org");
         when(github.organizations().organization().get("octo-org")).thenReturn(Optional.of(organizationResponse));
         final User sut = userWithOrganizations(listedOrganization("octo-org"));
 

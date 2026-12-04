@@ -138,19 +138,15 @@ public final class GitHubSdk {
     }
 
     /**
-     * Loads an organization by login ({@code GET /orgs/{org}}).
+     * Returns a handle to an organization. No request is made until {@link Organization#find()}.
      *
      * @param login the organization login name
-     * @return the organization, or empty when GitHub answers HTTP 404
+     * @return the organization handle
      * @throws IllegalArgumentException if {@code login} is blank
      * @throws NullPointerException if {@code login} is {@code null}
-     * @throws IOException if the transport fails
      */
-    public Optional<Organization> organization(final String login) throws IOException {
-        return github.organizations()
-                .organization()
-                .get(requireNotBlank(login, "login"))
-                .map(loaded -> new Organization(this, loaded));
+    public Organization organization(final String login) {
+        return new Organization(this, requireNotBlank(login, "login"), null);
     }
 
     /**

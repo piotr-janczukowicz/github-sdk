@@ -6,7 +6,6 @@ import static org.assertj.core.api.SoftAssertions.assertSoftly;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.RETURNS_DEEP_STUBS;
-import static org.mockito.Mockito.lenient;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
@@ -21,7 +20,6 @@ import io.github.piotr_janczukowicz.github.api.actions.GitHubOidcCustomSubRepo;
 import io.github.piotr_janczukowicz.github.api.actions.GitHubRunner;
 import io.github.piotr_janczukowicz.github.api.actions.GitHubSetCustomOidcSubClaimForRepoPayload;
 import io.github.piotr_janczukowicz.github.api.actions.GitHubUpdateOidcCustomSubTemplateForOrgPayload;
-import io.github.piotr_janczukowicz.github.api.organizations.GitHubOrganizationFull;
 import io.github.piotr_janczukowicz.github.sdk.actions.SelfHostedRunner;
 import io.github.piotr_janczukowicz.github.sdk.fixtures.RunnerFixtures;
 import io.github.piotr_janczukowicz.testsupport.UnitTest;
@@ -183,9 +181,7 @@ class OidcSettingsTest {
     }
 
     private Organization organization() {
-        final GitHubOrganizationFull response = mock(GitHubOrganizationFull.class);
-        lenient().when(response.login()).thenReturn("acme");
-        return new Organization(sdk, response);
+        return sdk.organization("acme");
     }
 
     @Test

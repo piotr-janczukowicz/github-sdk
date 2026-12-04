@@ -12,7 +12,6 @@ import static org.mockito.Mockito.when;
 import io.github.piotr_janczukowicz.github.api.GitHub;
 import io.github.piotr_janczukowicz.github.api.activity.GitHubEvent;
 import io.github.piotr_janczukowicz.github.api.common.GitHubIntegration;
-import io.github.piotr_janczukowicz.github.api.organizations.GitHubOrganizationFull;
 import io.github.piotr_janczukowicz.github.api.users.GitHubUser;
 import io.github.piotr_janczukowicz.github.sdk.apps.App;
 import io.github.piotr_janczukowicz.github.sdk.apps.Marketplace;
@@ -55,12 +54,9 @@ class EventsAndAppsEntryPointsTest {
 
     @Test
     void events_shouldStreamTheOrganizationEvents_whenTheyExist() throws IOException {
-        final GitHubOrganizationFull response = mock(GitHubOrganizationFull.class);
-        lenient().when(response.login()).thenReturn("acme");
         when(github.activity().events().listPublicOrgEvents("acme").stream()).thenReturn(Stream.of(event));
 
-        final List<GitHubEvent> events =
-                new Organization(sdk, response).events().toList();
+        final List<GitHubEvent> events = sdk.organization("acme").events().toList();
 
         assertThat(events).containsExactly(event);
     }

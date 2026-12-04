@@ -3,12 +3,10 @@ package io.github.piotr_janczukowicz.github.sdk;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.catchThrowable;
 import static org.mockito.Mockito.RETURNS_DEEP_STUBS;
-import static org.mockito.Mockito.lenient;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
 import io.github.piotr_janczukowicz.github.api.GitHub;
-import io.github.piotr_janczukowicz.github.api.organizations.GitHubOrganizationFull;
 import io.github.piotr_janczukowicz.github.api.securityadvisories.GitHubGlobalAdvisory;
 import io.github.piotr_janczukowicz.github.api.securityadvisories.GitHubListGlobalAdvisoriesFilter;
 import io.github.piotr_janczukowicz.github.api.securityadvisories.GitHubRepositoryAdvisory;
@@ -94,13 +92,11 @@ class GlobalAdvisoriesTest {
     @Test
     void advisories_shouldStreamTheOrganizationAdvisories_whenTheyExist() throws IOException {
         final GitHubRepositoryAdvisory advisory = mock(GitHubRepositoryAdvisory.class);
-        final GitHubOrganizationFull response = mock(GitHubOrganizationFull.class);
-        lenient().when(response.login()).thenReturn("acme");
         when(github.securityAdvisories().repositoryAdvisories().listOrgRepositoryAdvisories("acme").stream())
                 .thenReturn(Stream.of(advisory));
 
         final List<GitHubRepositoryAdvisory> advisories =
-                new Organization(sdk, response).advisories().toList();
+                sdk.organization("acme").advisories().toList();
 
         assertThat(advisories).containsExactly(advisory);
     }

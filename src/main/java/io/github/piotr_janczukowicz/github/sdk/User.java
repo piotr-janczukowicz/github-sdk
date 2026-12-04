@@ -306,6 +306,6 @@ public final class User {
     }
 
     private Optional<Organization> loadOrganization(final GitHubOrganizationSimple listed) {
-        return IoUtils.uncheckedIo(() -> sdk.organization(listed.login()));
+        return IoUtils.uncheckedIo(() -> sdk.organization(listed.login()).find());
     }
 }

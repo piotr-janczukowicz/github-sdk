@@ -32,22 +32,78 @@ class OrganizationTest {
     private final GitHub github = mock(GitHub.class, RETURNS_DEEP_STUBS);
     private final GitHubSdk sdk = GitHubSdk.of(github);
     private final GitHubOrganizationFull response = mock(GitHubOrganizationFull.class);
-    private final Organization sut = new Organization(sdk, response);
+    private final Organization sut = sdk.organization(ORG);
 
     @Test
-    void login_shouldReadTheLoginOfTheResponse_whenCalled() {
-        when(response.login()).thenReturn(ORG);
-
+    void login_shouldReturnTheAddressedLogin_whenOrganizationIsAHandle() {
         final String login = sut.login();
 
         assertThat(login).isEqualTo(ORG);
     }
 
     @Test
+    void find_shouldReturnLoadedOrganization_whenGitHubHasIt() throws IOException {
+        when(response.login()).thenReturn("Octo-Org");
+        when(github.organizations().organization().get(ORG)).thenReturn(Optional.of(response));
+
+        final Optional<Organization> loaded = sut.find();
+
+        assertSoftly(softly -> {
+            softly.assertThat(loaded).isPresent();
+            softly.assertThat(loaded.orElseThrow().login()).isEqualTo("Octo-Org");
+            softly.assertThat(loaded.orElseThrow().response()).isSameAs(response);
+        });
+    }
+
+    @Test
+    void find_shouldReturnEmpty_whenGitHubAnswersNotFound() throws IOException {
+        when(github.organizations().organization().get(ORG)).thenReturn(Optional.empty());
+
+        final Optional<Organization> loaded = sut.find();
+
+        assertThat(loaded).isEmpty();
+    }
+
+    @Test
+    void refresh_shouldReturnLoadedOrganization_whenGitHubHasIt() throws IOException {
+        when(response.login()).thenReturn(ORG);
+        when(github.organizations().organization().get(ORG)).thenReturn(Optional.of(response));
+
+        final Organization refreshed = sut.refresh();
+
+        assertThat(refreshed.response()).isSameAs(response);
+    }
+
+    @Test
+    void refresh_shouldThrowIllegalStateException_whenOrganizationIsGone() throws IOException {
+        when(github.organizations().organization().get(ORG)).thenReturn(Optional.empty());
+
+        final Throwable thrown = catchThrowable(sut::refresh);
+
+        assertThat(thrown).isInstanceOf(IllegalStateException.class).hasMessageContaining(ORG + " is gone");
+    }
+
+    @Test
+    void response_shouldThrowIllegalStateException_whenOrganizationIsAHandle() {
+        final Throwable thrown = catchThrowable(sut::response);
+
+        assertThat(thrown).isInstanceOf(IllegalStateException.class).hasMessageContaining(ORG);
+    }
+
+    @Test
+    void response_shouldReturnTheResponse_whenOrganizationIsLoaded() {
+        final Organization loaded = new Organization(sdk, ORG, response);
+
+        final GitHubOrganizationFull result = loaded.response();
+
+        assertThat(result).isSameAs(response);
+    }
+
+    @Test
     void name_shouldReturnTheName_whenTheOrganizationHasOne() {
         when(response.name()).thenReturn("Octo Org");
 
-        final Optional<String> name = sut.name();
+        final Optional<String> name = new Organization(sdk, ORG, response).name();
 
         assertThat(name).contains("Octo Org");
     }
@@ -56,22 +112,28 @@ class OrganizationTest {
     void name_shouldBeEmpty_whenTheOrganizationHasNone() {
         when(response.name()).thenReturn(null);
 
-        final Optional<String> name = sut.name();
+        final Optional<String> name = new Organization(sdk, ORG, response).name();
 
         assertThat(name).isEmpty();
     }
 
     @Test
-    void response_shouldReturnTheResponse_whenCalled() {
-        final GitHubOrganizationFull result = sut.response();
+    void name_shouldThrowIllegalStateException_whenOrganizationIsAHandle() {
+        final Throwable thrown = catchThrowable(sut::name);
 
-        assertThat(result).isSameAs(response);
+        assertThat(thrown).isInstanceOf(IllegalStateException.class).hasMessageContaining(ORG);
+    }
+
+    @Test
+    void constructor_shouldThrowIllegalArgumentException_whenLoginIsBlank() {
+        final Throwable thrown = catchThrowable(() -> new Organization(sdk, " ", null));
+
+        assertThat(thrown).isInstanceOf(IllegalArgumentException.class).hasMessageContaining("login");
     }
 
     @Test
     void repositories_shouldReturnHandlesOfTheListedRepositories_whenTheOrganizationHasRepositories()
             throws IOException {
-        when(response.login()).thenReturn(ORG);
         final GitHubSimpleUser owner = mock(GitHubSimpleUser.class);
         when(owner.login()).thenReturn(ORG);
         final GitHubMinimalRepository listed = mock(GitHubMinimalRepository.class);
@@ -90,7 +152,6 @@ class OrganizationTest {
 
     @Test
     void createRepository_shouldReturnTheLoadedRepository_whenGitHubCreatesIt() throws IOException {
-        when(response.login()).thenReturn(ORG);
         final GitHubCreateRepositoryInOrgPayload payload = mock(GitHubCreateRepositoryInOrgPayload.class);
         final GitHubFullRepository created = mock(GitHubFullRepository.class);
         when(created.name()).thenReturn("new-repo");
@@ -114,7 +175,6 @@ class OrganizationTest {
 
     @Test
     void members_shouldStreamTheMembers_whenTheOrganizationHasMembers() throws IOException {
-        when(response.login()).thenReturn(ORG);
         final GitHubSimpleUser member = mock(GitHubSimpleUser.class);
         when(github.organizations().members().listMembers(ORG).stream()).thenReturn(Stream.of(member));
 
@@ -125,7 +185,6 @@ class OrganizationTest {
 
     @Test
     void team_shouldReturnTheTeam_whenGitHubHasTheSlug() throws IOException {
-        when(response.login()).thenReturn(ORG);
         final GitHubTeamFull teamResponse = mock(GitHubTeamFull.class);
         when(github.teams().team().getByName(ORG, "core")).thenReturn(Optional.of(teamResponse));
 
@@ -140,7 +199,6 @@ class OrganizationTest {
 
     @Test
     void team_shouldReturnEmpty_whenGitHubAnswersNotFound() throws IOException {
-        when(response.login()).thenReturn(ORG);
         when(github.teams().team().getByName(ORG, "ghost")).thenReturn(Optional.empty());
 
         final Optional<Team> team = sut.team("ghost");
@@ -157,7 +215,6 @@ class OrganizationTest {
 
     @Test
     void teams_shouldLoadEachListedTeam_whenTheOrganizationHasTeams() throws IOException {
-        when(response.login()).thenReturn(ORG);
         final GitHubTeamFull teamResponse = mock(GitHubTeamFull.class);
         final GitHubTeam listed = OrganizationFixtures.listedTeam("core");
         when(github.teams().team().list(ORG).stream()).thenReturn(Stream.of(listed));
@@ -170,7 +227,6 @@ class OrganizationTest {
 
     @Test
     void teams_shouldSkipTheItem_whenAListedTeamIsGone() throws IOException {
-        when(response.login()).thenReturn(ORG);
         final GitHubTeam listed = OrganizationFixtures.listedTeam("core");
         when(github.teams().team().list(ORG).stream()).thenReturn(Stream.of(listed));
         when(github.teams().team().getByName(ORG, "core")).thenReturn(Optional.empty());
@@ -183,7 +239,6 @@ class OrganizationTest {
 
     @Test
     void teams_shouldThrowUncheckedIoException_whenLoadingAListedTeamFails() throws IOException {
-        when(response.login()).thenReturn(ORG);
         final GitHubTeam listed = OrganizationFixtures.listedTeam("core");
         when(github.teams().team().list(ORG).stream()).thenReturn(Stream.of(listed));
         when(github.teams().team().getByName(ORG, "core")).thenThrow(new IOException("transport failed"));

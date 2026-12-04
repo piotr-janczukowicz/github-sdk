@@ -45,7 +45,6 @@ class GitHubSdkWireTest {
                                 .name("new-repo")
                                 .build())),
                 call("GitHubSdk.user(login)", GET, "/users/octocat", sdk -> sdk.user("octocat")),
-                call("GitHubSdk.organization(login)", GET, "/orgs/acme", sdk -> sdk.organization("acme")),
                 call("GitHubSdk.gist(id)", GET, "/gists/aa5a315d", sdk -> sdk.gist("aa5a315d")),
                 call("GitHubSdk.gists()", GET, "/gists", sdk -> sdk.gists().toList()),
                 call(

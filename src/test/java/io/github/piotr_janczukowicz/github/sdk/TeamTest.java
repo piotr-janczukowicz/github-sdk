@@ -10,7 +10,6 @@ import static org.mockito.Mockito.when;
 import io.github.piotr_janczukowicz.github.api.GitHub;
 import io.github.piotr_janczukowicz.github.api.common.GitHubMinimalRepository;
 import io.github.piotr_janczukowicz.github.api.common.GitHubSimpleUser;
-import io.github.piotr_janczukowicz.github.api.organizations.GitHubOrganizationFull;
 import io.github.piotr_janczukowicz.github.api.teams.GitHubTeamFull;
 import io.github.piotr_janczukowicz.github.api.teams.GitHubTeamMember;
 import io.github.piotr_janczukowicz.testsupport.UnitTest;
@@ -28,8 +27,7 @@ class TeamTest {
 
     private final GitHub github = mock(GitHub.class, RETURNS_DEEP_STUBS);
     private final GitHubSdk sdk = GitHubSdk.of(github);
-    private final GitHubOrganizationFull organizationResponse = mock(GitHubOrganizationFull.class);
-    private final Organization organization = new Organization(sdk, organizationResponse);
+    private final Organization organization = sdk.organization(ORG);
     private final GitHubTeamFull response = mock(GitHubTeamFull.class);
     private final Team sut = new Team(organization, response);
 
@@ -48,7 +46,6 @@ class TeamTest {
 
     @Test
     void members_shouldStreamTheMembers_whenTheTeamHasMembers() throws IOException {
-        when(organizationResponse.login()).thenReturn(ORG);
         when(response.slug()).thenReturn(SLUG);
         final GitHubTeamMember member = mock(GitHubTeamMember.class);
         when(github.teams().members().listMembersInOrg(ORG, SLUG).stream()).thenReturn(Stream.of(member));
@@ -60,7 +57,6 @@ class TeamTest {
 
     @Test
     void repositories_shouldReturnHandlesOfTheListedRepositories_whenTheTeamHasRepositories() throws IOException {
-        when(organizationResponse.login()).thenReturn(ORG);
         when(response.slug()).thenReturn(SLUG);
         final GitHubSimpleUser owner = mock(GitHubSimpleUser.class);
         when(owner.login()).thenReturn(ORG);
@@ -80,7 +76,6 @@ class TeamTest {
 
     @Test
     void refresh_shouldReturnReloadedTeam_whenGitHubHasIt() throws IOException {
-        when(organizationResponse.login()).thenReturn(ORG);
         when(response.slug()).thenReturn(SLUG);
         final GitHubTeamFull reloaded = mock(GitHubTeamFull.class);
         when(github.teams().team().getByName(ORG, SLUG)).thenReturn(Optional.of(reloaded));
@@ -95,7 +90,6 @@ class TeamTest {
 
     @Test
     void refresh_shouldThrowIllegalStateException_whenTeamIsGone() throws IOException {
-        when(organizationResponse.login()).thenReturn(ORG);
         when(response.slug()).thenReturn(SLUG);
         when(github.teams().team().getByName(ORG, SLUG)).thenReturn(Optional.empty());
 

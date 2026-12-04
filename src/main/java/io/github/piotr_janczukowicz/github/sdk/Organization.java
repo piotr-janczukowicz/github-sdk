@@ -32,6 +32,7 @@ import io.github.piotr_janczukowicz.github.api.securityadvisories.GitHubReposito
 import io.github.piotr_janczukowicz.github.api.teams.GitHubCreateTeamPayload;
 import io.github.piotr_janczukowicz.github.api.teams.GitHubCreateTeamPayloadBuilder;
 import io.github.piotr_janczukowicz.github.sdk.actions.SelfHostedRunners;
+import io.github.piotr_janczukowicz.github.sdk.internal.Internals;
 import io.github.piotr_janczukowicz.github.sdk.organizations.OrganizationInvitation;
 import io.github.piotr_janczukowicz.github.sdk.organizations.OrganizationVariable;
 import io.github.piotr_janczukowicz.github.sdk.organizations.OrganizationWebhook;
@@ -49,8 +50,9 @@ import java.util.stream.Stream;
 import org.jspecify.annotations.Nullable;
 
 /**
- * A GitHub organization, as GitHub returned it. The object is immutable, and {@link #response()} gives the complete
- * response for every field the accessors here do not cover.
+ * An organization, identified by its login. A handle from {@link GitHubSdk#organization(String)} holds no data from
+ * GitHub; {@link #find()} returns a loaded organization. It is the starting point for the operations that belong to an
+ * organization.
  */
 public final class Organization {
 
@@ -59,12 +61,18 @@ public final class Organization {
     private static final String ROLE = "role";
     private static final String VARIABLE_NAME = "variableName";
 
-    private final GitHubSdk sdk;
-    private final GitHubOrganizationFull response;
+    static {
+        Internals.registerOrganizationAccess(organization -> organization.sdk);
+    }
 
-    Organization(final GitHubSdk sdk, final GitHubOrganizationFull response) {
+    private final GitHubSdk sdk;
+    private final String login;
+    private final @Nullable GitHubOrganizationFull response;
+
+    Organization(final GitHubSdk sdk, final String login, final @Nullable GitHubOrganizationFull response) {
         this.sdk = requireNonNull(sdk, "sdk");
-        this.response = requireNonNull(response, "response");
+        this.login = requireNotBlank(login, LOGIN);
+        this.response = response;
     }
 
     /**
@@ -73,16 +81,56 @@ public final class Organization {
      * @return the login
      */
     public String login() {
-        return response.login();
+        return login;
     }
 
     /**
-     * Returns the display name.
+     * Loads the organization ({@code GET /orgs/{org}}). This object is not changed. The result carries the login as
+     * GitHub spells it, which can differ from this handle in letter case.
+     *
+     * @return the loaded organization, or empty when GitHub answers HTTP 404
+     * @throws IOException if the transport fails
+     */
+    public Optional<Organization> find() throws IOException {
+        return sdk.github()
+                .organizations()
+                .organization()
+                .get(login)
+                .map(loaded -> new Organization(sdk, loaded.login(), loaded));
+    }
+
+    /**
+     * Loads the organization again ({@code GET /orgs/{org}}). This object is not changed.
+     *
+     * @return the loaded organization
+     * @throws IllegalStateException if the organization is gone
+     * @throws IOException if the transport fails
+     */
+    public Organization refresh() throws IOException {
+        return requirePresent(find(), "Organization " + login);
+    }
+
+    /**
+     * Returns the complete response of a loaded organization.
+     *
+     * @return the response record
+     * @throws IllegalStateException if this is a handle that was not loaded with {@link #find()}
+     */
+    public GitHubOrganizationFull response() {
+        if (response == null) {
+            throw new IllegalStateException("Organization " + login + " is not loaded; call find()");
+        }
+        return response;
+    }
+
+    /**
+     * Returns the display name of a loaded organization.
      *
      * @return the name, or empty when the organization has none
+     * @throws IllegalStateException if this is a handle that was not loaded with {@link #find()}
      */
     public Optional<String> name() {
-        return Optional.ofNullable(response.name());
+        return Optional.ofNullable(response().name());
     }
 
     /**
@@ -637,15 +685,6 @@ public final class Organization {
      */
     public Optional<Project> project(final long number) throws IOException {
         return Projects.forOrganization(sdk, login()).find(number);
-    }
-
-    /**
-     * Returns the complete response this object was built from.
-     *
-     * @return the response record
-     */
-    public GitHubOrganizationFull response() {
-        return response;
     }
 
     GitHubSdk sdk() {

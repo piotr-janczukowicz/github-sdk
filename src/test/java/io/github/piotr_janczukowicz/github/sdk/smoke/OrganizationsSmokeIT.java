@@ -25,7 +25,8 @@ class OrganizationsSmokeIT {
 
     @Test
     void organization_shouldBeEmpty_whenTheLoginDoesNotExist() throws IOException {
-        final Optional<Organization> organization = ENV.sdk().organization("smoke-" + ENV.runId() + "-no-such-org");
+        final Optional<Organization> organization =
+                ENV.sdk().organization("smoke-" + ENV.runId() + "-no-such-org").find();
 
         assertThat(organization).isEmpty();
     }
@@ -42,7 +43,7 @@ class OrganizationsSmokeIT {
 
     @Test
     void organization_shouldListRepositoriesMembersAndTeams_whenTheSandboxOwnerIsAnOrganization() throws IOException {
-        final Optional<Organization> owner = ENV.sdk().organization(ENV.owner());
+        final Optional<Organization> owner = ENV.sdk().organization(ENV.owner()).find();
         Assumptions.assumeTrue(owner.isPresent(), ENV.owner() + " is not an organization");
         final Organization organization = owner.orElseThrow();
 
