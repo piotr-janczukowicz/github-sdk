@@ -35,6 +35,7 @@ import io.github.piotr_janczukowicz.github.sdk.internal.Internals;
 import io.github.piotr_janczukowicz.github.sdk.internal.RepositoryUrls;
 import io.github.piotr_janczukowicz.github.sdk.reactions.Reaction;
 import java.io.IOException;
+import java.time.Instant;
 import java.util.Collection;
 import java.util.List;
 import java.util.Optional;
@@ -606,6 +607,24 @@ public final class Issue {
      */
     public Optional<String> body() {
         return Optional.ofNullable(response.body());
+    }
+
+    /**
+     * Returns the time the issue was created.
+     *
+     * @return the creation time
+     */
+    public Instant createdAt() {
+        return response.createdAt();
+    }
+
+    /**
+     * Returns the time the issue was last updated.
+     *
+     * @return the time of the last update
+     */
+    public Instant updatedAt() {
+        return response.updatedAt();
     }
 
     /**

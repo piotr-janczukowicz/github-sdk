@@ -8,6 +8,7 @@ import io.github.piotr_janczukowicz.github.api.common.GitHubSimpleUser;
 import io.github.piotr_janczukowicz.github.api.gists.GitHubGistComment;
 import io.github.piotr_janczukowicz.github.api.gists.GitHubUpdateCommentPayload;
 import java.io.IOException;
+import java.time.Instant;
 import java.util.Optional;
 
 /**
@@ -104,6 +105,24 @@ public final class GistComment {
      */
     public void delete() throws IOException {
         gist.github().gists().comments().deleteComment(gist.id(), id());
+    }
+
+    /**
+     * Returns the time the gist comment was created.
+     *
+     * @return the creation time
+     */
+    public Instant createdAt() {
+        return response.createdAt();
+    }
+
+    /**
+     * Returns the time the gist comment was last updated.
+     *
+     * @return the time of the last update
+     */
+    public Instant updatedAt() {
+        return response.updatedAt();
     }
 
     /**

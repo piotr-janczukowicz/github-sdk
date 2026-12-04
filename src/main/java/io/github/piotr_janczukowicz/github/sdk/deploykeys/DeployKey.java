@@ -8,6 +8,7 @@ import io.github.piotr_janczukowicz.github.api.deploykeys.GitHubDeployKey;
 import io.github.piotr_janczukowicz.github.sdk.Repository;
 import io.github.piotr_janczukowicz.github.sdk.internal.Internals;
 import java.io.IOException;
+import java.time.Instant;
 
 /**
  * A deploy key of a {@link Repository}, as GitHub returned it. The object is immutable, and {@link #response()} gives
@@ -104,6 +105,15 @@ public final class DeployKey {
     public void delete() throws IOException {
         final GitHub github = Internals.github(repository);
         github.deployKeys().deleteDeployKey(repository.owner(), repository.name(), id());
+    }
+
+    /**
+     * Returns the time the deploy key was created.
+     *
+     * @return the creation time
+     */
+    public Instant createdAt() {
+        return response.createdAt();
     }
 
     /**

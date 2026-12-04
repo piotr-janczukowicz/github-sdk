@@ -8,6 +8,7 @@ import io.github.piotr_janczukowicz.github.api.users.GitHubKey;
 import io.github.piotr_janczukowicz.github.sdk.GitHubSdk;
 import io.github.piotr_janczukowicz.github.sdk.internal.Internals;
 import java.io.IOException;
+import java.time.Instant;
 
 /**
  * An SSH authentication key of the authenticated account, as GitHub returned it. The object is immutable, and
@@ -99,6 +100,15 @@ public final class SshKey {
      */
     public void delete() throws IOException {
         github().users().keys().deletePublicSshKeyForAuthenticatedUser(id());
+    }
+
+    /**
+     * Returns the time the ssh key was created.
+     *
+     * @return the creation time
+     */
+    public Instant createdAt() {
+        return response.createdAt();
     }
 
     /**

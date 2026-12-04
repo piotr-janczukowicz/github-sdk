@@ -8,6 +8,7 @@ import io.github.piotr_janczukowicz.github.api.users.GitHubSshSigningKey;
 import io.github.piotr_janczukowicz.github.sdk.GitHubSdk;
 import io.github.piotr_janczukowicz.github.sdk.internal.Internals;
 import java.io.IOException;
+import java.time.Instant;
 
 /**
  * An SSH signing key of the authenticated account, which verifies signed commits and tags, as GitHub returned it. The
@@ -81,6 +82,15 @@ public final class SigningKey {
      */
     public void delete() throws IOException {
         github().users().sshSigningKeys().deleteSshSigningKeyForAuthenticatedUser(id());
+    }
+
+    /**
+     * Returns the time the signing key was created.
+     *
+     * @return the creation time
+     */
+    public Instant createdAt() {
+        return response.createdAt();
     }
 
     /**

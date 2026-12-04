@@ -20,6 +20,7 @@ import io.github.piotr_janczukowicz.github.sdk.Repository;
 import io.github.piotr_janczukowicz.github.sdk.internal.Internals;
 import io.github.piotr_janczukowicz.util.ListUtils;
 import java.io.IOException;
+import java.time.Instant;
 import java.util.List;
 import java.util.Optional;
 import java.util.stream.Stream;
@@ -230,6 +231,24 @@ public final class Advisory {
      */
     public List<GitHubTeam> collaboratingTeams() {
         return ListUtils.orEmpty(response.collaboratingTeams());
+    }
+
+    /**
+     * Returns the time the advisory was created.
+     *
+     * @return the creation time, or empty when GitHub gives none
+     */
+    public Optional<Instant> createdAt() {
+        return Optional.ofNullable(response.createdAt());
+    }
+
+    /**
+     * Returns the time the advisory was last updated.
+     *
+     * @return the time of the last update, or empty when GitHub gives none
+     */
+    public Optional<Instant> updatedAt() {
+        return Optional.ofNullable(response.updatedAt());
     }
 
     /**

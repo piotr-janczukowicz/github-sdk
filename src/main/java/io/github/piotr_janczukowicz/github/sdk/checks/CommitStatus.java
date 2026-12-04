@@ -6,6 +6,7 @@ import io.github.piotr_janczukowicz.github.api.commits.GitHubCommitStatus;
 import io.github.piotr_janczukowicz.github.api.commits.GitHubCommitStatusState;
 import io.github.piotr_janczukowicz.github.api.common.GitHubSimpleUser;
 import io.github.piotr_janczukowicz.github.sdk.content.Commit;
+import java.time.Instant;
 import java.util.Optional;
 
 /**
@@ -101,6 +102,24 @@ public final class CommitStatus {
      */
     public Optional<GitHubSimpleUser> creator() {
         return Optional.ofNullable(response.creator());
+    }
+
+    /**
+     * Returns the time the commit status was created.
+     *
+     * @return the creation time
+     */
+    public Instant createdAt() {
+        return response.createdAt();
+    }
+
+    /**
+     * Returns the time the commit status was last updated.
+     *
+     * @return the time of the last update
+     */
+    public Instant updatedAt() {
+        return response.updatedAt();
     }
 
     /**

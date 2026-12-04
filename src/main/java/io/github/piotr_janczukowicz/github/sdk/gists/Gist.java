@@ -14,6 +14,7 @@ import io.github.piotr_janczukowicz.github.sdk.GitHubSdk;
 import io.github.piotr_janczukowicz.github.sdk.internal.Internals;
 import io.github.piotr_janczukowicz.util.MapUtils;
 import java.io.IOException;
+import java.time.Instant;
 import java.util.Map;
 import java.util.Optional;
 import java.util.stream.Stream;
@@ -259,6 +260,24 @@ public final class Gist {
                 github().gists()
                         .comments()
                         .createComment(id(), new GitHubCreateCommentPayload(requireNotBlank(body, "body"))));
+    }
+
+    /**
+     * Returns the time the gist was created.
+     *
+     * @return the creation time, or empty when GitHub gives none
+     */
+    public Optional<Instant> createdAt() {
+        return Optional.ofNullable(response.createdAt());
+    }
+
+    /**
+     * Returns the time the gist was last updated.
+     *
+     * @return the time of the last update, or empty when GitHub gives none
+     */
+    public Optional<Instant> updatedAt() {
+        return Optional.ofNullable(response.updatedAt());
     }
 
     /**

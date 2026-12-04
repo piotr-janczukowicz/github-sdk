@@ -10,6 +10,8 @@ import io.github.piotr_janczukowicz.github.sdk.Repository;
 import io.github.piotr_janczukowicz.github.sdk.internal.Internals;
 import java.io.IOException;
 import java.net.URI;
+import java.time.Instant;
+import java.util.Optional;
 
 /**
  * A build artifact of a workflow run, as GitHub returned it. The object is immutable, and {@link #response()} gives the
@@ -117,6 +119,24 @@ public final class Artifact {
      */
     public void delete() throws IOException {
         github().actions().artifacts().deleteArtifact(repository.owner(), repository.name(), id());
+    }
+
+    /**
+     * Returns the time the artifact was created.
+     *
+     * @return the creation time, or empty when GitHub gives none
+     */
+    public Optional<Instant> createdAt() {
+        return Optional.ofNullable(response.createdAt());
+    }
+
+    /**
+     * Returns the time the artifact was last updated.
+     *
+     * @return the time of the last update, or empty when GitHub gives none
+     */
+    public Optional<Instant> updatedAt() {
+        return Optional.ofNullable(response.updatedAt());
     }
 
     /**

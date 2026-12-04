@@ -10,6 +10,7 @@ import io.github.piotr_janczukowicz.github.api.common.GitHubSimpleUser;
 import io.github.piotr_janczukowicz.github.sdk.Repository;
 import io.github.piotr_janczukowicz.github.sdk.internal.Internals;
 import java.io.IOException;
+import java.time.Instant;
 import java.util.Optional;
 
 /**
@@ -118,6 +119,15 @@ public final class Invitation {
     public void cancel() throws IOException {
         final GitHub github = Internals.github(repository);
         github.collaborators().invitations().deleteInvitation(repository.owner(), repository.name(), id());
+    }
+
+    /**
+     * Returns the time the invitation was created.
+     *
+     * @return the creation time
+     */
+    public Instant createdAt() {
+        return response.createdAt();
     }
 
     /**

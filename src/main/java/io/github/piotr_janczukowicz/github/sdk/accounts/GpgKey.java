@@ -8,6 +8,7 @@ import io.github.piotr_janczukowicz.github.api.users.GitHubGpgKey;
 import io.github.piotr_janczukowicz.github.sdk.GitHubSdk;
 import io.github.piotr_janczukowicz.github.sdk.internal.Internals;
 import java.io.IOException;
+import java.time.Instant;
 import java.util.Optional;
 
 /**
@@ -91,6 +92,15 @@ public final class GpgKey {
      */
     public void delete() throws IOException {
         github().users().gpgKeys().deleteGpgKeyForAuthenticatedUser(id());
+    }
+
+    /**
+     * Returns the time the gpg key was created.
+     *
+     * @return the creation time
+     */
+    public Instant createdAt() {
+        return response.createdAt();
     }
 
     /**

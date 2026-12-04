@@ -9,6 +9,7 @@ import io.github.piotr_janczukowicz.github.api.common.GitHubActionsVariable;
 import io.github.piotr_janczukowicz.github.sdk.Repository;
 import io.github.piotr_janczukowicz.github.sdk.internal.Internals;
 import java.io.IOException;
+import java.time.Instant;
 
 /**
  * An Actions variable of a {@link Repository}, as GitHub returned it. The object is immutable, and {@link #response()}
@@ -106,6 +107,24 @@ public final class Variable {
      */
     public void delete() throws IOException {
         github().actions().variables().deleteRepoVariable(repository.owner(), repository.name(), name());
+    }
+
+    /**
+     * Returns the time the variable was created.
+     *
+     * @return the creation time
+     */
+    public Instant createdAt() {
+        return response.createdAt();
+    }
+
+    /**
+     * Returns the time the variable was last updated.
+     *
+     * @return the time of the last update
+     */
+    public Instant updatedAt() {
+        return response.updatedAt();
     }
 
     /**

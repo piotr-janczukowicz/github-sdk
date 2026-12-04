@@ -16,6 +16,7 @@ import io.github.piotr_janczukowicz.github.sdk.Repository;
 import io.github.piotr_janczukowicz.github.sdk.internal.Internals;
 import java.io.IOException;
 import java.net.URI;
+import java.time.Instant;
 import java.util.Optional;
 import java.util.OptionalInt;
 import java.util.stream.Stream;
@@ -380,6 +381,24 @@ public final class WorkflowRun {
      */
     public void deleteLogs() throws IOException {
         github().actions().workflowRuns().deleteWorkflowRunLogs(repository.owner(), repository.name(), id());
+    }
+
+    /**
+     * Returns the time the workflow run was created.
+     *
+     * @return the creation time
+     */
+    public Instant createdAt() {
+        return response.createdAt();
+    }
+
+    /**
+     * Returns the time the workflow run was last updated.
+     *
+     * @return the time of the last update
+     */
+    public Instant updatedAt() {
+        return response.updatedAt();
     }
 
     /**

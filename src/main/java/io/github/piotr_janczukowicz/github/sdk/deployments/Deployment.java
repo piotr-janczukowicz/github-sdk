@@ -13,6 +13,7 @@ import io.github.piotr_janczukowicz.github.api.deployments.GitHubDeploymentStatu
 import io.github.piotr_janczukowicz.github.sdk.Repository;
 import io.github.piotr_janczukowicz.github.sdk.internal.Internals;
 import java.io.IOException;
+import java.time.Instant;
 import java.util.Optional;
 import java.util.stream.Stream;
 
@@ -209,6 +210,24 @@ public final class Deployment {
      */
     public void delete() throws IOException {
         github().deployments().deployment().deleteDeployment(repository.owner(), repository.name(), id());
+    }
+
+    /**
+     * Returns the time the deployment was created.
+     *
+     * @return the creation time
+     */
+    public Instant createdAt() {
+        return response.createdAt();
+    }
+
+    /**
+     * Returns the time the deployment was last updated.
+     *
+     * @return the time of the last update
+     */
+    public Instant updatedAt() {
+        return response.updatedAt();
     }
 
     /**

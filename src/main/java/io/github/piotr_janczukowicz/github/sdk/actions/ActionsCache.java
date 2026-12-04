@@ -5,6 +5,7 @@ import static io.github.piotr_janczukowicz.util.ValidationUtils.requireNonNull;
 import io.github.piotr_janczukowicz.github.api.actions.GitHubActionsCache;
 import io.github.piotr_janczukowicz.github.sdk.Repository;
 import java.io.IOException;
+import java.time.Instant;
 import java.util.Optional;
 
 /**
@@ -73,6 +74,15 @@ public final class ActionsCache {
      */
     public void delete() throws IOException {
         caches.delete(id());
+    }
+
+    /**
+     * Returns the time the actions cache was created.
+     *
+     * @return the creation time, or empty when GitHub gives none
+     */
+    public Optional<Instant> createdAt() {
+        return Optional.ofNullable(response.createdAt());
     }
 
     /**

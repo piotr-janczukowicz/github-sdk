@@ -14,6 +14,7 @@ import io.github.piotr_janczukowicz.github.sdk.Repository;
 import io.github.piotr_janczukowicz.github.sdk.internal.Internals;
 import io.github.piotr_janczukowicz.github.sdk.reactions.Reaction;
 import java.io.IOException;
+import java.time.Instant;
 import java.util.Optional;
 import java.util.stream.Stream;
 
@@ -184,6 +185,24 @@ public final class IssueComment {
     public void unpin() throws IOException {
         final Repository repository = issue.repository();
         Internals.github(repository).issues().comments().unpinComment(repository.owner(), repository.name(), id());
+    }
+
+    /**
+     * Returns the time the issue comment was created.
+     *
+     * @return the creation time
+     */
+    public Instant createdAt() {
+        return response.createdAt();
+    }
+
+    /**
+     * Returns the time the issue comment was last updated.
+     *
+     * @return the time of the last update
+     */
+    public Instant updatedAt() {
+        return response.updatedAt();
     }
 
     /**

@@ -8,6 +8,8 @@ import io.github.piotr_janczukowicz.github.api.repositories.GitHubAutolink;
 import io.github.piotr_janczukowicz.github.sdk.Repository;
 import io.github.piotr_janczukowicz.github.sdk.internal.Internals;
 import java.io.IOException;
+import java.time.Instant;
+import java.util.Optional;
 
 /**
  * An autolink reference of a {@link Repository}, which turns text such as {@code TICKET-123} into a link to another
@@ -95,6 +97,15 @@ public final class Autolink {
     public void delete() throws IOException {
         final GitHub github = Internals.github(repository);
         github.repositories().autolinks().deleteAutolink(repository.owner(), repository.name(), id());
+    }
+
+    /**
+     * Returns the time the autolink was last updated.
+     *
+     * @return the time of the last update, or empty when GitHub gives none
+     */
+    public Optional<Instant> updatedAt() {
+        return Optional.ofNullable(response.updatedAt());
     }
 
     /**

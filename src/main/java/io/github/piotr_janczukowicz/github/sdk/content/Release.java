@@ -17,6 +17,7 @@ import io.github.piotr_janczukowicz.http.HttpBody;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.time.Instant;
 import java.util.Optional;
 import java.util.stream.Stream;
 import org.jspecify.annotations.Nullable;
@@ -233,6 +234,24 @@ public final class Release {
      */
     public Optional<String> body() {
         return Optional.ofNullable(response.body());
+    }
+
+    /**
+     * Returns the time the release was created.
+     *
+     * @return the creation time
+     */
+    public Instant createdAt() {
+        return response.createdAt();
+    }
+
+    /**
+     * Returns the time the release was last updated.
+     *
+     * @return the time of the last update, or empty when GitHub gives none
+     */
+    public Optional<Instant> updatedAt() {
+        return Optional.ofNullable(response.updatedAt());
     }
 
     /**

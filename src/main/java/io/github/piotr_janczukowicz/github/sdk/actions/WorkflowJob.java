@@ -13,6 +13,7 @@ import io.github.piotr_janczukowicz.github.sdk.internal.Internals;
 import io.github.piotr_janczukowicz.util.ListUtils;
 import java.io.IOException;
 import java.net.URI;
+import java.time.Instant;
 import java.util.List;
 import java.util.Optional;
 
@@ -163,6 +164,15 @@ public final class WorkflowJob {
         return github().actions()
                 .workflowJobs()
                 .downloadJobLogsForWorkflowRun(repository.owner(), repository.name(), id());
+    }
+
+    /**
+     * Returns the time the workflow job was created.
+     *
+     * @return the creation time
+     */
+    public Instant createdAt() {
+        return response.createdAt();
     }
 
     /**

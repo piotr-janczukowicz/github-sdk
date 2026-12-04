@@ -150,6 +150,24 @@ public final class Milestone {
     }
 
     /**
+     * Returns the time the milestone was created.
+     *
+     * @return the creation time
+     */
+    public Instant createdAt() {
+        return response.createdAt();
+    }
+
+    /**
+     * Returns the time the milestone was last updated.
+     *
+     * @return the time of the last update
+     */
+    public Instant updatedAt() {
+        return response.updatedAt();
+    }
+
+    /**
      * Returns the complete response this object was built from.
      *
      * @return the response record

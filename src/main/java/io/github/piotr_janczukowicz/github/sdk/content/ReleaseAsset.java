@@ -12,6 +12,7 @@ import io.github.piotr_janczukowicz.github.sdk.internal.Internals;
 import java.io.IOException;
 import java.io.OutputStream;
 import java.nio.file.Path;
+import java.time.Instant;
 import java.util.Optional;
 
 /**
@@ -185,6 +186,24 @@ public final class ReleaseAsset {
      */
     public void delete() throws IOException {
         github().releases().assets().deleteReleaseAsset(repository.owner(), repository.name(), id());
+    }
+
+    /**
+     * Returns the time the release asset was created.
+     *
+     * @return the creation time
+     */
+    public Instant createdAt() {
+        return response.createdAt();
+    }
+
+    /**
+     * Returns the time the release asset was last updated.
+     *
+     * @return the time of the last update
+     */
+    public Instant updatedAt() {
+        return response.updatedAt();
     }
 
     /**

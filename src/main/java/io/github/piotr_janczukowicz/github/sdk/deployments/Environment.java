@@ -10,6 +10,7 @@ import io.github.piotr_janczukowicz.github.sdk.Repository;
 import io.github.piotr_janczukowicz.github.sdk.internal.Internals;
 import io.github.piotr_janczukowicz.util.ListUtils;
 import java.io.IOException;
+import java.time.Instant;
 import java.util.List;
 
 /**
@@ -92,6 +93,24 @@ public final class Environment {
     public void delete() throws IOException {
         final GitHub github = Internals.github(repository);
         github.deployments().environments().deleteAnEnvironment(repository.owner(), repository.name(), name());
+    }
+
+    /**
+     * Returns the time the environment was created.
+     *
+     * @return the creation time
+     */
+    public Instant createdAt() {
+        return response.createdAt();
+    }
+
+    /**
+     * Returns the time the environment was last updated.
+     *
+     * @return the time of the last update
+     */
+    public Instant updatedAt() {
+        return response.updatedAt();
     }
 
     /**
