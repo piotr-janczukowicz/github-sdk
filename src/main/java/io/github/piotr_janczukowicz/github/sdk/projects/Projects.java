@@ -4,6 +4,7 @@ import static io.github.piotr_janczukowicz.util.ValidationUtils.requireNonNull;
 import static io.github.piotr_janczukowicz.util.ValidationUtils.requireNotBlank;
 
 import io.github.piotr_janczukowicz.github.sdk.GitHubSdk;
+import io.github.piotr_janczukowicz.github.sdk.Organization;
 import io.github.piotr_janczukowicz.github.sdk.internal.Internals;
 import java.io.IOException;
 import java.util.Optional;
@@ -26,15 +27,13 @@ public final class Projects {
     /**
      * Returns the projects of an organization; no request is made.
      *
-     * @param sdk the SDK to call GitHub with
-     * @param login the organization login
+     * @param organization the organization
      * @return the projects handle
-     * @throws NullPointerException if {@code sdk} or {@code login} is {@code null}
-     * @throws IllegalArgumentException if {@code login} is blank
+     * @throws NullPointerException if {@code organization} is {@code null}
      */
-    public static Projects forOrganization(final GitHubSdk sdk, final String login) {
-        return new Projects(new OrganizationProjectGateway(
-                Internals.github(requireNonNull(sdk, "sdk")), requireNotBlank(login, "login")));
+    public static Projects forOrganization(final Organization organization) {
+        requireNonNull(organization, "organization");
+        return new Projects(new OrganizationProjectGateway(Internals.github(organization), organization.login()));
     }
 
     /**

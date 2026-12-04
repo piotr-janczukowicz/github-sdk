@@ -522,7 +522,7 @@ public final class Organization {
      * @throws IOException if the first page cannot be loaded
      */
     public Stream<RegistryPackage> registryPackages(final GitHubPackageType type) throws IOException {
-        return RegistryPackages.forOrganization(sdk, login()).all(type);
+        return RegistryPackages.forOrganization(this).all(type);
     }
 
     /**
@@ -537,7 +537,7 @@ public final class Organization {
      */
     public Optional<RegistryPackage> registryPackage(final GitHubPackageType type, final String name)
             throws IOException {
-        return RegistryPackages.forOrganization(sdk, login()).find(type, name);
+        return RegistryPackages.forOrganization(this).find(type, name);
     }
 
     /**
@@ -579,7 +579,7 @@ public final class Organization {
      * @return the runners
      */
     public SelfHostedRunners selfHostedRunners() {
-        return SelfHostedRunners.forOrganization(sdk, login());
+        return SelfHostedRunners.forOrganization(this);
     }
 
     /**
@@ -671,7 +671,7 @@ public final class Organization {
      * @throws IOException if the transport fails
      */
     public Stream<Project> projects() throws IOException {
-        return Projects.forOrganization(sdk, login()).all();
+        return Projects.forOrganization(this).all();
     }
 
     /**
@@ -682,7 +682,7 @@ public final class Organization {
      * @throws IOException if the transport fails
      */
     public Optional<Project> project(final long number) throws IOException {
-        return Projects.forOrganization(sdk, login()).find(number);
+        return Projects.forOrganization(this).find(number);
     }
 
     GitHubSdk sdk() {

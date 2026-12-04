@@ -132,8 +132,9 @@ class SelfHostedRunnersTest {
         when(github.actions().selfHostedRunners().listSelfHostedRunnersForOrg("acme").stream())
                 .thenReturn(Stream.of(listed));
 
-        final List<SelfHostedRunner> all =
-                SelfHostedRunners.forOrganization(sdk, "acme").all().toList();
+        final List<SelfHostedRunner> all = SelfHostedRunners.forOrganization(sdk.organization("acme"))
+                .all()
+                .toList();
 
         assertThat(all)
                 .singleElement()
@@ -141,23 +142,16 @@ class SelfHostedRunnersTest {
     }
 
     @Test
-    void forOrganization_shouldThrowIllegalArgumentException_whenLoginIsBlank() {
-        final Throwable thrown = catchThrowable(() -> SelfHostedRunners.forOrganization(sdk, " "));
-
-        assertThat(thrown).isInstanceOf(IllegalArgumentException.class).hasMessageContaining("login");
-    }
-
-    @Test
-    void forOrganization_shouldThrowNullPointerException_whenSdkIsNull() {
-        final Throwable thrown = catchThrowable(() -> SelfHostedRunners.forOrganization(null, "acme"));
-
-        assertThat(thrown).isInstanceOf(NullPointerException.class).hasMessageContaining("sdk");
-    }
-
-    @Test
     void forRepository_shouldThrowNullPointerException_whenRepositoryIsNull() {
         final Throwable thrown = catchThrowable(() -> SelfHostedRunners.forRepository(null));
 
         assertThat(thrown).isInstanceOf(NullPointerException.class).hasMessageContaining("repository");
+    }
+
+    @Test
+    void forOrganization_shouldThrowNullPointerException_whenOrganizationIsNull() {
+        final Throwable thrown = catchThrowable(() -> SelfHostedRunners.forOrganization(null));
+
+        assertThat(thrown).isInstanceOf(NullPointerException.class).hasMessageContaining("organization");
     }
 }

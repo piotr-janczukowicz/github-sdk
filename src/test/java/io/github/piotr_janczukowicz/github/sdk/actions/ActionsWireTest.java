@@ -201,36 +201,40 @@ class ActionsWireTest {
                         "SelfHostedRunners.all() for an organization",
                         GET,
                         ORG_RUNNERS,
-                        sdk -> SelfHostedRunners.forOrganization(sdk, "acme")
+                        sdk -> SelfHostedRunners.forOrganization(sdk.organization("acme"))
                                 .all()
                                 .toList()),
                 call(
                         "SelfHostedRunners.named(name) for an organization",
                         GET,
                         ORG_RUNNERS,
-                        sdk -> SelfHostedRunners.forOrganization(sdk, "acme")
+                        sdk -> SelfHostedRunners.forOrganization(sdk.organization("acme"))
                                 .named("build-1")
                                 .toList()),
                 call(
                         "SelfHostedRunners.find(id) for an organization",
                         GET,
                         ORG_RUNNERS + "/101",
-                        sdk -> SelfHostedRunners.forOrganization(sdk, "acme").find(101L)),
+                        sdk -> SelfHostedRunners.forOrganization(sdk.organization("acme"))
+                                .find(101L)),
                 call(
                         "SelfHostedRunners.applications() for an organization",
                         GET,
                         ORG_RUNNERS + "/downloads",
-                        sdk -> SelfHostedRunners.forOrganization(sdk, "acme").applications()),
+                        sdk -> SelfHostedRunners.forOrganization(sdk.organization("acme"))
+                                .applications()),
                 call(
                         "SelfHostedRunners.createRegistrationToken() for an organization",
                         POST,
                         ORG_RUNNERS + "/registration-token",
-                        sdk -> SelfHostedRunners.forOrganization(sdk, "acme").createRegistrationToken()),
+                        sdk -> SelfHostedRunners.forOrganization(sdk.organization("acme"))
+                                .createRegistrationToken()),
                 call(
                         "SelfHostedRunners.createRemovalToken() for an organization",
                         POST,
                         ORG_RUNNERS + "/remove-token",
-                        sdk -> SelfHostedRunners.forOrganization(sdk, "acme").createRemovalToken()),
+                        sdk -> SelfHostedRunners.forOrganization(sdk.organization("acme"))
+                                .createRemovalToken()),
                 call(
                         "SelfHostedRunner.refresh() for an organization",
                         GET,
@@ -294,6 +298,7 @@ class ActionsWireTest {
     }
 
     private static SelfHostedRunner organizationRunner(final GitHubSdk sdk) {
-        return new SelfHostedRunner(SelfHostedRunners.forOrganization(sdk, "acme"), RunnerFixtures.runner());
+        return new SelfHostedRunner(
+                SelfHostedRunners.forOrganization(sdk.organization("acme")), RunnerFixtures.runner());
     }
 }

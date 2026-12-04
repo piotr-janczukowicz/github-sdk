@@ -35,7 +35,7 @@ class ProjectsWireTest {
                         rows(
                                 "organization",
                                 "/orgs/acme/projectsV2",
-                                sdk -> Projects.forOrganization(sdk, "acme"),
+                                sdk -> Projects.forOrganization(sdk.organization("acme")),
                                 sdk -> new OrganizationProjectGateway(Internals.github(sdk), "acme")),
                         rows(
                                 "user",

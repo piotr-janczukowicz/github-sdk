@@ -5,7 +5,7 @@ import static io.github.piotr_janczukowicz.util.ValidationUtils.requireNotBlank;
 
 import io.github.piotr_janczukowicz.github.api.actions.GitHubAuthenticationToken;
 import io.github.piotr_janczukowicz.github.api.actions.GitHubRunnerApplication;
-import io.github.piotr_janczukowicz.github.sdk.GitHubSdk;
+import io.github.piotr_janczukowicz.github.sdk.Organization;
 import io.github.piotr_janczukowicz.github.sdk.Repository;
 import io.github.piotr_janczukowicz.github.sdk.internal.Internals;
 import java.io.IOException;
@@ -43,15 +43,14 @@ public final class SelfHostedRunners {
     /**
      * Returns the runners of an organization; no request is made.
      *
-     * @param sdk the SDK to call GitHub with
-     * @param login the organization login
+     * @param organization the organization
      * @return the runners handle
-     * @throws NullPointerException if {@code sdk} or {@code login} is {@code null}
-     * @throws IllegalArgumentException if {@code login} is blank
+     * @throws NullPointerException if {@code organization} is {@code null}
      */
-    public static SelfHostedRunners forOrganization(final GitHubSdk sdk, final String login) {
-        return new SelfHostedRunners(new OrganizationRunnerGateway(
-                Internals.github(requireNonNull(sdk, "sdk")), requireNotBlank(login, "login")));
+    public static SelfHostedRunners forOrganization(final Organization organization) {
+        requireNonNull(organization, "organization");
+        return new SelfHostedRunners(
+                new OrganizationRunnerGateway(Internals.github(organization), organization.login()));
     }
 
     /**

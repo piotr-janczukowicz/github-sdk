@@ -5,8 +5,8 @@ such as `Me`, `Utilities` or `RepositoryTraffic` is a handle that makes no reque
 The accessors in the table return it, and so does its static factory: `forSdk(sdk)` on `Me`, `Marketplace` and
 `Utilities`; `forRepository(repository)` on `RepositoryActionsCache`, `RepositoryAdvisories`, `RepositoryCodeQuality`,
 `RepositoryCodeScanning`, `RepositoryDependencies`, `RepositoryInteractions`, `RepositorySecurity`,
-`RepositoryStatistics`, `RepositoryTraffic` and `SelfHostedRunners`, which also has `forOrganization(sdk, login)`;
-`Projects` has `forOrganization(sdk, login)` and `forUser(sdk, login)`; `RegistryPackages` has the same two and
+`RepositoryStatistics`, `RepositoryTraffic` and `SelfHostedRunners`, which also has `forOrganization(organization)`;
+`Projects` has `forOrganization(organization)` and `forUser(sdk, login)`; `RegistryPackages` has the same two and
 `forAuthenticatedUser(sdk)`.
 
 Enumerated values are the client's enums, in what the SDK returns and in what it accepts, for example `Issue.state()`,

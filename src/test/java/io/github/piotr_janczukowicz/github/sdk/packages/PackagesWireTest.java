@@ -29,7 +29,7 @@ class PackagesWireTest {
                         rows(
                                 "organization",
                                 "/orgs/acme/packages",
-                                sdk -> RegistryPackages.forOrganization(sdk, "acme"),
+                                sdk -> RegistryPackages.forOrganization(sdk.organization("acme")),
                                 sdk -> new OrganizationPackageGateway(Internals.github(sdk), "acme")),
                         rows(
                                 "user",
