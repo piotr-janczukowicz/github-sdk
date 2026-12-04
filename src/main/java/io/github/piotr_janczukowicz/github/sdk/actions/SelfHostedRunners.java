@@ -17,7 +17,7 @@ import java.util.stream.Stream;
  * The self-hosted runners of one repository or organization. {@code Repository.selfHostedRunners()} and
  * {@code Organization.selfHostedRunners()} are the usual way in; this type exists so both owner kinds share the same
  * runner objects. Reading needs the Administration permission for a repository, or the organization self-hosted runners
- * permission. Runner groups, just-in-time configurations and enterprise runners are not covered.
+ * permission.
  */
 public final class SelfHostedRunners {
 

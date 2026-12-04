@@ -68,3 +68,10 @@ permission is text, because custom repository roles are valid: `Repository.addCo
 
 Copilot, codespaces, GitHub Enterprise Server administration, billing, enterprise administration and everything that
 needs GraphQL, such as discussions, have no objects here yet; use `github-rest-client` for the REST ones.
+
+## What is not covered
+
+- **Secrets.** Creating or updating an Actions secret needs the value encrypted with the public key of the repository or organization; the SDK lists secrets only.
+- **Self-hosted runners.** Runner groups, just-in-time configurations and enterprise runners.
+- **Teams.** The default repository permission of a team, which GitHub is closing down.
+- **Webhooks.** The delivery configuration (payload URL, content type, secret) of a repository or organization webhook cannot be changed through `WebhookUpdate` or `OrganizationWebhookUpdate`, because GitHub replaces the whole configuration when any of it is sent; use the client.

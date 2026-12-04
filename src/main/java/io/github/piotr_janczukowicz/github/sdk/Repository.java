@@ -257,9 +257,9 @@ public final class Repository {
     }
 
     /**
-     * Returns the visibility.
+     * Returns who can see the repository: public, private or internal.
      *
-     * @return the visibility, or empty when the repository has none
+     * @return the visibility, or empty when GitHub gives none
      * @throws IllegalStateException if this is a handle that was not loaded with {@link #find()}
      */
     public Optional<GitHubRepositoryVisibility> visibility() {
@@ -495,8 +495,7 @@ public final class Repository {
 
     /**
      * Lists the users who can be assigned to the issues of the repository ({@code GET /repos/{owner}/{repo}/assignees})
-     * as GitHub returns them. Pages are fetched only as the stream is consumed; transport failures during iteration are
-     * {@link java.io.UncheckedIOException}.
+     * as GitHub returns them. The stream is lazy and can be used once.
      *
      * @return the users
      * @throws IOException if the first page cannot be loaded
@@ -580,8 +579,8 @@ public final class Repository {
      *
      * @param name the branch name
      * @return the branch, or empty when GitHub answers HTTP 404
-     * @throws IllegalArgumentException if {@code name} is blank or has a {@code .} or {@code ..} segment
      * @throws NullPointerException if {@code name} is {@code null}
+     * @throws IllegalArgumentException if {@code name} is blank or has a {@code .} or {@code ..} segment
      * @throws IOException if the transport fails
      */
     public Optional<Branch> branch(final String name) throws IOException {
@@ -624,8 +623,8 @@ public final class Repository {
      *
      * @param sha the commit hash, a branch name or a tag name
      * @return the commit, or empty when GitHub answers HTTP 404
-     * @throws IllegalArgumentException if {@code sha} is blank or has a {@code .} or {@code ..} segment
      * @throws NullPointerException if {@code sha} is {@code null}
+     * @throws IllegalArgumentException if {@code sha} is blank or has a {@code .} or {@code ..} segment
      * @throws IOException if the transport fails
      */
     public Optional<Commit> commit(final String sha) throws IOException {
@@ -714,8 +713,8 @@ public final class Repository {
     }
 
     /**
-     * Lists the workflows ({@code GET /repos/{owner}/{repo}/actions/workflows}). Pages are fetched only as the stream
-     * is consumed; transport failures during iteration are {@link java.io.UncheckedIOException}.
+     * Lists the workflows ({@code GET /repos/{owner}/{repo}/actions/workflows}). The stream is lazy and can be used
+     * once.
      *
      * @return the workflows
      * @throws IOException if the first page cannot be loaded
@@ -754,8 +753,8 @@ public final class Repository {
     }
 
     /**
-     * Lists the workflow runs of all workflows ({@code GET /repos/{owner}/{repo}/actions/runs}). Pages are fetched only
-     * as the stream is consumed; transport failures during iteration are {@link java.io.UncheckedIOException}.
+     * Lists the workflow runs of all workflows ({@code GET /repos/{owner}/{repo}/actions/runs}). The stream is lazy and
+     * can be used once.
      *
      * @param filter the filter for actor, branch, event, status, creation date and commit
      * @return the runs, newest first
@@ -788,8 +787,8 @@ public final class Repository {
     }
 
     /**
-     * Lists the artifacts of the repository ({@code GET /repos/{owner}/{repo}/actions/artifacts}). Pages are fetched
-     * only as the stream is consumed; transport failures during iteration are {@link java.io.UncheckedIOException}.
+     * Lists the artifacts of the repository ({@code GET /repos/{owner}/{repo}/actions/artifacts}). The stream is lazy
+     * and can be used once.
      *
      * @return the artifacts, newest first
      * @throws IOException if the first page cannot be loaded
@@ -815,9 +814,8 @@ public final class Repository {
     }
 
     /**
-     * Lists the Actions variables of the repository itself ({@code GET /repos/{owner}/{repo}/actions/variables}). Pages
-     * are fetched only as the stream is consumed; transport failures during iteration are
-     * {@link java.io.UncheckedIOException}.
+     * Lists the Actions variables of the repository itself ({@code GET /repos/{owner}/{repo}/actions/variables}). The
+     * stream is lazy and can be used once.
      *
      * @return the variables
      * @throws IOException if the first page cannot be loaded
@@ -852,8 +850,8 @@ public final class Repository {
      * @return the variable as GitHub holds it afterwards
      * @throws NullPointerException if {@code variableName} or {@code value} is {@code null}
      * @throws IllegalArgumentException if {@code variableName} is blank
-     * @throws IOException if the transport fails
      * @throws IllegalStateException if GitHub does not have the variable it just created
+     * @throws IOException if the transport fails
      */
     public Variable createVariable(final String variableName, final String value) throws IOException {
         final String validName = requireNotBlank(variableName, VARIABLE_NAME);
@@ -872,9 +870,7 @@ public final class Repository {
 
     /**
      * Lists the Actions secrets of the repository itself ({@code GET /repos/{owner}/{repo}/actions/secrets}). GitHub
-     * never returns a secret value, only the name and the dates. Creating a secret needs the value encrypted with the
-     * repository public key, which this library does not do; use the client for that. Pages are fetched only as the
-     * stream is consumed; transport failures during iteration are {@link java.io.UncheckedIOException}.
+     * never returns a secret value, only the name and the dates. The stream is lazy and can be used once.
      *
      * @return the secrets
      * @throws IOException if the first page cannot be loaded
@@ -908,8 +904,7 @@ public final class Repository {
     }
 
     /**
-     * Lists commits ({@code GET /repos/{owner}/{repo}/commits}). Pages are fetched only as the stream is consumed;
-     * transport failures during iteration are {@link java.io.UncheckedIOException}.
+     * Lists commits ({@code GET /repos/{owner}/{repo}/commits}). The stream is lazy and can be used once.
      *
      * @param filter the list filter
      * @return the commits, newest first
@@ -926,8 +921,8 @@ public final class Repository {
      *
      * @param path the path within the repository
      * @return the file, or empty when GitHub answers HTTP 404 or the path is a directory, symbolic link or submodule
-     * @throws IllegalArgumentException if {@code path} is blank or has a {@code .} or {@code ..} segment
      * @throws NullPointerException if {@code path} is {@code null}
+     * @throws IllegalArgumentException if {@code path} is blank or has a {@code .} or {@code ..} segment
      * @throws IOException if the transport fails
      */
     public Optional<RepositoryFile> file(final String path) throws IOException {
@@ -960,8 +955,8 @@ public final class Repository {
      * @throws NullPointerException if {@code path}, {@code content} or {@code message} is {@code null}
      * @throws IllegalArgumentException if {@code path} or {@code message} is blank, or {@code path} has a control
      *     character or a {@code .} or {@code ..} segment
-     * @throws IOException if the transport fails
      * @throws IllegalStateException if the file is gone after the write
+     * @throws IOException if the transport fails
      */
     public RepositoryFile writeFile(final String path, final byte[] content, final String message) throws IOException {
         return putFile(path, message, content, null);
@@ -979,8 +974,8 @@ public final class Repository {
      * @throws NullPointerException if {@code path}, {@code content}, {@code message} or {@code branch} is {@code null}
      * @throws IllegalArgumentException if {@code path}, {@code message} or {@code branch} is blank, or {@code path} has
      *     a {@code .} or {@code ..} segment
-     * @throws IOException if the transport fails
      * @throws IllegalStateException if the file is gone after the write
+     * @throws IOException if the transport fails
      */
     public RepositoryFile writeFile(final String path, final byte[] content, final String message, final String branch)
             throws IOException {
@@ -992,8 +987,8 @@ public final class Repository {
      *
      * @param tagName the tag name
      * @return the release, or empty when GitHub answers HTTP 404
-     * @throws IllegalArgumentException if {@code tagName} is blank
      * @throws NullPointerException if {@code tagName} is {@code null}
+     * @throws IllegalArgumentException if {@code tagName} is blank
      * @throws IOException if the transport fails
      */
     public Optional<Release> release(final String tagName) throws IOException {
@@ -1015,8 +1010,7 @@ public final class Repository {
     }
 
     /**
-     * Lists the releases ({@code GET /repos/{owner}/{repo}/releases}). Pages are fetched only as the stream is
-     * consumed; transport failures during iteration are {@link java.io.UncheckedIOException}.
+     * Lists the releases ({@code GET /repos/{owner}/{repo}/releases}). The stream is lazy and can be used once.
      *
      * @return the releases, newest first
      * @throws IOException if the first page cannot be loaded
@@ -1032,8 +1026,8 @@ public final class Repository {
      *
      * @param tagName the tag name
      * @return the new release as GitHub returned it
-     * @throws IllegalArgumentException if {@code tagName} is blank
      * @throws NullPointerException if {@code tagName} is {@code null}
+     * @throws IllegalArgumentException if {@code tagName} is blank
      * @throws IOException if the transport fails
      */
     public Release createRelease(final String tagName) throws IOException {
@@ -1102,8 +1096,7 @@ public final class Repository {
     }
 
     /**
-     * Lists the tags ({@code GET /repos/{owner}/{repo}/tags}). Pages are fetched only as the stream is consumed;
-     * transport failures during iteration are {@link java.io.UncheckedIOException}.
+     * Lists the tags ({@code GET /repos/{owner}/{repo}/tags}). The stream is lazy and can be used once.
      *
      * @return the tags
      * @throws IOException if the first page cannot be loaded
@@ -1117,8 +1110,8 @@ public final class Repository {
      *
      * @param labelName the label name
      * @return the label, or empty when GitHub answers HTTP 404
-     * @throws IllegalArgumentException if {@code labelName} is blank
      * @throws NullPointerException if {@code labelName} is {@code null}
+     * @throws IllegalArgumentException if {@code labelName} is blank
      * @throws IOException if the transport fails
      */
     public Optional<Label> label(final String labelName) throws IOException {
@@ -1130,8 +1123,7 @@ public final class Repository {
     }
 
     /**
-     * Lists the labels ({@code GET /repos/{owner}/{repo}/labels}). Pages are fetched only as the stream is consumed;
-     * transport failures during iteration are {@link java.io.UncheckedIOException}.
+     * Lists the labels ({@code GET /repos/{owner}/{repo}/labels}). The stream is lazy and can be used once.
      *
      * @return the labels
      * @throws IOException if the first page cannot be loaded
@@ -1147,8 +1139,8 @@ public final class Repository {
      * @param labelName the label name
      * @param color the color as a hexadecimal value without the leading {@code #}
      * @return the new label as GitHub returned it
-     * @throws IllegalArgumentException if {@code labelName} or {@code color} is blank
      * @throws NullPointerException if {@code labelName} or {@code color} is {@code null}
+     * @throws IllegalArgumentException if {@code labelName} or {@code color} is blank
      * @throws IOException if the transport fails
      */
     public Label createLabel(final String labelName, final String color) throws IOException {
@@ -1187,8 +1179,7 @@ public final class Repository {
     }
 
     /**
-     * Lists the milestones ({@code GET /repos/{owner}/{repo}/milestones}). Pages are fetched only as the stream is
-     * consumed; transport failures during iteration are {@link java.io.UncheckedIOException}.
+     * Lists the milestones ({@code GET /repos/{owner}/{repo}/milestones}). The stream is lazy and can be used once.
      *
      * @return the milestones
      * @throws IOException if the first page cannot be loaded
@@ -1203,8 +1194,8 @@ public final class Repository {
      *
      * @param title the milestone title
      * @return the new milestone as GitHub returned it
-     * @throws IllegalArgumentException if {@code title} is blank
      * @throws NullPointerException if {@code title} is {@code null}
+     * @throws IllegalArgumentException if {@code title} is blank
      * @throws IOException if the transport fails
      */
     public Milestone createMilestone(final String title) throws IOException {
@@ -1243,8 +1234,7 @@ public final class Repository {
     }
 
     /**
-     * Lists the webhooks ({@code GET /repos/{owner}/{repo}/hooks}). Pages are fetched only as the stream is consumed;
-     * transport failures during iteration are {@link java.io.UncheckedIOException}.
+     * Lists the webhooks ({@code GET /repos/{owner}/{repo}/hooks}). The stream is lazy and can be used once.
      *
      * @return the webhooks
      * @throws IOException if the first page cannot be loaded
@@ -1260,8 +1250,8 @@ public final class Repository {
      * @param payloadUrl the URL GitHub delivers the events to
      * @param events the event names to subscribe to
      * @return the new webhook as GitHub returned it
-     * @throws IllegalArgumentException if {@code payloadUrl} or an event name is blank
      * @throws NullPointerException if {@code payloadUrl}, {@code events} or an event name is {@code null}
+     * @throws IllegalArgumentException if {@code payloadUrl} or an event name is blank
      * @throws IOException if the transport fails
      */
     public Webhook createWebhook(final String payloadUrl, final Collection<String> events) throws IOException {
@@ -1298,8 +1288,8 @@ public final class Repository {
     }
 
     /**
-     * Lists the collaborators ({@code GET /repos/{owner}/{repo}/collaborators}). Pages are fetched only as the stream
-     * is consumed; transport failures during iteration are {@link java.io.UncheckedIOException}.
+     * Lists the collaborators ({@code GET /repos/{owner}/{repo}/collaborators}). The stream is lazy and can be used
+     * once.
      *
      * @param filter the affiliation and permission to list
      * @return the collaborators
@@ -1321,8 +1311,8 @@ public final class Repository {
      *
      * @param login the user's login
      * @return {@code true} when the user is a collaborator
-     * @throws IllegalArgumentException if {@code login} is blank
      * @throws NullPointerException if {@code login} is {@code null}
+     * @throws IllegalArgumentException if {@code login} is blank
      * @throws IOException if the transport fails
      */
     public boolean isCollaborator(final String login) throws IOException {
@@ -1338,8 +1328,8 @@ public final class Repository {
      *
      * @param login the user's login
      * @return the permission level, or empty when GitHub answers HTTP 404
-     * @throws IllegalArgumentException if {@code login} is blank
      * @throws NullPointerException if {@code login} is {@code null}
+     * @throws IllegalArgumentException if {@code login} is blank
      * @throws IOException if the transport fails
      */
     public Optional<GitHubRepositoryCollaboratorPermission> collaboratorPermission(final String login)
@@ -1356,8 +1346,8 @@ public final class Repository {
      *
      * @param login the user's login
      * @return the invitation, or empty when GitHub added the user without one
-     * @throws IllegalArgumentException if {@code login} is blank
      * @throws NullPointerException if {@code login} is {@code null}
+     * @throws IllegalArgumentException if {@code login} is blank
      * @throws IOException if the transport fails
      */
     public Optional<Invitation> addCollaborator(final String login) throws IOException {
@@ -1375,8 +1365,8 @@ public final class Repository {
      * @param permission the access to grant: {@code pull}, {@code triage}, {@code push}, {@code maintain},
      *     {@code admin}, or the name of a custom repository role of the organization
      * @return the invitation, or empty when GitHub added the user without one
-     * @throws IllegalArgumentException if {@code login} or {@code permission} is blank
      * @throws NullPointerException if {@code permission} is {@code null}
+     * @throws IllegalArgumentException if {@code login} or {@code permission} is blank
      * @throws IOException if the transport fails
      */
     public Optional<Invitation> addCollaborator(final String login, final String permission) throws IOException {
@@ -1390,8 +1380,8 @@ public final class Repository {
     }
 
     /**
-     * Lists the pending invitations ({@code GET /repos/{owner}/{repo}/invitations}). Pages are fetched only as the
-     * stream is consumed; transport failures during iteration are {@link java.io.UncheckedIOException}.
+     * Lists the pending invitations ({@code GET /repos/{owner}/{repo}/invitations}). The stream is lazy and can be used
+     * once.
      *
      * @return the invitations
      * @throws IOException if the first page cannot be loaded
@@ -1433,8 +1423,7 @@ public final class Repository {
 
     /**
      * Lists the users who starred the repository ({@code GET /repos/{owner}/{repo}/stargazers}). The client's records
-     * are passed through. Pages are fetched only as the stream is consumed; transport failures during iteration are
-     * {@link java.io.UncheckedIOException}.
+     * are passed through. The stream is lazy and can be used once.
      *
      * @return the stargazers
      * @throws IOException if the first page cannot be loaded
@@ -1445,8 +1434,7 @@ public final class Repository {
 
     /**
      * Lists the users who watch the repository ({@code GET /repos/{owner}/{repo}/subscribers}). The client's records
-     * are passed through. Pages are fetched only as the stream is consumed; transport failures during iteration are
-     * {@link java.io.UncheckedIOException}.
+     * are passed through. The stream is lazy and can be used once.
      *
      * @return the watchers
      * @throws IOException if the first page cannot be loaded
@@ -1528,8 +1516,7 @@ public final class Repository {
 
     /**
      * Lists the forks ({@code GET /repos/{owner}/{repo}/forks}). The elements are handles that are not loaded; call
-     * {@link #find()} to load one. Pages are fetched only as the stream is consumed; transport failures during
-     * iteration are {@link java.io.UncheckedIOException}.
+     * {@link #find()} to load one. The stream is lazy and can be used once.
      *
      * @param filter the sort order
      * @return handles of the forks
@@ -1669,8 +1656,8 @@ public final class Repository {
     }
 
     /**
-     * Lists the contributors ({@code GET /repos/{owner}/{repo}/contributors}) as GitHub returns them. Pages are fetched
-     * only as the stream is consumed; transport failures during iteration are {@link java.io.UncheckedIOException}.
+     * Lists the contributors ({@code GET /repos/{owner}/{repo}/contributors}) as GitHub returns them. The stream is
+     * lazy and can be used once.
      *
      * @return the contributors, most commits first
      * @throws IOException if the first page cannot be loaded
@@ -1777,9 +1764,8 @@ public final class Repository {
     }
 
     /**
-     * Lists the references that start with a prefix ({@code GET /repos/{owner}/{repo}/git/matching-refs/{ref}}). Pages
-     * are fetched only as the stream is consumed; transport failures during iteration are
-     * {@link java.io.UncheckedIOException}.
+     * Lists the references that start with a prefix ({@code GET /repos/{owner}/{repo}/git/matching-refs/{ref}}). The
+     * stream is lazy and can be used once.
      *
      * @param prefix the start of the reference name without {@code refs/}, such as {@code heads/} or {@code tags/}
      * @return the references
@@ -1912,8 +1898,8 @@ public final class Repository {
 
     /**
      * Lists the teams that have access to the repository ({@code GET /repos/{owner}/{repo}/teams}) as GitHub returns
-     * them. The records are summaries; use {@code organization.team(slug)} for a full {@link Team}. Pages are fetched
-     * only as the stream is consumed; transport failures during iteration are {@link java.io.UncheckedIOException}.
+     * them. The records are summaries; use {@code organization.team(slug)} for a full {@link Team}. The stream is lazy
+     * and can be used once.
      *
      * @return the teams
      * @throws IOException if the first page cannot be loaded
@@ -1924,8 +1910,7 @@ public final class Repository {
 
     /**
      * Lists the push, merge and branch activity of the repository ({@code GET /repos/{owner}/{repo}/activity}), newest
-     * first, as GitHub returns it. Pages are fetched only as the stream is consumed; transport failures during
-     * iteration are {@link java.io.UncheckedIOException}.
+     * first, as GitHub returns it. The stream is lazy and can be used once.
      *
      * @return the activities
      * @throws IOException if the first page cannot be loaded
@@ -1996,8 +1981,8 @@ public final class Repository {
      * @return the new branch
      * @throws NullPointerException if {@code branch} or {@code sha} is {@code null}
      * @throws IllegalArgumentException if {@code branch} or {@code sha} is blank
-     * @throws IOException if the transport fails
      * @throws IllegalStateException if GitHub does not have the branch it just created
+     * @throws IOException if the transport fails
      */
     public Branch createBranch(final String branch, final String sha) throws IOException {
         final String validBranch = requireNotBlank(branch, BRANCH);
@@ -2068,8 +2053,7 @@ public final class Repository {
     /**
      * Lists the notifications of the authenticated user for this repository ({@code GET
      * /repos/{owner}/{repo}/notifications}). GitHub does not support fine-grained tokens for notifications, so the
-     * client needs a classic token. Pages are fetched only as the stream is consumed; transport failures during
-     * iteration are {@link java.io.UncheckedIOException}.
+     * client needs a classic token. The stream is lazy and can be used once.
      *
      * @param filter the filter for read state, participation and dates
      * @return the notifications
@@ -2099,8 +2083,7 @@ public final class Repository {
     }
 
     /**
-     * Lists the deploy keys ({@code GET /repos/{owner}/{repo}/keys}). Pages are fetched only as the stream is consumed;
-     * transport failures during iteration are {@link java.io.UncheckedIOException}.
+     * Lists the deploy keys ({@code GET /repos/{owner}/{repo}/keys}). The stream is lazy and can be used once.
      *
      * @return the deploy keys
      * @throws IOException if the first page cannot be loaded
@@ -2173,8 +2156,7 @@ public final class Repository {
     }
 
     /**
-     * Lists the deployments ({@code GET /repos/{owner}/{repo}/deployments}). Pages are fetched only as the stream is
-     * consumed; transport failures during iteration are {@link java.io.UncheckedIOException}.
+     * Lists the deployments ({@code GET /repos/{owner}/{repo}/deployments}). The stream is lazy and can be used once.
      *
      * @param filter the filter for sha, ref, task and environment
      * @return the deployments, newest first
@@ -2250,8 +2232,7 @@ public final class Repository {
     }
 
     /**
-     * Lists the environments ({@code GET /repos/{owner}/{repo}/environments}). Pages are fetched only as the stream is
-     * consumed; transport failures during iteration are {@link java.io.UncheckedIOException}.
+     * Lists the environments ({@code GET /repos/{owner}/{repo}/environments}). The stream is lazy and can be used once.
      *
      * @return the environments
      * @throws IOException if the first page cannot be loaded
@@ -2376,8 +2357,8 @@ public final class Repository {
     }
 
     /**
-     * Lists the Dependabot alerts ({@code GET /repos/{owner}/{repo}/dependabot/alerts}). Pages are fetched only as the
-     * stream is consumed; transport failures during iteration are {@link java.io.UncheckedIOException}.
+     * Lists the Dependabot alerts ({@code GET /repos/{owner}/{repo}/dependabot/alerts}). The stream is lazy and can be
+     * used once.
      *
      * @param filter the filter for state, severity, ecosystem, package and more
      * @return the alerts
@@ -2424,8 +2405,8 @@ public final class Repository {
     /**
      * Lists the secret scanning alerts ({@code GET /repos/{owner}/{repo}/secret-scanning/alerts}). GitHub's list holds
      * less than a single lookup, so each alert is loaded with one more request as the stream reaches it;
-     * {@code limit(...)} bounds the cost. An alert that is gone before it is loaded is skipped. Pages are fetched only
-     * as the stream is consumed; transport failures during iteration are {@link java.io.UncheckedIOException}.
+     * {@code limit(...)} bounds the cost. An alert that is gone before it is loaded is skipped. The stream is lazy and
+     * can be used once.
      *
      * @param filter the filter for state, secret type, provider and more
      * @return the alerts
@@ -2462,8 +2443,7 @@ public final class Repository {
     /**
      * Lists the code scanning alerts ({@code GET /repos/{owner}/{repo}/code-scanning/alerts}). GitHub's list holds less
      * than a single lookup, so each alert is loaded with one more request as the stream reaches it; {@code limit(...)}
-     * bounds the cost. An alert that is gone before it is loaded is skipped. Pages are fetched only as the stream is
-     * consumed; transport failures during iteration are {@link java.io.UncheckedIOException}.
+     * bounds the cost. An alert that is gone before it is loaded is skipped. The stream is lazy and can be used once.
      *
      * @return the alerts
      * @throws IOException if the first page cannot be loaded
@@ -2641,8 +2621,8 @@ public final class Repository {
     }
 
     /**
-     * Lists the comments on all commits ({@code GET /repos/{owner}/{repo}/comments}). Pages are fetched only as the
-     * stream is consumed; transport failures during iteration are {@link java.io.UncheckedIOException}.
+     * Lists the comments on all commits ({@code GET /repos/{owner}/{repo}/comments}). The stream is lazy and can be
+     * used once.
      *
      * @return the commit comments
      * @throws IOException if the first page cannot be loaded

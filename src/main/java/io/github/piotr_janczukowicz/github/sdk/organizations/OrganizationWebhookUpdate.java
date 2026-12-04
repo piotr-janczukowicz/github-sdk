@@ -10,9 +10,7 @@ import java.util.Collection;
 
 /**
  * Collects changes to an {@link OrganizationWebhook} and sends them in one request. Only the fields that were set are
- * sent, and nothing is sent until {@link #send()}. The delivery configuration (payload URL, content type, secret) is
- * not part of it, because GitHub replaces the whole configuration when any of it is sent; change that through the
- * client.
+ * sent, and nothing is sent until {@link #send()}.
  */
 public final class OrganizationWebhookUpdate {
 

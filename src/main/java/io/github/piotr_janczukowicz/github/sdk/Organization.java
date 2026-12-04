@@ -157,8 +157,7 @@ public final class Organization {
     /**
      * Lists the repositories of the organization that the credentials can see ({@code GET /orgs/{org}/repos}). The
      * repositories are handles built from GitHub's list and hold no data; call {@link Repository#find()} to load one.
-     * Pages are fetched only as the stream is consumed; transport failures during iteration are
-     * {@link java.io.UncheckedIOException}.
+     * The stream is lazy and can be used once.
      *
      * @return the repository handles
      * @throws IOException if the first page cannot be loaded
@@ -183,8 +182,8 @@ public final class Organization {
     }
 
     /**
-     * Lists the members ({@code GET /orgs/{org}/members}) as GitHub returns them. Pages are fetched only as the stream
-     * is consumed; transport failures during iteration are {@link java.io.UncheckedIOException}.
+     * Lists the members ({@code GET /orgs/{org}/members}) as GitHub returns them. The stream is lazy and can be used
+     * once.
      *
      * @return the members
      * @throws IOException if the first page cannot be loaded
@@ -290,8 +289,8 @@ public final class Organization {
 
     /**
      * Lists the outside collaborators ({@code GET /orgs/{org}/outside_collaborators}), people who can access some
-     * repositories of the organization without being members, as GitHub returns them. Pages are fetched only as the
-     * stream is consumed; transport failures during iteration are {@link java.io.UncheckedIOException}.
+     * repositories of the organization without being members, as GitHub returns them. The stream is lazy and can be
+     * used once.
      *
      * @return the outside collaborators
      * @throws IOException if the first page cannot be loaded
@@ -336,8 +335,7 @@ public final class Organization {
     }
 
     /**
-     * Lists the pending invitations ({@code GET /orgs/{org}/invitations}). Pages are fetched only as the stream is
-     * consumed; transport failures during iteration are {@link java.io.UncheckedIOException}.
+     * Lists the pending invitations ({@code GET /orgs/{org}/invitations}). The stream is lazy and can be used once.
      *
      * @return the invitations
      * @throws IOException if the first page cannot be loaded
@@ -376,8 +374,7 @@ public final class Organization {
     }
 
     /**
-     * Lists the webhooks of the organization ({@code GET /orgs/{org}/hooks}). Pages are fetched only as the stream is
-     * consumed; transport failures during iteration are {@link java.io.UncheckedIOException}.
+     * Lists the webhooks of the organization ({@code GET /orgs/{org}/hooks}). The stream is lazy and can be used once.
      *
      * @return the webhooks
      * @throws IOException if the first page cannot be loaded
@@ -416,8 +413,8 @@ public final class Organization {
     }
 
     /**
-     * Lists the Actions variables of the organization ({@code GET /orgs/{org}/actions/variables}). Pages are fetched
-     * only as the stream is consumed; transport failures during iteration are {@link java.io.UncheckedIOException}.
+     * Lists the Actions variables of the organization ({@code GET /orgs/{org}/actions/variables}). The stream is lazy
+     * and can be used once.
      *
      * @return the variables
      * @throws IOException if the first page cannot be loaded
@@ -454,12 +451,11 @@ public final class Organization {
      * @return the variable as GitHub holds it afterwards
      * @throws NullPointerException if {@code name}, {@code value} or {@code visibility} is {@code null}
      * @throws IllegalArgumentException if {@code name} is blank or {@code visibility} is {@code SELECTED}
-     * @throws IOException if the transport fails
      * @throws IllegalStateException if GitHub does not have the variable it just created
+     * @throws IOException if the transport fails
      */
     public OrganizationVariable createVariable(
-            final String name, final String value, final GitHubOrgVariableVisibility visibility)
-            throws IOException {
+            final String name, final String value, final GitHubOrgVariableVisibility visibility) throws IOException {
         final String validName = requireNotBlank(name, NAME);
         if (requireNonNull(visibility, "visibility") == GitHubOrgVariableVisibility.SELECTED) {
             throw new IllegalArgumentException(
@@ -482,8 +478,8 @@ public final class Organization {
      * @return the variable as GitHub holds it afterwards
      * @throws NullPointerException if {@code name}, {@code value} or {@code repositoryIds} is {@code null}
      * @throws IllegalArgumentException if {@code name} is blank
-     * @throws IOException if the transport fails
      * @throws IllegalStateException if GitHub does not have the variable it just created
+     * @throws IOException if the transport fails
      */
     public OrganizationVariable createVariable(
             final String name, final String value, final Collection<Long> repositoryIds) throws IOException {
@@ -498,9 +494,7 @@ public final class Organization {
 
     /**
      * Lists the Actions secrets of the organization ({@code GET /orgs/{org}/actions/secrets}) as GitHub returns them.
-     * GitHub never returns a secret value, only the name and the dates. Creating a secret needs the value encrypted
-     * with the organization public key, which this library does not do; use the client for that. Pages are fetched only
-     * as the stream is consumed; transport failures during iteration are {@link java.io.UncheckedIOException}.
+     * GitHub never returns a secret value, only the name and the dates. The stream is lazy and can be used once.
      *
      * @return the secrets
      * @throws IOException if the first page cannot be loaded
@@ -664,8 +658,7 @@ public final class Organization {
                 .actions()
                 .oidc()
                 .createOidcCustomPropertyInclusionForOrg(
-                        login(),
-                        new GitHubOidcCustomPropertyInclusionInput(requireNotBlank(name, NAME)));
+                        login(), new GitHubOidcCustomPropertyInclusionInput(requireNotBlank(name, NAME)));
     }
 
     /**
@@ -678,10 +671,7 @@ public final class Organization {
      * @throws IOException if the transport fails
      */
     public void excludeOidcCustomProperty(final String name) throws IOException {
-        sdk.github()
-                .actions()
-                .oidc()
-                .deleteOidcCustomPropertyInclusionForOrg(login(), requireNotBlank(name, NAME));
+        sdk.github().actions().oidc().deleteOidcCustomPropertyInclusionForOrg(login(), requireNotBlank(name, NAME));
     }
 
     /**

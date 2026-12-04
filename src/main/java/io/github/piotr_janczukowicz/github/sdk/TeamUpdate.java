@@ -12,7 +12,7 @@ import java.io.IOException;
 
 /**
  * Collects changes to a {@link Team} and sends them in one request. Only the fields that were set are sent, and nothing
- * is sent until {@link #send()}. The default repository permission is not offered, because GitHub is closing it down.
+ * is sent until {@link #send()}.
  */
 public final class TeamUpdate {
 
