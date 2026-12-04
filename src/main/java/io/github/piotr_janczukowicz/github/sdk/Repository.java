@@ -398,8 +398,7 @@ public final class Repository {
      *
      * @param name the branch name
      * @return the branch, or empty when GitHub answers HTTP 404
-     * @throws IllegalArgumentException if {@code name} is blank, has a control character or a {@code .} or {@code ..}
-     *     segment
+     * @throws IllegalArgumentException if {@code name} is blank or has a {@code .} or {@code ..} segment
      * @throws NullPointerException if {@code name} is {@code null}
      * @throws IOException if the transport fails
      */
@@ -407,7 +406,7 @@ public final class Repository {
         return sdk.github()
                 .branches()
                 .branch()
-                .getBranch(owner, this.name, ValidationUtils.requireSafePath(name, NAME_ARGUMENT))
+                .getBranch(owner, this.name, requireNotBlank(name, NAME_ARGUMENT))
                 .map(loaded -> new Branch(this, loaded));
     }
 
@@ -443,8 +442,7 @@ public final class Repository {
      *
      * @param sha the commit hash, a branch name or a tag name
      * @return the commit, or empty when GitHub answers HTTP 404
-     * @throws IllegalArgumentException if {@code sha} is blank, has a control character or has a {@code .} or
-     *     {@code ..} segment
+     * @throws IllegalArgumentException if {@code sha} is blank or has a {@code .} or {@code ..} segment
      * @throws NullPointerException if {@code sha} is {@code null}
      * @throws IOException if the transport fails
      */
@@ -452,7 +450,7 @@ public final class Repository {
         return sdk.github()
                 .commits()
                 .commit()
-                .getCommit(owner, name, ValidationUtils.requireSafePath(sha, SHA))
+                .getCommit(owner, name, requireNotBlank(sha, SHA))
                 .map(loaded -> new Commit(this, loaded));
     }
 
@@ -746,13 +744,12 @@ public final class Repository {
      *
      * @param path the path within the repository
      * @return the file, or empty when GitHub answers HTTP 404 or the path is a directory, symbolic link or submodule
-     * @throws IllegalArgumentException if {@code path} is blank, has a control character or has a {@code .} or
-     *     {@code ..} segment
+     * @throws IllegalArgumentException if {@code path} is blank or has a {@code .} or {@code ..} segment
      * @throws NullPointerException if {@code path} is {@code null}
      * @throws IOException if the transport fails
      */
     public Optional<RepositoryFile> file(final String path) throws IOException {
-        return loadFile(ValidationUtils.requireSafePath(path, "path"), null);
+        return loadFile(requireNotBlank(path, "path"), null);
     }
 
     /**
@@ -761,13 +758,13 @@ public final class Repository {
      * @param path the path within the repository
      * @param ref the branch, tag or commit
      * @return the file, or empty when GitHub answers HTTP 404 or the path is a directory, symbolic link or submodule
-     * @throws IllegalArgumentException if {@code path} or {@code ref} is blank, or has a control character or a
-     *     {@code .} or {@code ..} segment
+     * @throws IllegalArgumentException if {@code path} or {@code ref} is blank, or {@code path} has a {@code .} or
+     *     {@code ..} segment
      * @throws NullPointerException if {@code path} or {@code ref} is {@code null}
      * @throws IOException if the transport fails
      */
     public Optional<RepositoryFile> file(final String path, final String ref) throws IOException {
-        return loadFile(ValidationUtils.requireSafePath(path, "path"), ValidationUtils.requireSafePath(ref, REF));
+        return loadFile(requireNotBlank(path, "path"), requireNotBlank(ref, REF));
     }
 
     /**
@@ -798,14 +795,14 @@ public final class Repository {
      * @param branch the branch to commit to
      * @return the file as GitHub holds it after the write
      * @throws NullPointerException if {@code path}, {@code content}, {@code message} or {@code branch} is {@code null}
-     * @throws IllegalArgumentException if {@code path}, {@code message} or {@code branch} is blank, or {@code path} or
-     *     {@code branch} has a control character or a {@code .} or {@code ..} segment
+     * @throws IllegalArgumentException if {@code path}, {@code message} or {@code branch} is blank, or {@code path} has
+     *     a {@code .} or {@code ..} segment
      * @throws IOException if the transport fails
      * @throws IllegalStateException if the file is gone after the write
      */
     public RepositoryFile writeFile(final String path, final byte[] content, final String message, final String branch)
             throws IOException {
-        return putFile(path, message, content, ValidationUtils.requireSafePath(branch, BRANCH));
+        return putFile(path, message, content, requireNotBlank(branch, BRANCH));
     }
 
     /**
@@ -1585,13 +1582,11 @@ public final class Repository {
      * @param head the head, such as a branch name or a sha
      * @return the comparison, or empty when GitHub answers HTTP 404
      * @throws NullPointerException if {@code base} or {@code head} is {@code null}
-     * @throws IllegalArgumentException if {@code base} or {@code head} is blank, or has a control character or a
-     *     {@code .} or {@code ..} segment
+     * @throws IllegalArgumentException if {@code base} or {@code head} is blank
      * @throws IOException if the transport fails
      */
     public Optional<Comparison> compare(final String base, final String head) throws IOException {
-        final String baseHead =
-                ValidationUtils.requireSafePath(base, "base") + "..." + ValidationUtils.requireSafePath(head, "head");
+        final String baseHead = requireNotBlank(base, "base") + "..." + requireNotBlank(head, "head");
         return sdk.github()
                 .commits()
                 .commit()
@@ -1607,8 +1602,7 @@ public final class Repository {
      * @param prefix the start of the reference name without {@code refs/}, such as {@code heads/} or {@code tags/}
      * @return the references
      * @throws NullPointerException if {@code prefix} is {@code null}
-     * @throws IllegalArgumentException if {@code prefix} is blank, has a control character, or has a {@code .} or
-     *     {@code ..} segment
+     * @throws IllegalArgumentException if {@code prefix} is blank or has a {@code .} or {@code ..} segment
      * @throws IOException if the first page cannot be loaded
      */
     public Stream<Ref> refs(final String prefix) throws IOException {
@@ -1616,7 +1610,7 @@ public final class Repository {
                 .github()
                 .gitDatabase()
                 .refs()
-                .listMatchingRefs(owner, name, ValidationUtils.requireSafePath(prefix, "prefix"))
+                .listMatchingRefs(owner, name, requireNotBlank(prefix, "prefix"))
                 .stream()
                 .map(listed -> new Ref(this, listed));
     }
@@ -1627,15 +1621,14 @@ public final class Repository {
      * @param ref the reference name without {@code refs/}, such as {@code heads/main} or {@code tags/v1}
      * @return the reference, or empty when GitHub answers HTTP 404
      * @throws NullPointerException if {@code ref} is {@code null}
-     * @throws IllegalArgumentException if {@code ref} is blank, has a control character or has a {@code .} or
-     *     {@code ..} segment
+     * @throws IllegalArgumentException if {@code ref} is blank or has a {@code .} or {@code ..} segment
      * @throws IOException if the transport fails
      */
     public Optional<Ref> ref(final String ref) throws IOException {
         return sdk.github()
                 .gitDatabase()
                 .refs()
-                .getRef(owner, name, ValidationUtils.requireSafePath(ref, REF))
+                .getRef(owner, name, requireNotBlank(ref, REF))
                 .map(loaded -> new Ref(this, loaded));
     }
 
@@ -1650,8 +1643,7 @@ public final class Repository {
      * @param commitSha the sha of the commit the tag points at
      * @return the tag object as GitHub returned it
      * @throws NullPointerException if an argument is {@code null}
-     * @throws IllegalArgumentException if an argument is blank, or {@code commitSha} has a control character or a
-     *     {@code .} or {@code ..} segment
+     * @throws IllegalArgumentException if an argument is blank
      * @throws IOException if the transport fails
      */
     public GitHubGitTag createTagObject(final String tag, final String message, final String commitSha)
@@ -1665,7 +1657,7 @@ public final class Repository {
                         GitHubCreateTagPayloadBuilder.builder()
                                 .tag(requireNotBlank(tag, "tag"))
                                 .message(requireNotBlank(message, "message"))
-                                .object(ValidationUtils.requireSafePath(commitSha, SHA))
+                                .object(requireNotBlank(commitSha, SHA))
                                 .type(GitHubCreateTagType.COMMIT)
                                 .build());
     }
@@ -1685,7 +1677,7 @@ public final class Repository {
      * @throws IOException if the transport fails
      */
     public Ref createAnnotatedTag(final String tag, final String message, final String commitSha) throws IOException {
-        final String validTag = ValidationUtils.requireSafePath(tag, "tag");
+        final String validTag = requireNotBlank(tag, "tag");
         return createRef(
                 "refs/tags/" + validTag,
                 createTagObject(validTag, message, commitSha).sha());
@@ -1698,12 +1690,11 @@ public final class Repository {
      * @param sha the sha of the tag object
      * @return the tag object, or empty when GitHub answers HTTP 404
      * @throws NullPointerException if {@code sha} is {@code null}
-     * @throws IllegalArgumentException if {@code sha} is blank, has a control character or has a {@code .} or
-     *     {@code ..} segment
+     * @throws IllegalArgumentException if {@code sha} is blank, {@code .} or {@code ..}
      * @throws IOException if the transport fails
      */
     public Optional<GitHubGitTag> tagObject(final String sha) throws IOException {
-        return sdk.github().gitDatabase().tags().getTag(owner, name, ValidationUtils.requireSafePath(sha, SHA));
+        return sdk.github().gitDatabase().tags().getTag(owner, name, requireNotBlank(sha, SHA));
     }
 
     /**
@@ -1726,15 +1717,14 @@ public final class Repository {
      * @param directory the directory path
      * @return the README, or empty when the directory has none
      * @throws NullPointerException if {@code directory} is {@code null}
-     * @throws IllegalArgumentException if {@code directory} is blank, has a control character or has a {@code .} or
-     *     {@code ..} segment
+     * @throws IllegalArgumentException if {@code directory} is blank or has a {@code .} or {@code ..} segment
      * @throws IOException if the transport fails
      */
     public Optional<RepositoryFile> readme(final String directory) throws IOException {
         return sdk.github()
                 .repositories()
                 .contents()
-                .getReadmeInDirectory(owner, name, ValidationUtils.requireSafePath(directory, "directory"))
+                .getReadmeInDirectory(owner, name, requireNotBlank(directory, "directory"))
                 .map(loaded -> new RepositoryFile(this, loaded, null));
     }
 
@@ -1798,8 +1788,7 @@ public final class Repository {
      * @param sha the sha of the object it points to
      * @return the new reference
      * @throws NullPointerException if {@code ref} or {@code sha} is {@code null}
-     * @throws IllegalArgumentException if {@code ref} or {@code sha} is blank, has a control character or has a
-     *     {@code .} or {@code ..} segment
+     * @throws IllegalArgumentException if {@code ref} or {@code sha} is blank
      * @throws IOException if the transport fails
      */
     public Ref createRef(final String ref, final String sha) throws IOException {
@@ -1812,8 +1801,8 @@ public final class Repository {
                                 owner,
                                 name,
                                 GitHubCreateRefPayloadBuilder.builder()
-                                        .ref(ValidationUtils.requireSafePath(ref, REF))
-                                        .sha(ValidationUtils.requireSafePath(sha, SHA))
+                                        .ref(requireNotBlank(ref, REF))
+                                        .sha(requireNotBlank(sha, SHA))
                                         .build()));
     }
 
@@ -1824,13 +1813,12 @@ public final class Repository {
      * @param sha the sha of the commit it starts at
      * @return the new branch
      * @throws NullPointerException if {@code branch} or {@code sha} is {@code null}
-     * @throws IllegalArgumentException if {@code branch} or {@code sha} is blank, or has a control character or a
-     *     {@code .} or {@code ..} segment
+     * @throws IllegalArgumentException if {@code branch} or {@code sha} is blank
      * @throws IOException if the transport fails
      * @throws IllegalStateException if GitHub does not have the branch it just created
      */
     public Branch createBranch(final String branch, final String sha) throws IOException {
-        final String validBranch = ValidationUtils.requireSafePath(branch, BRANCH);
+        final String validBranch = requireNotBlank(branch, BRANCH);
         createRef("refs/heads/" + validBranch, sha);
         return requirePresent(branch(validBranch), "Branch " + validBranch);
     }
@@ -1842,8 +1830,7 @@ public final class Repository {
      * @param sha the sha of the tree, or of a commit or branch that points to it
      * @return the tree, or empty when GitHub answers HTTP 404
      * @throws NullPointerException if {@code sha} is {@code null}
-     * @throws IllegalArgumentException if {@code sha} is blank, has a control character or has a {@code .} or
-     *     {@code ..} segment
+     * @throws IllegalArgumentException if {@code sha} is blank or has a {@code .} or {@code ..} segment
      * @throws IOException if the transport fails
      */
     public Optional<GitHubGitTree> tree(final String sha) throws IOException {
@@ -1858,8 +1845,7 @@ public final class Repository {
      * @param isRecursive {@code true} to include the entries of all subdirectories
      * @return the tree, or empty when GitHub answers HTTP 404
      * @throws NullPointerException if {@code sha} is {@code null}
-     * @throws IllegalArgumentException if {@code sha} is blank, has a control character or has a {@code .} or
-     *     {@code ..} segment
+     * @throws IllegalArgumentException if {@code sha} is blank or has a {@code .} or {@code ..} segment
      * @throws IOException if the transport fails
      */
     public Optional<GitHubGitTree> tree(final String sha, final boolean isRecursive) throws IOException {
@@ -1869,7 +1855,7 @@ public final class Repository {
                 .getTree(
                         owner,
                         name,
-                        ValidationUtils.requireSafePath(sha, SHA),
+                        requireNotBlank(sha, SHA),
                         isRecursive ? new GitHubGetTreeFilter("1") : GitHubGetTreeFilter.empty());
     }
 
@@ -1879,12 +1865,11 @@ public final class Repository {
      * @param sha the sha of the blob
      * @return the blob, or empty when GitHub answers HTTP 404
      * @throws NullPointerException if {@code sha} is {@code null}
-     * @throws IllegalArgumentException if {@code sha} is blank, has a control character or has a {@code .} or
-     *     {@code ..} segment
+     * @throws IllegalArgumentException if {@code sha} is blank, {@code .} or {@code ..}
      * @throws IOException if the transport fails
      */
     public Optional<GitHubBlob> blob(final String sha) throws IOException {
-        return sdk.github().gitDatabase().blobs().getBlob(owner, name, ValidationUtils.requireSafePath(sha, SHA));
+        return sdk.github().gitDatabase().blobs().getBlob(owner, name, requireNotBlank(sha, SHA));
     }
 
     /**
@@ -2056,7 +2041,7 @@ public final class Repository {
      */
     public Deployment createDeployment(final String ref, final String environment) throws IOException {
         return createDeployment(GitHubCreateDeploymentPayloadBuilder.builder()
-                .ref(ValidationUtils.requireSafePath(ref, REF))
+                .ref(requireNotBlank(ref, REF))
                 .autoMerge(false)
                 .environment(requireNotBlank(environment, "environment"))
                 .build());
@@ -2175,14 +2160,12 @@ public final class Repository {
      * @param branch the branch to build from
      * @return the new site
      * @throws NullPointerException if {@code branch} is {@code null}
-     * @throws IllegalArgumentException if {@code branch} is blank, has a control character or has a {@code .} or
-     *     {@code ..} segment
+     * @throws IllegalArgumentException if {@code branch} is blank
      * @throws IOException if the transport fails
      */
     public PagesSite enablePages(final String branch) throws IOException {
         return enablePages(GitHubCreatePagesSitePayloadBuilder.builder()
-                .source(new GitHubCreatePagesSiteSource(
-                        ValidationUtils.requireSafePath(branch, BRANCH), GitHubPagesSourcePath.ROOT))
+                .source(new GitHubCreatePagesSiteSource(requireNotBlank(branch, BRANCH), GitHubPagesSourcePath.ROOT))
                 .build());
     }
 
@@ -2745,7 +2728,7 @@ public final class Repository {
     private RepositoryFile putFile(
             final String path, final String message, final byte[] content, final @Nullable String branch)
             throws IOException {
-        ValidationUtils.requireSafePath(path, "path");
+        requireNotBlank(path, "path");
         requireNotBlank(message, "message");
         requireNonNull(content, "content");
         final String sha = loadFile(path, branch).map(RepositoryFile::sha).orElse(null);

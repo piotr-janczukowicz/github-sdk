@@ -34,7 +34,6 @@ import io.github.piotr_janczukowicz.github.api.pullrequests.GitHubUpdatePullRequ
 import io.github.piotr_janczukowicz.github.sdk.Repository;
 import io.github.piotr_janczukowicz.github.sdk.internal.Internals;
 import io.github.piotr_janczukowicz.github.sdk.issues.Issue;
-import io.github.piotr_janczukowicz.util.ValidationUtils;
 import java.io.IOException;
 import java.util.List;
 import java.util.Optional;
@@ -474,13 +473,12 @@ public final class PullRequest {
      * @param expectedHeadSha the commit the head is expected to be at
      * @return GitHub's answer, a message and a URL
      * @throws NullPointerException if {@code expectedHeadSha} is {@code null}
-     * @throws IllegalArgumentException if {@code expectedHeadSha} is blank, has a control character or a {@code .} or
-     *     {@code ..} segment
+     * @throws IllegalArgumentException if {@code expectedHeadSha} is blank
      * @throws IOException if the transport fails
      */
     public GitHubPullRequestBranchUpdateResult updateBranch(final String expectedHeadSha) throws IOException {
-        final GitHubUpdatePullRequestBranchPayload payload = new GitHubUpdatePullRequestBranchPayload(
-                ValidationUtils.requireSafePath(expectedHeadSha, "expectedHeadSha"));
+        final GitHubUpdatePullRequestBranchPayload payload =
+                new GitHubUpdatePullRequestBranchPayload(requireNotBlank(expectedHeadSha, "expectedHeadSha"));
         return github().pullRequests()
                 .pullRequest()
                 .updateBranch(repository.owner(), repository.name(), number(), payload);

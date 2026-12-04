@@ -9,7 +9,6 @@ import io.github.piotr_janczukowicz.github.api.pages.GitHubPagesSourcePath;
 import io.github.piotr_janczukowicz.github.api.pages.GitHubUpdatePagesSitePayloadBuilder;
 import io.github.piotr_janczukowicz.github.sdk.internal.UpdateState;
 import io.github.piotr_janczukowicz.json.OptionalNull;
-import io.github.piotr_janczukowicz.util.ValidationUtils;
 import java.io.IOException;
 
 /**
@@ -85,12 +84,11 @@ public final class PagesSiteUpdate {
      * @param path the folder in the branch
      * @return this update
      * @throws NullPointerException if {@code branch} or {@code path} is {@code null}
-     * @throws IllegalArgumentException if {@code branch} is blank, has a control character or has a {@code .} or
-     *     {@code ..} segment
+     * @throws IllegalArgumentException if {@code branch} is blank
      */
     public PagesSiteUpdate source(final String branch, final GitHubPagesSourcePath path) {
-        payload.source(new GitHubPagesSourceBranchAndPath(
-                ValidationUtils.requireSafePath(branch, "branch"), requireNonNull(path, "path")));
+        payload.source(
+                new GitHubPagesSourceBranchAndPath(requireNotBlank(branch, "branch"), requireNonNull(path, "path")));
         return changed();
     }
 

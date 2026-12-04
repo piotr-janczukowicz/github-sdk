@@ -54,12 +54,11 @@ public final class CommitDraft {
      * @param branch the branch the object belongs to
      * @param message the commit message
      * @throws NullPointerException if an argument is {@code null}
-     * @throws IllegalArgumentException if a text argument is blank, or {@code branch} has a control character or a
-     *     {@code .} or {@code ..} segment
+     * @throws IllegalArgumentException if a text argument is blank
      */
     public CommitDraft(final Repository repository, final String branch, final String message) {
         this.repository = requireNonNull(repository, "repository");
-        this.branch = ValidationUtils.requireSafePath(branch, "branch");
+        this.branch = requireNotBlank(branch, "branch");
         this.message = requireNotBlank(message, "message");
     }
 

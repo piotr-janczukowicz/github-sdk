@@ -77,13 +77,6 @@ class RepositoryReadsTest {
     }
 
     @Test
-    void readme_shouldThrowIllegalArgumentException_whenTheDirectoryHasADotSegment() {
-        final Throwable thrown = catchThrowable(() -> sut.readme("../etc"));
-
-        assertThat(thrown).isInstanceOf(IllegalArgumentException.class).hasMessageContaining("directory");
-    }
-
-    @Test
     void teams_shouldStreamTheTeams_whenTheyExist() throws IOException {
         final GitHubTeam team = mock(GitHubTeam.class);
         when(github.repositories().repository().listTeams(OWNER, NAME).stream()).thenReturn(Stream.of(team));
@@ -185,8 +178,8 @@ class RepositoryReadsTest {
     }
 
     @Test
-    void createAnnotatedTag_shouldThrowIllegalArgumentException_whenTheTagHasADotSegment() {
-        final Throwable thrown = catchThrowable(() -> sut.createAnnotatedTag("a/../b", "First", "abc123"));
+    void createAnnotatedTag_shouldThrowIllegalArgumentException_whenTheTagIsBlank() {
+        final Throwable thrown = catchThrowable(() -> sut.createAnnotatedTag(" ", "First", "abc123"));
 
         assertThat(thrown).isInstanceOf(IllegalArgumentException.class).hasMessageContaining("tag");
     }

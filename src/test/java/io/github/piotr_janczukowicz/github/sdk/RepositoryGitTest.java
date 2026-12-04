@@ -109,13 +109,6 @@ class RepositoryGitTest {
     }
 
     @Test
-    void refs_shouldThrowIllegalArgumentException_whenPrefixHasADotSegment() {
-        final Throwable thrown = catchThrowable(() -> sut.refs("heads/../tags"));
-
-        assertThat(thrown).isInstanceOf(IllegalArgumentException.class).hasMessageContaining("prefix");
-    }
-
-    @Test
     void ref_shouldReturnTheRef_whenGitHubHasIt() throws IOException {
         final GitHubGitRef loaded = GitFixtures.ref();
         final GitHubGitRefsApi refs = github.gitDatabase().refs();

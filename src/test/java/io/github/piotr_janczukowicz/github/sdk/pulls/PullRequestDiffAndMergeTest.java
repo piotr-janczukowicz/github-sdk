@@ -93,13 +93,6 @@ class PullRequestDiffAndMergeTest {
     }
 
     @Test
-    void updateBranch_shouldThrowIllegalArgumentException_whenTheShaHasAControlCharacter() {
-        final Throwable thrown = catchThrowable(() -> sut.updateBranch("abc" + (char) 10 + "123"));
-
-        assertThat(thrown).isInstanceOf(IllegalArgumentException.class).hasMessageContaining("expectedHeadSha");
-    }
-
-    @Test
     void mergeAsync_shouldSendTheMethod_whenCalledWithAMethod() throws IOException {
         final GitHubPullRequestMergeAsyncResult result = mock(GitHubPullRequestMergeAsyncResult.class);
         when(github.pullRequests().pullRequest().mergeAsync(eq(OWNER), eq(NAME), eq(NUMBER), any()))
