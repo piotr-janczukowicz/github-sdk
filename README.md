@@ -16,8 +16,9 @@ carry methods which call the GitHub REST API, such as `repo.createIssue(...)` an
   number.
 - **What GitHub holds, not a copy.** Every operation returns a new object built from GitHub's answer. Objects are
   immutable, and `refresh()` reloads one.
-- **No hidden requests.** A `Repository` from `sdk.repository("octocat", "Hello-World")` is a handle and makes no
-  request until you call `find()`. Every other object is loaded, and every network call is a visible method call.
+- **No hidden requests.** A `Repository` from `sdk.repository("octocat", "Hello-World")` and an `Organization` from
+  `sdk.organization("octo-org")` are handles and make no request until you call `find()`. Every other object is loaded,
+  and every network call is a visible method call.
 - **The client stays within reach.** Every object has `response()`, the complete `github-rest-client` response, and you
   keep the `GitHub` client you passed in for everything the objects do not cover.
 - **Small on purpose.** Synchronous REST only: no async API, and GraphQL is a separate library,
@@ -153,8 +154,8 @@ All objects behave the same way, so you learn them once:
   it when the application stops. The SDK never closes a client you passed in.
 - **Keep the object an operation returns.** The object you called it on is not updated; use the result, and call
   `refresh()` only when something else may have changed the object.
-- **Use handles, load when you need data.** `sdk.repository(owner, name)` costs nothing; call `find()` only for fields the
-  handle does not hold.
+- **Use handles, load when you need data.** `sdk.repository(owner, name)` and `sdk.organization(login)` cost nothing; call
+  `find()` only for fields the handle does not hold.
 - **Always bound a list you read from a large repository.** Add `limit(...)` or stop the stream early, and avoid `toList()`
   on a list that can grow, especially one that loads an item per request.
 - **Prefer one request over many.** `update()`, `updateProtection()`, `newRuleset(...)` and `newCommit(branch, message)` collect changes and
