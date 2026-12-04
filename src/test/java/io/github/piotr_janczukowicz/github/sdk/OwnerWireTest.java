@@ -228,12 +228,12 @@ class OwnerWireTest {
                         ORG + "/actions/oidc/customization/properties/repo",
                         sdk -> organization(sdk).oidcCustomProperties()),
                 call(
-                        "Organization.includeOidcCustomProperty(propertyName)",
+                        "Organization.includeOidcCustomProperty(name)",
                         POST,
                         ORG + "/actions/oidc/customization/properties/repo",
                         sdk -> organization(sdk).includeOidcCustomProperty("team")),
                 call(
-                        "Organization.excludeOidcCustomProperty(propertyName)",
+                        "Organization.excludeOidcCustomProperty(name)",
                         DELETE,
                         ORG + "/actions/oidc/customization/properties/repo/team",
                         sdk -> organization(sdk).excludeOidcCustomProperty("team")),

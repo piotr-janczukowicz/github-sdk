@@ -60,7 +60,7 @@ public final class Organization {
     private static final String PAYLOAD = "payload";
     private static final String LOGIN = "login";
     private static final String ROLE = "role";
-    private static final String VARIABLE_NAME = "variableName";
+    private static final String NAME = "name";
 
     static {
         Internals.registerOrganizationAccess(organization -> organization.sdk);
@@ -359,7 +359,7 @@ public final class Organization {
      */
     public Team createTeam(final String name) throws IOException {
         return createTeam(GitHubCreateTeamPayloadBuilder.builder()
-                .name(requireNotBlank(name, "name"))
+                .name(requireNotBlank(name, NAME))
                 .build());
     }
 
@@ -430,17 +430,17 @@ public final class Organization {
     /**
      * Loads one Actions variable of the organization ({@code GET /orgs/{org}/actions/variables/{name}}).
      *
-     * @param variableName the variable name
+     * @param name the variable name
      * @return the variable, or empty when GitHub answers HTTP 404
-     * @throws NullPointerException if {@code variableName} is {@code null}
-     * @throws IllegalArgumentException if {@code variableName} is blank
+     * @throws NullPointerException if {@code name} is {@code null}
+     * @throws IllegalArgumentException if {@code name} is blank
      * @throws IOException if the transport fails
      */
-    public Optional<OrganizationVariable> variable(final String variableName) throws IOException {
+    public Optional<OrganizationVariable> variable(final String name) throws IOException {
         return sdk.github()
                 .actions()
                 .variables()
-                .getOrgVariable(login(), requireNotBlank(variableName, VARIABLE_NAME))
+                .getOrgVariable(login(), requireNotBlank(name, NAME))
                 .map(loaded -> new OrganizationVariable(this, loaded));
     }
 
@@ -448,19 +448,19 @@ public final class Organization {
      * Creates an Actions variable of the organization ({@code POST /orgs/{org}/actions/variables}) that all or the
      * private repositories can read. For selected repositories use {@link #createVariable(String, String, Collection)}.
      *
-     * @param variableName the variable name
+     * @param name the variable name
      * @param value the value
      * @param visibility {@code ALL} or {@code PRIVATE}
      * @return the variable as GitHub holds it afterwards
-     * @throws NullPointerException if {@code variableName}, {@code value} or {@code visibility} is {@code null}
-     * @throws IllegalArgumentException if {@code variableName} is blank or {@code visibility} is {@code SELECTED}
+     * @throws NullPointerException if {@code name}, {@code value} or {@code visibility} is {@code null}
+     * @throws IllegalArgumentException if {@code name} is blank or {@code visibility} is {@code SELECTED}
      * @throws IOException if the transport fails
      * @throws IllegalStateException if GitHub does not have the variable it just created
      */
     public OrganizationVariable createVariable(
-            final String variableName, final String value, final GitHubOrgVariableVisibility visibility)
+            final String name, final String value, final GitHubOrgVariableVisibility visibility)
             throws IOException {
-        final String validName = requireNotBlank(variableName, VARIABLE_NAME);
+        final String validName = requireNotBlank(name, NAME);
         if (requireNonNull(visibility, "visibility") == GitHubOrgVariableVisibility.SELECTED) {
             throw new IllegalArgumentException(
                     "Visibility SELECTED needs repository ids; use createVariable(name, value, repositoryIds)");
@@ -476,18 +476,18 @@ public final class Organization {
      * Creates an Actions variable that only the given repositories can read ({@code POST
      * /orgs/{org}/actions/variables}).
      *
-     * @param variableName the variable name
+     * @param name the variable name
      * @param value the value
      * @param repositoryIds the ids of the repositories that can read the variable
      * @return the variable as GitHub holds it afterwards
-     * @throws NullPointerException if {@code variableName}, {@code value} or {@code repositoryIds} is {@code null}
-     * @throws IllegalArgumentException if {@code variableName} is blank
+     * @throws NullPointerException if {@code name}, {@code value} or {@code repositoryIds} is {@code null}
+     * @throws IllegalArgumentException if {@code name} is blank
      * @throws IOException if the transport fails
      * @throws IllegalStateException if GitHub does not have the variable it just created
      */
     public OrganizationVariable createVariable(
-            final String variableName, final String value, final Collection<Long> repositoryIds) throws IOException {
-        final String validName = requireNotBlank(variableName, VARIABLE_NAME);
+            final String name, final String value, final Collection<Long> repositoryIds) throws IOException {
+        final String validName = requireNotBlank(name, NAME);
         return create(GitHubCreateOrgVariablePayloadBuilder.builder()
                 .name(validName)
                 .value(requireNonNull(value, "value"))
@@ -512,13 +512,13 @@ public final class Organization {
     /**
      * Deletes an Actions secret of the organization ({@code DELETE /orgs/{org}/actions/secrets/{secret_name}}).
      *
-     * @param secretName the secret name
-     * @throws NullPointerException if {@code secretName} is {@code null}
-     * @throws IllegalArgumentException if {@code secretName} is blank
+     * @param name the secret name
+     * @throws NullPointerException if {@code name} is {@code null}
+     * @throws IllegalArgumentException if {@code name} is blank
      * @throws IOException if the transport fails
      */
-    public void deleteSecret(final String secretName) throws IOException {
-        sdk.github().actions().secrets().deleteOrgSecret(login(), requireNotBlank(secretName, "secretName"));
+    public void deleteSecret(final String name) throws IOException {
+        sdk.github().actions().secrets().deleteOrgSecret(login(), requireNotBlank(name, NAME));
     }
 
     /**
@@ -653,35 +653,35 @@ public final class Organization {
      * Includes a repository custom property in the OpenID Connect token ({@code POST
      * /orgs/{org}/actions/oidc/customization/properties/repo}).
      *
-     * @param propertyName the name of the custom property
+     * @param name the name of the custom property
      * @return the inclusion as GitHub returns it
-     * @throws NullPointerException if {@code propertyName} is {@code null}
-     * @throws IllegalArgumentException if {@code propertyName} is blank
+     * @throws NullPointerException if {@code name} is {@code null}
+     * @throws IllegalArgumentException if {@code name} is blank
      * @throws IOException if the transport fails
      */
-    public GitHubOidcCustomPropertyInclusion includeOidcCustomProperty(final String propertyName) throws IOException {
+    public GitHubOidcCustomPropertyInclusion includeOidcCustomProperty(final String name) throws IOException {
         return sdk.github()
                 .actions()
                 .oidc()
                 .createOidcCustomPropertyInclusionForOrg(
                         login(),
-                        new GitHubOidcCustomPropertyInclusionInput(requireNotBlank(propertyName, "propertyName")));
+                        new GitHubOidcCustomPropertyInclusionInput(requireNotBlank(name, NAME)));
     }
 
     /**
      * Stops including a repository custom property in the OpenID Connect token ({@code DELETE
      * /orgs/{org}/actions/oidc/customization/properties/repo/{custom_property_name}}).
      *
-     * @param propertyName the name of the custom property
-     * @throws NullPointerException if {@code propertyName} is {@code null}
-     * @throws IllegalArgumentException if {@code propertyName} is blank
+     * @param name the name of the custom property
+     * @throws NullPointerException if {@code name} is {@code null}
+     * @throws IllegalArgumentException if {@code name} is blank
      * @throws IOException if the transport fails
      */
-    public void excludeOidcCustomProperty(final String propertyName) throws IOException {
+    public void excludeOidcCustomProperty(final String name) throws IOException {
         sdk.github()
                 .actions()
                 .oidc()
-                .deleteOidcCustomPropertyInclusionForOrg(login(), requireNotBlank(propertyName, "propertyName"));
+                .deleteOidcCustomPropertyInclusionForOrg(login(), requireNotBlank(name, NAME));
     }
 
     /**

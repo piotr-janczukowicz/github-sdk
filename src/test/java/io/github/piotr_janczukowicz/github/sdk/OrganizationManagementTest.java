@@ -405,7 +405,7 @@ class OrganizationManagementTest {
         final Throwable thrown =
                 catchThrowable(() -> sut.createVariable(" ", "staging", GitHubOrgVariableVisibility.ALL));
 
-        assertThat(thrown).isInstanceOf(IllegalArgumentException.class).hasMessageContaining("variableName");
+        assertThat(thrown).isInstanceOf(IllegalArgumentException.class).hasMessageContaining("name");
     }
 
     @Test
@@ -448,7 +448,7 @@ class OrganizationManagementTest {
     void deleteSecret_shouldThrowIllegalArgumentException_whenNameIsBlank() {
         final Throwable thrown = catchThrowable(() -> sut.deleteSecret(" "));
 
-        assertThat(thrown).isInstanceOf(IllegalArgumentException.class).hasMessageContaining("secretName");
+        assertThat(thrown).isInstanceOf(IllegalArgumentException.class).hasMessageContaining("name");
     }
 
     private Organization organization() {

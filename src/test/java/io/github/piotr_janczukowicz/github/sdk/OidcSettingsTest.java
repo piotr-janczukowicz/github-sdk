@@ -152,7 +152,7 @@ class OidcSettingsTest {
 
         final Throwable thrown = catchThrowable(() -> organization.includeOidcCustomProperty(" "));
 
-        assertThat(thrown).isInstanceOf(IllegalArgumentException.class).hasMessageContaining("propertyName");
+        assertThat(thrown).isInstanceOf(IllegalArgumentException.class).hasMessageContaining("name");
     }
 
     @Test
