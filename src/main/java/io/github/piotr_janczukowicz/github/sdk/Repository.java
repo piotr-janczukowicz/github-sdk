@@ -2650,8 +2650,7 @@ public final class Repository {
 
     /**
      * Lists the autolink references ({@code GET /repos/{owner}/{repo}/autolinks}). GitHub answers with one response, so
-     * the whole list is loaded by this call and the stream reads it from memory. The stream is lazy and can be used
-     * once.
+     * the whole list is loaded by this call and the stream reads it from memory. The stream can be used once.
      *
      * @return the autolinks
      * @throws IOException if the transport fails
