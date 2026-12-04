@@ -17,7 +17,7 @@ import java.util.List;
 
 /**
  * Collects changes to an {@link Advisory} and sends them in one request. Only the fields that were set are sent, and
- * nothing is sent until {@link #send()}. A list replaces the whole list GitHub holds; an empty one clears it.
+ * nothing is sent until {@link #send()}. A list setter sends the whole list.
  */
 public final class AdvisoryUpdate {
 

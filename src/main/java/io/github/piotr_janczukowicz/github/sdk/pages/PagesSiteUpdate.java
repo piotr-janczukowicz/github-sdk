@@ -95,8 +95,8 @@ public final class PagesSiteUpdate {
     }
 
     /**
-     * Sets whether everyone can read the site, or only people with access to the repository. Only organizations on
-     * GitHub Enterprise Cloud can make a site private.
+     * Sets whether everyone can read the site, or only people with read access to the repository. Only GitHub
+     * Enterprise Cloud has this field.
      *
      * @param isPublic {@code true} for a public site
      * @return this update
