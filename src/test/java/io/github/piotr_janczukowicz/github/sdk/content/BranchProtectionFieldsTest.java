@@ -145,4 +145,28 @@ class BranchProtectionFieldsTest {
         when(response.allowForkSyncing()).thenReturn(null);
         assertThat(sut(response).allowsForkSyncing()).isFalse();
     }
+
+    @Test
+    void isStaleReviewDismissed_shouldBeFalse_whenTheReviewRuleDoesNotSetIt() {
+        final GitHubBranchProtection response = mock(GitHubBranchProtection.class, RETURNS_DEEP_STUBS);
+        when(response.requiredPullRequestReviews().dismissStaleReviews()).thenReturn(false);
+
+        assertThat(sut(response).isStaleReviewDismissed()).isFalse();
+    }
+
+    @Test
+    void isCodeOwnerReviewRequired_shouldBeFalse_whenTheReviewRuleDoesNotSetIt() {
+        final GitHubBranchProtection response = mock(GitHubBranchProtection.class, RETURNS_DEEP_STUBS);
+        when(response.requiredPullRequestReviews().requireCodeOwnerReviews()).thenReturn(false);
+
+        assertThat(sut(response).isCodeOwnerReviewRequired()).isFalse();
+    }
+
+    @Test
+    void isLastPushApprovalRequired_shouldBeFalse_whenTheReviewRuleDoesNotSetIt() {
+        final GitHubBranchProtection response = mock(GitHubBranchProtection.class, RETURNS_DEEP_STUBS);
+        when(response.requiredPullRequestReviews().requireLastPushApproval()).thenReturn(null);
+
+        assertThat(sut(response).isLastPushApprovalRequired()).isFalse();
+    }
 }
