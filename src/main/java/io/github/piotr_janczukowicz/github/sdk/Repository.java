@@ -29,6 +29,7 @@ import io.github.piotr_janczukowicz.github.api.common.GitHubFullRepository;
 import io.github.piotr_janczukowicz.github.api.common.GitHubMinimalRepository;
 import io.github.piotr_janczukowicz.github.api.common.GitHubPullRequestSimple;
 import io.github.piotr_janczukowicz.github.api.common.GitHubRepositoryRuleEnforcement;
+import io.github.piotr_janczukowicz.github.api.common.GitHubRepositoryVisibility;
 import io.github.piotr_janczukowicz.github.api.common.GitHubRuleSuite;
 import io.github.piotr_janczukowicz.github.api.common.GitHubRuleSuiteListItem;
 import io.github.piotr_janczukowicz.github.api.common.GitHubSimpleUser;
@@ -232,6 +233,166 @@ public final class Repository {
      */
     public Repository refresh() throws IOException {
         return requirePresent(find(), "Repository " + owner + "/" + name);
+    }
+
+    /**
+     * Returns the description.
+     *
+     * @return the description, or empty when the repository has none
+     * @throws IllegalStateException if this is a handle that was not loaded with {@link #find()}
+     */
+    public Optional<String> description() {
+        return Optional.ofNullable(response().description());
+    }
+
+    /**
+     * Returns the homepage address.
+     *
+     * @return the homepage address, or empty when the repository has none
+     * @throws IllegalStateException if this is a handle that was not loaded with {@link #find()}
+     */
+    public Optional<String> homepage() {
+        return Optional.ofNullable(response().homepage());
+    }
+
+    /**
+     * Returns the visibility.
+     *
+     * @return the visibility, or empty when the repository has none
+     * @throws IllegalStateException if this is a handle that was not loaded with {@link #find()}
+     */
+    public Optional<GitHubRepositoryVisibility> visibility() {
+        return Optional.ofNullable(response().visibility());
+    }
+
+    /**
+     * Returns the name of the default branch.
+     *
+     * @return the name of the default branch
+     * @throws IllegalStateException if this is a handle that was not loaded with {@link #find()}
+     */
+    public String defaultBranch() {
+        return response().defaultBranch();
+    }
+
+    /**
+     * Tells whether issues are enabled.
+     *
+     * @return {@code true} when issues are enabled
+     * @throws IllegalStateException if this is a handle that was not loaded with {@link #find()}
+     */
+    public boolean hasIssues() {
+        return response().hasIssues();
+    }
+
+    /**
+     * Tells whether projects are enabled.
+     *
+     * @return {@code true} when projects are enabled
+     * @throws IllegalStateException if this is a handle that was not loaded with {@link #find()}
+     */
+    public boolean hasProjects() {
+        return response().hasProjects();
+    }
+
+    /**
+     * Tells whether the wiki is enabled.
+     *
+     * @return {@code true} when the wiki is enabled
+     * @throws IllegalStateException if this is a handle that was not loaded with {@link #find()}
+     */
+    public boolean hasWiki() {
+        return response().hasWiki();
+    }
+
+    /**
+     * Tells whether the repository is a template.
+     *
+     * @return {@code true} when the repository is a template
+     * @throws IllegalStateException if this is a handle that was not loaded with {@link #find()}
+     */
+    public boolean isTemplate() {
+        return Boolean.TRUE.equals(response().isTemplate());
+    }
+
+    /**
+     * Tells whether squash merging is allowed.
+     *
+     * @return {@code true} when squash merging is allowed
+     * @throws IllegalStateException if this is a handle that was not loaded with {@link #find()}
+     */
+    public boolean allowsSquashMerge() {
+        return Boolean.TRUE.equals(response().allowSquashMerge());
+    }
+
+    /**
+     * Tells whether merge commits are allowed.
+     *
+     * @return {@code true} when merge commits are allowed
+     * @throws IllegalStateException if this is a handle that was not loaded with {@link #find()}
+     */
+    public boolean allowsMergeCommit() {
+        return Boolean.TRUE.equals(response().allowMergeCommit());
+    }
+
+    /**
+     * Tells whether rebase merging is allowed.
+     *
+     * @return {@code true} when rebase merging is allowed
+     * @throws IllegalStateException if this is a handle that was not loaded with {@link #find()}
+     */
+    public boolean allowsRebaseMerge() {
+        return Boolean.TRUE.equals(response().allowRebaseMerge());
+    }
+
+    /**
+     * Tells whether auto-merge is allowed.
+     *
+     * @return {@code true} when auto-merge is allowed
+     * @throws IllegalStateException if this is a handle that was not loaded with {@link #find()}
+     */
+    public boolean allowsAutoMerge() {
+        return Boolean.TRUE.equals(response().allowAutoMerge());
+    }
+
+    /**
+     * Tells whether head branches are deleted after a merge.
+     *
+     * @return {@code true} when head branches are deleted after a merge
+     * @throws IllegalStateException if this is a handle that was not loaded with {@link #find()}
+     */
+    public boolean deletesBranchOnMerge() {
+        return Boolean.TRUE.equals(response().deleteBranchOnMerge());
+    }
+
+    /**
+     * Tells whether pull request branches may be updated from the base branch.
+     *
+     * @return {@code true} when pull request branches may be updated from the base branch
+     * @throws IllegalStateException if this is a handle that was not loaded with {@link #find()}
+     */
+    public boolean allowsUpdateBranch() {
+        return Boolean.TRUE.equals(response().allowUpdateBranch());
+    }
+
+    /**
+     * Tells whether forking is allowed.
+     *
+     * @return {@code true} when forking is allowed
+     * @throws IllegalStateException if this is a handle that was not loaded with {@link #find()}
+     */
+    public boolean allowsForking() {
+        return Boolean.TRUE.equals(response().allowForking());
+    }
+
+    /**
+     * Tells whether web-based commits must be signed off.
+     *
+     * @return {@code true} when web-based commits must be signed off
+     * @throws IllegalStateException if this is a handle that was not loaded with {@link #find()}
+     */
+    public boolean isWebCommitSignoffRequired() {
+        return Boolean.TRUE.equals(response().webCommitSignoffRequired());
     }
 
     /**

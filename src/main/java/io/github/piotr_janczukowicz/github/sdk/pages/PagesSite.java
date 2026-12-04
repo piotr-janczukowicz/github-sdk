@@ -8,6 +8,7 @@ import io.github.piotr_janczukowicz.github.api.pages.GitHubPageBuildStatus;
 import io.github.piotr_janczukowicz.github.api.pages.GitHubPagesBuildType;
 import io.github.piotr_janczukowicz.github.api.pages.GitHubPagesSite;
 import io.github.piotr_janczukowicz.github.api.pages.GitHubPagesSiteStatus;
+import io.github.piotr_janczukowicz.github.api.pages.GitHubPagesSource;
 import io.github.piotr_janczukowicz.github.api.pages.GitHubUpdatePagesSitePayload;
 import io.github.piotr_janczukowicz.github.sdk.Repository;
 import io.github.piotr_janczukowicz.github.sdk.internal.Internals;
@@ -162,6 +163,15 @@ public final class PagesSite {
      */
     public GitHubPageBuildStatus requestBuild() throws IOException {
         return github().pages().requestPagesBuild(repository.owner(), repository.name());
+    }
+
+    /**
+     * Returns the source.
+     *
+     * @return the source, or empty when the site has none
+     */
+    public Optional<GitHubPagesSource> source() {
+        return Optional.ofNullable(response.source());
     }
 
     /**

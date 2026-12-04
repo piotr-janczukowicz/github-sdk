@@ -5,9 +5,12 @@ import static io.github.piotr_janczukowicz.util.ValidationUtils.requireNonNull;
 import static io.github.piotr_janczukowicz.util.ValidationUtils.requireNotBlank;
 
 import io.github.piotr_janczukowicz.github.api.GitHub;
+import io.github.piotr_janczukowicz.github.api.common.GitHubTeamSimple;
 import io.github.piotr_janczukowicz.github.api.teams.GitHubTeamFull;
 import io.github.piotr_janczukowicz.github.api.teams.GitHubTeamMember;
 import io.github.piotr_janczukowicz.github.api.teams.GitHubTeamMembership;
+import io.github.piotr_janczukowicz.github.api.teams.GitHubTeamNotificationSetting;
+import io.github.piotr_janczukowicz.github.api.teams.GitHubTeamPrivacy;
 import io.github.piotr_janczukowicz.github.api.teams.GitHubTeamRole;
 import io.github.piotr_janczukowicz.github.api.teams.GitHubUpdateTeamPayload;
 import io.github.piotr_janczukowicz.github.api.teams.GitHubUpsertTeamMembershipPayload;
@@ -247,6 +250,42 @@ public final class Team {
     public void removeRepository(final Repository repository) throws IOException {
         final Repository target = requireNonNull(repository, REPOSITORY);
         github().teams().team().removeRepoInOrg(organization.login(), slug(), target.owner(), target.name());
+    }
+
+    /**
+     * Returns the description.
+     *
+     * @return the description, or empty when the team has none
+     */
+    public Optional<String> description() {
+        return Optional.ofNullable(response.description());
+    }
+
+    /**
+     * Returns the privacy.
+     *
+     * @return the privacy, or empty when the team has none
+     */
+    public Optional<GitHubTeamPrivacy> privacy() {
+        return Optional.ofNullable(response.privacy());
+    }
+
+    /**
+     * Returns the notification setting.
+     *
+     * @return the notification setting, or empty when the team has none
+     */
+    public Optional<GitHubTeamNotificationSetting> notificationSetting() {
+        return Optional.ofNullable(response.notificationSetting());
+    }
+
+    /**
+     * Returns the parent team.
+     *
+     * @return the parent team, or empty when the team has none
+     */
+    public Optional<GitHubTeamSimple> parent() {
+        return Optional.ofNullable(response.parent());
     }
 
     /**

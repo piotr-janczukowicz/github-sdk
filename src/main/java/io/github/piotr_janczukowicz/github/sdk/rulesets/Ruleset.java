@@ -7,6 +7,7 @@ import io.github.piotr_janczukowicz.github.api.GitHub;
 import io.github.piotr_janczukowicz.github.api.common.GitHubRepositoryRule;
 import io.github.piotr_janczukowicz.github.api.common.GitHubRepositoryRuleEnforcement;
 import io.github.piotr_janczukowicz.github.api.common.GitHubRepositoryRuleset;
+import io.github.piotr_janczukowicz.github.api.common.GitHubRepositoryRulesetAnyOfConditions;
 import io.github.piotr_janczukowicz.github.api.common.GitHubRepositoryRulesetBypassActor;
 import io.github.piotr_janczukowicz.github.api.common.GitHubRepositoryRulesetTarget;
 import io.github.piotr_janczukowicz.github.api.common.GitHubRulesetVersion;
@@ -15,6 +16,7 @@ import io.github.piotr_janczukowicz.github.sdk.internal.Internals;
 import java.io.IOException;
 import java.util.List;
 import java.util.Objects;
+import java.util.Optional;
 import java.util.stream.Stream;
 
 /**
@@ -150,6 +152,15 @@ public final class Ruleset {
      */
     public void delete() throws IOException {
         github().repositories().rules().deleteRepoRuleset(repository.owner(), repository.name(), id());
+    }
+
+    /**
+     * Returns the conditions.
+     *
+     * @return the conditions, or empty when the ruleset has none
+     */
+    public Optional<GitHubRepositoryRulesetAnyOfConditions> conditions() {
+        return Optional.ofNullable(response.conditions());
     }
 
     /**

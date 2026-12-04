@@ -7,6 +7,7 @@ import io.github.piotr_janczukowicz.github.api.GitHub;
 import io.github.piotr_janczukowicz.github.api.checks.GitHubCheckAnnotation;
 import io.github.piotr_janczukowicz.github.api.checks.GitHubCheckRun;
 import io.github.piotr_janczukowicz.github.api.checks.GitHubCheckRunConclusion;
+import io.github.piotr_janczukowicz.github.api.checks.GitHubCheckRunOutput;
 import io.github.piotr_janczukowicz.github.api.checks.GitHubCheckRunStatus;
 import io.github.piotr_janczukowicz.github.api.checks.GitHubUpdateCheckRunConclusion;
 import io.github.piotr_janczukowicz.github.api.checks.GitHubUpdateCheckRunPayload;
@@ -14,6 +15,7 @@ import io.github.piotr_janczukowicz.github.api.checks.GitHubUpdateCheckRunStatus
 import io.github.piotr_janczukowicz.github.sdk.Repository;
 import io.github.piotr_janczukowicz.github.sdk.internal.Internals;
 import java.io.IOException;
+import java.time.Instant;
 import java.util.Optional;
 import java.util.stream.Stream;
 
@@ -200,6 +202,42 @@ public final class CheckRun {
      */
     public void rerequest() throws IOException {
         Internals.github(repository).checks().runs().rerequestRun(repository.owner(), repository.name(), id());
+    }
+
+    /**
+     * Returns the external identifier.
+     *
+     * @return the external identifier, or empty when the check run has none
+     */
+    public Optional<String> externalId() {
+        return Optional.ofNullable(response.externalId());
+    }
+
+    /**
+     * Returns the start time.
+     *
+     * @return the start time, or empty when the check run has none
+     */
+    public Optional<Instant> startedAt() {
+        return Optional.ofNullable(response.startedAt());
+    }
+
+    /**
+     * Returns the completion time.
+     *
+     * @return the completion time, or empty when the check run has none
+     */
+    public Optional<Instant> completedAt() {
+        return Optional.ofNullable(response.completedAt());
+    }
+
+    /**
+     * Returns the output.
+     *
+     * @return the output
+     */
+    public GitHubCheckRunOutput output() {
+        return response.output();
     }
 
     /**

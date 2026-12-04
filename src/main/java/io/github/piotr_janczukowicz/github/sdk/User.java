@@ -297,6 +297,84 @@ public final class User {
     }
 
     /**
+     * Returns the public email address.
+     *
+     * @return the public email address, or empty when the user has none
+     */
+    public Optional<String> email() {
+        return Optional.ofNullable(
+                switch (response) {
+                    case final GitHubUser user -> user.email();
+                    case final GitHubAuthenticatedUser user -> user.email();
+                });
+    }
+
+    /**
+     * Returns the blog address.
+     *
+     * @return the blog address, or empty when the user has none
+     */
+    public Optional<String> blog() {
+        return Optional.ofNullable(
+                switch (response) {
+                    case final GitHubUser user -> user.blog();
+                    case final GitHubAuthenticatedUser user -> user.blog();
+                });
+    }
+
+    /**
+     * Returns the company.
+     *
+     * @return the company, or empty when the user has none
+     */
+    public Optional<String> company() {
+        return Optional.ofNullable(
+                switch (response) {
+                    case final GitHubUser user -> user.company();
+                    case final GitHubAuthenticatedUser user -> user.company();
+                });
+    }
+
+    /**
+     * Returns the location.
+     *
+     * @return the location, or empty when the user has none
+     */
+    public Optional<String> location() {
+        return Optional.ofNullable(
+                switch (response) {
+                    case final GitHubUser user -> user.location();
+                    case final GitHubAuthenticatedUser user -> user.location();
+                });
+    }
+
+    /**
+     * Returns the biography.
+     *
+     * @return the biography, or empty when the user has none
+     */
+    public Optional<String> bio() {
+        return Optional.ofNullable(
+                switch (response) {
+                    case final GitHubUser user -> user.bio();
+                    case final GitHubAuthenticatedUser user -> user.bio();
+                });
+    }
+
+    /**
+     * Tells whether the user is available for hire.
+     *
+     * @return {@code true} when the user is available for hire
+     */
+    public boolean isHireable() {
+        return Boolean.TRUE.equals(
+                switch (response) {
+                    case final GitHubUser user -> user.hireable();
+                    case final GitHubAuthenticatedUser user -> user.hireable();
+                });
+    }
+
+    /**
      * Returns the complete response this object was built from.
      *
      * @return the response record, a plain user or the authenticated user

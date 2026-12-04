@@ -10,6 +10,7 @@ import io.github.piotr_janczukowicz.github.api.issues.GitHubUpdateMilestonePaylo
 import io.github.piotr_janczukowicz.github.sdk.Repository;
 import io.github.piotr_janczukowicz.github.sdk.internal.Internals;
 import java.io.IOException;
+import java.time.Instant;
 import java.util.Optional;
 
 /**
@@ -128,6 +129,24 @@ public final class Milestone {
      */
     public Milestone refresh() throws IOException {
         return requirePresent(repository.milestone(number()), "Milestone " + title());
+    }
+
+    /**
+     * Returns the state.
+     *
+     * @return the state
+     */
+    public GitHubMilestoneState state() {
+        return response.state();
+    }
+
+    /**
+     * Returns the due time.
+     *
+     * @return the due time, or empty when the milestone has none
+     */
+    public Optional<Instant> dueOn() {
+        return Optional.ofNullable(response.dueOn());
     }
 
     /**

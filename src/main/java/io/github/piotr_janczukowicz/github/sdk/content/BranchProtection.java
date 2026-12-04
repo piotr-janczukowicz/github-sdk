@@ -4,7 +4,10 @@ import static io.github.piotr_janczukowicz.util.ValidationUtils.requireNonNull;
 
 import io.github.piotr_janczukowicz.github.api.branches.GitHubBranchProtection;
 import io.github.piotr_janczukowicz.github.api.branches.GitHubBranchProtectionSetting;
+import io.github.piotr_janczukowicz.github.api.branches.GitHubBranchRestrictionPolicy;
+import io.github.piotr_janczukowicz.github.api.branches.GitHubProtectedBranchRequiredStatusCheck;
 import java.io.IOException;
+import java.util.Optional;
 import java.util.OptionalInt;
 import org.jspecify.annotations.Nullable;
 
@@ -100,6 +103,90 @@ public final class BranchProtection {
     public BranchProtection refresh() throws IOException {
         return branch.protection()
                 .orElseThrow(() -> new IllegalStateException("Branch " + branch.name() + " has no protection"));
+    }
+
+    /**
+     * Returns the required status checks.
+     *
+     * @return the required status checks, or empty when the rule has none
+     */
+    public Optional<GitHubProtectedBranchRequiredStatusCheck> requiredStatusChecks() {
+        return Optional.ofNullable(response.requiredStatusChecks());
+    }
+
+    /**
+     * Returns the push restrictions.
+     *
+     * @return the push restrictions, or empty when the rule has none
+     */
+    public Optional<GitHubBranchRestrictionPolicy> restrictions() {
+        return Optional.ofNullable(response.restrictions());
+    }
+
+    /**
+     * Tells whether new commits dismiss approving reviews that became stale.
+     *
+     * @return {@code true} when new commits dismiss approving reviews that became stale
+     */
+    public boolean isStaleReviewDismissed() {
+        return response.requiredPullRequestReviews() != null
+                && response.requiredPullRequestReviews().dismissStaleReviews();
+    }
+
+    /**
+     * Tells whether a review from a code owner is required.
+     *
+     * @return {@code true} when a review from a code owner is required
+     */
+    public boolean isCodeOwnerReviewRequired() {
+        return response.requiredPullRequestReviews() != null
+                && response.requiredPullRequestReviews().requireCodeOwnerReviews();
+    }
+
+    /**
+     * Tells whether the most recent push must be approved by someone other than its pusher.
+     *
+     * @return {@code true} when the most recent push must be approved by someone other than its pusher
+     */
+    public boolean isLastPushApprovalRequired() {
+        return response.requiredPullRequestReviews() != null
+                && Boolean.TRUE.equals(response.requiredPullRequestReviews().requireLastPushApproval());
+    }
+
+    /**
+     * Tells whether creating a matching branch is refused.
+     *
+     * @return {@code true} when creating a matching branch is refused
+     */
+    public boolean blocksCreations() {
+        return isEnabled(response.blockCreations());
+    }
+
+    /**
+     * Tells whether every review conversation must be resolved before merging.
+     *
+     * @return {@code true} when every review conversation must be resolved before merging
+     */
+    public boolean isConversationResolutionRequired() {
+        return isEnabled(response.requiredConversationResolution());
+    }
+
+    /**
+     * Tells whether the branch is read-only.
+     *
+     * @return {@code true} when the branch is read-only
+     */
+    public boolean isLocked() {
+        return isEnabled(response.lockBranch());
+    }
+
+    /**
+     * Tells whether forks may sync the branch.
+     *
+     * @return {@code true} when forks may sync the branch
+     */
+    public boolean allowsForkSyncing() {
+        return isEnabled(response.allowForkSyncing());
     }
 
     /**

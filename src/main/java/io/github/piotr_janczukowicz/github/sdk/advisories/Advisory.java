@@ -5,15 +5,22 @@ import static io.github.piotr_janczukowicz.util.ValidationUtils.requireNonNull;
 import static io.github.piotr_janczukowicz.util.ValidationUtils.requireNotBlank;
 
 import io.github.piotr_janczukowicz.github.api.GitHub;
+import io.github.piotr_janczukowicz.github.api.common.GitHubCvssSeverities;
+import io.github.piotr_janczukowicz.github.api.common.GitHubSimpleUser;
+import io.github.piotr_janczukowicz.github.api.common.GitHubTeam;
 import io.github.piotr_janczukowicz.github.api.securityadvisories.GitHubCreateRepositoryAdvisoryCommentPayload;
 import io.github.piotr_janczukowicz.github.api.securityadvisories.GitHubRepositoryAdvisory;
 import io.github.piotr_janczukowicz.github.api.securityadvisories.GitHubRepositoryAdvisoryComment;
+import io.github.piotr_janczukowicz.github.api.securityadvisories.GitHubRepositoryAdvisoryCreditSummary;
 import io.github.piotr_janczukowicz.github.api.securityadvisories.GitHubRepositoryAdvisorySeverity;
 import io.github.piotr_janczukowicz.github.api.securityadvisories.GitHubRepositoryAdvisoryState;
+import io.github.piotr_janczukowicz.github.api.securityadvisories.GitHubRepositoryAdvisoryVulnerability;
 import io.github.piotr_janczukowicz.github.api.securityadvisories.GitHubUpdateRepositoryAdvisoryPayload;
 import io.github.piotr_janczukowicz.github.sdk.Repository;
 import io.github.piotr_janczukowicz.github.sdk.internal.Internals;
+import io.github.piotr_janczukowicz.util.ListUtils;
 import java.io.IOException;
+import java.util.List;
 import java.util.Optional;
 import java.util.stream.Stream;
 
@@ -151,6 +158,78 @@ public final class Advisory {
         github().securityAdvisories()
                 .repositoryAdvisories()
                 .createRepositoryAdvisoryCveRequest(repository.owner(), repository.name(), ghsaId());
+    }
+
+    /**
+     * Returns the description.
+     *
+     * @return the description, or empty when the advisory has none
+     */
+    public Optional<String> description() {
+        return Optional.ofNullable(response.description());
+    }
+
+    /**
+     * Returns the CVE identifier.
+     *
+     * @return the CVE identifier, or empty when the advisory has none
+     */
+    public Optional<String> cveId() {
+        return Optional.ofNullable(response.cveId());
+    }
+
+    /**
+     * Returns the vulnerabilities.
+     *
+     * @return the vulnerabilities, empty when there are none
+     */
+    public List<GitHubRepositoryAdvisoryVulnerability> vulnerabilities() {
+        return ListUtils.orEmpty(response.vulnerabilities());
+    }
+
+    /**
+     * Returns the CWE identifiers.
+     *
+     * @return the CWE identifiers, empty when there are none
+     */
+    public List<String> cweIds() {
+        return ListUtils.orEmpty(response.cweIds());
+    }
+
+    /**
+     * Returns the credits.
+     *
+     * @return the credits, empty when there are none
+     */
+    public List<GitHubRepositoryAdvisoryCreditSummary> credits() {
+        return ListUtils.orEmpty(response.credits());
+    }
+
+    /**
+     * Returns the CVSS severities.
+     *
+     * @return the CVSS severities, or empty when the advisory has none
+     */
+    public Optional<GitHubCvssSeverities> cvssSeverities() {
+        return Optional.ofNullable(response.cvssSeverities());
+    }
+
+    /**
+     * Returns the collaborating users.
+     *
+     * @return the collaborating users, empty when there are none
+     */
+    public List<GitHubSimpleUser> collaboratingUsers() {
+        return ListUtils.orEmpty(response.collaboratingUsers());
+    }
+
+    /**
+     * Returns the collaborating teams.
+     *
+     * @return the collaborating teams, empty when there are none
+     */
+    public List<GitHubTeam> collaboratingTeams() {
+        return ListUtils.orEmpty(response.collaboratingTeams());
     }
 
     /**

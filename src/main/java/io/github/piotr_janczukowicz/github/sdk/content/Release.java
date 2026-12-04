@@ -227,6 +227,15 @@ public final class Release {
     }
 
     /**
+     * Returns the body.
+     *
+     * @return the body, or empty when the release has none
+     */
+    public Optional<String> body() {
+        return Optional.ofNullable(response.body());
+    }
+
+    /**
      * Returns the complete response this object was built from.
      *
      * @return the response record

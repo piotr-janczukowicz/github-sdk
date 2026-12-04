@@ -539,6 +539,33 @@ public final class PullRequest {
     }
 
     /**
+     * Returns the body.
+     *
+     * @return the body, or empty when the pull request has none
+     */
+    public Optional<String> body() {
+        return Optional.ofNullable(response.body());
+    }
+
+    /**
+     * Returns the name of the branch the pull request merges into.
+     *
+     * @return the base branch name
+     */
+    public String base() {
+        return response.base().ref();
+    }
+
+    /**
+     * Tells whether maintainers may push to the head branch.
+     *
+     * @return {@code true} when maintainers may push to the head branch
+     */
+    public boolean maintainerCanModify() {
+        return response.maintainerCanModify();
+    }
+
+    /**
      * Returns the complete response this object was built from.
      *
      * @return the response record
