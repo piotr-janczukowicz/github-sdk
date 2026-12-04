@@ -1,13 +1,12 @@
 package io.github.piotr_janczukowicz.github.sdk.pulls;
 
-import static io.github.piotr_janczukowicz.github.sdk.wire.WireCall.REPO;
-import static io.github.piotr_janczukowicz.github.sdk.wire.WireCall.call;
-import static io.github.piotr_janczukowicz.github.sdk.wire.WireCall.repository;
-import static io.github.piotr_janczukowicz.http.HttpMethod.DELETE;
-import static io.github.piotr_janczukowicz.http.HttpMethod.GET;
-import static io.github.piotr_janczukowicz.http.HttpMethod.PATCH;
-import static io.github.piotr_janczukowicz.http.HttpMethod.POST;
-import static io.github.piotr_janczukowicz.http.HttpMethod.PUT;
+import static io.github.piotr_janczukowicz.github.sdk.wire.WireCall.delete;
+import static io.github.piotr_janczukowicz.github.sdk.wire.WireCall.get;
+import static io.github.piotr_janczukowicz.github.sdk.wire.WireCall.patch;
+import static io.github.piotr_janczukowicz.github.sdk.wire.WireCall.post;
+import static io.github.piotr_janczukowicz.github.sdk.wire.WireCall.put;
+import static io.github.piotr_janczukowicz.github.sdk.wire.WireTarget.REPO;
+import static io.github.piotr_janczukowicz.github.sdk.wire.WireTarget.repository;
 
 import io.github.piotr_janczukowicz.github.api.pullrequests.GitHubMergePullRequestAsyncPayloadBuilder;
 import io.github.piotr_janczukowicz.github.api.pullrequests.GitHubPullRequestMergeMethod;
@@ -15,6 +14,7 @@ import io.github.piotr_janczukowicz.github.api.pullrequests.GitHubPullRequestRev
 import io.github.piotr_janczukowicz.github.api.reactions.GitHubReactionContent;
 import io.github.piotr_janczukowicz.github.sdk.GitHubSdk;
 import io.github.piotr_janczukowicz.github.sdk.wire.WireCall;
+import io.github.piotr_janczukowicz.github.sdk.wire.WireSweep;
 import io.github.piotr_janczukowicz.test.http.StubHttpServer;
 import io.github.piotr_janczukowicz.testsupport.IntegrationTest;
 import java.util.stream.Stream;
@@ -34,194 +34,147 @@ class PullRequestWireTest {
 
     static Stream<WireCall> calls() {
         return Stream.of(
-                call("PullRequest.refresh()", GET, PULL, sdk -> pullRequest(sdk).refresh()),
-                call(
+                get("PullRequest.refresh()", PULL, sdk -> pullRequest(sdk).refresh()),
+                get(
                         "PullRequest.files()",
-                        GET,
                         PULL + "/files",
                         sdk -> pullRequest(sdk).files().toList()),
-                call(
+                get(
                         "PullRequest.commits()",
-                        GET,
                         PULL + "/commits",
                         sdk -> pullRequest(sdk).commits().toList()),
-                call(
+                patch(
                         "PullRequest.update().send()",
-                        PATCH,
                         PULL,
                         sdk -> pullRequest(sdk).update().title("New").send()),
-                call("PullRequest.close()", PATCH, PULL, sdk -> pullRequest(sdk).close()),
-                call(
-                        "PullRequest.reopen()",
-                        PATCH,
-                        PULL,
-                        sdk -> pullRequest(sdk).reopen()),
-                call(
+                patch("PullRequest.close()", PULL, sdk -> pullRequest(sdk).close()),
+                patch("PullRequest.reopen()", PULL, sdk -> pullRequest(sdk).reopen()),
+                put(
                         "PullRequest.merge(method)",
-                        PUT,
                         PULL + "/merge",
                         sdk -> pullRequest(sdk).merge(GitHubPullRequestMergeMethod.SQUASH)),
-                call(
+                put(
                         "PullRequest.merge(method, commitMessage)",
-                        PUT,
                         PULL + "/merge",
                         sdk -> pullRequest(sdk).merge(GitHubPullRequestMergeMethod.MERGE, "Merge it")),
-                call(
+                get(
                         "PullRequest.reviews()",
-                        GET,
                         PULL + "/reviews",
                         sdk -> pullRequest(sdk).reviews().toList()),
-                call(
-                        "PullRequest.review(id)",
-                        GET,
-                        REVIEW,
-                        sdk -> pullRequest(sdk).review(80L)),
-                call(
+                get("PullRequest.review(id)", REVIEW, sdk -> pullRequest(sdk).review(80L)),
+                post(
                         "PullRequest.createReview(event)",
-                        POST,
                         PULL + "/reviews",
                         sdk -> pullRequest(sdk).createReview(GitHubPullRequestReviewEvent.APPROVE)),
-                call(
+                post(
                         "PullRequest.createReview(event, body)",
-                        POST,
                         PULL + "/reviews",
                         sdk -> pullRequest(sdk).createReview(GitHubPullRequestReviewEvent.COMMENT, "Looks fine")),
-                call(
+                post(
                         "PullRequest.createPendingReview(body)",
-                        POST,
                         PULL + "/reviews",
                         sdk -> pullRequest(sdk).createPendingReview("Draft")),
-                call(
+                get(
                         "PullRequest.reviewComments()",
-                        GET,
                         PULL + "/comments",
                         sdk -> pullRequest(sdk).reviewComments().toList()),
-                call(
+                post(
                         "PullRequest.commentOnLine(commitId, path, line, body)",
-                        POST,
                         PULL + "/comments",
                         sdk -> pullRequest(sdk).commentOnLine("abc123", "src/Main.java", 3, "Why?")),
-                call(
+                get(
                         "PullRequest.reviewRequests()",
-                        GET,
                         PULL + "/requested_reviewers",
                         sdk -> pullRequest(sdk).reviewRequests()),
-                call(
+                post(
                         "PullRequest.requestReviewers(logins)",
-                        POST,
                         PULL + "/requested_reviewers",
                         sdk -> pullRequest(sdk).requestReviewers("hubot")),
-                call(
+                delete(
                         "PullRequest.removeReviewers(logins)",
-                        DELETE,
                         PULL + "/requested_reviewers",
                         sdk -> pullRequest(sdk).removeReviewers("hubot")),
-                call(
+                get(
                         "PullRequest.issue()",
-                        GET,
                         REPO + "/issues/7",
                         sdk -> pullRequest(sdk).issue()),
-                call("PullRequest.diff()", GET, PULL, sdk -> pullRequest(sdk).diff()),
-                call("PullRequest.patch()", GET, PULL, sdk -> pullRequest(sdk).patch()),
-                call(
+                get("PullRequest.diff()", PULL, sdk -> pullRequest(sdk).diff()),
+                get("PullRequest.patch()", PULL, sdk -> pullRequest(sdk).patch()),
+                put(
                         "PullRequest.updateBranch()",
-                        PUT,
                         PULL + "/update-branch",
                         sdk -> pullRequest(sdk).updateBranch()),
-                call(
+                put(
                         "PullRequest.updateBranch(expectedHeadSha)",
-                        PUT,
                         PULL + "/update-branch",
                         sdk -> pullRequest(sdk).updateBranch("abc123")),
-                call(
+                put(
                         "PullRequest.mergeAsync(method)",
-                        PUT,
                         PULL + "/merge-async",
                         sdk -> pullRequest(sdk).mergeAsync(GitHubPullRequestMergeMethod.REBASE)),
-                call(
+                put(
                         "PullRequest.mergeAsync(payload)",
-                        PUT,
                         PULL + "/merge-async",
                         sdk -> pullRequest(sdk)
                                 .mergeAsync(GitHubMergePullRequestAsyncPayloadBuilder.builder()
                                         .mergeMethod(GitHubPullRequestMergeMethod.SQUASH)
                                         .build())),
-                call(
+                get(
                         "PullRequest.mergeAsyncResult(uuid)",
-                        GET,
                         PULL + "/merge-async/abc-123",
                         sdk -> pullRequest(sdk).mergeAsyncResult("abc-123")),
-                call(
-                        "PullRequestReview.update(body)",
-                        PUT,
-                        REVIEW,
-                        sdk -> review(sdk).update("Edited")),
-                call(
+                put("PullRequestReview.update(body)", REVIEW, sdk -> review(sdk).update("Edited")),
+                post(
                         "PullRequestReview.submit(event)",
-                        POST,
                         REVIEW + "/events",
                         sdk -> review(sdk).submit(GitHubPullRequestReviewEvent.APPROVE)),
-                call(
+                post(
                         "PullRequestReview.submit(event, body)",
-                        POST,
                         REVIEW + "/events",
                         sdk -> review(sdk).submit(GitHubPullRequestReviewEvent.COMMENT, "Done")),
-                call(
+                put(
                         "PullRequestReview.dismiss(message)",
-                        PUT,
                         REVIEW + "/dismissals",
                         sdk -> review(sdk).dismiss("Stale")),
-                call(
+                delete(
                         "PullRequestReview.deletePending()",
-                        DELETE,
                         REVIEW,
                         sdk -> review(sdk).deletePending()),
-                call(
+                get(
                         "PullRequestReview.comments()",
-                        GET,
                         REVIEW + "/comments",
                         sdk -> review(sdk).comments().toList()),
-                call(
-                        "PullRequestReview.refresh()",
-                        GET,
-                        REVIEW,
-                        sdk -> review(sdk).refresh()),
-                call(
+                get("PullRequestReview.refresh()", REVIEW, sdk -> review(sdk).refresh()),
+                patch(
                         "PullRequestReviewComment.update(body)",
-                        PATCH,
                         COMMENT,
                         sdk -> comment(sdk).update("Edited")),
-                call(
+                post(
                         "PullRequestReviewComment.reply(body)",
-                        POST,
                         PULL + "/comments/91/replies",
                         sdk -> comment(sdk).reply("Thanks")),
-                call(
+                post(
                         "PullRequestReviewComment.react(content)",
-                        POST,
                         COMMENT + "/reactions",
                         sdk -> comment(sdk).react(GitHubReactionContent.HEART)),
-                call(
+                get(
                         "PullRequestReviewComment.reactions()",
-                        GET,
                         COMMENT + "/reactions",
                         sdk -> comment(sdk).reactions().toList()),
-                call(
+                delete(
                         "PullRequestReviewComment.delete()",
-                        DELETE,
                         COMMENT,
                         sdk -> comment(sdk).delete()),
-                call(
+                get(
                         "PullRequestReviewComment.refresh()",
-                        GET,
                         COMMENT,
                         sdk -> comment(sdk).refresh()));
     }
 
     @ParameterizedTest(name = "{0}")
     @MethodSource("calls")
-    void call_shouldReachTheWire_whenTheSdkCallsTheClient(final WireCall call) throws Exception {
-        call.reach(HTTP);
+    void call_shouldReachTheServer_whenTheSdkCallsTheClient(final WireCall call) throws Exception {
+        WireSweep.run(HTTP, call);
     }
 
     private static PullRequest pullRequest(final GitHubSdk sdk) {

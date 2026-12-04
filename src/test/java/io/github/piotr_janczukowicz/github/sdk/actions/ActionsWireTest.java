@@ -1,18 +1,18 @@
 package io.github.piotr_janczukowicz.github.sdk.actions;
 
-import static io.github.piotr_janczukowicz.github.sdk.wire.WireCall.REPO;
-import static io.github.piotr_janczukowicz.github.sdk.wire.WireCall.call;
-import static io.github.piotr_janczukowicz.github.sdk.wire.WireCall.repository;
-import static io.github.piotr_janczukowicz.http.HttpMethod.DELETE;
-import static io.github.piotr_janczukowicz.http.HttpMethod.GET;
-import static io.github.piotr_janczukowicz.http.HttpMethod.PATCH;
-import static io.github.piotr_janczukowicz.http.HttpMethod.POST;
-import static io.github.piotr_janczukowicz.http.HttpMethod.PUT;
+import static io.github.piotr_janczukowicz.github.sdk.wire.WireCall.delete;
+import static io.github.piotr_janczukowicz.github.sdk.wire.WireCall.get;
+import static io.github.piotr_janczukowicz.github.sdk.wire.WireCall.patch;
+import static io.github.piotr_janczukowicz.github.sdk.wire.WireCall.post;
+import static io.github.piotr_janczukowicz.github.sdk.wire.WireCall.put;
+import static io.github.piotr_janczukowicz.github.sdk.wire.WireTarget.REPO;
+import static io.github.piotr_janczukowicz.github.sdk.wire.WireTarget.repository;
 
 import io.github.piotr_janczukowicz.github.api.actions.GitHubActionsCacheBuilder;
 import io.github.piotr_janczukowicz.github.api.actions.GitHubListWorkflowRunsFilter;
 import io.github.piotr_janczukowicz.github.sdk.GitHubSdk;
 import io.github.piotr_janczukowicz.github.sdk.wire.WireCall;
+import io.github.piotr_janczukowicz.github.sdk.wire.WireSweep;
 import io.github.piotr_janczukowicz.test.http.StubHttpServer;
 import io.github.piotr_janczukowicz.testsupport.IntegrationTest;
 import java.util.List;
@@ -38,93 +38,70 @@ class ActionsWireTest {
 
     static Stream<WireCall> calls() {
         return Stream.of(
-                call("Workflow.refresh()", GET, WORKFLOW, sdk -> workflow(sdk).refresh()),
-                call(
+                get("Workflow.refresh()", WORKFLOW, sdk -> workflow(sdk).refresh()),
+                put(
                         "Workflow.enable()",
-                        PUT,
                         WORKFLOW + "/enable",
                         sdk -> workflow(sdk).enable()),
-                call(
+                put(
                         "Workflow.disable()",
-                        PUT,
                         WORKFLOW + "/disable",
                         sdk -> workflow(sdk).disable()),
-                call(
+                post(
                         "Workflow.dispatch(ref)",
-                        POST,
                         WORKFLOW + "/dispatches",
                         sdk -> workflow(sdk).dispatch("main")),
-                call(
+                post(
                         "Workflow.dispatch(ref, inputs)",
-                        POST,
                         WORKFLOW + "/dispatches",
                         sdk -> workflow(sdk).dispatch("main", Map.of("key", "value"))),
-                call(
+                get(
                         "Workflow.runs()",
-                        GET,
                         WORKFLOW + "/runs",
                         sdk -> workflow(sdk).runs().toList()),
-                call(
+                get(
                         "Workflow.runs(filter)",
-                        GET,
                         WORKFLOW + "/runs",
                         sdk -> workflow(sdk)
                                 .runs(GitHubListWorkflowRunsFilter.empty())
                                 .toList()),
-                call("WorkflowRun.refresh()", GET, RUN, sdk -> run(sdk).refresh()),
-                call("WorkflowRun.attempt(attempt)", GET, RUN + "/attempts/2", sdk -> run(sdk).attempt(2L)),
-                call("WorkflowRun.cancel()", POST, RUN + "/cancel", sdk -> run(sdk).cancel()),
-                call("WorkflowRun.forceCancel()", POST, RUN + "/force-cancel", sdk -> run(sdk).forceCancel()),
-                call("WorkflowRun.rerun()", POST, RUN + "/rerun", sdk -> run(sdk).rerun()),
-                call("WorkflowRun.rerun(isDebugLoggingEnabled)", POST, RUN + "/rerun", sdk -> run(sdk).rerun(true)),
-                call(
-                        "WorkflowRun.rerunFailedJobs()",
-                        POST,
-                        RUN + "/rerun-failed-jobs",
-                        sdk -> run(sdk).rerunFailedJobs()),
-                call(
+                get("WorkflowRun.refresh()", RUN, sdk -> run(sdk).refresh()),
+                get("WorkflowRun.attempt(attempt)", RUN + "/attempts/2", sdk -> run(sdk).attempt(2L)),
+                post("WorkflowRun.cancel()", RUN + "/cancel", sdk -> run(sdk).cancel()),
+                post("WorkflowRun.forceCancel()", RUN + "/force-cancel", sdk -> run(sdk).forceCancel()),
+                post("WorkflowRun.rerun()", RUN + "/rerun", sdk -> run(sdk).rerun()),
+                post("WorkflowRun.rerun(isDebugLoggingEnabled)", RUN + "/rerun", sdk -> run(sdk).rerun(true)),
+                post("WorkflowRun.rerunFailedJobs()", RUN + "/rerun-failed-jobs", sdk -> run(sdk).rerunFailedJobs()),
+                post(
                         "WorkflowRun.rerunFailedJobs(isDebugLoggingEnabled)",
-                        POST,
                         RUN + "/rerun-failed-jobs",
                         sdk -> run(sdk).rerunFailedJobs(true)),
-                call("WorkflowRun.delete()", DELETE, RUN, sdk -> run(sdk).delete()),
-                call(
-                        "WorkflowRun.jobs()",
-                        GET,
-                        RUN + "/jobs",
-                        sdk -> run(sdk).jobs().toList()),
-                call(
+                delete("WorkflowRun.delete()", RUN, sdk -> run(sdk).delete()),
+                get("WorkflowRun.jobs()", RUN + "/jobs", sdk -> run(sdk).jobs().toList()),
+                get(
                         "WorkflowRun.jobs(attempt)",
-                        GET,
                         RUN + "/attempts/2/jobs",
                         sdk -> run(sdk).jobs(2L).toList()),
-                call(
+                get(
                         "WorkflowRun.artifacts()",
-                        GET,
                         RUN + "/artifacts",
                         sdk -> run(sdk).artifacts().toList()),
-                call("WorkflowRun.logs()", GET, RUN + "/logs", sdk -> run(sdk).requestLogsUrl()),
-                call("WorkflowRun.deleteLogs()", DELETE, RUN + "/logs", sdk -> run(sdk).deleteLogs()),
-                call("WorkflowJob.refresh()", GET, JOB, sdk -> job(sdk).refresh()),
-                call("WorkflowJob.rerun()", POST, JOB + "/rerun", sdk -> job(sdk).rerun()),
-                call("WorkflowJob.logs()", GET, JOB + "/logs", sdk -> job(sdk).requestLogsUrl()),
-                call("Artifact.refresh()", GET, ARTIFACT, sdk -> artifact(sdk).refresh()),
-                call(
+                get("WorkflowRun.logs()", RUN + "/logs", sdk -> run(sdk).requestLogsUrl()),
+                delete("WorkflowRun.deleteLogs()", RUN + "/logs", sdk -> run(sdk).deleteLogs()),
+                get("WorkflowJob.refresh()", JOB, sdk -> job(sdk).refresh()),
+                post("WorkflowJob.rerun()", JOB + "/rerun", sdk -> job(sdk).rerun()),
+                get("WorkflowJob.logs()", JOB + "/logs", sdk -> job(sdk).requestLogsUrl()),
+                get("Artifact.refresh()", ARTIFACT, sdk -> artifact(sdk).refresh()),
+                get(
                         "Artifact.requestDownloadUrl()",
-                        GET,
                         ARTIFACT + "/zip",
                         sdk -> artifact(sdk).requestDownloadUrl()),
-                call("Artifact.delete()", DELETE, ARTIFACT, sdk -> artifact(sdk).delete()),
-                call("Variable.refresh()", GET, VARIABLE, sdk -> variable(sdk).refresh()),
-                call(
-                        "Variable.update(value)",
-                        PATCH,
-                        VARIABLE,
-                        sdk -> variable(sdk).update("prod")),
-                call("Variable.delete()", DELETE, VARIABLE, sdk -> variable(sdk).delete()),
-                call(
+                delete("Artifact.delete()", ARTIFACT, sdk -> artifact(sdk).delete()),
+                get("Variable.refresh()", VARIABLE, sdk -> variable(sdk).refresh()),
+                patch("Variable.update(value)", VARIABLE, sdk -> variable(sdk).update("prod")),
+                delete("Variable.delete()", VARIABLE, sdk -> variable(sdk).delete()),
+                delete(
                         "RepositoryActionsCache.delete(id) through ActionsCache.delete()",
-                        DELETE,
                         REPO + "/actions/caches/55",
                         sdk -> new ActionsCache(
                                         repository(sdk).actionsCache(),
@@ -132,143 +109,119 @@ class ActionsWireTest {
                                                 .id(55L)
                                                 .build())
                                 .delete()),
-                call(
+                get(
                         "SelfHostedRunners.all() for a repository",
-                        GET,
                         REPO_RUNNERS,
                         sdk -> repository(sdk).selfHostedRunners().all().toList()),
-                call(
+                get(
                         "SelfHostedRunners.named(name) for a repository",
-                        GET,
                         REPO_RUNNERS,
                         sdk -> repository(sdk)
                                 .selfHostedRunners()
                                 .named("build-1")
                                 .toList()),
-                call(
+                get(
                         "SelfHostedRunners.find(id) for a repository",
-                        GET,
                         REPO_RUNNERS + "/101",
                         sdk -> repository(sdk).selfHostedRunners().find(101L)),
-                call(
+                get(
                         "SelfHostedRunners.applications() for a repository",
-                        GET,
                         REPO_RUNNERS + "/downloads",
                         sdk -> repository(sdk).selfHostedRunners().applications()),
-                call(
+                post(
                         "SelfHostedRunners.createRegistrationToken() for a repository",
-                        POST,
                         REPO_RUNNERS + "/registration-token",
                         sdk -> repository(sdk).selfHostedRunners().createRegistrationToken()),
-                call(
+                post(
                         "SelfHostedRunners.createRemovalToken() for a repository",
-                        POST,
                         REPO_RUNNERS + "/remove-token",
                         sdk -> repository(sdk).selfHostedRunners().createRemovalToken()),
-                call(
+                get(
                         "SelfHostedRunner.refresh() for a repository",
-                        GET,
                         REPO_RUNNERS + "/101",
                         sdk -> repositoryRunner(sdk).refresh()),
-                call(
+                post(
                         "SelfHostedRunner.addLabels(labels) for a repository",
-                        POST,
                         REPO_RUNNERS + "/101/labels",
                         sdk -> repositoryRunner(sdk).addLabels("gpu")),
-                call(
+                put(
                         "SelfHostedRunner.replaceLabels(labels) for a repository",
-                        PUT,
                         REPO_RUNNERS + "/101/labels",
                         sdk -> repositoryRunner(sdk).replaceLabels(List.of("gpu"))),
-                call(
+                delete(
                         "SelfHostedRunner.removeLabel(label) for a repository",
-                        DELETE,
                         REPO_RUNNERS + "/101/labels/gpu",
                         sdk -> repositoryRunner(sdk).removeLabel("gpu")),
-                call(
+                delete(
                         "SelfHostedRunner.removeAllLabels() for a repository",
-                        DELETE,
                         REPO_RUNNERS + "/101/labels",
                         sdk -> repositoryRunner(sdk).removeAllLabels()),
-                call(
+                delete(
                         "SelfHostedRunner.delete() for a repository",
-                        DELETE,
                         REPO_RUNNERS + "/101",
                         sdk -> repositoryRunner(sdk).delete()),
-                call(
+                get(
                         "SelfHostedRunners.all() for an organization",
-                        GET,
                         ORG_RUNNERS,
                         sdk -> SelfHostedRunners.forOrganization(sdk.organization("acme"))
                                 .all()
                                 .toList()),
-                call(
+                get(
                         "SelfHostedRunners.named(name) for an organization",
-                        GET,
                         ORG_RUNNERS,
                         sdk -> SelfHostedRunners.forOrganization(sdk.organization("acme"))
                                 .named("build-1")
                                 .toList()),
-                call(
+                get(
                         "SelfHostedRunners.find(id) for an organization",
-                        GET,
                         ORG_RUNNERS + "/101",
                         sdk -> SelfHostedRunners.forOrganization(sdk.organization("acme"))
                                 .find(101L)),
-                call(
+                get(
                         "SelfHostedRunners.applications() for an organization",
-                        GET,
                         ORG_RUNNERS + "/downloads",
                         sdk -> SelfHostedRunners.forOrganization(sdk.organization("acme"))
                                 .applications()),
-                call(
+                post(
                         "SelfHostedRunners.createRegistrationToken() for an organization",
-                        POST,
                         ORG_RUNNERS + "/registration-token",
                         sdk -> SelfHostedRunners.forOrganization(sdk.organization("acme"))
                                 .createRegistrationToken()),
-                call(
+                post(
                         "SelfHostedRunners.createRemovalToken() for an organization",
-                        POST,
                         ORG_RUNNERS + "/remove-token",
                         sdk -> SelfHostedRunners.forOrganization(sdk.organization("acme"))
                                 .createRemovalToken()),
-                call(
+                get(
                         "SelfHostedRunner.refresh() for an organization",
-                        GET,
                         ORG_RUNNERS + "/101",
                         sdk -> organizationRunner(sdk).refresh()),
-                call(
+                post(
                         "SelfHostedRunner.addLabels(labels) for an organization",
-                        POST,
                         ORG_RUNNERS + "/101/labels",
                         sdk -> organizationRunner(sdk).addLabels("gpu")),
-                call(
+                put(
                         "SelfHostedRunner.replaceLabels(labels) for an organization",
-                        PUT,
                         ORG_RUNNERS + "/101/labels",
                         sdk -> organizationRunner(sdk).replaceLabels(List.of("gpu"))),
-                call(
+                delete(
                         "SelfHostedRunner.removeLabel(label) for an organization",
-                        DELETE,
                         ORG_RUNNERS + "/101/labels/gpu",
                         sdk -> organizationRunner(sdk).removeLabel("gpu")),
-                call(
+                delete(
                         "SelfHostedRunner.removeAllLabels() for an organization",
-                        DELETE,
                         ORG_RUNNERS + "/101/labels",
                         sdk -> organizationRunner(sdk).removeAllLabels()),
-                call(
+                delete(
                         "SelfHostedRunner.delete() for an organization",
-                        DELETE,
                         ORG_RUNNERS + "/101",
                         sdk -> organizationRunner(sdk).delete()));
     }
 
     @ParameterizedTest(name = "{0}")
     @MethodSource("calls")
-    void call_shouldReachTheWire_whenTheSdkCallsTheClient(final WireCall call) throws Exception {
-        call.reach(HTTP);
+    void call_shouldReachTheServer_whenTheSdkCallsTheClient(final WireCall call) throws Exception {
+        WireSweep.run(HTTP, call);
     }
 
     private static Workflow workflow(final GitHubSdk sdk) {

@@ -1,14 +1,14 @@
 package io.github.piotr_janczukowicz.github.sdk.gists;
 
-import static io.github.piotr_janczukowicz.github.sdk.wire.WireCall.call;
-import static io.github.piotr_janczukowicz.http.HttpMethod.DELETE;
-import static io.github.piotr_janczukowicz.http.HttpMethod.GET;
-import static io.github.piotr_janczukowicz.http.HttpMethod.PATCH;
-import static io.github.piotr_janczukowicz.http.HttpMethod.POST;
-import static io.github.piotr_janczukowicz.http.HttpMethod.PUT;
+import static io.github.piotr_janczukowicz.github.sdk.wire.WireCall.delete;
+import static io.github.piotr_janczukowicz.github.sdk.wire.WireCall.get;
+import static io.github.piotr_janczukowicz.github.sdk.wire.WireCall.patch;
+import static io.github.piotr_janczukowicz.github.sdk.wire.WireCall.post;
+import static io.github.piotr_janczukowicz.github.sdk.wire.WireCall.put;
 
 import io.github.piotr_janczukowicz.github.sdk.GitHubSdk;
 import io.github.piotr_janczukowicz.github.sdk.wire.WireCall;
+import io.github.piotr_janczukowicz.github.sdk.wire.WireSweep;
 import io.github.piotr_janczukowicz.test.http.StubHttpServer;
 import io.github.piotr_janczukowicz.testsupport.IntegrationTest;
 import java.util.stream.Stream;
@@ -27,67 +27,40 @@ class GistWireTest {
 
     static Stream<WireCall> calls() {
         return Stream.of(
-                call(
+                patch(
                         "Gist.update().send()",
-                        PATCH,
                         GIST,
                         sdk -> gist(sdk)
                                 .update()
                                 .writeFile("hello.txt", "changed")
                                 .send()),
-                call("Gist.refresh()", GET, GIST, sdk -> gist(sdk).refresh()),
-                call("Gist.delete()", DELETE, GIST, sdk -> gist(sdk).delete()),
-                call("Gist.star()", PUT, GIST + "/star", sdk -> gist(sdk).star()),
-                call("Gist.unstar()", DELETE, GIST + "/star", sdk -> gist(sdk).unstar()),
-                call("Gist.isStarred()", GET, GIST + "/star", sdk -> gist(sdk).isStarred()),
-                call("Gist.fork()", POST, GIST + "/forks", sdk -> gist(sdk).fork()),
-                call(
-                        "Gist.forks()",
-                        GET,
-                        GIST + "/forks",
-                        sdk -> gist(sdk).forks().toList()),
-                call(
+                get("Gist.refresh()", GIST, sdk -> gist(sdk).refresh()),
+                delete("Gist.delete()", GIST, sdk -> gist(sdk).delete()),
+                put("Gist.star()", GIST + "/star", sdk -> gist(sdk).star()),
+                delete("Gist.unstar()", GIST + "/star", sdk -> gist(sdk).unstar()),
+                get("Gist.isStarred()", GIST + "/star", sdk -> gist(sdk).isStarred()),
+                post("Gist.fork()", GIST + "/forks", sdk -> gist(sdk).fork()),
+                get("Gist.forks()", GIST + "/forks", sdk -> gist(sdk).forks().toList()),
+                get(
                         "Gist.commits()",
-                        GET,
                         GIST + "/commits",
                         sdk -> gist(sdk).commits().toList()),
-                call(
-                        "Gist.revision(sha)",
-                        GET,
-                        GIST + "/abc123",
-                        sdk -> gist(sdk).revision("abc123")),
-                call(
+                get("Gist.revision(sha)", GIST + "/abc123", sdk -> gist(sdk).revision("abc123")),
+                get(
                         "Gist.comments()",
-                        GET,
                         GIST + "/comments",
                         sdk -> gist(sdk).comments().toList()),
-                call(
-                        "Gist.findComment(commentId)",
-                        GET,
-                        COMMENT,
-                        sdk -> gist(sdk).findComment(4004L)),
-                call(
-                        "Gist.comment(body)",
-                        POST,
-                        GIST + "/comments",
-                        sdk -> gist(sdk).comment("Nice")),
-                call("GistComment.refresh()", GET, COMMENT, sdk -> comment(sdk).refresh()),
-                call(
-                        "GistComment.update(body)",
-                        PATCH,
-                        COMMENT,
-                        sdk -> comment(sdk).update("Better")),
-                call(
-                        "GistComment.delete()",
-                        DELETE,
-                        COMMENT,
-                        sdk -> comment(sdk).delete()));
+                get("Gist.findComment(commentId)", COMMENT, sdk -> gist(sdk).findComment(4004L)),
+                post("Gist.comment(body)", GIST + "/comments", sdk -> gist(sdk).comment("Nice")),
+                get("GistComment.refresh()", COMMENT, sdk -> comment(sdk).refresh()),
+                patch("GistComment.update(body)", COMMENT, sdk -> comment(sdk).update("Better")),
+                delete("GistComment.delete()", COMMENT, sdk -> comment(sdk).delete()));
     }
 
     @ParameterizedTest(name = "{0}")
     @MethodSource("calls")
-    void call_shouldReachTheWire_whenTheSdkCallsTheClient(final WireCall call) throws Exception {
-        call.reach(HTTP);
+    void call_shouldReachTheServer_whenTheSdkCallsTheClient(final WireCall call) throws Exception {
+        WireSweep.run(HTTP, call);
     }
 
     private static Gist gist(final GitHubSdk sdk) {

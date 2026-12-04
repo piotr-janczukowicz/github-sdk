@@ -1,19 +1,19 @@
 package io.github.piotr_janczukowicz.github.sdk.content;
 
-import static io.github.piotr_janczukowicz.github.sdk.wire.WireCall.REPO;
-import static io.github.piotr_janczukowicz.github.sdk.wire.WireCall.call;
-import static io.github.piotr_janczukowicz.github.sdk.wire.WireCall.repository;
-import static io.github.piotr_janczukowicz.http.HttpMethod.DELETE;
-import static io.github.piotr_janczukowicz.http.HttpMethod.GET;
-import static io.github.piotr_janczukowicz.http.HttpMethod.PATCH;
-import static io.github.piotr_janczukowicz.http.HttpMethod.POST;
-import static io.github.piotr_janczukowicz.http.HttpMethod.PUT;
+import static io.github.piotr_janczukowicz.github.sdk.wire.WireCall.delete;
+import static io.github.piotr_janczukowicz.github.sdk.wire.WireCall.get;
+import static io.github.piotr_janczukowicz.github.sdk.wire.WireCall.patch;
+import static io.github.piotr_janczukowicz.github.sdk.wire.WireCall.post;
+import static io.github.piotr_janczukowicz.github.sdk.wire.WireCall.put;
+import static io.github.piotr_janczukowicz.github.sdk.wire.WireTarget.REPO;
+import static io.github.piotr_janczukowicz.github.sdk.wire.WireTarget.repository;
 
 import io.github.piotr_janczukowicz.github.api.commits.GitHubCommitStatusState;
 import io.github.piotr_janczukowicz.github.api.reactions.GitHubReactionContent;
 import io.github.piotr_janczukowicz.github.api.reactions.GitHubReleaseReactionContent;
 import io.github.piotr_janczukowicz.github.sdk.GitHubSdk;
 import io.github.piotr_janczukowicz.github.sdk.wire.WireCall;
+import io.github.piotr_janczukowicz.github.sdk.wire.WireSweep;
 import io.github.piotr_janczukowicz.test.http.StubHttpServer;
 import io.github.piotr_janczukowicz.testsupport.IntegrationTest;
 import java.io.ByteArrayOutputStream;
@@ -39,184 +39,152 @@ class ContentWireTest {
 
     static Stream<WireCall> calls() {
         return Stream.of(
-                call(
+                get(
                         "Branch.protection()",
-                        GET,
                         BRANCH + "/protection",
                         sdk -> branch(sdk).protection()),
-                call(
+                put(
                         "Branch.updateProtection().send()",
-                        PUT,
                         BRANCH + "/protection",
                         sdk -> branch(sdk)
                                 .updateProtection()
                                 .requirePullRequestReviews(1)
                                 .send()),
-                call(
+                get(
                         "Branch.rules()",
-                        GET,
                         REPO + "/rules/branches/main",
                         sdk -> branch(sdk).rules().toList()),
-                call("Branch.refresh()", GET, BRANCH, sdk -> branch(sdk).refresh()),
-                call(
+                get("Branch.refresh()", BRANCH, sdk -> branch(sdk).refresh()),
+                get(
                         "BranchProtection.refresh()",
-                        GET,
                         BRANCH + "/protection",
                         sdk -> protection(sdk).refresh()),
-                call(
+                delete(
                         "Branch.unprotect()",
-                        DELETE,
                         BRANCH + "/protection",
                         sdk -> branch(sdk).unprotect()),
-                call(
+                get(
                         "Commit.checkRuns()",
-                        GET,
                         COMMIT + "/check-runs",
                         sdk -> commit(sdk).checkRuns().toList()),
-                call(
+                get(
                         "Commit.checkRuns(name)",
-                        GET,
                         COMMIT + "/check-runs",
                         sdk -> commit(sdk).checkRuns("build").toList()),
-                call(
+                get(
                         "Commit.statuses()",
-                        GET,
                         COMMIT + "/statuses",
                         sdk -> commit(sdk).statuses().toList()),
-                call(
+                get(
                         "Commit.combinedStatus()",
-                        GET,
                         COMMIT + "/status",
                         sdk -> commit(sdk).combinedStatus()),
-                call(
+                post(
                         "Commit.createStatus(state, context)",
-                        POST,
                         REPO + "/statuses/abc123",
                         sdk -> commit(sdk).createStatus(GitHubCommitStatusState.SUCCESS, "ci/build")),
-                call(
+                post(
                         "Commit.createStatus(state, context, description, targetUrl)",
-                        POST,
                         REPO + "/statuses/abc123",
                         sdk -> commit(sdk)
                                 .createStatus(
                                         GitHubCommitStatusState.FAILURE, "ci/build", "Broken", "https://example.com")),
-                call(
+                get(
                         "Commit.comments()",
-                        GET,
                         COMMIT + "/comments",
                         sdk -> commit(sdk).comments().toList()),
-                call(
+                post(
                         "Commit.comment(body)",
-                        POST,
                         COMMIT + "/comments",
                         sdk -> commit(sdk).comment("Nice")),
-                call(
+                post(
                         "Commit.comment(body, path, line)",
-                        POST,
                         COMMIT + "/comments",
                         sdk -> commit(sdk).comment("Nice", "src/Main.java", 3)),
-                call(
+                get(
                         "Commit.checkSuites()",
-                        GET,
                         COMMIT + "/check-suites",
                         sdk -> commit(sdk).checkSuites().toList()),
-                call(
+                get(
                         "CommitComment.refresh()",
-                        GET,
                         COMMENT,
                         sdk -> commitComment(sdk).refresh()),
-                call(
+                patch(
                         "CommitComment.update(body)",
-                        PATCH,
                         COMMENT,
                         sdk -> commitComment(sdk).update("Better")),
-                call(
+                delete(
                         "CommitComment.delete()",
-                        DELETE,
                         COMMENT,
                         sdk -> commitComment(sdk).delete()),
-                call(
+                post(
                         "CommitComment.react(content)",
-                        POST,
                         COMMENT + "/reactions",
                         sdk -> commitComment(sdk).react(GitHubReactionContent.EYES)),
-                call(
+                get(
                         "CommitComment.reactions()",
-                        GET,
                         COMMENT + "/reactions",
                         sdk -> commitComment(sdk).reactions().toList()),
-                call(
+                get(
                         "Release.assets()",
-                        GET,
                         RELEASE + "/assets",
                         sdk -> release(sdk).assets().toList()),
-                call(
+                post(
                         "Release.uploadAsset(file)",
-                        POST,
                         RELEASE + "/assets",
                         sdk -> release(sdk).uploadAsset(file())),
-                call(
+                post(
                         "Release.uploadAsset(file, contentType, name, label)",
-                        POST,
                         RELEASE + "/assets",
                         sdk -> release(sdk).uploadAsset(file(), "text/plain", "notes.txt", "Notes")),
-                call("Release.refresh()", GET, RELEASE, sdk -> release(sdk).refresh()),
-                call("Release.delete()", DELETE, RELEASE, sdk -> release(sdk).delete()),
-                call(
+                get("Release.refresh()", RELEASE, sdk -> release(sdk).refresh()),
+                delete("Release.delete()", RELEASE, sdk -> release(sdk).delete()),
+                patch(
                         "Release.update().send()",
-                        PATCH,
                         RELEASE,
                         sdk -> release(sdk).update().name("One").send()),
-                call(
+                post(
                         "Release.react(content)",
-                        POST,
                         RELEASE + "/reactions",
                         sdk -> release(sdk).react(GitHubReleaseReactionContent.ROCKET)),
-                call(
+                get(
                         "Release.reactions()",
-                        GET,
                         RELEASE + "/reactions",
                         sdk -> release(sdk).reactions().toList()),
-                call("ReleaseAsset.refresh()", GET, ASSET, sdk -> asset(sdk).refresh()),
-                call(
+                get("ReleaseAsset.refresh()", ASSET, sdk -> asset(sdk).refresh()),
+                patch(
                         "ReleaseAsset.update().send()",
-                        PATCH,
                         ASSET,
                         sdk -> asset(sdk).update().name("renamed.zip").send()),
-                call(
+                get(
                         "ReleaseAsset.download(target)",
-                        GET,
                         ASSET,
                         sdk -> asset(sdk)
                                 .download(Path.of(System.getProperty("java.io.tmpdir"), "github-sdk-wire-asset.zip"))),
-                call("ReleaseAsset.download(out)", GET, ASSET, sdk -> asset(sdk).download(new ByteArrayOutputStream())),
-                call("ReleaseAsset.delete()", DELETE, ASSET, sdk -> asset(sdk).delete()),
-                call(
+                get("ReleaseAsset.download(out)", ASSET, sdk -> asset(sdk).download(new ByteArrayOutputStream())),
+                delete("ReleaseAsset.delete()", ASSET, sdk -> asset(sdk).delete()),
+                delete(
                         "RepositoryFile.delete(message)",
-                        DELETE,
                         REPO + "/contents/docs/README.md",
                         sdk -> file(sdk).delete("Remove")),
-                call(
+                delete(
                         "RepositoryFile.delete(message, branch)",
-                        DELETE,
                         REPO + "/contents/docs/README.md",
                         sdk -> file(sdk).delete("Remove", "main")),
-                call(
+                get(
                         "Autolink.refresh()",
-                        GET,
                         REPO + "/autolinks/31",
                         sdk -> autolink(sdk).refresh()),
-                call(
+                delete(
                         "Autolink.delete()",
-                        DELETE,
                         REPO + "/autolinks/31",
                         sdk -> autolink(sdk).delete()));
     }
 
     @ParameterizedTest(name = "{0}")
     @MethodSource("calls")
-    void call_shouldReachTheWire_whenTheSdkCallsTheClient(final WireCall call) throws Exception {
-        call.reach(HTTP);
+    void call_shouldReachTheServer_whenTheSdkCallsTheClient(final WireCall call) throws Exception {
+        WireSweep.run(HTTP, call);
     }
 
     private static Branch branch(final GitHubSdk sdk) {

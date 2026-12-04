@@ -1,12 +1,11 @@
 package io.github.piotr_janczukowicz.github.sdk;
 
-import static io.github.piotr_janczukowicz.github.sdk.wire.WireCall.call;
-import static io.github.piotr_janczukowicz.github.sdk.wire.WireCall.repository;
-import static io.github.piotr_janczukowicz.http.HttpMethod.DELETE;
-import static io.github.piotr_janczukowicz.http.HttpMethod.GET;
-import static io.github.piotr_janczukowicz.http.HttpMethod.PATCH;
-import static io.github.piotr_janczukowicz.http.HttpMethod.POST;
-import static io.github.piotr_janczukowicz.http.HttpMethod.PUT;
+import static io.github.piotr_janczukowicz.github.sdk.wire.WireCall.delete;
+import static io.github.piotr_janczukowicz.github.sdk.wire.WireCall.get;
+import static io.github.piotr_janczukowicz.github.sdk.wire.WireCall.patch;
+import static io.github.piotr_janczukowicz.github.sdk.wire.WireCall.post;
+import static io.github.piotr_janczukowicz.github.sdk.wire.WireCall.put;
+import static io.github.piotr_janczukowicz.github.sdk.wire.WireTarget.repository;
 
 import io.github.piotr_janczukowicz.github.api.actions.GitHubOrgVariableVisibility;
 import io.github.piotr_janczukowicz.github.api.organizations.GitHubCreateOrgWebhookConfig;
@@ -21,6 +20,7 @@ import io.github.piotr_janczukowicz.github.sdk.organizations.OrganizationInvitat
 import io.github.piotr_janczukowicz.github.sdk.organizations.OrganizationVariable;
 import io.github.piotr_janczukowicz.github.sdk.organizations.OrganizationWebhook;
 import io.github.piotr_janczukowicz.github.sdk.wire.WireCall;
+import io.github.piotr_janczukowicz.github.sdk.wire.WireSweep;
 import io.github.piotr_janczukowicz.test.http.StubHttpServer;
 import io.github.piotr_janczukowicz.testsupport.IntegrationTest;
 import java.util.List;
@@ -43,111 +43,82 @@ class OwnerWireTest {
 
     static Stream<WireCall> calls() {
         return Stream.of(
-                call(
-                        "Organization.find()",
-                        GET,
-                        ORG,
-                        sdk -> sdk.organization("acme").find()),
-                call(
+                get("Organization.find()", ORG, sdk -> sdk.organization("acme").find()),
+                get(
                         "Organization.refresh()",
-                        GET,
                         ORG,
                         sdk -> sdk.organization("acme").refresh()),
-                call(
+                get(
                         "Organization.repositories()",
-                        GET,
                         ORG + "/repos",
                         sdk -> organization(sdk).repositories().toList()),
-                call(
+                post(
                         "Organization.createRepository(payload)",
-                        POST,
                         ORG + "/repos",
                         sdk -> organization(sdk)
                                 .createRepository(GitHubCreateRepositoryInOrgPayloadBuilder.builder()
                                         .name("new")
                                         .build())),
-                call(
+                get(
                         "Organization.members()",
-                        GET,
                         ORG + "/members",
                         sdk -> organization(sdk).members().toList()),
-                call(
-                        "Organization.team(slug)",
-                        GET,
-                        TEAM,
-                        sdk -> organization(sdk).team("core")),
-                call(
+                get("Organization.team(slug)", TEAM, sdk -> organization(sdk).team("core")),
+                get(
                         "Organization.teams()",
-                        GET,
                         ORG + "/teams",
                         sdk -> organization(sdk).teams().toList()),
-                call(
+                get(
                         "Organization.isMember(login)",
-                        GET,
                         ORG + "/members/hubot",
                         sdk -> organization(sdk).isMember("hubot")),
-                call(
+                get(
                         "Organization.membership(login)",
-                        GET,
                         ORG + "/memberships/hubot",
                         sdk -> organization(sdk).membership("hubot")),
-                call(
+                put(
                         "Organization.updateMembership(login, role)",
-                        PUT,
                         ORG + "/memberships/hubot",
                         sdk -> organization(sdk).updateMembership("hubot", GitHubOrganizationMembershipRole.MEMBER)),
-                call(
+                delete(
                         "Organization.removeMember(login)",
-                        DELETE,
                         ORG + "/members/hubot",
                         sdk -> organization(sdk).removeMember("hubot")),
-                call(
+                get(
                         "Organization.outsideCollaborators()",
-                        GET,
                         ORG + "/outside_collaborators",
                         sdk -> organization(sdk).outsideCollaborators().toList()),
-                call(
+                post(
                         "Organization.inviteByEmail(email, role)",
-                        POST,
                         ORG + "/invitations",
                         sdk -> organization(sdk)
                                 .inviteByEmail("new@example.com", GitHubOrganizationInvitationRole.DIRECT_MEMBER)),
-                call(
+                post(
                         "Organization.inviteUser(userId, role)",
-                        POST,
                         ORG + "/invitations",
                         sdk -> organization(sdk).inviteUser(583_231L, GitHubOrganizationInvitationRole.ADMIN)),
-                call(
+                get(
                         "Organization.invitations()",
-                        GET,
                         ORG + "/invitations",
                         sdk -> organization(sdk).invitations().toList()),
-                call(
+                post(
                         "Organization.createTeam(name)",
-                        POST,
                         ORG + "/teams",
                         sdk -> organization(sdk).createTeam("core")),
-                call(
+                post(
                         "Organization.createTeam(payload)",
-                        POST,
                         ORG + "/teams",
                         sdk -> organization(sdk)
                                 .createTeam(GitHubCreateTeamPayloadBuilder.builder()
                                         .name("core")
                                         .build())),
-                call(
+                get(
                         "Organization.webhooks()",
-                        GET,
                         ORG + "/hooks",
                         sdk -> organization(sdk).webhooks().toList()),
-                call(
-                        "Organization.webhook(id)",
-                        GET,
-                        HOOK,
-                        sdk -> organization(sdk).webhook(61L)),
-                call(
+                get("Organization.webhook(id)", HOOK, sdk -> organization(sdk).webhook(61L)),
+                post(
                         "Organization.createWebhook(payload)",
-                        POST,
                         ORG + "/hooks",
                         sdk -> organization(sdk)
                                 .createWebhook(GitHubCreateOrgWebhookPayloadBuilder.builder()
@@ -155,292 +126,225 @@ class OwnerWireTest {
                                         .config(new GitHubCreateOrgWebhookConfig(
                                                 "https://example.com/hook", null, null, null, null, null))
                                         .build())),
-                call(
+                get(
                         "Organization.variables()",
-                        GET,
                         ORG + "/actions/variables",
                         sdk -> organization(sdk).variables().toList()),
-                call(
+                get(
                         "Organization.variable(name)",
-                        GET,
                         VARIABLE,
                         sdk -> organization(sdk).variable("DEPLOY_ENV")),
-                call(
+                post(
                         "Organization.createVariable(name, value, visibility)",
-                        POST,
                         ORG + "/actions/variables",
                         sdk -> organization(sdk).createVariable("DEPLOY_ENV", "x", GitHubOrgVariableVisibility.ALL)),
-                call(
+                get(
                         "Organization.secrets()",
-                        GET,
                         ORG + "/actions/secrets",
                         sdk -> organization(sdk).secrets().toList()),
-                call(
+                delete(
                         "Organization.deleteSecret(name)",
-                        DELETE,
                         ORG + "/actions/secrets/TOKEN",
                         sdk -> organization(sdk).deleteSecret("TOKEN")),
-                call(
+                get(
                         "Organization.events()",
-                        GET,
                         ORG + "/events",
                         sdk -> organization(sdk).events().toList()),
-                call(
+                get(
                         "Organization.registryPackages(type)",
-                        GET,
                         ORG + "/packages",
                         sdk -> organization(sdk)
                                 .registryPackages(GitHubPackageType.CONTAINER)
                                 .toList()),
-                call(
+                get(
                         "Organization.registryPackage(type, name)",
-                        GET,
                         ORG + "/packages/container/hello-image",
                         sdk -> organization(sdk).registryPackage(GitHubPackageType.CONTAINER, "hello-image")),
-                call(
+                get(
                         "Organization.advisories()",
-                        GET,
                         ORG + "/security-advisories",
                         sdk -> organization(sdk).advisories().toList()),
-                call(
+                get(
                         "Organization.actionsCacheUsage()",
-                        GET,
                         ORG + "/actions/cache/usage",
                         sdk -> organization(sdk).actionsCacheUsage()),
-                call(
+                get(
                         "Organization.actionsCacheUsageByRepository()",
-                        GET,
                         ORG + "/actions/cache/usage-by-repository",
                         sdk -> organization(sdk).actionsCacheUsageByRepository().toList()),
-                call(
+                get(
                         "Organization.oidcSubjectClaim()",
-                        GET,
                         ORG + "/actions/oidc/customization/sub",
                         sdk -> organization(sdk).oidcSubjectClaim()),
-                call(
+                put(
                         "Organization.updateOidcSubjectClaim(includeClaimKeys, isImmutableSubjectUsed)",
-                        PUT,
                         ORG + "/actions/oidc/customization/sub",
                         sdk -> organization(sdk).updateOidcSubjectClaim(List.of("repo"), null)),
-                call(
+                get(
                         "Organization.oidcCustomProperties()",
-                        GET,
                         ORG + "/actions/oidc/customization/properties/repo",
                         sdk -> organization(sdk).oidcCustomProperties()),
-                call(
+                post(
                         "Organization.includeOidcCustomProperty(name)",
-                        POST,
                         ORG + "/actions/oidc/customization/properties/repo",
                         sdk -> organization(sdk).includeOidcCustomProperty("team")),
-                call(
+                delete(
                         "Organization.excludeOidcCustomProperty(name)",
-                        DELETE,
                         ORG + "/actions/oidc/customization/properties/repo/team",
                         sdk -> organization(sdk).excludeOidcCustomProperty("team")),
-                call(
+                get(
                         "Organization.projects()",
-                        GET,
                         ORG + "/projectsV2",
                         sdk -> organization(sdk).projects().toList()),
-                call(
+                get(
                         "Organization.project(number)",
-                        GET,
                         ORG + "/projectsV2/7",
                         sdk -> organization(sdk).project(7L)),
-                call(
+                delete(
                         "OrganizationInvitation.cancel()",
-                        DELETE,
                         ORG + "/invitations/51",
                         sdk -> invitation(sdk).cancel()),
-                call(
+                get(
                         "OrganizationVariable.refresh()",
-                        GET,
                         VARIABLE,
                         sdk -> organizationVariable(sdk).refresh()),
-                call(
+                patch(
                         "OrganizationVariable.update(value)",
-                        PATCH,
                         VARIABLE,
                         sdk -> organizationVariable(sdk).update("y")),
-                call(
+                delete(
                         "OrganizationVariable.delete()",
-                        DELETE,
                         VARIABLE,
                         sdk -> organizationVariable(sdk).delete()),
-                call(
-                        "OrganizationWebhook.refresh()",
-                        GET,
-                        HOOK,
-                        sdk -> webhook(sdk).refresh()),
-                call(
+                get("OrganizationWebhook.refresh()", HOOK, sdk -> webhook(sdk).refresh()),
+                patch(
                         "OrganizationWebhookUpdate.send()",
-                        PATCH,
                         HOOK,
                         sdk -> webhook(sdk).update().active(false).send()),
-                call(
+                post(
                         "OrganizationWebhook.ping()",
-                        POST,
                         HOOK + "/pings",
                         sdk -> webhook(sdk).ping()),
-                call(
+                get(
                         "OrganizationWebhook.deliveries()",
-                        GET,
                         HOOK + "/deliveries",
                         sdk -> webhook(sdk).deliveries().toList()),
-                call(
-                        "OrganizationWebhook.delete()",
-                        DELETE,
-                        HOOK,
-                        sdk -> webhook(sdk).delete()),
-                call(
+                delete("OrganizationWebhook.delete()", HOOK, sdk -> webhook(sdk).delete()),
+                get(
                         "Team.members()",
-                        GET,
                         TEAM + "/members",
                         sdk -> team(sdk).members().toList()),
-                call(
+                get(
                         "Team.repositories()",
-                        GET,
                         TEAM + "/repos",
                         sdk -> team(sdk).repositories().toList()),
-                call(
+                get(
                         "Team.childTeams()",
-                        GET,
                         TEAM + "/teams",
                         sdk -> team(sdk).childTeams().toList()),
-                call(
+                patch(
                         "TeamUpdate.send()",
-                        PATCH,
                         TEAM,
                         sdk -> team(sdk).update().description("Core team").send()),
-                call("Team.delete()", DELETE, TEAM, sdk -> team(sdk).delete()),
-                call(
+                delete("Team.delete()", TEAM, sdk -> team(sdk).delete()),
+                put(
                         "Team.addMember(login)",
-                        PUT,
                         TEAM + "/memberships/hubot",
                         sdk -> team(sdk).addMember("hubot")),
-                call(
+                put(
                         "Team.addMember(login, role)",
-                        PUT,
                         TEAM + "/memberships/hubot",
                         sdk -> team(sdk).addMember("hubot", GitHubTeamRole.MAINTAINER)),
-                call(
+                delete(
                         "Team.removeMember(login)",
-                        DELETE,
                         TEAM + "/memberships/hubot",
                         sdk -> team(sdk).removeMember("hubot")),
-                call(
+                get(
                         "Team.membership(login)",
-                        GET,
                         TEAM + "/memberships/hubot",
                         sdk -> team(sdk).membership("hubot")),
-                call(
+                put(
                         "Team.addRepository(repository)",
-                        PUT,
                         TEAM + "/repos/octocat/hello-world",
                         sdk -> team(sdk).addRepository(repository(sdk))),
-                call(
+                put(
                         "Team.addRepository(repository, permission)",
-                        PUT,
                         TEAM + "/repos/octocat/hello-world",
                         sdk -> team(sdk).addRepository(repository(sdk), "push")),
-                call(
+                delete(
                         "Team.removeRepository(repository)",
-                        DELETE,
                         TEAM + "/repos/octocat/hello-world",
                         sdk -> team(sdk).removeRepository(repository(sdk))),
-                call(
+                get(
                         "User.followers()",
-                        GET,
                         USER + "/followers",
                         sdk -> user(sdk).followers().toList()),
-                call(
+                get(
                         "User.following()",
-                        GET,
                         USER + "/following",
                         sdk -> user(sdk).following().toList()),
-                call(
-                        "User.sshKeys()",
-                        GET,
-                        USER + "/keys",
-                        sdk -> user(sdk).sshKeys().toList()),
-                call(
+                get("User.sshKeys()", USER + "/keys", sdk -> user(sdk).sshKeys().toList()),
+                get(
                         "User.gpgKeys()",
-                        GET,
                         USER + "/gpg_keys",
                         sdk -> user(sdk).gpgKeys().toList()),
-                call(
+                get(
                         "User.signingKeys()",
-                        GET,
                         USER + "/ssh_signing_keys",
                         sdk -> user(sdk).signingKeys().toList()),
-                call(
+                get(
                         "User.socialAccounts()",
-                        GET,
                         USER + "/social_accounts",
                         sdk -> user(sdk).socialAccounts().toList()),
-                call(
-                        "User.gists()",
-                        GET,
-                        USER + "/gists",
-                        sdk -> user(sdk).gists().toList()),
-                call(
+                get("User.gists()", USER + "/gists", sdk -> user(sdk).gists().toList()),
+                get(
                         "User.repositories()",
-                        GET,
                         USER + "/repos",
                         sdk -> user(sdk).repositories().toList()),
-                call(
+                get(
                         "User.starredRepositories()",
-                        GET,
                         USER + "/starred",
                         sdk -> user(sdk).starredRepositories().toList()),
-                call(
+                get(
                         "User.watchedRepositories()",
-                        GET,
                         USER + "/subscriptions",
                         sdk -> user(sdk).watchedRepositories().toList()),
-                call(
+                get(
                         "User.organizations()",
-                        GET,
                         USER + "/orgs",
                         sdk -> user(sdk).organizations().toList()),
-                call(
+                get(
                         "User.events()",
-                        GET,
                         USER + "/events/public",
                         sdk -> user(sdk).events().toList()),
-                call(
+                get(
                         "User.receivedEvents()",
-                        GET,
                         USER + "/received_events/public",
                         sdk -> user(sdk).receivedEvents().toList()),
-                call(
+                get(
                         "User.registryPackages(type)",
-                        GET,
                         USER + "/packages",
                         sdk -> user(sdk)
                                 .registryPackages(GitHubPackageType.CONTAINER)
                                 .toList()),
-                call(
+                get(
                         "User.registryPackage(type, name)",
-                        GET,
                         USER + "/packages/container/hello-image",
                         sdk -> user(sdk).registryPackage(GitHubPackageType.CONTAINER, "hello-image")),
-                call(
+                get(
                         "User.projects()",
-                        GET,
                         USER + "/projectsV2",
                         sdk -> user(sdk).projects().toList()),
-                call(
+                get(
                         "User.project(number)",
-                        GET,
                         USER + "/projectsV2/7",
                         sdk -> user(sdk).project(7L)));
     }
 
     @ParameterizedTest(name = "{0}")
     @MethodSource("calls")
-    void call_shouldReachTheWire_whenTheSdkCallsTheClient(final WireCall call) throws Exception {
-        call.reach(HTTP);
+    void call_shouldReachTheServer_whenTheSdkCallsTheClient(final WireCall call) throws Exception {
+        WireSweep.run(HTTP, call);
     }
 
     private static Organization organization(final GitHubSdk sdk) {

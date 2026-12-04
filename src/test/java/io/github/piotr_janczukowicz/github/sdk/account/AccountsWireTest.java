@@ -1,17 +1,17 @@
 package io.github.piotr_janczukowicz.github.sdk.account;
 
-import static io.github.piotr_janczukowicz.github.sdk.wire.WireCall.call;
-import static io.github.piotr_janczukowicz.http.HttpMethod.DELETE;
-import static io.github.piotr_janczukowicz.http.HttpMethod.GET;
-import static io.github.piotr_janczukowicz.http.HttpMethod.PATCH;
-import static io.github.piotr_janczukowicz.http.HttpMethod.POST;
-import static io.github.piotr_janczukowicz.http.HttpMethod.PUT;
+import static io.github.piotr_janczukowicz.github.sdk.wire.WireCall.delete;
+import static io.github.piotr_janczukowicz.github.sdk.wire.WireCall.get;
+import static io.github.piotr_janczukowicz.github.sdk.wire.WireCall.patch;
+import static io.github.piotr_janczukowicz.github.sdk.wire.WireCall.post;
+import static io.github.piotr_janczukowicz.github.sdk.wire.WireCall.put;
 
 import io.github.piotr_janczukowicz.github.api.packages.GitHubPackageType;
 import io.github.piotr_janczukowicz.github.api.repositories.GitHubListRepositoriesForAuthenticatedUserFilter;
 import io.github.piotr_janczukowicz.github.api.users.GitHubEmailVisibility;
 import io.github.piotr_janczukowicz.github.sdk.GitHubSdk;
 import io.github.piotr_janczukowicz.github.sdk.wire.WireCall;
+import io.github.piotr_janczukowicz.github.sdk.wire.WireSweep;
 import io.github.piotr_janczukowicz.test.http.StubHttpServer;
 import io.github.piotr_janczukowicz.testsupport.IntegrationTest;
 import java.util.stream.Stream;
@@ -31,179 +31,118 @@ class AccountsWireTest {
 
     static Stream<WireCall> calls() {
         return Stream.of(
-                call("Me.profile()", GET, "/user", sdk -> sdk.me().profile()),
-                call(
+                get("Me.profile()", "/user", sdk -> sdk.me().profile()),
+                patch(
                         "Me.update().send()",
-                        PATCH,
                         "/user",
                         sdk -> sdk.me().update().name("Octo").send()),
-                call(
+                get(
                         "Me.repositories()",
-                        GET,
                         "/user/repos",
                         sdk -> sdk.me().repositories().toList()),
-                call(
+                get(
                         "Me.repositories(filter)",
-                        GET,
                         "/user/repos",
                         sdk -> sdk.me()
                                 .repositories(GitHubListRepositoriesForAuthenticatedUserFilter.empty())
                                 .toList()),
-                call(
-                        "Me.emails()",
-                        GET,
-                        "/user/emails",
-                        sdk -> sdk.me().emails().toList()),
-                call(
-                        "Me.addEmail(address)",
-                        POST,
-                        "/user/emails",
-                        sdk -> sdk.me().addEmail("octo@example.com")),
-                call(
+                get("Me.emails()", "/user/emails", sdk -> sdk.me().emails().toList()),
+                post("Me.addEmail(address)", "/user/emails", sdk -> sdk.me().addEmail("octo@example.com")),
+                delete(
                         "Me.removeEmail(address)",
-                        DELETE,
                         "/user/emails",
                         sdk -> sdk.me().removeEmail("octo@example.com")),
-                call(
+                patch(
                         "Me.updateEmailVisibility(visibility)",
-                        PATCH,
                         "/user/email/visibility",
                         sdk -> sdk.me().updateEmailVisibility(GitHubEmailVisibility.PRIVATE)),
-                call(
-                        "Me.sshKeys()",
-                        GET,
-                        "/user/keys",
-                        sdk -> sdk.me().sshKeys().toList()),
-                call("Me.sshKey(id)", GET, SSH_KEY, sdk -> sdk.me().sshKey(41L)),
-                call(
-                        "Me.addSshKey(title, key)",
-                        POST,
-                        "/user/keys",
-                        sdk -> sdk.me().addSshKey("laptop", "ssh-ed25519 AAAA")),
-                call(
-                        "Me.gpgKeys()",
-                        GET,
-                        "/user/gpg_keys",
-                        sdk -> sdk.me().gpgKeys().toList()),
-                call("Me.gpgKey(id)", GET, GPG_KEY, sdk -> sdk.me().gpgKey(41L)),
-                call(
+                get("Me.sshKeys()", "/user/keys", sdk -> sdk.me().sshKeys().toList()),
+                get("Me.sshKey(id)", SSH_KEY, sdk -> sdk.me().sshKey(41L)),
+                post("Me.addSshKey(title, key)", "/user/keys", sdk -> sdk.me().addSshKey("laptop", "ssh-ed25519 AAAA")),
+                get("Me.gpgKeys()", "/user/gpg_keys", sdk -> sdk.me().gpgKeys().toList()),
+                get("Me.gpgKey(id)", GPG_KEY, sdk -> sdk.me().gpgKey(41L)),
+                post(
                         "Me.addGpgKey(armoredPublicKey)",
-                        POST,
                         "/user/gpg_keys",
                         sdk -> sdk.me().addGpgKey("-----BEGIN-----")),
-                call(
+                post(
                         "Me.addGpgKey(name, armoredPublicKey)",
-                        POST,
                         "/user/gpg_keys",
                         sdk -> sdk.me().addGpgKey("laptop", "-----BEGIN-----")),
-                call(
+                get(
                         "Me.signingKeys()",
-                        GET,
                         "/user/ssh_signing_keys",
                         sdk -> sdk.me().signingKeys().toList()),
-                call("Me.signingKey(id)", GET, SIGNING_KEY, sdk -> sdk.me().signingKey(41L)),
-                call(
+                get("Me.signingKey(id)", SIGNING_KEY, sdk -> sdk.me().signingKey(41L)),
+                post(
                         "Me.addSigningKey(title, key)",
-                        POST,
                         "/user/ssh_signing_keys",
                         sdk -> sdk.me().addSigningKey("laptop", "ssh-ed25519 AAAA")),
-                call(
+                get(
                         "Me.followers()",
-                        GET,
                         "/user/followers",
                         sdk -> sdk.me().followers().toList()),
-                call(
+                get(
                         "Me.following()",
-                        GET,
                         "/user/following",
                         sdk -> sdk.me().following().toList()),
-                call(
+                get(
                         "Me.isFollowing(login)",
-                        GET,
                         "/user/following/hubot",
                         sdk -> sdk.me().isFollowing("hubot")),
-                call(
-                        "Me.follow(login)",
-                        PUT,
-                        "/user/following/hubot",
-                        sdk -> sdk.me().follow("hubot")),
-                call(
+                put("Me.follow(login)", "/user/following/hubot", sdk -> sdk.me().follow("hubot")),
+                delete(
                         "Me.unfollow(login)",
-                        DELETE,
                         "/user/following/hubot",
                         sdk -> sdk.me().unfollow("hubot")),
-                call(
-                        "Me.blocked()",
-                        GET,
-                        "/user/blocks",
-                        sdk -> sdk.me().blocked().toList()),
-                call(
-                        "Me.isBlocked(login)",
-                        GET,
-                        "/user/blocks/hubot",
-                        sdk -> sdk.me().isBlocked("hubot")),
-                call(
-                        "Me.block(login)",
-                        PUT,
-                        "/user/blocks/hubot",
-                        sdk -> sdk.me().block("hubot")),
-                call(
+                get("Me.blocked()", "/user/blocks", sdk -> sdk.me().blocked().toList()),
+                get("Me.isBlocked(login)", "/user/blocks/hubot", sdk -> sdk.me().isBlocked("hubot")),
+                put("Me.block(login)", "/user/blocks/hubot", sdk -> sdk.me().block("hubot")),
+                delete(
                         "Me.unblock(login)",
-                        DELETE,
                         "/user/blocks/hubot",
                         sdk -> sdk.me().unblock("hubot")),
-                call(
+                get(
                         "Me.socialAccounts()",
-                        GET,
                         "/user/social_accounts",
                         sdk -> sdk.me().socialAccounts().toList()),
-                call(
+                post(
                         "Me.addSocialAccounts(urls)",
-                        POST,
                         "/user/social_accounts",
                         sdk -> sdk.me().addSocialAccounts("https://example.social/@octocat")),
-                call(
+                delete(
                         "Me.removeSocialAccounts(urls)",
-                        DELETE,
                         "/user/social_accounts",
                         sdk -> sdk.me().removeSocialAccounts("https://example.social/@octocat")),
-                call(
+                get(
                         "Me.registryPackages(type)",
-                        GET,
                         "/user/packages",
                         sdk -> sdk.me()
                                 .registryPackages(GitHubPackageType.CONTAINER)
                                 .toList()),
-                call(
+                get(
                         "Me.registryPackage(type, name)",
-                        GET,
                         "/user/packages/container/hello-image",
                         sdk -> sdk.me().registryPackage(GitHubPackageType.CONTAINER, "hello-image")),
-                call(
+                get(
                         "Me.marketplaceSubscriptions()",
-                        GET,
                         "/user/marketplace_purchases",
                         sdk -> sdk.me().marketplaceSubscriptions().toList()),
-                call("SshKey.refresh()", GET, SSH_KEY, sdk -> sshKey(sdk).refresh()),
-                call("SshKey.delete()", DELETE, SSH_KEY, sdk -> sshKey(sdk).delete()),
-                call("GpgKey.refresh()", GET, GPG_KEY, sdk -> gpgKey(sdk).refresh()),
-                call("GpgKey.delete()", DELETE, GPG_KEY, sdk -> gpgKey(sdk).delete()),
-                call(
-                        "SigningKey.refresh()",
-                        GET,
-                        SIGNING_KEY,
-                        sdk -> signingKey(sdk).refresh()),
-                call(
+                get("SshKey.refresh()", SSH_KEY, sdk -> sshKey(sdk).refresh()),
+                delete("SshKey.delete()", SSH_KEY, sdk -> sshKey(sdk).delete()),
+                get("GpgKey.refresh()", GPG_KEY, sdk -> gpgKey(sdk).refresh()),
+                delete("GpgKey.delete()", GPG_KEY, sdk -> gpgKey(sdk).delete()),
+                get("SigningKey.refresh()", SIGNING_KEY, sdk -> signingKey(sdk).refresh()),
+                delete(
                         "SigningKey.delete()",
-                        DELETE,
                         SIGNING_KEY,
                         sdk -> signingKey(sdk).delete()));
     }
 
     @ParameterizedTest(name = "{0}")
     @MethodSource("calls")
-    void call_shouldReachTheWire_whenTheSdkCallsTheClient(final WireCall call) throws Exception {
-        call.reach(HTTP);
+    void call_shouldReachTheServer_whenTheSdkCallsTheClient(final WireCall call) throws Exception {
+        WireSweep.run(HTTP, call);
     }
 
     private static SshKey sshKey(final GitHubSdk sdk) {

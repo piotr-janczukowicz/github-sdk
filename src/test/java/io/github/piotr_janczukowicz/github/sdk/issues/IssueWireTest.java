@@ -1,17 +1,17 @@
 package io.github.piotr_janczukowicz.github.sdk.issues;
 
-import static io.github.piotr_janczukowicz.github.sdk.wire.WireCall.REPO;
-import static io.github.piotr_janczukowicz.github.sdk.wire.WireCall.call;
-import static io.github.piotr_janczukowicz.github.sdk.wire.WireCall.repository;
-import static io.github.piotr_janczukowicz.http.HttpMethod.DELETE;
-import static io.github.piotr_janczukowicz.http.HttpMethod.GET;
-import static io.github.piotr_janczukowicz.http.HttpMethod.PATCH;
-import static io.github.piotr_janczukowicz.http.HttpMethod.POST;
-import static io.github.piotr_janczukowicz.http.HttpMethod.PUT;
+import static io.github.piotr_janczukowicz.github.sdk.wire.WireCall.delete;
+import static io.github.piotr_janczukowicz.github.sdk.wire.WireCall.get;
+import static io.github.piotr_janczukowicz.github.sdk.wire.WireCall.patch;
+import static io.github.piotr_janczukowicz.github.sdk.wire.WireCall.post;
+import static io.github.piotr_janczukowicz.github.sdk.wire.WireCall.put;
+import static io.github.piotr_janczukowicz.github.sdk.wire.WireTarget.REPO;
+import static io.github.piotr_janczukowicz.github.sdk.wire.WireTarget.repository;
 
 import io.github.piotr_janczukowicz.github.api.reactions.GitHubReactionContent;
 import io.github.piotr_janczukowicz.github.sdk.GitHubSdk;
 import io.github.piotr_janczukowicz.github.sdk.wire.WireCall;
+import io.github.piotr_janczukowicz.github.sdk.wire.WireSweep;
 import io.github.piotr_janczukowicz.test.http.StubHttpServer;
 import io.github.piotr_janczukowicz.testsupport.IntegrationTest;
 import java.util.List;
@@ -33,214 +33,152 @@ class IssueWireTest {
 
     static Stream<WireCall> calls() {
         return Stream.of(
-                call(
+                post(
                         "Issue.addLabels(names)",
-                        POST,
                         ISSUE + "/labels",
                         sdk -> issue(sdk).addLabels("bug")),
-                call(
+                put(
                         "Issue.replaceLabels(names)",
-                        PUT,
                         ISSUE + "/labels",
                         sdk -> issue(sdk).replaceLabels(List.of("bug"))),
-                call(
+                delete(
                         "Issue.removeLabel(name)",
-                        DELETE,
                         ISSUE + "/labels/bug",
                         sdk -> issue(sdk).removeLabel("bug")),
-                call(
+                post(
                         "Issue.assign(logins)",
-                        POST,
                         ISSUE + "/assignees",
                         sdk -> issue(sdk).assign("hubot")),
-                call(
+                delete(
                         "Issue.unassign(logins)",
-                        DELETE,
                         ISSUE + "/assignees",
                         sdk -> issue(sdk).unassign("hubot")),
-                call("Issue.lock()", PUT, ISSUE + "/lock", sdk -> issue(sdk).lock()),
-                call(
-                        "Issue.unlock()",
-                        DELETE,
-                        ISSUE + "/lock",
-                        sdk -> issue(sdk).unlock()),
-                call("Issue.close()", PATCH, ISSUE, sdk -> issue(sdk).close()),
-                call("Issue.reopen()", PATCH, ISSUE, sdk -> issue(sdk).reopen()),
-                call(
+                put("Issue.lock()", ISSUE + "/lock", sdk -> issue(sdk).lock()),
+                delete("Issue.unlock()", ISSUE + "/lock", sdk -> issue(sdk).unlock()),
+                patch("Issue.close()", ISSUE, sdk -> issue(sdk).close()),
+                patch("Issue.reopen()", ISSUE, sdk -> issue(sdk).reopen()),
+                post(
                         "Issue.comment(body)",
-                        POST,
                         ISSUE + "/comments",
                         sdk -> issue(sdk).comment("Hi")),
-                call(
+                get(
                         "Issue.comments()",
-                        GET,
                         ISSUE + "/comments",
                         sdk -> issue(sdk).comments().toList()),
-                call(
+                patch(
                         "Issue.update().send()",
-                        PATCH,
                         ISSUE,
                         sdk -> issue(sdk).update().title("New").send()),
-                call(
+                patch(
                         "Issue.update().clearMilestone().send()",
-                        PATCH,
                         ISSUE,
                         sdk -> issue(sdk).update().clearMilestone().send()),
-                call(
+                patch(
                         "Issue.update().milestone(number).send()",
-                        PATCH,
                         ISSUE,
                         sdk -> issue(sdk).update().milestone(3).send()),
-                call(
+                patch(
                         "Issue.update().labels(names).assignees(logins).send()",
-                        PATCH,
                         ISSUE,
                         sdk -> issue(sdk)
                                 .update()
                                 .labels(List.of("bug"))
                                 .assignees(List.of("hubot"))
                                 .send()),
-                call("Issue.refresh()", GET, ISSUE, sdk -> issue(sdk).refresh()),
-                call(
+                get("Issue.refresh()", ISSUE, sdk -> issue(sdk).refresh()),
+                post(
                         "Issue.react(content)",
-                        POST,
                         ISSUE + "/reactions",
                         sdk -> issue(sdk).react(GitHubReactionContent.HEART)),
-                call(
+                get(
                         "Issue.reactions()",
-                        GET,
                         ISSUE + "/reactions",
                         sdk -> issue(sdk).reactions().toList()),
-                call(
+                get(
                         "Issue.events()",
-                        GET,
                         ISSUE + "/events",
                         sdk -> issue(sdk).events().toList()),
-                call(
+                get(
                         "Issue.timeline()",
-                        GET,
                         ISSUE + "/timeline",
                         sdk -> issue(sdk).timeline().toList()),
-                call("Issue.parent()", GET, ISSUE + "/parent", sdk -> issue(sdk).parent()),
-                call(
+                get("Issue.parent()", ISSUE + "/parent", sdk -> issue(sdk).parent()),
+                get(
                         "Issue.subIssues()",
-                        GET,
                         ISSUE + "/sub_issues",
                         sdk -> issue(sdk).subIssues().toList()),
-                call(
+                post(
                         "Issue.addSubIssue(child)",
-                        POST,
                         ISSUE + "/sub_issues",
                         sdk -> issue(sdk).addSubIssue(issue(sdk))),
-                call(
+                post(
                         "Issue.addSubIssue(child, replaceParent)",
-                        POST,
                         ISSUE + "/sub_issues",
                         sdk -> issue(sdk).addSubIssue(issue(sdk), true)),
-                call(
+                delete(
                         "Issue.removeSubIssue(child)",
-                        DELETE,
                         ISSUE + "/sub_issue",
                         sdk -> issue(sdk).removeSubIssue(issue(sdk))),
-                call(
+                patch(
                         "Issue.moveSubIssueAfter(child, other)",
-                        PATCH,
                         ISSUE + "/sub_issues/priority",
                         sdk -> issue(sdk).moveSubIssueAfter(issue(sdk), issue(sdk))),
-                call(
+                patch(
                         "Issue.moveSubIssueBefore(child, other)",
-                        PATCH,
                         ISSUE + "/sub_issues/priority",
                         sdk -> issue(sdk).moveSubIssueBefore(issue(sdk), issue(sdk))),
-                call(
+                get(
                         "Issue.blockedBy()",
-                        GET,
                         ISSUE + "/dependencies/blocked_by",
                         sdk -> issue(sdk).blockedBy().toList()),
-                call(
+                get(
                         "Issue.blocking()",
-                        GET,
                         ISSUE + "/dependencies/blocking",
                         sdk -> issue(sdk).blocking().toList()),
-                call(
+                post(
                         "Issue.addBlockedBy(blocker)",
-                        POST,
                         ISSUE + "/dependencies/blocked_by",
                         sdk -> issue(sdk).addBlockedBy(issue(sdk))),
-                call(
+                delete(
                         "Issue.removeBlockedBy(blocker)",
-                        DELETE,
                         ISSUE + "/dependencies/blocked_by/1001",
                         sdk -> issue(sdk).removeBlockedBy(issue(sdk))),
-                call(
-                        "IssueComment.update(body)",
-                        PATCH,
-                        COMMENT,
-                        sdk -> comment(sdk).update("Edited")),
-                call(
-                        "IssueComment.delete()",
-                        DELETE,
-                        COMMENT,
-                        sdk -> comment(sdk).delete()),
-                call("IssueComment.refresh()", GET, COMMENT, sdk -> comment(sdk).refresh()),
-                call(
+                patch("IssueComment.update(body)", COMMENT, sdk -> comment(sdk).update("Edited")),
+                delete("IssueComment.delete()", COMMENT, sdk -> comment(sdk).delete()),
+                get("IssueComment.refresh()", COMMENT, sdk -> comment(sdk).refresh()),
+                post(
                         "IssueComment.react(content)",
-                        POST,
                         COMMENT + "/reactions",
                         sdk -> comment(sdk).react(GitHubReactionContent.HEART)),
-                call(
+                get(
                         "IssueComment.reactions()",
-                        GET,
                         COMMENT + "/reactions",
                         sdk -> comment(sdk).reactions().toList()),
-                call(
-                        "IssueComment.pin()",
-                        PUT,
-                        COMMENT + "/pin",
-                        sdk -> comment(sdk).pin()),
-                call(
+                put("IssueComment.pin()", COMMENT + "/pin", sdk -> comment(sdk).pin()),
+                delete(
                         "IssueComment.unpin()",
-                        DELETE,
                         COMMENT + "/pin",
                         sdk -> comment(sdk).unpin()),
-                call("Label.delete()", DELETE, LABEL, sdk -> label(sdk).delete()),
-                call(
+                delete("Label.delete()", LABEL, sdk -> label(sdk).delete()),
+                patch(
                         "Label.update().send()",
-                        PATCH,
                         LABEL,
                         sdk -> label(sdk).update().color("00ff00").send()),
-                call("Label.refresh()", GET, LABEL, sdk -> label(sdk).refresh()),
-                call(
-                        "Milestone.delete()",
-                        DELETE,
-                        MILESTONE,
-                        sdk -> milestone(sdk).delete()),
-                call(
+                get("Label.refresh()", LABEL, sdk -> label(sdk).refresh()),
+                delete("Milestone.delete()", MILESTONE, sdk -> milestone(sdk).delete()),
+                patch(
                         "Milestone.update().send()",
-                        PATCH,
                         MILESTONE,
                         sdk -> milestone(sdk).update().title("v2").send()),
-                call(
-                        "Milestone.close()",
-                        PATCH,
-                        MILESTONE,
-                        sdk -> milestone(sdk).close()),
-                call(
-                        "Milestone.reopen()",
-                        PATCH,
-                        MILESTONE,
-                        sdk -> milestone(sdk).reopen()),
-                call(
-                        "Milestone.refresh()",
-                        GET,
-                        MILESTONE,
-                        sdk -> milestone(sdk).refresh()));
+                patch("Milestone.close()", MILESTONE, sdk -> milestone(sdk).close()),
+                patch("Milestone.reopen()", MILESTONE, sdk -> milestone(sdk).reopen()),
+                get("Milestone.refresh()", MILESTONE, sdk -> milestone(sdk).refresh()));
     }
 
     @ParameterizedTest(name = "{0}")
     @MethodSource("calls")
-    void call_shouldReachTheWire_whenTheSdkCallsTheClient(final WireCall call) throws Exception {
-        call.reach(HTTP);
+    void call_shouldReachTheServer_whenTheSdkCallsTheClient(final WireCall call) throws Exception {
+        WireSweep.run(HTTP, call);
     }
 
     private static Issue issue(final GitHubSdk sdk) {

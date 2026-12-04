@@ -1,13 +1,12 @@
 package io.github.piotr_janczukowicz.github.sdk;
 
-import static io.github.piotr_janczukowicz.github.sdk.wire.WireCall.REPO;
-import static io.github.piotr_janczukowicz.github.sdk.wire.WireCall.call;
-import static io.github.piotr_janczukowicz.github.sdk.wire.WireCall.repository;
-import static io.github.piotr_janczukowicz.http.HttpMethod.DELETE;
-import static io.github.piotr_janczukowicz.http.HttpMethod.GET;
-import static io.github.piotr_janczukowicz.http.HttpMethod.PATCH;
-import static io.github.piotr_janczukowicz.http.HttpMethod.POST;
-import static io.github.piotr_janczukowicz.http.HttpMethod.PUT;
+import static io.github.piotr_janczukowicz.github.sdk.wire.WireCall.delete;
+import static io.github.piotr_janczukowicz.github.sdk.wire.WireCall.get;
+import static io.github.piotr_janczukowicz.github.sdk.wire.WireCall.patch;
+import static io.github.piotr_janczukowicz.github.sdk.wire.WireCall.post;
+import static io.github.piotr_janczukowicz.github.sdk.wire.WireCall.put;
+import static io.github.piotr_janczukowicz.github.sdk.wire.WireTarget.REPO;
+import static io.github.piotr_janczukowicz.github.sdk.wire.WireTarget.repository;
 
 import io.github.piotr_janczukowicz.github.api.activity.GitHubListNotificationsForAuthenticatedUserFilter;
 import io.github.piotr_janczukowicz.github.api.repositories.GitHubCreateRepositoryForAuthenticatedUserPayloadBuilder;
@@ -16,6 +15,7 @@ import io.github.piotr_janczukowicz.github.sdk.apps.App;
 import io.github.piotr_janczukowicz.github.sdk.apps.Installation;
 import io.github.piotr_janczukowicz.github.sdk.notifications.Notification;
 import io.github.piotr_janczukowicz.github.sdk.wire.WireCall;
+import io.github.piotr_janczukowicz.github.sdk.wire.WireSweep;
 import io.github.piotr_janczukowicz.test.http.StubHttpServer;
 import io.github.piotr_janczukowicz.testsupport.IntegrationTest;
 import java.util.List;
@@ -35,253 +35,197 @@ class GitHubSdkWireTest {
 
     static Stream<WireCall> calls() {
         return Stream.of(
-                call(
+                post(
                         "GitHubSdk.createRepository(payload)",
-                        POST,
                         "/user/repos",
                         sdk -> sdk.createRepository(GitHubCreateRepositoryForAuthenticatedUserPayloadBuilder.builder()
                                 .name("new-repo")
                                 .build())),
-                call("GitHubSdk.user(login)", GET, "/users/octocat", sdk -> sdk.user("octocat")),
-                call("GitHubSdk.gist(id)", GET, "/gists/aa5a315d", sdk -> sdk.gist("aa5a315d")),
-                call("GitHubSdk.gists()", GET, "/gists", sdk -> sdk.gists().toList()),
-                call(
+                get("GitHubSdk.user(login)", "/users/octocat", sdk -> sdk.user("octocat")),
+                get("GitHubSdk.gist(id)", "/gists/aa5a315d", sdk -> sdk.gist("aa5a315d")),
+                get("GitHubSdk.gists()", "/gists", sdk -> sdk.gists().toList()),
+                get(
                         "GitHubSdk.publicGists()",
-                        GET,
                         "/gists/public",
                         sdk -> sdk.publicGists().toList()),
-                call(
+                get(
                         "GitHubSdk.starredGists()",
-                        GET,
                         "/gists/starred",
                         sdk -> sdk.starredGists().toList()),
-                call(
+                post(
                         "GitHubSdk.newGist().send()",
-                        POST,
                         "/gists",
                         sdk -> sdk.newGist().file("a.txt", "text").send()),
-                call(
+                get(
                         "GitHubSdk.notifications()",
-                        GET,
                         "/notifications",
                         sdk -> sdk.notifications().toList()),
-                call(
+                get(
                         "GitHubSdk.notifications(filter)",
-                        GET,
                         "/notifications",
                         sdk -> sdk.notifications(GitHubListNotificationsForAuthenticatedUserFilter.empty())
                                 .toList()),
-                call("GitHubSdk.notification(id)", GET, THREAD, sdk -> sdk.notification("5005")),
-                call("GitHubSdk.markNotificationsRead()", PUT, "/notifications", sdk -> sdk.markNotificationsRead()),
-                call(
-                        "GitHubSdk.licenses()",
-                        GET,
-                        "/licenses",
-                        sdk -> sdk.licenses().toList()),
-                call("GitHubSdk.license(key)", GET, "/licenses/mit", sdk -> sdk.license("mit")),
-                call(
+                get("GitHubSdk.notification(id)", THREAD, sdk -> sdk.notification("5005")),
+                put("GitHubSdk.markNotificationsRead()", "/notifications", sdk -> sdk.markNotificationsRead()),
+                get("GitHubSdk.licenses()", "/licenses", sdk -> sdk.licenses().toList()),
+                get("GitHubSdk.license(key)", "/licenses/mit", sdk -> sdk.license("mit")),
+                get(
                         "GitHubSdk.publicEvents()",
-                        GET,
                         "/events",
                         sdk -> sdk.publicEvents().toList()),
-                call(
+                get(
                         "GitHubSdk.globalAdvisories()",
-                        GET,
                         "/advisories",
                         sdk -> sdk.globalAdvisories().toList()),
-                call(
+                get(
                         "GitHubSdk.globalAdvisories(filter)",
-                        GET,
                         "/advisories",
                         sdk -> sdk.globalAdvisories(GitHubListGlobalAdvisoriesFilter.empty())
                                 .toList()),
-                call(
+                get(
                         "GitHubSdk.globalAdvisory(ghsaId)",
-                        GET,
                         "/advisories/GHSA-aaaa-bbbb-cccc",
                         sdk -> sdk.globalAdvisory("GHSA-aaaa-bbbb-cccc")),
-                call("GitHubSdk.app()", GET, "/app", sdk -> sdk.app()),
-                call("GitHubSdk.app(slug)", GET, "/apps/octo-app", sdk -> sdk.app("octo-app")),
-                call("GitHubSdk.rateLimit()", GET, "/rate_limit", sdk -> sdk.rateLimit()),
-                call("Utilities.zen()", GET, "/zen", sdk -> sdk.utilities().zen()),
-                call(
-                        "Utilities.overview()",
-                        GET,
-                        "/meta",
-                        sdk -> sdk.utilities().overview()),
-                call(
-                        "Utilities.emojis()",
-                        GET,
-                        "/emojis",
-                        sdk -> sdk.utilities().emojis()),
-                call(
+                get("GitHubSdk.app()", "/app", sdk -> sdk.app()),
+                get("GitHubSdk.app(slug)", "/apps/octo-app", sdk -> sdk.app("octo-app")),
+                get("GitHubSdk.rateLimit()", "/rate_limit", sdk -> sdk.rateLimit()),
+                get("Utilities.zen()", "/zen", sdk -> sdk.utilities().zen()),
+                get("Utilities.overview()", "/meta", sdk -> sdk.utilities().overview()),
+                get("Utilities.emojis()", "/emojis", sdk -> sdk.utilities().emojis()),
+                post(
                         "Utilities.renderMarkdown(text)",
-                        POST,
                         "/markdown",
                         sdk -> sdk.utilities().renderMarkdown("# Title")),
-                call(
+                post(
                         "Utilities.renderMarkdown(text, context)",
-                        POST,
                         "/markdown",
                         sdk -> sdk.utilities().renderMarkdown("# Title", repository(sdk))),
-                call(
+                get(
                         "Utilities.gitignoreTemplates()",
-                        GET,
                         "/gitignore/templates",
                         sdk -> sdk.utilities().gitignoreTemplates()),
-                call(
+                get(
                         "Utilities.gitignoreTemplate(name)",
-                        GET,
                         "/gitignore/templates/Java",
                         sdk -> sdk.utilities().gitignoreTemplate("Java")),
-                call(
+                get(
                         "Search.issues(query)",
-                        GET,
                         "/search/issues",
                         sdk -> sdk.search().issues("is:open").toList()),
-                call(
+                get(
                         "Search.repositories(query)",
-                        GET,
                         "/search/repositories",
                         sdk -> sdk.search().repositories("sdk").toList()),
-                call(
+                get(
                         "Search.users(query)",
-                        GET,
                         "/search/users",
                         sdk -> sdk.search().users("octo").toList()),
-                call(
+                get(
                         "Search.code(query)",
-                        GET,
                         "/search/code",
                         sdk -> sdk.search()
                                 .code("addClass repo:" + "octocat/hello-world")
                                 .toList()),
-                call(
+                get(
                         "Search.commits(query)",
-                        GET,
                         "/search/commits",
                         sdk -> sdk.search().commits("fix").toList()),
-                call(
+                get(
                         "Marketplace.plans()",
-                        GET,
                         "/marketplace_listing/plans",
                         sdk -> sdk.marketplace().plans().toList()),
-                call(
+                get(
                         "Marketplace.accounts(planId)",
-                        GET,
                         "/marketplace_listing/plans/5/accounts",
                         sdk -> sdk.marketplace().accounts(5L).toList()),
-                call(
+                get(
                         "Marketplace.purchase(accountId)",
-                        GET,
                         "/marketplace_listing/accounts/6",
                         sdk -> sdk.marketplace().purchase(6L)),
-                call("App.refresh()", GET, "/apps/octo-app", sdk -> app(sdk).refresh()),
-                call(
+                get("App.refresh()", "/apps/octo-app", sdk -> app(sdk).refresh()),
+                get(
                         "App.installations()",
-                        GET,
                         "/app/installations",
                         sdk -> app(sdk).installations().toList()),
-                call("App.installation(id)", GET, INSTALLATION, sdk -> app(sdk).installation(81L)),
-                call(
+                get("App.installation(id)", INSTALLATION, sdk -> app(sdk).installation(81L)),
+                get(
                         "App.organizationInstallation(login)",
-                        GET,
                         "/orgs/acme/installation",
                         sdk -> app(sdk).organizationInstallation("acme")),
-                call(
+                get(
                         "App.repositoryInstallation(repository)",
-                        GET,
                         REPO + "/installation",
                         sdk -> app(sdk).repositoryInstallation(repository(sdk))),
-                call(
+                get(
                         "App.userInstallation(login)",
-                        GET,
                         "/users/octocat/installation",
                         sdk -> app(sdk).userInstallation("octocat")),
-                call(
+                get(
                         "App.installationRequests()",
-                        GET,
                         "/app/installation-requests",
                         sdk -> app(sdk).installationRequests().toList()),
-                call("App.webhookConfig()", GET, "/app/hook/config", sdk -> app(sdk).webhookConfig()),
-                call(
+                get("App.webhookConfig()", "/app/hook/config", sdk -> app(sdk).webhookConfig()),
+                get(
                         "App.webhookDeliveries()",
-                        GET,
                         "/app/hook/deliveries",
                         sdk -> app(sdk).webhookDeliveries().toList()),
-                call("App.webhookDelivery(id)", GET, "/app/hook/deliveries/9", sdk -> app(sdk).webhookDelivery(9L)),
-                call("App.redeliver(id)", POST, "/app/hook/deliveries/9/attempts", sdk -> app(sdk).redeliver(9L)),
-                call(
+                get("App.webhookDelivery(id)", "/app/hook/deliveries/9", sdk -> app(sdk).webhookDelivery(9L)),
+                post("App.redeliver(id)", "/app/hook/deliveries/9/attempts", sdk -> app(sdk).redeliver(9L)),
+                get(
                         "Installation.refresh()",
-                        GET,
                         INSTALLATION,
                         sdk -> installation(sdk).refresh()),
-                call(
+                put(
                         "Installation.suspend()",
-                        PUT,
                         INSTALLATION + "/suspended",
                         sdk -> installation(sdk).suspend()),
-                call(
+                delete(
                         "Installation.unsuspend()",
-                        DELETE,
                         INSTALLATION + "/suspended",
                         sdk -> installation(sdk).unsuspend()),
-                call(
+                delete(
                         "Installation.delete()",
-                        DELETE,
                         INSTALLATION,
                         sdk -> installation(sdk).delete()),
-                call(
+                post(
                         "Installation.createAccessToken()",
-                        POST,
                         INSTALLATION + "/access_tokens",
                         sdk -> installation(sdk).createAccessToken()),
-                call(
+                post(
                         "Installation.createAccessToken(repositoryNames)",
-                        POST,
                         INSTALLATION + "/access_tokens",
                         sdk -> installation(sdk).createAccessToken(List.of("hello-world"))),
-                call(
-                        "Notification.refresh()",
-                        GET,
-                        THREAD,
-                        sdk -> notification(sdk).refresh()),
-                call(
+                get("Notification.refresh()", THREAD, sdk -> notification(sdk).refresh()),
+                patch(
                         "Notification.markRead()",
-                        PATCH,
                         THREAD,
                         sdk -> notification(sdk).markRead()),
-                call(
+                delete(
                         "Notification.markDone()",
-                        DELETE,
                         THREAD,
                         sdk -> notification(sdk).markDone()),
-                call(
+                get(
                         "Notification.subscription()",
-                        GET,
                         THREAD + "/subscription",
                         sdk -> notification(sdk).subscription()),
-                call(
+                put(
                         "Notification.subscribe()",
-                        PUT,
                         THREAD + "/subscription",
                         sdk -> notification(sdk).subscribe()),
-                call(
+                put(
                         "Notification.ignore()",
-                        PUT,
                         THREAD + "/subscription",
                         sdk -> notification(sdk).ignore()),
-                call(
+                delete(
                         "Notification.unsubscribe()",
-                        DELETE,
                         THREAD + "/subscription",
                         sdk -> notification(sdk).unsubscribe()));
     }
 
     @ParameterizedTest(name = "{0}")
     @MethodSource("calls")
-    void call_shouldReachTheWire_whenTheSdkCallsTheClient(final WireCall call) throws Exception {
-        call.reach(HTTP);
+    void call_shouldReachTheServer_whenTheSdkCallsTheClient(final WireCall call) throws Exception {
+        WireSweep.run(HTTP, call);
     }
 
     private static App app(final GitHubSdk sdk) {

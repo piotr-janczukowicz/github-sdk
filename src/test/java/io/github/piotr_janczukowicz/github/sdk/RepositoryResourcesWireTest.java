@@ -1,13 +1,12 @@
 package io.github.piotr_janczukowicz.github.sdk;
 
-import static io.github.piotr_janczukowicz.github.sdk.wire.WireCall.REPO;
-import static io.github.piotr_janczukowicz.github.sdk.wire.WireCall.call;
-import static io.github.piotr_janczukowicz.github.sdk.wire.WireCall.repository;
-import static io.github.piotr_janczukowicz.http.HttpMethod.DELETE;
-import static io.github.piotr_janczukowicz.http.HttpMethod.GET;
-import static io.github.piotr_janczukowicz.http.HttpMethod.PATCH;
-import static io.github.piotr_janczukowicz.http.HttpMethod.POST;
-import static io.github.piotr_janczukowicz.http.HttpMethod.PUT;
+import static io.github.piotr_janczukowicz.github.sdk.wire.WireCall.delete;
+import static io.github.piotr_janczukowicz.github.sdk.wire.WireCall.get;
+import static io.github.piotr_janczukowicz.github.sdk.wire.WireCall.patch;
+import static io.github.piotr_janczukowicz.github.sdk.wire.WireCall.post;
+import static io.github.piotr_janczukowicz.github.sdk.wire.WireCall.put;
+import static io.github.piotr_janczukowicz.github.sdk.wire.WireTarget.REPO;
+import static io.github.piotr_janczukowicz.github.sdk.wire.WireTarget.repository;
 
 import io.github.piotr_janczukowicz.github.api.checks.GitHubUpdateCheckRunConclusion;
 import io.github.piotr_janczukowicz.github.api.checks.GitHubUpdateCheckRunPayloadBuilder;
@@ -35,6 +34,7 @@ import io.github.piotr_janczukowicz.github.sdk.security.DependabotAlert;
 import io.github.piotr_janczukowicz.github.sdk.security.SecretScanningAlert;
 import io.github.piotr_janczukowicz.github.sdk.webhooks.Webhook;
 import io.github.piotr_janczukowicz.github.sdk.wire.WireCall;
+import io.github.piotr_janczukowicz.github.sdk.wire.WireSweep;
 import io.github.piotr_janczukowicz.test.http.StubHttpServer;
 import io.github.piotr_janczukowicz.testsupport.IntegrationTest;
 import java.util.stream.Stream;
@@ -65,276 +65,210 @@ class RepositoryResourcesWireTest {
 
     static Stream<WireCall> calls() {
         return Stream.of(
-                call(
+                get(
                         "CheckRun.annotations()",
-                        GET,
                         CHECK_RUN + "/annotations",
                         sdk -> checkRun(sdk).annotations().toList()),
-                call("CheckRun.refresh()", GET, CHECK_RUN, sdk -> checkRun(sdk).refresh()),
-                call(
+                get("CheckRun.refresh()", CHECK_RUN, sdk -> checkRun(sdk).refresh()),
+                patch(
                         "CheckRun.update().send()",
-                        PATCH,
                         CHECK_RUN,
                         sdk -> checkRun(sdk).update().name("renamed").send()),
-                call(
+                patch(
                         "CheckRun.update(payload)",
-                        PATCH,
                         CHECK_RUN,
                         sdk -> checkRun(sdk)
                                 .update(GitHubUpdateCheckRunPayloadBuilder.builder()
                                         .name("renamed")
                                         .build())),
-                call(
+                patch(
                         "CheckRun.complete(conclusion)",
-                        PATCH,
                         CHECK_RUN,
                         sdk -> checkRun(sdk).complete(GitHubUpdateCheckRunConclusion.SUCCESS)),
-                call(
+                post(
                         "CheckRun.rerequest()",
-                        POST,
                         CHECK_RUN + "/rerequest",
                         sdk -> checkRun(sdk).rerequest()),
-                call(
-                        "CheckSuite.refresh()",
-                        GET,
-                        CHECK_SUITE,
-                        sdk -> checkSuite(sdk).refresh()),
-                call(
+                get("CheckSuite.refresh()", CHECK_SUITE, sdk -> checkSuite(sdk).refresh()),
+                post(
                         "CheckSuite.rerequest()",
-                        POST,
                         CHECK_SUITE + "/rerequest",
                         sdk -> checkSuite(sdk).rerequest()),
-                call(
+                delete(
                         "Collaborator.remove()",
-                        DELETE,
                         REPO + "/collaborators/hubot",
                         sdk -> collaborator(sdk).remove()),
-                call(
+                patch(
                         "Invitation.updatePermission(permission)",
-                        PATCH,
                         INVITATION,
                         sdk -> invitation(sdk).updatePermission(GitHubRepositoryInvitationPermission.WRITE)),
-                call(
-                        "Invitation.cancel()",
-                        DELETE,
-                        INVITATION,
-                        sdk -> invitation(sdk).cancel()),
-                call(
-                        "DeployKey.refresh()",
-                        GET,
-                        DEPLOY_KEY,
-                        sdk -> deployKey(sdk).refresh()),
-                call(
-                        "DeployKey.delete()",
-                        DELETE,
-                        DEPLOY_KEY,
-                        sdk -> deployKey(sdk).delete()),
-                call(
+                delete("Invitation.cancel()", INVITATION, sdk -> invitation(sdk).cancel()),
+                get("DeployKey.refresh()", DEPLOY_KEY, sdk -> deployKey(sdk).refresh()),
+                delete("DeployKey.delete()", DEPLOY_KEY, sdk -> deployKey(sdk).delete()),
+                get(
                         "Deployment.statuses()",
-                        GET,
                         DEPLOYMENT + "/statuses",
                         sdk -> deployment(sdk).statuses().toList()),
-                call(
+                get(
                         "Deployment.latestStatus()",
-                        GET,
                         DEPLOYMENT + "/statuses",
                         sdk -> deployment(sdk).latestStatus()),
-                call(
+                post(
                         "Deployment.createStatus(state)",
-                        POST,
                         DEPLOYMENT + "/statuses",
                         sdk -> deployment(sdk).createStatus(GitHubDeploymentStatusState.SUCCESS)),
-                call(
+                post(
                         "Deployment.createStatus(state, description)",
-                        POST,
                         DEPLOYMENT + "/statuses",
                         sdk -> deployment(sdk).createStatus(GitHubDeploymentStatusState.SUCCESS, "Done")),
-                call(
+                post(
                         "Deployment.createStatus(payload)",
-                        POST,
                         DEPLOYMENT + "/statuses",
                         sdk -> deployment(sdk)
                                 .createStatus(GitHubCreateDeploymentStatusPayloadBuilder.builder()
                                         .state(GitHubDeploymentStatusState.ERROR)
                                         .build())),
-                call(
-                        "Deployment.refresh()",
-                        GET,
-                        DEPLOYMENT,
-                        sdk -> deployment(sdk).refresh()),
-                call(
-                        "Deployment.delete()",
-                        DELETE,
-                        DEPLOYMENT,
-                        sdk -> deployment(sdk).delete()),
-                call(
+                get("Deployment.refresh()", DEPLOYMENT, sdk -> deployment(sdk).refresh()),
+                delete("Deployment.delete()", DEPLOYMENT, sdk -> deployment(sdk).delete()),
+                get(
                         "Environment.refresh()",
-                        GET,
                         REPO + "/environments/staging",
                         sdk -> environment(sdk).refresh()),
-                call(
+                delete(
                         "Environment.delete()",
-                        DELETE,
                         REPO + "/environments/staging",
                         sdk -> environment(sdk).delete()),
-                call("PagesSite.refresh()", GET, PAGES, sdk -> pages(sdk).refresh()),
-                call(
+                get("PagesSite.refresh()", PAGES, sdk -> pages(sdk).refresh()),
+                put(
                         "PagesSiteUpdate.send()",
-                        PUT,
                         PAGES,
                         sdk -> pages(sdk).update().httpsEnforced(true).send()),
-                call("PagesSite.delete()", DELETE, PAGES, sdk -> pages(sdk).delete()),
-                call(
+                delete("PagesSite.delete()", PAGES, sdk -> pages(sdk).delete()),
+                get(
                         "PagesSite.builds()",
-                        GET,
                         PAGES + "/builds",
                         sdk -> pages(sdk).builds().toList()),
-                call(
+                get(
                         "PagesSite.latestBuild()",
-                        GET,
                         PAGES + "/builds/latest",
                         sdk -> pages(sdk).latestBuild()),
-                call(
+                post(
                         "PagesSite.requestBuild()",
-                        POST,
                         PAGES + "/builds",
                         sdk -> pages(sdk).requestBuild()),
-                call("Ref.refresh()", GET, REPO + "/git/ref/heads/main", sdk -> ref(sdk).refresh()),
-                call("Ref.update(sha)", PATCH, REF, sdk -> ref(sdk).update(SHA)),
-                call("Ref.update(sha, isForced)", PATCH, REF, sdk -> ref(sdk).update(SHA, true)),
-                call("Ref.delete()", DELETE, REF, sdk -> ref(sdk).delete()),
-                call(
+                get("Ref.refresh()", REPO + "/git/ref/heads/main", sdk -> ref(sdk).refresh()),
+                patch("Ref.update(sha)", REF, sdk -> ref(sdk).update(SHA)),
+                patch("Ref.update(sha, isForced)", REF, sdk -> ref(sdk).update(SHA, true)),
+                delete("Ref.delete()", REF, sdk -> ref(sdk).delete()),
+                get(
                         "Comparison.diff()",
-                        GET,
                         REPO + "/compare/main...feature",
                         sdk -> comparison(sdk).diff()),
-                call(
+                get(
                         "Comparison.patch()",
-                        GET,
                         REPO + "/compare/main...feature",
                         sdk -> comparison(sdk).patch()),
-                call("Advisory.refresh()", GET, ADVISORY, sdk -> advisory(sdk).refresh()),
-                call(
+                get("Advisory.refresh()", ADVISORY, sdk -> advisory(sdk).refresh()),
+                patch(
                         "AdvisoryUpdate.send()",
-                        PATCH,
                         ADVISORY,
                         sdk -> advisory(sdk)
                                 .update()
                                 .summary("Injection in parser")
                                 .send()),
-                call(
+                get(
                         "Advisory.comments()",
-                        GET,
                         ADVISORY + "/comments",
                         sdk -> advisory(sdk).comments().toList()),
-                call(
+                post(
                         "Advisory.comment(body)",
-                        POST,
                         ADVISORY + "/comments",
                         sdk -> advisory(sdk).comment("Looking")),
-                call(
+                post(
                         "Advisory.requestCve()",
-                        POST,
                         ADVISORY + "/cve",
                         sdk -> advisory(sdk).requestCve()),
-                call(
+                patch(
                         "Webhook.update().send()",
-                        PATCH,
                         HOOK,
                         sdk -> webhook(sdk).update().active(false).send()),
-                call("Webhook.refresh()", GET, HOOK, sdk -> webhook(sdk).refresh()),
-                call("Webhook.delete()", DELETE, HOOK, sdk -> webhook(sdk).delete()),
-                call("Ruleset.refresh()", GET, RULESET, sdk -> ruleset(sdk).refresh()),
-                call(
+                get("Webhook.refresh()", HOOK, sdk -> webhook(sdk).refresh()),
+                delete("Webhook.delete()", HOOK, sdk -> webhook(sdk).delete()),
+                get("Ruleset.refresh()", RULESET, sdk -> ruleset(sdk).refresh()),
+                put(
                         "Ruleset.update().send()",
-                        PUT,
                         RULESET,
                         sdk -> ruleset(sdk)
                                 .update()
                                 .enforcement(GitHubRepositoryRuleEnforcement.DISABLED)
                                 .send()),
-                call(
+                get(
                         "Ruleset.history()",
-                        GET,
                         RULESET + "/history",
                         sdk -> ruleset(sdk).history().toList()),
-                call("Ruleset.delete()", DELETE, RULESET, sdk -> ruleset(sdk).delete()),
-                call(
+                delete("Ruleset.delete()", RULESET, sdk -> ruleset(sdk).delete()),
+                get(
                         "CodeScanningAlert.refresh()",
-                        GET,
                         CODE_ALERT,
                         sdk -> codeAlert(sdk).refresh()),
-                call(
+                get(
                         "CodeScanningAlert.instances()",
-                        GET,
                         CODE_ALERT + "/instances",
                         sdk -> codeAlert(sdk).instances().toList()),
-                call(
+                patch(
                         "CodeScanningAlert.dismiss(reason)",
-                        PATCH,
                         CODE_ALERT,
                         sdk -> codeAlert(sdk).dismiss(GitHubCodeScanningAlertDismissedReason.FALSE_POSITIVE)),
-                call(
+                patch(
                         "CodeScanningAlert.dismiss(reason, comment)",
-                        PATCH,
                         CODE_ALERT,
                         sdk -> codeAlert(sdk).dismiss(GitHubCodeScanningAlertDismissedReason.WONT_FIX, "Later")),
-                call(
+                patch(
                         "CodeScanningAlert.reopen()",
-                        PATCH,
                         CODE_ALERT,
                         sdk -> codeAlert(sdk).reopen()),
-                call(
+                get(
                         "DependabotAlert.refresh()",
-                        GET,
                         DEPENDABOT_ALERT,
                         sdk -> dependabotAlert(sdk).refresh()),
-                call(
+                patch(
                         "DependabotAlert.dismiss(reason)",
-                        PATCH,
                         DEPENDABOT_ALERT,
                         sdk -> dependabotAlert(sdk).dismiss(GitHubDependabotAlertDismissedReason.NOT_USED)),
-                call(
+                patch(
                         "DependabotAlert.dismiss(reason, comment)",
-                        PATCH,
                         DEPENDABOT_ALERT,
                         sdk -> dependabotAlert(sdk).dismiss(GitHubDependabotAlertDismissedReason.INACCURATE, "No")),
-                call(
+                patch(
                         "DependabotAlert.reopen()",
-                        PATCH,
                         DEPENDABOT_ALERT,
                         sdk -> dependabotAlert(sdk).reopen()),
-                call(
+                get(
                         "SecretScanningAlert.refresh()",
-                        GET,
                         SECRET_ALERT,
                         sdk -> secretAlert(sdk).refresh()),
-                call(
+                get(
                         "SecretScanningAlert.locations()",
-                        GET,
                         SECRET_ALERT + "/locations",
                         sdk -> secretAlert(sdk).locations().toList()),
-                call(
+                patch(
                         "SecretScanningAlert.resolve(resolution)",
-                        PATCH,
                         SECRET_ALERT,
                         sdk -> secretAlert(sdk).resolve(GitHubSecretScanningAlertResolution.REVOKED)),
-                call(
+                patch(
                         "SecretScanningAlert.resolve(resolution, comment)",
-                        PATCH,
                         SECRET_ALERT,
                         sdk -> secretAlert(sdk).resolve(GitHubSecretScanningAlertResolution.WONT_FIX, "Test data")),
-                call(
+                patch(
                         "SecretScanningAlert.reopen()",
-                        PATCH,
                         SECRET_ALERT,
                         sdk -> secretAlert(sdk).reopen()));
     }
 
     @ParameterizedTest(name = "{0}")
     @MethodSource("calls")
-    void call_shouldReachTheWire_whenTheSdkCallsTheClient(final WireCall call) throws Exception {
-        call.reach(HTTP);
+    void call_shouldReachTheServer_whenTheSdkCallsTheClient(final WireCall call) throws Exception {
+        WireSweep.run(HTTP, call);
     }
 
     private static CheckRun checkRun(final GitHubSdk sdk) {

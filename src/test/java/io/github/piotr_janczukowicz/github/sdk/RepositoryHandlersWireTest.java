@@ -1,13 +1,12 @@
 package io.github.piotr_janczukowicz.github.sdk;
 
-import static io.github.piotr_janczukowicz.github.sdk.wire.WireCall.REPO;
-import static io.github.piotr_janczukowicz.github.sdk.wire.WireCall.call;
-import static io.github.piotr_janczukowicz.github.sdk.wire.WireCall.repository;
-import static io.github.piotr_janczukowicz.http.HttpMethod.DELETE;
-import static io.github.piotr_janczukowicz.http.HttpMethod.GET;
-import static io.github.piotr_janczukowicz.http.HttpMethod.PATCH;
-import static io.github.piotr_janczukowicz.http.HttpMethod.POST;
-import static io.github.piotr_janczukowicz.http.HttpMethod.PUT;
+import static io.github.piotr_janczukowicz.github.sdk.wire.WireCall.delete;
+import static io.github.piotr_janczukowicz.github.sdk.wire.WireCall.get;
+import static io.github.piotr_janczukowicz.github.sdk.wire.WireCall.patch;
+import static io.github.piotr_janczukowicz.github.sdk.wire.WireCall.post;
+import static io.github.piotr_janczukowicz.github.sdk.wire.WireCall.put;
+import static io.github.piotr_janczukowicz.github.sdk.wire.WireTarget.REPO;
+import static io.github.piotr_janczukowicz.github.sdk.wire.WireTarget.repository;
 
 import io.github.piotr_janczukowicz.github.api.actions.GitHubListActionsCachesFilter;
 import io.github.piotr_janczukowicz.github.api.codequality.GitHubListFindingsForRepoState;
@@ -23,6 +22,7 @@ import io.github.piotr_janczukowicz.github.api.metrics.GitHubTrafficPer;
 import io.github.piotr_janczukowicz.github.api.securityadvisories.GitHubCreatePrivateVulnerabilityReportPayloadBuilder;
 import io.github.piotr_janczukowicz.github.api.securityadvisories.GitHubCreateRepositoryAdvisoryPayloadBuilder;
 import io.github.piotr_janczukowicz.github.sdk.wire.WireCall;
+import io.github.piotr_janczukowicz.github.sdk.wire.WireSweep;
 import io.github.piotr_janczukowicz.test.http.StubHttpServer;
 import io.github.piotr_janczukowicz.testsupport.IntegrationTest;
 import java.io.ByteArrayOutputStream;
@@ -46,64 +46,53 @@ class RepositoryHandlersWireTest {
 
     static Stream<WireCall> calls() {
         return Stream.of(
-                call(
+                get(
                         "RepositoryInteractions.limit()",
-                        GET,
                         REPO + "/interaction-limits",
                         sdk -> repository(sdk).interactions().limit()),
-                call(
+                put(
                         "RepositoryInteractions.restrict(group)",
-                        PUT,
                         REPO + "/interaction-limits",
                         sdk -> repository(sdk).interactions().restrict(GitHubInteractionGroup.COLLABORATORS_ONLY)),
-                call(
+                put(
                         "RepositoryInteractions.restrict(group, expiry)",
-                        PUT,
                         REPO + "/interaction-limits",
                         sdk -> repository(sdk)
                                 .interactions()
                                 .restrict(GitHubInteractionGroup.CONTRIBUTORS_ONLY, GitHubInteractionExpiry.ONE_WEEK)),
-                call(
+                delete(
                         "RepositoryInteractions.removeLimit()",
-                        DELETE,
                         REPO + "/interaction-limits",
                         sdk -> repository(sdk).interactions().removeLimit()),
-                call(
+                get(
                         "RepositoryCodeQuality.findings()",
-                        GET,
                         REPO + "/code-quality/findings",
                         sdk -> repository(sdk).codeQuality().findings().toList()),
-                call(
+                get(
                         "RepositoryCodeQuality.findings(state)",
-                        GET,
                         REPO + "/code-quality/findings",
                         sdk -> repository(sdk)
                                 .codeQuality()
                                 .findings(GitHubListFindingsForRepoState.OPEN)
                                 .toList()),
-                call(
+                get(
                         "RepositoryCodeQuality.finding(number)",
-                        GET,
                         REPO + "/code-quality/findings/4",
                         sdk -> repository(sdk).codeQuality().finding(4)),
-                call(
+                get(
                         "RepositoryCodeQuality.setup()",
-                        GET,
                         REPO + "/code-quality/setup",
                         sdk -> repository(sdk).codeQuality().setup()),
-                call(
+                get(
                         "RepositoryAdvisories.all()",
-                        GET,
                         REPO + "/security-advisories",
                         sdk -> repository(sdk).advisories().all().toList()),
-                call(
+                get(
                         "RepositoryAdvisories.find(ghsaId)",
-                        GET,
                         REPO + "/security-advisories/GHSA-aaaa-bbbb-cccc",
                         sdk -> repository(sdk).advisories().find("GHSA-aaaa-bbbb-cccc")),
-                call(
+                post(
                         "RepositoryAdvisories.create(payload)",
-                        POST,
                         REPO + "/security-advisories",
                         sdk -> repository(sdk)
                                 .advisories()
@@ -112,9 +101,8 @@ class RepositoryHandlersWireTest {
                                         .description("Description")
                                         .vulnerabilities(List.of())
                                         .build())),
-                call(
+                post(
                         "RepositoryAdvisories.report(payload)",
-                        POST,
                         REPO + "/security-advisories/reports",
                         sdk -> repository(sdk)
                                 .advisories()
@@ -122,24 +110,20 @@ class RepositoryHandlersWireTest {
                                         .summary("Summary")
                                         .description("Description")
                                         .build())),
-                call(
+                get(
                         "RepositoryDependencies.requestSbomReport()",
-                        GET,
                         REPO + "/dependency-graph/sbom/generate-report",
                         sdk -> repository(sdk).dependencies().requestSbomReport()),
-                call(
+                get(
                         "RepositoryDependencies.sbomReportUrl(reportId)",
-                        GET,
                         REPO + "/dependency-graph/sbom/fetch-report/abc",
                         sdk -> repository(sdk).dependencies().sbomReportUrl("abc")),
-                call(
+                get(
                         "RepositoryDependencies.diff(base, head)",
-                        GET,
                         REPO + "/dependency-graph/compare/main...feature",
                         sdk -> repository(sdk).dependencies().diff("main", "feature")),
-                call(
+                post(
                         "RepositoryDependencies.submitSnapshot(snapshot)",
-                        POST,
                         REPO + "/dependency-graph/snapshots",
                         sdk -> repository(sdk)
                                 .dependencies()
@@ -151,37 +135,31 @@ class RepositoryHandlersWireTest {
                                         .detector(new GitHubSnapshotDetector("detector", "1.0", "https://example.com"))
                                         .scanned(Instant.parse("2026-01-01T00:00:00Z"))
                                         .build())),
-                call(
+                get(
                         "RepositoryCodeScanning.analyses()",
-                        GET,
                         ANALYSES,
                         sdk -> repository(sdk).codeScanning().analyses().toList()),
-                call(
+                get(
                         "RepositoryCodeScanning.analyses(filter)",
-                        GET,
                         ANALYSES,
                         sdk -> repository(sdk)
                                 .codeScanning()
                                 .analyses(GitHubListRecentAnalysesFilter.empty())
                                 .toList()),
-                call(
+                get(
                         "RepositoryCodeScanning.analysis(id)",
-                        GET,
                         ANALYSES + "/9",
                         sdk -> repository(sdk).codeScanning().analysis(9L)),
-                call(
+                get(
                         "RepositoryCodeScanning.sarif(id)",
-                        GET,
                         ANALYSES + "/9",
                         sdk -> repository(sdk).codeScanning().sarif(9L)),
-                call(
+                delete(
                         "RepositoryCodeScanning.deleteAnalysis(id)",
-                        DELETE,
                         ANALYSES + "/9",
                         sdk -> repository(sdk).codeScanning().deleteAnalysis(9L)),
-                call(
+                post(
                         "RepositoryCodeScanning.uploadSarif(payload)",
-                        POST,
                         REPO + "/code-scanning/sarifs",
                         sdk -> repository(sdk)
                                 .codeScanning()
@@ -190,216 +168,177 @@ class RepositoryHandlersWireTest {
                                         .ref("refs/heads/main")
                                         .sarif("H4sI")
                                         .build())),
-                call(
+                get(
                         "RepositoryCodeScanning.sarifStatus(sarifId)",
-                        GET,
                         REPO + "/code-scanning/sarifs/abc",
                         sdk -> repository(sdk).codeScanning().sarifStatus("abc")),
-                call(
+                get(
                         "RepositoryCodeScanning.databases()",
-                        GET,
                         DATABASES,
                         sdk -> repository(sdk).codeScanning().databases()),
-                call(
+                get(
                         "RepositoryCodeScanning.database(language)",
-                        GET,
                         DATABASES + "/java",
                         sdk -> repository(sdk).codeScanning().database("java")),
-                call(
+                get(
                         "RepositoryCodeScanning.downloadDatabase(language, target)",
-                        GET,
                         DATABASES + "/java",
                         sdk -> repository(sdk)
                                 .codeScanning()
                                 .downloadDatabase(
                                         "java",
                                         Path.of(System.getProperty("java.io.tmpdir"), "github-sdk-wire-java.zip"))),
-                call(
+                get(
                         "RepositoryCodeScanning.downloadDatabase(language, out)",
-                        GET,
                         DATABASES + "/java",
                         sdk -> repository(sdk).codeScanning().downloadDatabase("java", new ByteArrayOutputStream())),
-                call(
+                delete(
                         "RepositoryCodeScanning.deleteDatabase(language)",
-                        DELETE,
                         DATABASES + "/java",
                         sdk -> repository(sdk).codeScanning().deleteDatabase("java")),
-                call(
+                get(
                         "RepositoryCodeScanning.defaultSetup()",
-                        GET,
                         REPO + "/code-scanning/default-setup",
                         sdk -> repository(sdk).codeScanning().defaultSetup()),
-                call(
+                patch(
                         "RepositoryCodeScanning.updateDefaultSetup(update)",
-                        PATCH,
                         REPO + "/code-scanning/default-setup",
                         sdk -> repository(sdk)
                                 .codeScanning()
                                 .updateDefaultSetup(GitHubCodeScanningDefaultSetupUpdateBuilder.builder()
                                         .build())),
-                call(
+                get(
                         "RepositorySecurity.isVulnerabilityAlertsEnabled()",
-                        GET,
                         REPO + "/vulnerability-alerts",
                         sdk -> repository(sdk).security().isVulnerabilityAlertsEnabled()),
-                call(
+                put(
                         "RepositorySecurity.enableVulnerabilityAlerts()",
-                        PUT,
                         REPO + "/vulnerability-alerts",
                         sdk -> repository(sdk).security().enableVulnerabilityAlerts()),
-                call(
+                delete(
                         "RepositorySecurity.disableVulnerabilityAlerts()",
-                        DELETE,
                         REPO + "/vulnerability-alerts",
                         sdk -> repository(sdk).security().disableVulnerabilityAlerts()),
-                call(
+                get(
                         "RepositorySecurity.isAutomatedSecurityFixesEnabled()",
-                        GET,
                         REPO + "/automated-security-fixes",
                         sdk -> repository(sdk).security().isAutomatedSecurityFixesEnabled()),
-                call(
+                put(
                         "RepositorySecurity.enableAutomatedSecurityFixes()",
-                        PUT,
                         REPO + "/automated-security-fixes",
                         sdk -> repository(sdk).security().enableAutomatedSecurityFixes()),
-                call(
+                delete(
                         "RepositorySecurity.disableAutomatedSecurityFixes()",
-                        DELETE,
                         REPO + "/automated-security-fixes",
                         sdk -> repository(sdk).security().disableAutomatedSecurityFixes()),
-                call(
+                get(
                         "RepositorySecurity.isPrivateVulnerabilityReportingEnabled()",
-                        GET,
                         REPO + "/private-vulnerability-reporting",
                         sdk -> repository(sdk).security().isPrivateVulnerabilityReportingEnabled()),
-                call(
+                put(
                         "RepositorySecurity.enablePrivateVulnerabilityReporting()",
-                        PUT,
                         REPO + "/private-vulnerability-reporting",
                         sdk -> repository(sdk).security().enablePrivateVulnerabilityReporting()),
-                call(
+                delete(
                         "RepositorySecurity.disablePrivateVulnerabilityReporting()",
-                        DELETE,
                         REPO + "/private-vulnerability-reporting",
                         sdk -> repository(sdk).security().disablePrivateVulnerabilityReporting()),
-                call(
+                get(
                         "RepositorySecurity.isImmutableReleasesEnabled()",
-                        GET,
                         REPO + "/immutable-releases",
                         sdk -> repository(sdk).security().isImmutableReleasesEnabled()),
-                call(
+                put(
                         "RepositorySecurity.enableImmutableReleases()",
-                        PUT,
                         REPO + "/immutable-releases",
                         sdk -> repository(sdk).security().enableImmutableReleases()),
-                call(
+                delete(
                         "RepositorySecurity.disableImmutableReleases()",
-                        DELETE,
                         REPO + "/immutable-releases",
                         sdk -> repository(sdk).security().disableImmutableReleases()),
-                call(
+                get(
                         "RepositoryTraffic.views()",
-                        GET,
                         REPO + "/traffic/views",
                         sdk -> repository(sdk).traffic().views()),
-                call(
+                get(
                         "RepositoryTraffic.views(per)",
-                        GET,
                         REPO + "/traffic/views",
                         sdk -> repository(sdk).traffic().views(GitHubTrafficPer.WEEK)),
-                call(
+                get(
                         "RepositoryTraffic.clones()",
-                        GET,
                         REPO + "/traffic/clones",
                         sdk -> repository(sdk).traffic().clones()),
-                call(
+                get(
                         "RepositoryTraffic.clones(per)",
-                        GET,
                         REPO + "/traffic/clones",
                         sdk -> repository(sdk).traffic().clones(GitHubTrafficPer.DAY)),
-                call(
+                get(
                         "RepositoryTraffic.topPaths()",
-                        GET,
                         REPO + "/traffic/popular/paths",
                         sdk -> repository(sdk).traffic().topPaths()),
-                call(
+                get(
                         "RepositoryTraffic.topReferrers()",
-                        GET,
                         REPO + "/traffic/popular/referrers",
                         sdk -> repository(sdk).traffic().topReferrers()),
-                call(
+                get(
                         "RepositoryStatistics.contributors()",
-                        GET,
                         REPO + "/stats/contributors",
                         sdk -> repository(sdk).statistics().contributors()),
-                call(
+                get(
                         "RepositoryStatistics.commitActivity()",
-                        GET,
                         REPO + "/stats/commit_activity",
                         sdk -> repository(sdk).statistics().commitActivity()),
-                call(
+                get(
                         "RepositoryStatistics.codeFrequency()",
-                        GET,
                         REPO + "/stats/code_frequency",
                         sdk -> repository(sdk).statistics().codeFrequency()),
-                call(
+                get(
                         "RepositoryStatistics.participation()",
-                        GET,
                         REPO + "/stats/participation",
                         sdk -> repository(sdk).statistics().participation()),
-                call(
+                get(
                         "RepositoryStatistics.punchCard()",
-                        GET,
                         REPO + "/stats/punch_card",
                         sdk -> repository(sdk).statistics().punchCard()),
-                call(
+                get(
                         "RepositoryActionsCache.caches()",
-                        GET,
                         REPO + "/actions/caches",
                         sdk -> repository(sdk).actionsCache().caches().toList()),
-                call(
+                get(
                         "RepositoryActionsCache.caches(filter)",
-                        GET,
                         REPO + "/actions/caches",
                         sdk -> repository(sdk)
                                 .actionsCache()
                                 .caches(GitHubListActionsCachesFilter.empty())
                                 .toList()),
-                call(
+                delete(
                         "RepositoryActionsCache.deleteByKey(key)",
-                        DELETE,
                         REPO + "/actions/caches",
                         sdk -> repository(sdk).actionsCache().deleteByKey("npm-cache")),
-                call(
+                get(
                         "RepositoryActionsCache.usage()",
-                        GET,
                         REPO + "/actions/cache/usage",
                         sdk -> repository(sdk).actionsCache().usage()),
-                call(
+                get(
                         "RepositoryActionsCache.retentionDays()",
-                        GET,
                         REPO + "/actions/cache/retention-limit",
                         sdk -> repository(sdk).actionsCache().retentionDays()),
-                call(
+                put(
                         "RepositoryActionsCache.updateRetentionDays(days)",
-                        PUT,
                         REPO + "/actions/cache/retention-limit",
                         sdk -> repository(sdk).actionsCache().updateRetentionDays(7)),
-                call(
+                get(
                         "RepositoryActionsCache.storageGigabytes()",
-                        GET,
                         REPO + "/actions/cache/storage-limit",
                         sdk -> repository(sdk).actionsCache().storageGigabytes()),
-                call(
+                put(
                         "RepositoryActionsCache.updateStorageGigabytes(gigabytes)",
-                        PUT,
                         REPO + "/actions/cache/storage-limit",
                         sdk -> repository(sdk).actionsCache().updateStorageGigabytes(5)));
     }
 
     @ParameterizedTest(name = "{0}")
     @MethodSource("calls")
-    void call_shouldReachTheWire_whenTheSdkCallsTheClient(final WireCall call) throws Exception {
-        call.reach(HTTP);
+    void call_shouldReachTheServer_whenTheSdkCallsTheClient(final WireCall call) throws Exception {
+        WireSweep.run(HTTP, call);
     }
 }

@@ -1,16 +1,17 @@
 package io.github.piotr_janczukowicz.github.sdk.projects;
 
-import static io.github.piotr_janczukowicz.github.sdk.wire.WireCall.call;
-import static io.github.piotr_janczukowicz.http.HttpMethod.DELETE;
-import static io.github.piotr_janczukowicz.http.HttpMethod.GET;
-import static io.github.piotr_janczukowicz.http.HttpMethod.PATCH;
-import static io.github.piotr_janczukowicz.http.HttpMethod.POST;
+import static io.github.piotr_janczukowicz.github.sdk.wire.WireCall.delete;
+import static io.github.piotr_janczukowicz.github.sdk.wire.WireCall.get;
+import static io.github.piotr_janczukowicz.github.sdk.wire.WireCall.patch;
+import static io.github.piotr_janczukowicz.github.sdk.wire.WireCall.post;
 
 import io.github.piotr_janczukowicz.github.api.projects.GitHubProjectViewLayout;
 import io.github.piotr_janczukowicz.github.sdk.GitHubSdk;
 import io.github.piotr_janczukowicz.github.sdk.issues.Issue;
 import io.github.piotr_janczukowicz.github.sdk.pulls.PullRequest;
 import io.github.piotr_janczukowicz.github.sdk.wire.WireCall;
+import io.github.piotr_janczukowicz.github.sdk.wire.WireSweep;
+import io.github.piotr_janczukowicz.github.sdk.wire.WireTarget;
 import io.github.piotr_janczukowicz.test.http.StubHttpServer;
 import io.github.piotr_janczukowicz.testsupport.IntegrationTest;
 import java.util.List;
@@ -38,8 +39,8 @@ class ProjectsWireTest {
 
     @ParameterizedTest(name = "{0}")
     @MethodSource("calls")
-    void call_shouldReachTheWire_whenTheSdkCallsTheClient(final WireCall call) throws Exception {
-        call.reach(HTTP);
+    void call_shouldReachTheServer_whenTheSdkCallsTheClient(final WireCall call) throws Exception {
+        WireSweep.run(HTTP, call);
     }
 
     private static Stream<WireCall> rows(
@@ -48,117 +49,95 @@ class ProjectsWireTest {
         final Function<GitHubSdk, Project> loaded = sdk -> new Project(projects.apply(sdk), ProjectFixtures.project());
         final Function<GitHubSdk, ProjectItem> item = sdk -> new ProjectItem(loaded.apply(sdk), ProjectFixtures.item());
         return Stream.of(
-                call(
+                get(
                         "Projects.all() for " + scope,
-                        GET,
                         base,
                         sdk -> projects.apply(sdk).all().toList()),
-                call(
+                get(
                         "Projects.find(number) for " + scope,
-                        GET,
                         project,
                         sdk -> projects.apply(sdk).find(7L)),
-                call(
+                get(
                         "Project.refresh() for " + scope,
-                        GET,
                         project,
                         sdk -> loaded.apply(sdk).refresh()),
-                call(
+                get(
                         "Project.items() for " + scope,
-                        GET,
                         project + "/items",
                         sdk -> loaded.apply(sdk).items().toList()),
-                call(
+                get(
                         "Project.items(query) for " + scope,
-                        GET,
                         project + "/items",
                         sdk -> loaded.apply(sdk).items("is:open").toList()),
-                call(
+                get(
                         "Project.item(id) for " + scope,
-                        GET,
                         project + "/items/51",
                         sdk -> loaded.apply(sdk).item(51L)),
-                call(
+                post(
                         "Project.addIssue(issue) for " + scope,
-                        POST,
                         project + "/items",
                         sdk -> loaded.apply(sdk)
-                                .addIssue(new Issue(WireCall.repository(sdk), ProjectFixtures.issue()))),
-                call(
+                                .addIssue(new Issue(WireTarget.repository(sdk), ProjectFixtures.issue()))),
+                post(
                         "Project.addPullRequest(pullRequest) for " + scope,
-                        POST,
                         project + "/items",
                         sdk -> loaded.apply(sdk)
                                 .addPullRequest(
-                                        new PullRequest(WireCall.repository(sdk), ProjectFixtures.pullRequest()))),
-                call(
+                                        new PullRequest(WireTarget.repository(sdk), ProjectFixtures.pullRequest()))),
+                post(
                         "Project.addDraft(title, body) for " + scope,
-                        POST,
                         "user".equals(scope) ? "/user/583231/projectsV2/7/drafts" : project + "/drafts",
                         sdk -> loaded.apply(sdk).addDraft("Idea", null)),
-                call(
+                get(
                         "Project.fields() for " + scope,
-                        GET,
                         project + "/fields",
                         sdk -> loaded.apply(sdk).fields().toList()),
-                call(
+                get(
                         "Project.field(id) for " + scope,
-                        GET,
                         project + "/fields/61",
                         sdk -> loaded.apply(sdk).field(61L)),
-                call(
+                post(
                         "Project.addTextField(name) for " + scope,
-                        POST,
                         project + "/fields",
                         sdk -> loaded.apply(sdk).addTextField("Notes")),
-                call(
+                post(
                         "Project.addNumberField(name) for " + scope,
-                        POST,
                         project + "/fields",
                         sdk -> loaded.apply(sdk).addNumberField("Points")),
-                call(
+                post(
                         "Project.addDateField(name) for " + scope,
-                        POST,
                         project + "/fields",
                         sdk -> loaded.apply(sdk).addDateField("Due")),
-                call(
+                post(
                         "Project.addSingleSelectField(name, options) for " + scope,
-                        POST,
                         project + "/fields",
                         sdk -> loaded.apply(sdk).addSingleSelectField("Stage", List.of("Todo", "Done"))),
-                call(
+                post(
                         "Project.createView(name, layout) for " + scope,
-                        POST,
                         project + "/views",
                         sdk -> loaded.apply(sdk).createView("Board", GitHubProjectViewLayout.BOARD)),
-                call(
+                patch(
                         "ProjectItem.updateField(fieldId, value) for " + scope,
-                        PATCH,
                         project + "/items/51",
                         sdk -> item.apply(sdk).updateField(61L, "Done")),
-                call(
+                patch(
                         "ProjectItem.clearField(fieldId) for " + scope,
-                        PATCH,
                         project + "/items/51",
                         sdk -> item.apply(sdk).clearField(61L)),
-                call(
+                get(
                         "ProjectItem.refresh() for " + scope,
-                        GET,
                         project + "/items/51",
                         sdk -> item.apply(sdk).refresh()),
-                call(
+                delete(
                         "ProjectItem.delete() for " + scope,
-                        DELETE,
                         project + "/items/51",
                         sdk -> item.apply(sdk).delete()),
-                call(
+                get(
                         "ProjectField.refresh() for " + scope,
-                        GET,
                         project + "/fields/61",
                         sdk -> new ProjectField(loaded.apply(sdk), ProjectFixtures.field()).refresh()),
-                call(
+                get(
                         "ProjectView.items() for " + scope,
-                        GET,
                         project + "/views/3/items",
                         sdk -> new ProjectView(loaded.apply(sdk), ProjectFixtures.view())
                                 .items()

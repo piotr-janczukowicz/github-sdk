@@ -1,13 +1,12 @@
 package io.github.piotr_janczukowicz.github.sdk;
 
-import static io.github.piotr_janczukowicz.github.sdk.wire.WireCall.REPO;
-import static io.github.piotr_janczukowicz.github.sdk.wire.WireCall.call;
-import static io.github.piotr_janczukowicz.github.sdk.wire.WireCall.repository;
-import static io.github.piotr_janczukowicz.http.HttpMethod.DELETE;
-import static io.github.piotr_janczukowicz.http.HttpMethod.GET;
-import static io.github.piotr_janczukowicz.http.HttpMethod.PATCH;
-import static io.github.piotr_janczukowicz.http.HttpMethod.POST;
-import static io.github.piotr_janczukowicz.http.HttpMethod.PUT;
+import static io.github.piotr_janczukowicz.github.sdk.wire.WireCall.delete;
+import static io.github.piotr_janczukowicz.github.sdk.wire.WireCall.get;
+import static io.github.piotr_janczukowicz.github.sdk.wire.WireCall.patch;
+import static io.github.piotr_janczukowicz.github.sdk.wire.WireCall.post;
+import static io.github.piotr_janczukowicz.github.sdk.wire.WireCall.put;
+import static io.github.piotr_janczukowicz.github.sdk.wire.WireTarget.REPO;
+import static io.github.piotr_janczukowicz.github.sdk.wire.WireTarget.repository;
 
 import io.github.piotr_janczukowicz.github.api.branches.GitHubListBranchesFilter;
 import io.github.piotr_janczukowicz.github.api.collaborators.GitHubListCollaboratorsFilter;
@@ -26,6 +25,7 @@ import io.github.piotr_janczukowicz.github.api.repositories.GitHubCreateReposito
 import io.github.piotr_janczukowicz.github.api.repositories.GitHubCreateWebhookPayloadBuilder;
 import io.github.piotr_janczukowicz.github.api.repositories.GitHubListForksFilter;
 import io.github.piotr_janczukowicz.github.sdk.wire.WireCall;
+import io.github.piotr_janczukowicz.github.sdk.wire.WireSweep;
 import io.github.piotr_janczukowicz.test.http.StubHttpServer;
 import io.github.piotr_janczukowicz.testsupport.IntegrationTest;
 import java.util.List;
@@ -43,67 +43,56 @@ class RepositoryWireTest {
 
     static Stream<WireCall> calls() {
         return Stream.of(
-                call("Repository.find()", GET, REPO, sdk -> repository(sdk).find()),
-                call(
+                get("Repository.find()", REPO, sdk -> repository(sdk).find()),
+                post(
                         "Repository.createIssue(title)",
-                        POST,
                         REPO + "/issues",
                         sdk -> repository(sdk).createIssue("Broken")),
-                call(
+                post(
                         "Repository.createIssue(payload)",
-                        POST,
                         REPO + "/issues",
                         sdk -> repository(sdk)
                                 .createIssue(GitHubCreateIssuePayloadBuilder.builder()
                                         .title(GitHubCreateIssueTitle.of("Broken"))
                                         .build())),
-                call(
+                get(
                         "Repository.issues()",
-                        GET,
                         REPO + "/issues",
                         sdk -> repository(sdk).issues().toList()),
-                call(
+                get(
                         "Repository.issues(filter)",
-                        GET,
                         REPO + "/issues",
                         sdk -> repository(sdk)
                                 .issues(GitHubListIssuesForRepoFilter.empty())
                                 .toList()),
-                call(
+                get(
                         "Repository.issue(number)",
-                        GET,
                         REPO + "/issues/5",
                         sdk -> repository(sdk).issue(5)),
-                call(
+                get(
                         "Repository.assignees()",
-                        GET,
                         REPO + "/assignees",
                         sdk -> repository(sdk).assignees().toList()),
-                call(
+                get(
                         "Repository.canBeAssigned(login)",
-                        GET,
                         REPO + "/assignees/hubot",
                         sdk -> repository(sdk).canBeAssigned("hubot")),
-                call(
+                get(
                         "Repository.pullRequest(number)",
-                        GET,
                         REPO + "/pulls/7",
                         sdk -> repository(sdk).pullRequest(7)),
-                call(
+                get(
                         "Repository.pullRequests()",
-                        GET,
                         REPO + "/pulls",
                         sdk -> repository(sdk).pullRequests().toList()),
-                call(
+                get(
                         "Repository.pullRequests(filter)",
-                        GET,
                         REPO + "/pulls",
                         sdk -> repository(sdk)
                                 .pullRequests(GitHubListPullRequestsFilter.empty())
                                 .toList()),
-                call(
+                post(
                         "Repository.createPullRequest(payload)",
-                        POST,
                         REPO + "/pulls",
                         sdk -> repository(sdk)
                                 .createPullRequest(GitHubCreatePullRequestPayloadBuilder.builder()
@@ -111,341 +100,279 @@ class RepositoryWireTest {
                                         .head("feature")
                                         .base("main")
                                         .build())),
-                call(
+                get(
                         "Repository.branch(name)",
-                        GET,
                         REPO + "/branches/main",
                         sdk -> repository(sdk).branch("main")),
-                call(
+                get(
                         "Repository.branches()",
-                        GET,
                         REPO + "/branches",
                         sdk -> repository(sdk).branches().toList()),
-                call(
+                get(
                         "Repository.branches(filter)",
-                        GET,
                         REPO + "/branches",
                         sdk -> repository(sdk)
                                 .branches(GitHubListBranchesFilter.empty())
                                 .toList()),
-                call(
+                get(
                         "Repository.commit(sha)",
-                        GET,
                         REPO + "/commits/abc123",
                         sdk -> repository(sdk).commit("abc123")),
-                call(
+                get(
                         "Repository.commits()",
-                        GET,
                         REPO + "/commits",
                         sdk -> repository(sdk).commits().toList()),
-                call(
+                get(
                         "Repository.commits(filter)",
-                        GET,
                         REPO + "/commits",
                         sdk -> repository(sdk)
                                 .commits(GitHubListCommitsFilter.empty())
                                 .toList()),
-                call(
+                get(
                         "Repository.file(path)",
-                        GET,
                         REPO + "/contents/docs/a.md",
                         sdk -> repository(sdk).file("docs/a.md")),
-                call(
+                get(
                         "Repository.file(path, ref)",
-                        GET,
                         REPO + "/contents/docs/a.md",
                         sdk -> repository(sdk).file("docs/a.md", "main")),
-                call(
+                get(
                         "Repository.writeFile(path, content, message)",
-                        GET,
                         REPO + "/contents/docs/a.md",
                         sdk -> repository(sdk).writeFile("docs/a.md", new byte[] {1}, "Add")),
-                call(
+                get(
                         "Repository.writeFile(path, content, message, branch)",
-                        GET,
                         REPO + "/contents/docs/a.md",
                         sdk -> repository(sdk).writeFile("docs/a.md", new byte[] {1}, "Add", "main")),
-                call(
+                get(
                         "Repository.release(tagName)",
-                        GET,
                         REPO + "/releases/tags/v1",
                         sdk -> repository(sdk).release("v1")),
-                call(
+                get(
                         "Repository.latestRelease()",
-                        GET,
                         REPO + "/releases/latest",
                         sdk -> repository(sdk).latestRelease()),
-                call(
+                get(
                         "Repository.releases()",
-                        GET,
                         REPO + "/releases",
                         sdk -> repository(sdk).releases().toList()),
-                call(
+                post(
                         "Repository.createRelease(tagName)",
-                        POST,
                         REPO + "/releases",
                         sdk -> repository(sdk).createRelease("v1")),
-                call(
+                post(
                         "Repository.createRelease(payload)",
-                        POST,
                         REPO + "/releases",
                         sdk -> repository(sdk)
                                 .createRelease(GitHubCreateReleasePayloadBuilder.builder()
                                         .tagName("v1")
                                         .build())),
-                call(
+                get(
                         "Repository.releaseAsset(assetId)",
-                        GET,
                         REPO + "/releases/assets/9",
                         sdk -> repository(sdk).releaseAsset(9L)),
-                call(
+                post(
                         "Repository.generateReleaseNotes(tagName)",
-                        POST,
                         REPO + "/releases/generate-notes",
                         sdk -> repository(sdk).generateReleaseNotes("v2")),
-                call(
+                post(
                         "Repository.generateReleaseNotes(payload)",
-                        POST,
                         REPO + "/releases/generate-notes",
                         sdk -> repository(sdk)
                                 .generateReleaseNotes(GitHubGenerateReleaseNotesPayloadBuilder.builder()
                                         .tagName("v2")
                                         .build())),
-                call(
+                get(
                         "Repository.tags()",
-                        GET,
                         REPO + "/tags",
                         sdk -> repository(sdk).tags().toList()),
-                call(
+                get(
                         "Repository.label(name)",
-                        GET,
                         REPO + "/labels/bug",
                         sdk -> repository(sdk).label("bug")),
-                call(
+                get(
                         "Repository.labels()",
-                        GET,
                         REPO + "/labels",
                         sdk -> repository(sdk).labels().toList()),
-                call(
+                post(
                         "Repository.createLabel(name, color)",
-                        POST,
                         REPO + "/labels",
                         sdk -> repository(sdk).createLabel("bug", "ff0000")),
-                call(
+                post(
                         "Repository.createLabel(payload)",
-                        POST,
                         REPO + "/labels",
                         sdk -> repository(sdk)
                                 .createLabel(GitHubCreateLabelPayloadBuilder.builder()
                                         .name("bug")
                                         .build())),
-                call(
+                get(
                         "Repository.milestone(number)",
-                        GET,
                         REPO + "/milestones/3",
                         sdk -> repository(sdk).milestone(3)),
-                call(
+                get(
                         "Repository.milestones()",
-                        GET,
                         REPO + "/milestones",
                         sdk -> repository(sdk).milestones().toList()),
-                call(
+                post(
                         "Repository.createMilestone(title)",
-                        POST,
                         REPO + "/milestones",
                         sdk -> repository(sdk).createMilestone("v1")),
-                call(
+                post(
                         "Repository.createMilestone(payload)",
-                        POST,
                         REPO + "/milestones",
                         sdk -> repository(sdk)
                                 .createMilestone(GitHubCreateMilestonePayloadBuilder.builder()
                                         .title("v1")
                                         .build())),
-                call(
+                get(
                         "Repository.webhook(id)",
-                        GET,
                         REPO + "/hooks/5",
                         sdk -> repository(sdk).webhook(5L)),
-                call(
+                get(
                         "Repository.webhooks()",
-                        GET,
                         REPO + "/hooks",
                         sdk -> repository(sdk).webhooks().toList()),
-                call(
+                post(
                         "Repository.createWebhook(payloadUrl, events)",
-                        POST,
                         REPO + "/hooks",
                         sdk -> repository(sdk).createWebhook("https://example.com/hook", List.of("push"))),
-                call(
+                post(
                         "Repository.createWebhook(payload)",
-                        POST,
                         REPO + "/hooks",
                         sdk -> repository(sdk)
                                 .createWebhook(GitHubCreateWebhookPayloadBuilder.builder()
                                         .name("web")
                                         .events(List.of("push"))
                                         .build())),
-                call(
+                get(
                         "Repository.collaborators()",
-                        GET,
                         REPO + "/collaborators",
                         sdk -> repository(sdk).collaborators().toList()),
-                call(
+                get(
                         "Repository.collaborators(filter)",
-                        GET,
                         REPO + "/collaborators",
                         sdk -> repository(sdk)
                                 .collaborators(GitHubListCollaboratorsFilter.empty())
                                 .toList()),
-                call(
+                get(
                         "Repository.isCollaborator(login)",
-                        GET,
                         REPO + "/collaborators/hubot",
                         sdk -> repository(sdk).isCollaborator("hubot")),
-                call(
+                get(
                         "Repository.collaboratorPermission(login)",
-                        GET,
                         REPO + "/collaborators/hubot/permission",
                         sdk -> repository(sdk).collaboratorPermission("hubot")),
-                call(
+                put(
                         "Repository.addCollaborator(login)",
-                        PUT,
                         REPO + "/collaborators/hubot",
                         sdk -> repository(sdk).addCollaborator("hubot")),
-                call(
+                put(
                         "Repository.addCollaborator(login, permission)",
-                        PUT,
                         REPO + "/collaborators/hubot",
                         sdk -> repository(sdk).addCollaborator("hubot", "push")),
-                call(
+                get(
                         "Repository.invitations()",
-                        GET,
                         REPO + "/invitations",
                         sdk -> repository(sdk).invitations().toList()),
-                call(
+                put(
                         "Repository.star()",
-                        PUT,
                         "/user/starred/octocat/hello-world",
                         sdk -> repository(sdk).star()),
-                call(
+                delete(
                         "Repository.unstar()",
-                        DELETE,
                         "/user/starred/octocat/hello-world",
                         sdk -> repository(sdk).unstar()),
-                call(
+                get(
                         "Repository.isStarred()",
-                        GET,
                         "/user/starred/octocat/hello-world",
                         sdk -> repository(sdk).isStarred()),
-                call(
+                get(
                         "Repository.stargazers()",
-                        GET,
                         REPO + "/stargazers",
                         sdk -> repository(sdk).stargazers().toList()),
-                call(
+                get(
                         "Repository.watchers()",
-                        GET,
                         REPO + "/subscribers",
                         sdk -> repository(sdk).watchers().toList()),
-                call(
+                get(
                         "Repository.subscription()",
-                        GET,
                         REPO + "/subscription",
                         sdk -> repository(sdk).subscription()),
-                call(
+                put(
                         "Repository.watch()",
-                        PUT,
                         REPO + "/subscription",
                         sdk -> repository(sdk).watch()),
-                call(
+                put(
                         "Repository.ignore()",
-                        PUT,
                         REPO + "/subscription",
                         sdk -> repository(sdk).ignore()),
-                call(
+                delete(
                         "Repository.unwatch()",
-                        DELETE,
                         REPO + "/subscription",
                         sdk -> repository(sdk).unwatch()),
-                call(
+                get(
                         "Repository.forks()",
-                        GET,
                         REPO + "/forks",
                         sdk -> repository(sdk).forks().toList()),
-                call(
+                get(
                         "Repository.forks(filter)",
-                        GET,
                         REPO + "/forks",
                         sdk -> repository(sdk)
                                 .forks(GitHubListForksFilter.empty())
                                 .toList()),
-                call(
+                post(
                         "Repository.fork()",
-                        POST,
                         REPO + "/forks",
                         sdk -> repository(sdk).fork()),
-                call(
+                post(
                         "Repository.fork(payload)",
-                        POST,
                         REPO + "/forks",
                         sdk -> repository(sdk)
                                 .fork(GitHubCreateForkPayloadBuilder.builder().build())),
-                call(
+                patch(
                         "Repository.update().send()",
-                        PATCH,
                         REPO,
                         sdk -> repository(sdk).update().description("New").send()),
-                call("Repository.archive()", PATCH, REPO, sdk -> repository(sdk).archive()),
-                call("Repository.delete()", DELETE, REPO, sdk -> repository(sdk).delete()),
-                call(
+                patch("Repository.archive()", REPO, sdk -> repository(sdk).archive()),
+                delete("Repository.delete()", REPO, sdk -> repository(sdk).delete()),
+                post(
                         "Repository.transfer(newOwner)",
-                        POST,
                         REPO + "/transfer",
                         sdk -> repository(sdk).transfer("acme")),
-                call(
+                post(
                         "Repository.transfer(newOwner, newName)",
-                        POST,
                         REPO + "/transfer",
                         sdk -> repository(sdk).transfer("acme", "renamed")),
-                call(
+                get(
                         "Repository.topics()",
-                        GET,
                         REPO + "/topics",
                         sdk -> repository(sdk).topics()),
-                call(
+                put(
                         "Repository.replaceTopics(topics)",
-                        PUT,
                         REPO + "/topics",
                         sdk -> repository(sdk).replaceTopics(List.of("java"))),
-                call(
+                get(
                         "Repository.languages()",
-                        GET,
                         REPO + "/languages",
                         sdk -> repository(sdk).languages()),
-                call(
+                get(
                         "Repository.contributors()",
-                        GET,
                         REPO + "/contributors",
                         sdk -> repository(sdk).contributors().toList()),
-                call(
+                post(
                         "Repository.dispatchEvent(eventType)",
-                        POST,
                         REPO + "/dispatches",
                         sdk -> repository(sdk).dispatchEvent("deploy")),
-                call(
+                post(
                         "Repository.dispatchEvent(eventType, clientPayload)",
-                        POST,
                         REPO + "/dispatches",
                         sdk -> repository(sdk).dispatchEvent("deploy", Map.of("key", "value"))),
-                call(
+                post(
                         "Repository.createFromTemplate(newOwner, newName)",
-                        POST,
                         REPO + "/generate",
                         sdk -> repository(sdk).createFromTemplate("acme", "from-template")),
-                call(
+                post(
                         "Repository.createFromTemplate(payload)",
-                        POST,
                         REPO + "/generate",
                         sdk -> repository(sdk)
                                 .createFromTemplate(GitHubCreateRepositoryUsingTemplatePayloadBuilder.builder()
@@ -456,7 +383,7 @@ class RepositoryWireTest {
 
     @ParameterizedTest(name = "{0}")
     @MethodSource("calls")
-    void call_shouldReachTheWire_whenTheSdkCallsTheClient(final WireCall call) throws Exception {
-        call.reach(HTTP);
+    void call_shouldReachTheServer_whenTheSdkCallsTheClient(final WireCall call) throws Exception {
+        WireSweep.run(HTTP, call);
     }
 }

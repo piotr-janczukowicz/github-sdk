@@ -1,13 +1,13 @@
 package io.github.piotr_janczukowicz.github.sdk.packages;
 
-import static io.github.piotr_janczukowicz.github.sdk.wire.WireCall.call;
-import static io.github.piotr_janczukowicz.http.HttpMethod.DELETE;
-import static io.github.piotr_janczukowicz.http.HttpMethod.GET;
-import static io.github.piotr_janczukowicz.http.HttpMethod.POST;
+import static io.github.piotr_janczukowicz.github.sdk.wire.WireCall.delete;
+import static io.github.piotr_janczukowicz.github.sdk.wire.WireCall.get;
+import static io.github.piotr_janczukowicz.github.sdk.wire.WireCall.post;
 
 import io.github.piotr_janczukowicz.github.api.packages.GitHubPackageType;
 import io.github.piotr_janczukowicz.github.sdk.GitHubSdk;
 import io.github.piotr_janczukowicz.github.sdk.wire.WireCall;
+import io.github.piotr_janczukowicz.github.sdk.wire.WireSweep;
 import io.github.piotr_janczukowicz.test.http.StubHttpServer;
 import io.github.piotr_janczukowicz.testsupport.IntegrationTest;
 import java.util.function.Function;
@@ -35,8 +35,8 @@ class PackagesWireTest {
 
     @ParameterizedTest(name = "{0}")
     @MethodSource("calls")
-    void call_shouldReachTheWire_whenTheSdkCallsTheClient(final WireCall call) throws Exception {
-        call.reach(HTTP);
+    void call_shouldReachTheServer_whenTheSdkCallsTheClient(final WireCall call) throws Exception {
+        WireSweep.run(HTTP, call);
     }
 
     private static Stream<WireCall> rows(
@@ -48,56 +48,46 @@ class PackagesWireTest {
         final Function<GitHubSdk, RegistryPackageVersion> packageVersion =
                 sdk -> new RegistryPackageVersion(registryPackage.apply(sdk), PackageFixtures.version());
         return Stream.of(
-                call(
+                get(
                         "RegistryPackages.all(type) for " + scope,
-                        GET,
                         base,
                         sdk -> packages.apply(sdk)
                                 .all(GitHubPackageType.CONTAINER)
                                 .toList()),
-                call(
+                get(
                         "RegistryPackages.find(type, name) for " + scope,
-                        GET,
                         name,
                         sdk -> packages.apply(sdk).find(GitHubPackageType.CONTAINER, "hello-image")),
-                call(
+                get(
                         "RegistryPackage.refresh() for " + scope,
-                        GET,
                         name,
                         sdk -> registryPackage.apply(sdk).refresh()),
-                call(
+                get(
                         "RegistryPackage.versions() for " + scope,
-                        GET,
                         name + "/versions",
                         sdk -> registryPackage.apply(sdk).versions().toList()),
-                call(
+                get(
                         "RegistryPackage.version(id) for " + scope,
-                        GET,
                         version,
                         sdk -> registryPackage.apply(sdk).version(91L)),
-                call(
+                delete(
                         "RegistryPackage.delete() for " + scope,
-                        DELETE,
                         name,
                         sdk -> registryPackage.apply(sdk).delete()),
-                call(
+                post(
                         "RegistryPackage.restore() for " + scope,
-                        POST,
                         name + "/restore",
                         sdk -> registryPackage.apply(sdk).restore()),
-                call(
+                get(
                         "RegistryPackageVersion.refresh() for " + scope,
-                        GET,
                         version,
                         sdk -> packageVersion.apply(sdk).refresh()),
-                call(
+                delete(
                         "RegistryPackageVersion.delete() for " + scope,
-                        DELETE,
                         version,
                         sdk -> packageVersion.apply(sdk).delete()),
-                call(
+                post(
                         "RegistryPackageVersion.restore() for " + scope,
-                        POST,
                         version + "/restore",
                         sdk -> packageVersion.apply(sdk).restore()));
     }
