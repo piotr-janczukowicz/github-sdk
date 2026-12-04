@@ -128,8 +128,8 @@ public final class Gist {
      * Loads the gist again ({@code GET /gists/{gist_id}}). This object is not changed.
      *
      * @return the gist as GitHub holds it now
-     * @throws IOException if the transport fails
      * @throws IllegalStateException if the gist is gone
+     * @throws IOException if the transport fails
      */
     public Gist refresh() throws IOException {
         return requirePresent(sdk.gist(id()), "Gist " + id());
@@ -177,8 +177,8 @@ public final class Gist {
      * let a user fork their own gist. The fork is loaded with one more request.
      *
      * @return the new gist
-     * @throws IOException if the transport fails
      * @throws IllegalStateException if GitHub does not have the fork it just created
+     * @throws IOException if the transport fails
      */
     public Gist fork() throws IOException {
         final String forkId = github().gists().gist().fork(id()).id();
@@ -186,8 +186,7 @@ public final class Gist {
     }
 
     /**
-     * Lists the forks of the gist ({@code GET /gists/{gist_id}/forks}). Pages are fetched only as the stream is
-     * consumed; transport failures during iteration are {@link java.io.UncheckedIOException}.
+     * Lists the forks of the gist ({@code GET /gists/{gist_id}/forks}). The stream is lazy and can be used once.
      *
      * @return the forks
      * @throws IOException if the first page cannot be loaded
@@ -197,8 +196,8 @@ public final class Gist {
     }
 
     /**
-     * Lists the revisions of the gist ({@code GET /gists/{gist_id}/commits}) as GitHub returns them. Pages are fetched
-     * only as the stream is consumed; transport failures during iteration are {@link java.io.UncheckedIOException}.
+     * Lists the revisions of the gist ({@code GET /gists/{gist_id}/commits}) as GitHub returns them. The stream is lazy
+     * and can be used once.
      *
      * @return the revisions, newest first
      * @throws IOException if the first page cannot be loaded
@@ -224,8 +223,7 @@ public final class Gist {
     }
 
     /**
-     * Lists the comments ({@code GET /gists/{gist_id}/comments}). Pages are fetched only as the stream is consumed;
-     * transport failures during iteration are {@link java.io.UncheckedIOException}.
+     * Lists the comments ({@code GET /gists/{gist_id}/comments}). The stream is lazy and can be used once.
      *
      * @return the comments, oldest first
      * @throws IOException if the first page cannot be loaded

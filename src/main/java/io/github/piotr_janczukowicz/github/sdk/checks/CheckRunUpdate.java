@@ -146,8 +146,8 @@ public final class CheckRunUpdate {
      * made from is not changed.
      *
      * @return the check run as GitHub returned it after the update
-     * @throws IllegalStateException if nothing was set
      * @throws IllegalArgumentException if the status is {@code COMPLETED} and no conclusion was set
+     * @throws IllegalStateException if nothing was set
      * @throws IOException if the transport fails
      */
     public CheckRun send() throws IOException {

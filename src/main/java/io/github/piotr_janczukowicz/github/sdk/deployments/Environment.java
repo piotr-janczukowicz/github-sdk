@@ -77,8 +77,8 @@ public final class Environment {
      * not changed.
      *
      * @return the environment as GitHub holds it now
-     * @throws IOException if the transport fails
      * @throws IllegalStateException if the environment is gone
+     * @throws IOException if the transport fails
      */
     public Environment refresh() throws IOException {
         return requirePresent(repository.environment(name()), "Environment " + name());

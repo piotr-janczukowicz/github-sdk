@@ -110,8 +110,8 @@ public final class IssueComment {
      * changed.
      *
      * @return the comment as GitHub holds it now
-     * @throws IOException if the transport fails
      * @throws IllegalStateException if the comment is gone
+     * @throws IOException if the transport fails
      */
     public IssueComment refresh() throws IOException {
         final Repository repository = issue.repository();
@@ -145,8 +145,7 @@ public final class IssueComment {
 
     /**
      * Lists the reactions to the comment ({@code GET /repos/{owner}/{repo}/issues/comments/{comment_id}/reactions}).
-     * Pages are fetched only as the stream is consumed; transport failures during iteration are
-     * {@link java.io.UncheckedIOException}.
+     * The stream is lazy and can be used once.
      *
      * @return the reactions
      * @throws IOException if the first page cannot be loaded

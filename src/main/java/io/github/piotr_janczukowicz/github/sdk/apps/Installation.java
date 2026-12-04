@@ -86,8 +86,8 @@ public final class Installation {
      * Loads the installation again ({@code GET /app/installations/{installation_id}}). This object is not changed.
      *
      * @return the installation as GitHub holds it now
-     * @throws IOException if the transport fails
      * @throws IllegalStateException if the installation is gone
+     * @throws IOException if the transport fails
      */
     public Installation refresh() throws IOException {
         return requirePresent(
@@ -100,8 +100,8 @@ public final class Installation {
      * acting on the account. This object is not changed.
      *
      * @return the installation as GitHub holds it afterwards
-     * @throws IOException if the transport fails
      * @throws IllegalStateException if the installation is gone
+     * @throws IOException if the transport fails
      */
     public Installation suspend() throws IOException {
         github().apps().app().suspendInstallation(id());
@@ -112,8 +112,8 @@ public final class Installation {
      * Lifts the suspension ({@code DELETE /app/installations/{installation_id}/suspended}). This object is not changed.
      *
      * @return the installation as GitHub holds it afterwards
-     * @throws IOException if the transport fails
      * @throws IllegalStateException if the installation is gone
+     * @throws IOException if the transport fails
      */
     public Installation unsuspend() throws IOException {
         github().apps().app().unsuspendInstallation(id());

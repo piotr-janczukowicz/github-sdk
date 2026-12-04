@@ -109,8 +109,8 @@ public final class CommitComment {
      * Loads the comment again ({@code GET /repos/{owner}/{repo}/comments/{comment_id}}). This object is not changed.
      *
      * @return the comment as GitHub holds it now
-     * @throws IOException if the transport fails
      * @throws IllegalStateException if the comment is gone
+     * @throws IOException if the transport fails
      */
     public CommitComment refresh() throws IOException {
         return requirePresent(repository.commitComment(id()), "Commit comment " + id());
@@ -170,9 +170,8 @@ public final class CommitComment {
     }
 
     /**
-     * Lists the reactions to the comment ({@code GET /repos/{owner}/{repo}/comments/{comment_id}/reactions}). Pages are
-     * fetched only as the stream is consumed; transport failures during iteration are
-     * {@link java.io.UncheckedIOException}.
+     * Lists the reactions to the comment ({@code GET /repos/{owner}/{repo}/comments/{comment_id}/reactions}). The
+     * stream is lazy and can be used once.
      *
      * @return the reactions
      * @throws IOException if the first page cannot be loaded

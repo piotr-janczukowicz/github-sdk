@@ -135,16 +135,16 @@ public final class PullRequest {
      * Loads the pull request again ({@code GET /repos/{owner}/{repo}/pulls/{pull_number}}). This object is not changed.
      *
      * @return the pull request as GitHub holds it now
-     * @throws IOException if the transport fails
      * @throws IllegalStateException if the pull request is gone
+     * @throws IOException if the transport fails
      */
     public PullRequest refresh() throws IOException {
         return requirePresent(repository.pullRequest(number()), "Pull request " + number());
     }
 
     /**
-     * Lists the changed files ({@code GET /repos/{owner}/{repo}/pulls/{pull_number}/files}). Pages are fetched only as
-     * the stream is consumed; transport failures during iteration are {@link java.io.UncheckedIOException}.
+     * Lists the changed files ({@code GET /repos/{owner}/{repo}/pulls/{pull_number}/files}). The stream is lazy and can
+     * be used once.
      *
      * @return the changed files
      * @throws IOException if the first page cannot be loaded
@@ -158,8 +158,8 @@ public final class PullRequest {
     }
 
     /**
-     * Lists the commits ({@code GET /repos/{owner}/{repo}/pulls/{pull_number}/commits}). Pages are fetched only as the
-     * stream is consumed; transport failures during iteration are {@link java.io.UncheckedIOException}.
+     * Lists the commits ({@code GET /repos/{owner}/{repo}/pulls/{pull_number}/commits}). The stream is lazy and can be
+     * used once.
      *
      * @return the commits, oldest first
      * @throws IOException if the first page cannot be loaded
@@ -212,8 +212,8 @@ public final class PullRequest {
      * @param method how to merge
      * @return the pull request as GitHub holds it after the merge
      * @throws NullPointerException if {@code method} is {@code null}
-     * @throws IOException if the transport fails
      * @throws IllegalStateException if the pull request is gone after the merge
+     * @throws IOException if the transport fails
      */
     public PullRequest merge(final GitHubPullRequestMergeMethod method) throws IOException {
         return sendMerge(GitHubMergePullRequestPayloadBuilder.builder()
@@ -229,8 +229,8 @@ public final class PullRequest {
      * @param commitMessage the extra detail for the merge commit
      * @return the pull request as GitHub holds it after the merge
      * @throws NullPointerException if {@code method} or {@code commitMessage} is {@code null}
-     * @throws IOException if the transport fails
      * @throws IllegalStateException if the pull request is gone after the merge
+     * @throws IOException if the transport fails
      */
     public PullRequest merge(final GitHubPullRequestMergeMethod method, final String commitMessage) throws IOException {
         return sendMerge(GitHubMergePullRequestPayloadBuilder.builder()
@@ -240,8 +240,8 @@ public final class PullRequest {
     }
 
     /**
-     * Lists the reviews ({@code GET /repos/{owner}/{repo}/pulls/{pull_number}/reviews}). Pages are fetched only as the
-     * stream is consumed; transport failures during iteration are {@link java.io.UncheckedIOException}.
+     * Lists the reviews ({@code GET /repos/{owner}/{repo}/pulls/{pull_number}/reviews}). The stream is lazy and can be
+     * used once.
      *
      * @return the reviews, oldest first
      * @throws IOException if the first page cannot be loaded
@@ -313,8 +313,7 @@ public final class PullRequest {
 
     /**
      * Lists the inline comments on the diff, from every review ({@code GET
-     * /repos/{owner}/{repo}/pulls/{pull_number}/comments}). Pages are fetched only as the stream is consumed; transport
-     * failures during iteration are {@link java.io.UncheckedIOException}.
+     * /repos/{owner}/{repo}/pulls/{pull_number}/comments}). The stream is lazy and can be used once.
      *
      * @return the comments, oldest first
      * @throws IOException if the first page cannot be loaded
@@ -377,8 +376,8 @@ public final class PullRequest {
      *
      * @param logins the user logins
      * @return the pull request as GitHub holds it after the request
-     * @throws IllegalArgumentException if no login is given or a login is blank
      * @throws NullPointerException if a login is {@code null}
+     * @throws IllegalArgumentException if no login is given or a login is blank
      * @throws IllegalStateException if the pull request is gone after the request
      * @throws IOException if the transport fails
      */
@@ -401,8 +400,8 @@ public final class PullRequest {
      *
      * @param logins the user logins
      * @return the pull request as GitHub holds it after the change
-     * @throws IllegalArgumentException if no login is given or a login is blank
      * @throws NullPointerException if a login is {@code null}
+     * @throws IllegalArgumentException if no login is given or a login is blank
      * @throws IllegalStateException if the pull request is gone after the change
      * @throws IOException if the transport fails
      */
@@ -424,8 +423,8 @@ public final class PullRequest {
      * are the issue's comments: use {@link Issue#comment(String)} and {@link Issue#comments()} on the result.
      *
      * @return the issue with the same number
-     * @throws IOException if the transport fails
      * @throws IllegalStateException if the issue is gone
+     * @throws IOException if the transport fails
      */
     public Issue issue() throws IOException {
         return requirePresent(repository.issue(number()), "Issue " + number() + " of the pull request");
@@ -540,9 +539,9 @@ public final class PullRequest {
     }
 
     /**
-     * Returns the body.
+     * Returns the Markdown text of the pull request description.
      *
-     * @return the body, or empty when the pull request has none
+     * @return the text, or empty when the pull request has none
      */
     public Optional<String> body() {
         return Optional.ofNullable(response.body());

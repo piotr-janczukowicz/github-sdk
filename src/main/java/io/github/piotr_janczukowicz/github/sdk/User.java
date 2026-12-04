@@ -73,9 +73,8 @@ public final class User {
     }
 
     /**
-     * Lists the accounts that follow the user ({@code GET /users/{username}/followers}) as GitHub returns them. Pages
-     * are fetched only as the stream is consumed; transport failures during iteration are
-     * {@link java.io.UncheckedIOException}.
+     * Lists the accounts that follow the user ({@code GET /users/{username}/followers}) as GitHub returns them. The
+     * stream is lazy and can be used once.
      *
      * @return the followers
      * @throws IOException if the first page cannot be loaded
@@ -85,9 +84,8 @@ public final class User {
     }
 
     /**
-     * Lists the accounts the user follows ({@code GET /users/{username}/following}) as GitHub returns them. Pages are
-     * fetched only as the stream is consumed; transport failures during iteration are
-     * {@link java.io.UncheckedIOException}.
+     * Lists the accounts the user follows ({@code GET /users/{username}/following}) as GitHub returns them. The stream
+     * is lazy and can be used once.
      *
      * @return the followed accounts
      * @throws IOException if the first page cannot be loaded
@@ -97,9 +95,8 @@ public final class User {
     }
 
     /**
-     * Lists the public SSH keys of the user ({@code GET /users/{username}/keys}) as GitHub returns them. Pages are
-     * fetched only as the stream is consumed; transport failures during iteration are
-     * {@link java.io.UncheckedIOException}.
+     * Lists the public SSH keys of the user ({@code GET /users/{username}/keys}) as GitHub returns them. The stream is
+     * lazy and can be used once.
      *
      * @return the keys
      * @throws IOException if the first page cannot be loaded
@@ -109,9 +106,8 @@ public final class User {
     }
 
     /**
-     * Lists the public GPG keys of the user ({@code GET /users/{username}/gpg_keys}) as GitHub returns them. Pages are
-     * fetched only as the stream is consumed; transport failures during iteration are
-     * {@link java.io.UncheckedIOException}.
+     * Lists the public GPG keys of the user ({@code GET /users/{username}/gpg_keys}) as GitHub returns them. The stream
+     * is lazy and can be used once.
      *
      * @return the keys
      * @throws IOException if the first page cannot be loaded
@@ -122,8 +118,7 @@ public final class User {
 
     /**
      * Lists the SSH signing keys of the user ({@code GET /users/{username}/ssh_signing_keys}) as GitHub returns them.
-     * Pages are fetched only as the stream is consumed; transport failures during iteration are
-     * {@link java.io.UncheckedIOException}.
+     * The stream is lazy and can be used once.
      *
      * @return the keys
      * @throws IOException if the first page cannot be loaded
@@ -134,8 +129,7 @@ public final class User {
 
     /**
      * Lists the social accounts on the profile of the user ({@code GET /users/{username}/social_accounts}) as GitHub
-     * returns them. Pages are fetched only as the stream is consumed; transport failures during iteration are
-     * {@link java.io.UncheckedIOException}.
+     * returns them. The stream is lazy and can be used once.
      *
      * @return the social accounts
      * @throws IOException if the first page cannot be loaded
@@ -146,9 +140,8 @@ public final class User {
 
     /**
      * Lists the public gists of the user ({@code GET /users/{username}/gists}). GitHub's list holds no file contents,
-     * so each gist is loaded with one more request as the stream reaches it; {@code limit(...)} bounds the cost. Pages
-     * are fetched only as the stream is consumed; transport failures during iteration are
-     * {@link java.io.UncheckedIOException}. A gist that is deleted after it was listed is skipped.
+     * so each gist is loaded with one more request as the stream reaches it; {@code limit(...)} bounds the cost. The
+     * stream is lazy and can be used once. A gist that is deleted after it was listed is skipped.
      *
      * @return the gists, most recently updated first
      * @throws IOException if the first page cannot be loaded
@@ -160,8 +153,8 @@ public final class User {
 
     /**
      * Lists the public repositories of the user ({@code GET /users/{username}/repos}). The repositories are handles
-     * built from GitHub's list and hold no data; call {@link Repository#find()} to load one. Pages are fetched only as
-     * the stream is consumed; transport failures during iteration are {@link java.io.UncheckedIOException}.
+     * built from GitHub's list and hold no data; call {@link Repository#find()} to load one. The stream is lazy and can
+     * be used once.
      *
      * @return the repository handles
      * @throws IOException if the first page cannot be loaded
@@ -173,8 +166,7 @@ public final class User {
 
     /**
      * Lists the repositories the user starred ({@code GET /users/{username}/starred}). The elements are handles that
-     * are not loaded; call {@link Repository#find()} to load one. Pages are fetched only as the stream is consumed;
-     * transport failures during iteration are {@link java.io.UncheckedIOException}.
+     * are not loaded; call {@link Repository#find()} to load one. The stream is lazy and can be used once.
      *
      * @return handles of the starred repositories
      * @throws IOException if the first page cannot be loaded
@@ -186,8 +178,7 @@ public final class User {
 
     /**
      * Lists the repositories the user watches ({@code GET /users/{username}/subscriptions}). The elements are handles
-     * that are not loaded; call {@link Repository#find()} to load one. Pages are fetched only as the stream is
-     * consumed; transport failures during iteration are {@link java.io.UncheckedIOException}.
+     * that are not loaded; call {@link Repository#find()} to load one. The stream is lazy and can be used once.
      *
      * @return handles of the watched repositories
      * @throws IOException if the first page cannot be loaded
@@ -298,9 +289,9 @@ public final class User {
     }
 
     /**
-     * Returns the public email address.
+     * Returns the public email address, which the user may keep private.
      *
-     * @return the public email address, or empty when the user has none
+     * @return the public email address, or empty when the user has none or keeps it private
      */
     public Optional<String> email() {
         return Optional.ofNullable(

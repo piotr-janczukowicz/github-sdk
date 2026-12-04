@@ -83,8 +83,7 @@ public final class Me {
     /**
      * Lists the repositories the account can access ({@code GET /user/repos}), including private ones and those of
      * organizations. The repositories are handles built from GitHub's list and hold no data; call
-     * {@link Repository#find()} to load one. Pages are fetched only as the stream is consumed; transport failures
-     * during iteration are {@link java.io.UncheckedIOException}.
+     * {@link Repository#find()} to load one. The stream is lazy and can be used once.
      *
      * @return the repository handles
      * @throws IOException if the first page cannot be loaded
@@ -109,8 +108,8 @@ public final class Me {
     }
 
     /**
-     * Lists the email addresses of the account ({@code GET /user/emails}) as GitHub returns them. Pages are fetched
-     * only as the stream is consumed; transport failures during iteration are {@link java.io.UncheckedIOException}.
+     * Lists the email addresses of the account ({@code GET /user/emails}) as GitHub returns them. The stream is lazy
+     * and can be used once.
      *
      * @return the email addresses
      * @throws IOException if the first page cannot be loaded
@@ -166,8 +165,7 @@ public final class Me {
     }
 
     /**
-     * Lists the SSH authentication keys ({@code GET /user/keys}). Pages are fetched only as the stream is consumed;
-     * transport failures during iteration are {@link java.io.UncheckedIOException}.
+     * Lists the SSH authentication keys ({@code GET /user/keys}). The stream is lazy and can be used once.
      *
      * @return the keys
      * @throws IOException if the first page cannot be loaded
@@ -210,8 +208,7 @@ public final class Me {
     }
 
     /**
-     * Lists the GPG keys ({@code GET /user/gpg_keys}). Pages are fetched only as the stream is consumed; transport
-     * failures during iteration are {@link java.io.UncheckedIOException}.
+     * Lists the GPG keys ({@code GET /user/gpg_keys}). The stream is lazy and can be used once.
      *
      * @return the keys
      * @throws IOException if the first page cannot be loaded
@@ -260,8 +257,7 @@ public final class Me {
     }
 
     /**
-     * Lists the SSH signing keys ({@code GET /user/ssh_signing_keys}). Pages are fetched only as the stream is
-     * consumed; transport failures during iteration are {@link java.io.UncheckedIOException}.
+     * Lists the SSH signing keys ({@code GET /user/ssh_signing_keys}). The stream is lazy and can be used once.
      *
      * @return the keys
      * @throws IOException if the first page cannot be loaded
@@ -307,9 +303,8 @@ public final class Me {
     }
 
     /**
-     * Lists the accounts that follow this account ({@code GET /user/followers}) as GitHub returns them. Pages are
-     * fetched only as the stream is consumed; transport failures during iteration are
-     * {@link java.io.UncheckedIOException}.
+     * Lists the accounts that follow this account ({@code GET /user/followers}) as GitHub returns them. The stream is
+     * lazy and can be used once.
      *
      * @return the followers
      * @throws IOException if the first page cannot be loaded
@@ -319,8 +314,8 @@ public final class Me {
     }
 
     /**
-     * Lists the accounts this account follows ({@code GET /user/following}) as GitHub returns them. Pages are fetched
-     * only as the stream is consumed; transport failures during iteration are {@link java.io.UncheckedIOException}.
+     * Lists the accounts this account follows ({@code GET /user/following}) as GitHub returns them. The stream is lazy
+     * and can be used once.
      *
      * @return the followed accounts
      * @throws IOException if the first page cannot be loaded
@@ -367,8 +362,8 @@ public final class Me {
     }
 
     /**
-     * Lists the users this account blocked ({@code GET /user/blocks}) as GitHub returns them. Pages are fetched only as
-     * the stream is consumed; transport failures during iteration are {@link java.io.UncheckedIOException}.
+     * Lists the users this account blocked ({@code GET /user/blocks}) as GitHub returns them. The stream is lazy and
+     * can be used once.
      *
      * @return the blocked users
      * @throws IOException if the first page cannot be loaded
@@ -415,9 +410,8 @@ public final class Me {
     }
 
     /**
-     * Lists the social accounts on the profile ({@code GET /user/social_accounts}) as GitHub returns them. Pages are
-     * fetched only as the stream is consumed; transport failures during iteration are
-     * {@link java.io.UncheckedIOException}.
+     * Lists the social accounts on the profile ({@code GET /user/social_accounts}) as GitHub returns them. The stream
+     * is lazy and can be used once.
      *
      * @return the social accounts
      * @throws IOException if the first page cannot be loaded

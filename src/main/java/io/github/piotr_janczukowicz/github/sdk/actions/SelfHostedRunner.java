@@ -102,8 +102,8 @@ public final class SelfHostedRunner {
      * Loads the runner again ({@code GET .../actions/runners/{runner_id}}). This object is not changed.
      *
      * @return the runner as GitHub holds it now
-     * @throws IOException if the transport fails
      * @throws IllegalStateException if the runner is gone
+     * @throws IOException if the transport fails
      */
     public SelfHostedRunner refresh() throws IOException {
         return requirePresent(runners.find(id()), "Runner " + id());

@@ -82,8 +82,8 @@ public final class Autolink {
      * Loads the autolink again ({@code GET /repos/{owner}/{repo}/autolinks/{autolink_id}}). This object is not changed.
      *
      * @return the autolink as GitHub holds it now
-     * @throws IOException if the transport fails
      * @throws IllegalStateException if the autolink is gone
+     * @throws IOException if the transport fails
      */
     public Autolink refresh() throws IOException {
         return requirePresent(repository.autolink(id()), "Autolink " + id());

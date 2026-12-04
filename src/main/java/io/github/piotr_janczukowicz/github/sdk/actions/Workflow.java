@@ -101,8 +101,8 @@ public final class Workflow {
      * changed.
      *
      * @return the workflow as GitHub holds it now
-     * @throws IOException if the transport fails
      * @throws IllegalStateException if the workflow is gone
+     * @throws IOException if the transport fails
      */
     public Workflow refresh() throws IOException {
         return requirePresent(
@@ -118,8 +118,8 @@ public final class Workflow {
      * not changed.
      *
      * @return the workflow as GitHub holds it afterwards
-     * @throws IOException if the transport fails
      * @throws IllegalStateException if the workflow is gone
+     * @throws IOException if the transport fails
      */
     public Workflow enable() throws IOException {
         github().actions().workflows().enableWorkflow(repository.owner(), repository.name(), key());
@@ -131,8 +131,8 @@ public final class Workflow {
      * not changed.
      *
      * @return the workflow as GitHub holds it afterwards
-     * @throws IOException if the transport fails
      * @throws IllegalStateException if the workflow is gone
+     * @throws IOException if the transport fails
      */
     public Workflow disable() throws IOException {
         github().actions().workflows().disableWorkflow(repository.owner(), repository.name(), key());
@@ -146,8 +146,8 @@ public final class Workflow {
      * @return the run that was started
      * @throws NullPointerException if {@code ref} is {@code null}
      * @throws IllegalArgumentException if {@code ref} is blank
-     * @throws IOException if the transport fails
      * @throws IllegalStateException if GitHub does not have the run it reported
+     * @throws IOException if the transport fails
      */
     public WorkflowRun dispatch(final String ref) throws IOException {
         return dispatch(ref, Map.of());
@@ -162,8 +162,8 @@ public final class Workflow {
      * @return the run that was started
      * @throws NullPointerException if {@code ref} or {@code inputs} is {@code null}, or an input value is {@code null}
      * @throws IllegalArgumentException if {@code ref} is blank
-     * @throws IOException if the transport fails
      * @throws IllegalStateException if GitHub does not have the run it reported
+     * @throws IOException if the transport fails
      */
     public WorkflowRun dispatch(final String ref, final Map<String, Object> inputs) throws IOException {
         requireNonNull(inputs, "inputs").forEach((key, value) -> requireNonNull(value, "inputs[" + key + "]"));
@@ -194,9 +194,8 @@ public final class Workflow {
     }
 
     /**
-     * Lists the runs of the workflow ({@code GET /repos/{owner}/{repo}/actions/workflows/{workflow_id}/runs}). Pages
-     * are fetched only as the stream is consumed; transport failures during iteration are
-     * {@link java.io.UncheckedIOException}.
+     * Lists the runs of the workflow ({@code GET /repos/{owner}/{repo}/actions/workflows/{workflow_id}/runs}). The
+     * stream is lazy and can be used once.
      *
      * @param filter the filter for actor, branch, event, status, creation date and commit
      * @return the runs, newest first

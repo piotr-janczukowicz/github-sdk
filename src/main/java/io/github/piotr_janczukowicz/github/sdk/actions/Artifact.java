@@ -85,8 +85,8 @@ public final class Artifact {
      * changed.
      *
      * @return the artifact as GitHub holds it now
-     * @throws IOException if the transport fails
      * @throws IllegalStateException if the artifact is gone
+     * @throws IOException if the transport fails
      */
     public Artifact refresh() throws IOException {
         return requirePresent(

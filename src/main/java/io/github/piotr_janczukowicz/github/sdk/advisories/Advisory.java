@@ -98,8 +98,8 @@ public final class Advisory {
      * changed.
      *
      * @return the advisory as GitHub holds it now
-     * @throws IOException if the transport fails
      * @throws IllegalStateException if the advisory is gone
+     * @throws IOException if the transport fails
      */
     public Advisory refresh() throws IOException {
         return requirePresent(RepositoryAdvisories.forRepository(repository).find(ghsaId()), "Advisory " + ghsaId());

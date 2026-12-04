@@ -124,15 +124,15 @@ public final class Milestone {
      * changed.
      *
      * @return the milestone as GitHub holds it now
-     * @throws IOException if the transport fails
      * @throws IllegalStateException if the milestone is gone
+     * @throws IOException if the transport fails
      */
     public Milestone refresh() throws IOException {
         return requirePresent(repository.milestone(number()), "Milestone " + title());
     }
 
     /**
-     * Returns the state.
+     * Returns whether the milestone is open or closed.
      *
      * @return the state
      */
@@ -141,9 +141,9 @@ public final class Milestone {
     }
 
     /**
-     * Returns the due time.
+     * Returns the time the milestone is due.
      *
-     * @return the due time, or empty when the milestone has none
+     * @return the due time, or empty when the milestone has no due date
      */
     public Optional<Instant> dueOn() {
         return Optional.ofNullable(response.dueOn());

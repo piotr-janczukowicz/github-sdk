@@ -110,8 +110,8 @@ public final class CodeScanningAlert {
      * changed.
      *
      * @return the alert as GitHub holds it now
-     * @throws IOException if the transport fails
      * @throws IllegalStateException if the alert is gone
+     * @throws IOException if the transport fails
      */
     public CodeScanningAlert refresh() throws IOException {
         return requirePresent(repository.codeScanningAlert(number()), "Code scanning alert " + number());
@@ -119,8 +119,8 @@ public final class CodeScanningAlert {
 
     /**
      * Lists the instances of the alert, one per branch or pull request where it appears ({@code GET
-     * /repos/{owner}/{repo}/code-scanning/alerts/{alert_number}/instances}) as GitHub returns them. Pages are fetched
-     * only as the stream is consumed; transport failures during iteration are {@link java.io.UncheckedIOException}.
+     * /repos/{owner}/{repo}/code-scanning/alerts/{alert_number}/instances}) as GitHub returns them. The stream is lazy
+     * and can be used once.
      *
      * @return the instances
      * @throws IOException if the first page cannot be loaded

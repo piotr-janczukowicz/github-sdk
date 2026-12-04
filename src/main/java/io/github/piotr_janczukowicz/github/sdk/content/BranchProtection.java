@@ -97,8 +97,8 @@ public final class BranchProtection {
      * changed.
      *
      * @return the rule as GitHub holds it now
-     * @throws IOException if the transport fails
      * @throws IllegalStateException if the branch has no rule any more
+     * @throws IOException if the transport fails
      */
     public BranchProtection refresh() throws IOException {
         return branch.protection()

@@ -76,8 +76,8 @@ public final class OrganizationWebhook {
      * Loads the webhook again ({@code GET /orgs/{org}/hooks/{hook_id}}). This object is not changed.
      *
      * @return the webhook as GitHub holds it now
-     * @throws IOException if the transport fails
      * @throws IllegalStateException if the webhook is gone
+     * @throws IOException if the transport fails
      */
     public OrganizationWebhook refresh() throws IOException {
         return requirePresent(organization.webhook(id()), "Organization webhook " + id());
@@ -103,9 +103,8 @@ public final class OrganizationWebhook {
     }
 
     /**
-     * Lists the recent deliveries ({@code GET /orgs/{org}/hooks/{hook_id}/deliveries}) as GitHub returns them. Pages
-     * are fetched only as the stream is consumed; transport failures during iteration are
-     * {@link java.io.UncheckedIOException}.
+     * Lists the recent deliveries ({@code GET /orgs/{org}/hooks/{hook_id}/deliveries}) as GitHub returns them. The
+     * stream is lazy and can be used once.
      *
      * @return the deliveries, newest first
      * @throws IOException if the first page cannot be loaded

@@ -106,8 +106,8 @@ public final class PagesSite {
      * Loads the site again ({@code GET /repos/{owner}/{repo}/pages}). This object is not changed.
      *
      * @return the site as GitHub holds it now
-     * @throws IOException if the transport fails
      * @throws IllegalStateException if the repository has no Pages site any more
+     * @throws IOException if the transport fails
      */
     public PagesSite refresh() throws IOException {
         return repository.pages().orElseThrow(() -> new IllegalStateException("The repository has no Pages site"));
@@ -133,9 +133,8 @@ public final class PagesSite {
     }
 
     /**
-     * Lists the builds of the site ({@code GET /repos/{owner}/{repo}/pages/builds}) as GitHub returns them. Pages are
-     * fetched only as the stream is consumed; transport failures during iteration are
-     * {@link java.io.UncheckedIOException}.
+     * Lists the builds of the site ({@code GET /repos/{owner}/{repo}/pages/builds}) as GitHub returns them. The stream
+     * is lazy and can be used once.
      *
      * @return the builds, newest first
      * @throws IOException if the first page cannot be loaded
@@ -166,9 +165,9 @@ public final class PagesSite {
     }
 
     /**
-     * Returns the source.
+     * Returns the branch and directory the site is built from.
      *
-     * @return the source, or empty when the site has none
+     * @return the source, or empty when GitHub gives none
      */
     public Optional<GitHubPagesSource> source() {
         return Optional.ofNullable(response.source());

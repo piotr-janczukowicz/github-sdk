@@ -60,8 +60,8 @@ public final class RegistryPackageVersion {
      * Loads the version again. This object is not changed.
      *
      * @return the version as GitHub holds it now
-     * @throws IOException if the transport fails
      * @throws IllegalStateException if the version is gone
+     * @throws IOException if the transport fails
      */
     public RegistryPackageVersion refresh() throws IOException {
         return requirePresent(registryPackage.version(id()), "Package version " + id());

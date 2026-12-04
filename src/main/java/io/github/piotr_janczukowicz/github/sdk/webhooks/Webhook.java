@@ -93,8 +93,8 @@ public final class Webhook {
      * Loads the webhook again ({@code GET /repos/{owner}/{repo}/hooks/{hook_id}}). This object is not changed.
      *
      * @return the webhook as GitHub holds it now
-     * @throws IOException if the transport fails
      * @throws IllegalStateException if the webhook is gone
+     * @throws IOException if the transport fails
      */
     public Webhook refresh() throws IOException {
         return requirePresent(repository.webhook(id()), "Webhook " + id());

@@ -84,8 +84,8 @@ public final class RegistryPackage {
      * Loads the package again. This object is not changed.
      *
      * @return the package as GitHub holds it now
-     * @throws IOException if the transport fails
      * @throws IllegalStateException if the package is gone
+     * @throws IOException if the transport fails
      */
     public RegistryPackage refresh() throws IOException {
         return requirePresent(

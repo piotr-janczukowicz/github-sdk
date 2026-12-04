@@ -80,8 +80,8 @@ public final class ProjectField {
      * Loads the field again. This object is not changed.
      *
      * @return the field as GitHub holds it now
-     * @throws IOException if the transport fails
      * @throws IllegalStateException if the field is gone
+     * @throws IOException if the transport fails
      */
     public ProjectField refresh() throws IOException {
         return requirePresent(project.field(id()), "Field " + id());

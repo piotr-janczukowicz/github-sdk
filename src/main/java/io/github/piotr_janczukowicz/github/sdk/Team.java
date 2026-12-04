@@ -65,8 +65,8 @@ public final class Team {
     }
 
     /**
-     * Lists the members ({@code GET /orgs/{org}/teams/{team_slug}/members}) as GitHub returns them. Pages are fetched
-     * only as the stream is consumed; transport failures during iteration are {@link java.io.UncheckedIOException}.
+     * Lists the members ({@code GET /orgs/{org}/teams/{team_slug}/members}) as GitHub returns them. The stream is lazy
+     * and can be used once.
      *
      * @return the members
      * @throws IOException if the first page cannot be loaded
@@ -77,9 +77,8 @@ public final class Team {
 
     /**
      * Lists the repositories the team can access ({@code GET /orgs/{org}/teams/{team_slug}/repos}). The repositories
-     * are handles built from GitHub's list and hold no data; call {@link Repository#find()} to load one. Pages are
-     * fetched only as the stream is consumed; transport failures during iteration are
-     * {@link java.io.UncheckedIOException}.
+     * are handles built from GitHub's list and hold no data; call {@link Repository#find()} to load one. The stream is
+     * lazy and can be used once.
      *
      * @return the repository handles
      * @throws IOException if the first page cannot be loaded
@@ -263,27 +262,27 @@ public final class Team {
     }
 
     /**
-     * Returns the privacy.
+     * Returns who can see the team: only its members (secret) or every member of the organization (closed).
      *
-     * @return the privacy, or empty when the team has none
+     * @return the privacy, or empty when GitHub gives none
      */
     public Optional<GitHubTeamPrivacy> privacy() {
         return Optional.ofNullable(response.privacy());
     }
 
     /**
-     * Returns the notification setting.
+     * Returns whether the members are notified when the team is mentioned.
      *
-     * @return the notification setting, or empty when the team has none
+     * @return the notification setting, or empty when GitHub gives none
      */
     public Optional<GitHubTeamNotificationSetting> notificationSetting() {
         return Optional.ofNullable(response.notificationSetting());
     }
 
     /**
-     * Returns the parent team.
+     * Returns the team this team is nested under.
      *
-     * @return the parent team, or empty when the team has none
+     * @return the parent team, or empty when the team is not nested
      */
     public Optional<GitHubTeamSimple> parent() {
         return Optional.ofNullable(response.parent());

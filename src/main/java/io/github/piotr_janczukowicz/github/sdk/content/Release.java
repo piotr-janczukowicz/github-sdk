@@ -92,9 +92,8 @@ public final class Release {
     }
 
     /**
-     * Lists the files attached to the release ({@code GET /repos/{owner}/{repo}/releases/{release_id}/assets}). Pages
-     * are fetched only as the stream is consumed; transport failures during iteration are
-     * {@link java.io.UncheckedIOException}.
+     * Lists the files attached to the release ({@code GET /repos/{owner}/{repo}/releases/{release_id}/assets}). The
+     * stream is lazy and can be used once.
      *
      * @return the assets
      * @throws IOException if the first page cannot be loaded
@@ -162,8 +161,8 @@ public final class Release {
      * Loads the release again ({@code GET /repos/{owner}/{repo}/releases/{release_id}}). This object is not changed.
      *
      * @return the release as GitHub holds it now
-     * @throws IOException if the transport fails
      * @throws IllegalStateException if the release is gone
+     * @throws IOException if the transport fails
      */
     public Release refresh() throws IOException {
         return requirePresent(
@@ -215,9 +214,8 @@ public final class Release {
     }
 
     /**
-     * Lists the reactions to the release ({@code GET /repos/{owner}/{repo}/releases/{release_id}/reactions}). Pages are
-     * fetched only as the stream is consumed; transport failures during iteration are
-     * {@link java.io.UncheckedIOException}.
+     * Lists the reactions to the release ({@code GET /repos/{owner}/{repo}/releases/{release_id}/reactions}). The
+     * stream is lazy and can be used once.
      *
      * @return the reactions
      * @throws IOException if the first page cannot be loaded
@@ -228,9 +226,9 @@ public final class Release {
     }
 
     /**
-     * Returns the body.
+     * Returns the Markdown text of the release notes.
      *
-     * @return the body, or empty when the release has none
+     * @return the text, or empty when the release has none
      */
     public Optional<String> body() {
         return Optional.ofNullable(response.body());

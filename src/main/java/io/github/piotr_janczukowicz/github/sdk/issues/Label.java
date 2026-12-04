@@ -99,8 +99,8 @@ public final class Label {
      * Loads the label again ({@code GET /repos/{owner}/{repo}/labels/{name}}). This object is not changed.
      *
      * @return the label as GitHub holds it now
-     * @throws IOException if the transport fails
      * @throws IllegalStateException if the label is gone
+     * @throws IOException if the transport fails
      */
     public Label refresh() throws IOException {
         return requirePresent(repository.label(name()), "Label " + name());

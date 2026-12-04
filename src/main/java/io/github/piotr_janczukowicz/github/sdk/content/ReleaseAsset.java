@@ -132,8 +132,8 @@ public final class ReleaseAsset {
      * Loads the asset again ({@code GET /repos/{owner}/{repo}/releases/assets/{asset_id}}). This object is not changed.
      *
      * @return the asset as GitHub holds it now
-     * @throws IOException if the transport fails
      * @throws IllegalStateException if the asset is gone
+     * @throws IOException if the transport fails
      */
     public ReleaseAsset refresh() throws IOException {
         return requirePresent(repository.releaseAsset(id()), "Release asset " + id());

@@ -178,8 +178,8 @@ public final class WorkflowRun {
      * Loads the run again ({@code GET /repos/{owner}/{repo}/actions/runs/{run_id}}). This object is not changed.
      *
      * @return the run as GitHub holds it now
-     * @throws IOException if the transport fails
      * @throws IllegalStateException if the run is gone
+     * @throws IOException if the transport fails
      */
     public WorkflowRun refresh() throws IOException {
         return requirePresent(
@@ -211,8 +211,8 @@ public final class WorkflowRun {
      * asynchronously, so the returned run may still be in progress. This object is not changed.
      *
      * @return the run as GitHub holds it afterwards
-     * @throws IOException if the transport fails
      * @throws IllegalStateException if the run is gone
+     * @throws IOException if the transport fails
      */
     public WorkflowRun cancel() throws IOException {
         github().actions().workflowRuns().cancelWorkflowRun(repository.owner(), repository.name(), id());
@@ -225,8 +225,8 @@ public final class WorkflowRun {
      * This object is not changed.
      *
      * @return the run as GitHub holds it afterwards
-     * @throws IOException if the transport fails
      * @throws IllegalStateException if the run is gone
+     * @throws IOException if the transport fails
      */
     public WorkflowRun forceCancel() throws IOException {
         github().actions().workflowRuns().forceCancelWorkflowRun(repository.owner(), repository.name(), id());
@@ -237,8 +237,8 @@ public final class WorkflowRun {
      * Runs all jobs again. See {@link #rerun(boolean)}.
      *
      * @return the run as GitHub holds it afterwards
-     * @throws IOException if the transport fails
      * @throws IllegalStateException if the run is gone
+     * @throws IOException if the transport fails
      */
     public WorkflowRun rerun() throws IOException {
         return rerun(false);
@@ -249,8 +249,8 @@ public final class WorkflowRun {
      *
      * @param isDebugLoggingEnabled whether the new attempt writes debug logs
      * @return the run as GitHub holds it afterwards
-     * @throws IOException if the transport fails
      * @throws IllegalStateException if the run is gone
+     * @throws IOException if the transport fails
      */
     public WorkflowRun rerun(final boolean isDebugLoggingEnabled) throws IOException {
         github().actions()
@@ -267,8 +267,8 @@ public final class WorkflowRun {
      * Runs the failed jobs and the jobs that depend on them again. See {@link #rerunFailedJobs(boolean)}.
      *
      * @return the run as GitHub holds it afterwards
-     * @throws IOException if the transport fails
      * @throws IllegalStateException if the run is gone
+     * @throws IOException if the transport fails
      */
     public WorkflowRun rerunFailedJobs() throws IOException {
         return rerunFailedJobs(false);
@@ -280,8 +280,8 @@ public final class WorkflowRun {
      *
      * @param isDebugLoggingEnabled whether the new attempt writes debug logs
      * @return the run as GitHub holds it afterwards
-     * @throws IOException if the transport fails
      * @throws IllegalStateException if the run is gone
+     * @throws IOException if the transport fails
      */
     public WorkflowRun rerunFailedJobs(final boolean isDebugLoggingEnabled) throws IOException {
         github().actions()
@@ -304,9 +304,8 @@ public final class WorkflowRun {
     }
 
     /**
-     * Lists the jobs of the latest attempt ({@code GET /repos/{owner}/{repo}/actions/runs/{run_id}/jobs}). Pages are
-     * fetched only as the stream is consumed; transport failures during iteration are
-     * {@link java.io.UncheckedIOException}.
+     * Lists the jobs of the latest attempt ({@code GET /repos/{owner}/{repo}/actions/runs/{run_id}/jobs}). The stream
+     * is lazy and can be used once.
      *
      * @return the jobs
      * @throws IOException if the first page cannot be loaded
@@ -325,9 +324,8 @@ public final class WorkflowRun {
     }
 
     /**
-     * Lists the jobs of one attempt ({@code GET /repos/{owner}/{repo}/actions/runs/{run_id}/attempts/{n}/jobs}). Pages
-     * are fetched only as the stream is consumed; transport failures during iteration are
-     * {@link java.io.UncheckedIOException}.
+     * Lists the jobs of one attempt ({@code GET /repos/{owner}/{repo}/actions/runs/{run_id}/attempts/{n}/jobs}). The
+     * stream is lazy and can be used once.
      *
      * @param attempt the attempt number, at least 1
      * @return the jobs of that attempt
@@ -345,9 +343,8 @@ public final class WorkflowRun {
     }
 
     /**
-     * Lists the artifacts of the run ({@code GET /repos/{owner}/{repo}/actions/runs/{run_id}/artifacts}). Pages are
-     * fetched only as the stream is consumed; transport failures during iteration are
-     * {@link java.io.UncheckedIOException}.
+     * Lists the artifacts of the run ({@code GET /repos/{owner}/{repo}/actions/runs/{run_id}/artifacts}). The stream is
+     * lazy and can be used once.
      *
      * @return the artifacts
      * @throws IOException if the first page cannot be loaded

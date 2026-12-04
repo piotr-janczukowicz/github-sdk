@@ -46,8 +46,8 @@ public final class RepositoryDependencies {
      * and GitHub Enterprise Cloud only.
      *
      * @return the response with the URL to poll, as GitHub returns it
-     * @throws IOException if the transport fails
      * @throws UnsupportedOperationException if the client is limited to another flavor of GitHub
+     * @throws IOException if the transport fails
      */
     public GitHubGenerateSbomReportResponse requestSbomReport() throws IOException {
         return github().dependencyGraph().sboms().generateSbomReport(repository.owner(), repository.name());
@@ -63,8 +63,8 @@ public final class RepositoryDependencies {
      * @return the temporary download location, or empty while GitHub is still generating the report
      * @throws NullPointerException if {@code reportId} is {@code null}
      * @throws IllegalArgumentException if {@code reportId} is blank
-     * @throws IOException if the transport fails
      * @throws UnsupportedOperationException if the client is limited to another flavor of GitHub
+     * @throws IOException if the transport fails
      */
     public Optional<URI> sbomReportUrl(final String reportId) throws IOException {
         return github().dependencyGraph()

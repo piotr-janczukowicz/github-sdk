@@ -124,8 +124,8 @@ public final class Project {
      * not changed.
      *
      * @return the project as GitHub holds it now
-     * @throws IOException if the transport fails
      * @throws IllegalStateException if the project is gone
+     * @throws IOException if the transport fails
      */
     public Project refresh() throws IOException {
         return requirePresent(
@@ -174,8 +174,8 @@ public final class Project {
      * @param issue the issue
      * @return the new item as GitHub holds it
      * @throws NullPointerException if {@code issue} is {@code null}
-     * @throws IOException if the transport fails
      * @throws IllegalStateException if GitHub does not report the item it just added
+     * @throws IOException if the transport fails
      */
     public ProjectItem addIssue(final Issue issue) throws IOException {
         requireNonNull(issue, "issue");
@@ -193,8 +193,8 @@ public final class Project {
      * @param pullRequest the pull request
      * @return the new item as GitHub holds it
      * @throws NullPointerException if {@code pullRequest} is {@code null}
-     * @throws IOException if the transport fails
      * @throws IllegalStateException if GitHub does not report the item it just added
+     * @throws IOException if the transport fails
      */
     public ProjectItem addPullRequest(final PullRequest pullRequest) throws IOException {
         requireNonNull(pullRequest, "pullRequest");
@@ -215,8 +215,8 @@ public final class Project {
      * @return the new item as GitHub holds it
      * @throws NullPointerException if {@code title} is {@code null}
      * @throws IllegalArgumentException if {@code title} is blank
-     * @throws IOException if the transport fails
      * @throws IllegalStateException if GitHub does not report the item it just added
+     * @throws IOException if the transport fails
      */
     public ProjectItem addDraft(final String title, final @Nullable String body) throws IOException {
         final long id = gateway.addDraft(

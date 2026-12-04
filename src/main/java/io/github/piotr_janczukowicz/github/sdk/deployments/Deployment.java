@@ -114,8 +114,7 @@ public final class Deployment {
 
     /**
      * Lists the statuses of the deployment ({@code GET /repos/{owner}/{repo}/deployments/{deployment_id}/statuses}) as
-     * GitHub returns them. Pages are fetched only as the stream is consumed; transport failures during iteration are
-     * {@link java.io.UncheckedIOException}.
+     * GitHub returns them. The stream is lazy and can be used once.
      *
      * @return the statuses, newest first
      * @throws IOException if the first page cannot be loaded
@@ -194,8 +193,8 @@ public final class Deployment {
      * changed.
      *
      * @return the deployment as GitHub holds it now
-     * @throws IOException if the transport fails
      * @throws IllegalStateException if the deployment is gone
+     * @throws IOException if the transport fails
      */
     public Deployment refresh() throws IOException {
         return requirePresent(repository.deployment(id()), "Deployment " + id());

@@ -122,8 +122,8 @@ public final class SecretScanningAlert {
      * not changed.
      *
      * @return the alert as GitHub holds it now
-     * @throws IOException if the transport fails
      * @throws IllegalStateException if the alert is gone
+     * @throws IOException if the transport fails
      */
     public SecretScanningAlert refresh() throws IOException {
         return requirePresent(repository.secretScanningAlert(number()), "Secret scanning alert " + number());
@@ -131,8 +131,8 @@ public final class SecretScanningAlert {
 
     /**
      * Lists the places the secret was found ({@code GET
-     * /repos/{owner}/{repo}/secret-scanning/alerts/{alert_number}/locations}) as GitHub returns them. Pages are fetched
-     * only as the stream is consumed; transport failures during iteration are {@link java.io.UncheckedIOException}.
+     * /repos/{owner}/{repo}/secret-scanning/alerts/{alert_number}/locations}) as GitHub returns them. The stream is
+     * lazy and can be used once.
      *
      * @return the locations
      * @throws IOException if the first page cannot be loaded

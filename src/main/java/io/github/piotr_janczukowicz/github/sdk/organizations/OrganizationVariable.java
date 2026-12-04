@@ -74,8 +74,8 @@ public final class OrganizationVariable {
      * Loads the variable again ({@code GET /orgs/{org}/actions/variables/{name}}). This object is not changed.
      *
      * @return the variable as GitHub holds it now
-     * @throws IOException if the transport fails
      * @throws IllegalStateException if the variable is gone
+     * @throws IOException if the transport fails
      */
     public OrganizationVariable refresh() throws IOException {
         return requirePresent(organization.variable(name()), "Organization variable " + name());
@@ -87,8 +87,8 @@ public final class OrganizationVariable {
      * @param value the new value
      * @return the variable as GitHub holds it afterwards
      * @throws NullPointerException if {@code value} is {@code null}
-     * @throws IOException if the transport fails
      * @throws IllegalStateException if the variable is gone
+     * @throws IOException if the transport fails
      */
     public OrganizationVariable update(final String value) throws IOException {
         github().actions()

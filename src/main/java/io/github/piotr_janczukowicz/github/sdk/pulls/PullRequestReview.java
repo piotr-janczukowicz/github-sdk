@@ -218,8 +218,7 @@ public final class PullRequestReview {
      * Lists the inline comments of the review ({@code GET
      * /repos/{owner}/{repo}/pulls/{pull_number}/reviews/{review_id}/comments}). GitHub lists only a summary of each
      * comment, so every comment is loaded again as the stream reaches it, which costs one request per comment. A
-     * comment that is gone before it is loaded is skipped. Pages are fetched only as the stream is consumed; transport
-     * failures during iteration are {@link java.io.UncheckedIOException}.
+     * comment that is gone before it is loaded is skipped. The stream is lazy and can be used once.
      *
      * @return the comments, oldest first
      * @throws IOException if the first page cannot be loaded
@@ -241,8 +240,8 @@ public final class PullRequestReview {
      * is not changed.
      *
      * @return the review as GitHub holds it now
-     * @throws IOException if the transport fails
      * @throws IllegalStateException if the review is gone
+     * @throws IOException if the transport fails
      */
     public PullRequestReview refresh() throws IOException {
         final Repository repository = pullRequest.repository();

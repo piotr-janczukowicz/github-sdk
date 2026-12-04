@@ -75,8 +75,8 @@ public final class Ref {
      * Loads the reference again ({@code GET /repos/{owner}/{repo}/git/ref/{ref}}). This object is not changed.
      *
      * @return the reference as GitHub holds it now
-     * @throws IOException if the transport fails
      * @throws IllegalStateException if the reference is gone
+     * @throws IOException if the transport fails
      */
     public Ref refresh() throws IOException {
         return requirePresent(repository.ref(key()), "Ref " + name());

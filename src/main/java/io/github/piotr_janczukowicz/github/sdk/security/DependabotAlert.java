@@ -122,8 +122,8 @@ public final class DependabotAlert {
      * changed.
      *
      * @return the alert as GitHub holds it now
-     * @throws IOException if the transport fails
      * @throws IllegalStateException if the alert is gone
+     * @throws IOException if the transport fails
      */
     public DependabotAlert refresh() throws IOException {
         return requirePresent(repository.dependabotAlert(number()), "Dependabot alert " + number());

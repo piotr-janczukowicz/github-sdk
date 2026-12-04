@@ -196,8 +196,8 @@ public final class BranchProtectionUpdate {
      * this update was made from is not changed.
      *
      * @return the rule as GitHub holds it afterwards
-     * @throws IOException if the transport fails
      * @throws IllegalStateException if GitHub does not report the rule it just set
+     * @throws IOException if the transport fails
      */
     public BranchProtection send() throws IOException {
         final Repository repository = branch.repository();

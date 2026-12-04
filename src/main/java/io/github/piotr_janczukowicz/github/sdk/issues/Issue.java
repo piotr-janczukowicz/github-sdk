@@ -133,10 +133,10 @@ public final class Issue {
      *
      * @param names the label names
      * @return the issue as GitHub holds it after the change
-     * @throws IllegalArgumentException if no name is given or a name is blank
      * @throws NullPointerException if a name is {@code null}
-     * @throws IOException if the transport fails
+     * @throws IllegalArgumentException if no name is given or a name is blank
      * @throws IllegalStateException if the issue is gone after the change
+     * @throws IOException if the transport fails
      */
     public Issue addLabels(final String... names) throws IOException {
         final List<GitHubAddLabelsLabel> labels =
@@ -157,8 +157,8 @@ public final class Issue {
      * @return the issue as GitHub holds it after the change
      * @throws NullPointerException if {@code names} or a name is {@code null}
      * @throws IllegalArgumentException if a name is blank
-     * @throws IOException if the transport fails
      * @throws IllegalStateException if the issue is gone after the change
+     * @throws IOException if the transport fails
      */
     public Issue replaceLabels(final Collection<String> names) throws IOException {
         final List<GitHubSetLabelsLabel> labels = requireNotBlankElements(names, "names").stream()
@@ -176,10 +176,10 @@ public final class Issue {
      *
      * @param name the label name
      * @return the issue as GitHub holds it after the change
-     * @throws IllegalArgumentException if {@code name} is blank
      * @throws NullPointerException if {@code name} is {@code null}
-     * @throws IOException if the transport fails
+     * @throws IllegalArgumentException if {@code name} is blank
      * @throws IllegalStateException if the issue is gone after the change
+     * @throws IOException if the transport fails
      */
     public Issue removeLabel(final String name) throws IOException {
         github().issues()
@@ -193,8 +193,8 @@ public final class Issue {
      *
      * @param logins the user logins
      * @return the issue as GitHub returned it after the change
-     * @throws IllegalArgumentException if no login is given or a login is blank
      * @throws NullPointerException if a login is {@code null}
+     * @throws IllegalArgumentException if no login is given or a login is blank
      * @throws IOException if the transport fails
      */
     public Issue assign(final String... logins) throws IOException {
@@ -218,8 +218,8 @@ public final class Issue {
      *
      * @param logins the user logins
      * @return the issue as GitHub returned it after the change
-     * @throws IllegalArgumentException if no login is given or a login is blank
      * @throws NullPointerException if a login is {@code null}
+     * @throws IllegalArgumentException if no login is given or a login is blank
      * @throws IOException if the transport fails
      */
     public Issue unassign(final String... logins) throws IOException {
@@ -240,8 +240,8 @@ public final class Issue {
      * This object is not changed.
      *
      * @return the issue as GitHub holds it after the change
-     * @throws IOException if the transport fails
      * @throws IllegalStateException if the issue is gone after the change
+     * @throws IOException if the transport fails
      */
     public Issue lock() throws IOException {
         github().issues().issue().lock(repository.owner(), repository.name(), number());
@@ -253,8 +253,8 @@ public final class Issue {
      * again. This object is not changed.
      *
      * @return the issue as GitHub holds it after the change
-     * @throws IOException if the transport fails
      * @throws IllegalStateException if the issue is gone after the change
+     * @throws IOException if the transport fails
      */
     public Issue unlock() throws IOException {
         github().issues().issue().unlock(repository.owner(), repository.name(), number());
@@ -275,8 +275,8 @@ public final class Issue {
      * not changed.
      *
      * @return the closed issue
-     * @throws IOException if the transport fails
      * @throws IllegalStateException if the issue is gone after the update
+     * @throws IOException if the transport fails
      */
     public Issue close() throws IOException {
         return changeState(GitHubIssueState.CLOSED);
@@ -287,8 +287,8 @@ public final class Issue {
      * not changed.
      *
      * @return the reopened issue
-     * @throws IOException if the transport fails
      * @throws IllegalStateException if the issue is gone after the update
+     * @throws IOException if the transport fails
      */
     public Issue reopen() throws IOException {
         return changeState(GitHubIssueState.OPEN);
@@ -336,8 +336,8 @@ public final class Issue {
      * Loads the issue again ({@code GET /repos/{owner}/{repo}/issues/{issue_number}}). This object is not changed.
      *
      * @return the issue as GitHub holds it now
-     * @throws IOException if the transport fails
      * @throws IllegalStateException if the issue is gone
+     * @throws IOException if the transport fails
      */
     public Issue refresh() throws IOException {
         return requirePresent(repository.issue(number()), "Issue " + number());
@@ -359,9 +359,8 @@ public final class Issue {
     }
 
     /**
-     * Lists the reactions to the issue ({@code GET /repos/{owner}/{repo}/issues/{issue_number}/reactions}). Pages are
-     * fetched only as the stream is consumed; transport failures during iteration are
-     * {@link java.io.UncheckedIOException}.
+     * Lists the reactions to the issue ({@code GET /repos/{owner}/{repo}/issues/{issue_number}/reactions}). The stream
+     * is lazy and can be used once.
      *
      * @return the reactions
      * @throws IOException if the first page cannot be loaded
@@ -373,8 +372,8 @@ public final class Issue {
 
     /**
      * Lists the events of the issue, such as labeled, assigned or closed ({@code GET
-     * /repos/{owner}/{repo}/issues/{issue_number}/events}). The client's records are passed through. Pages are fetched
-     * only as the stream is consumed; transport failures during iteration are {@link java.io.UncheckedIOException}.
+     * /repos/{owner}/{repo}/issues/{issue_number}/events}). The client's records are passed through. The stream is lazy
+     * and can be used once.
      *
      * @return the events, oldest first
      * @throws IOException if the first page cannot be loaded
@@ -385,9 +384,8 @@ public final class Issue {
 
     /**
      * Lists the timeline of the issue: its events plus comments, commits and cross-references ({@code GET
-     * /repos/{owner}/{repo}/issues/{issue_number}/timeline}). The client's records are passed through. Pages are
-     * fetched only as the stream is consumed; transport failures during iteration are
-     * {@link java.io.UncheckedIOException}.
+     * /repos/{owner}/{repo}/issues/{issue_number}/timeline}). The client's records are passed through. The stream is
+     * lazy and can be used once.
      *
      * @return the timeline entries, oldest first
      * @throws IOException if the first page cannot be loaded
@@ -417,8 +415,7 @@ public final class Issue {
 
     /**
      * Lists the sub-issues ({@code GET /repos/{owner}/{repo}/issues/{issue_number}/sub_issues}), each bound to its own
-     * repository. Pages are fetched only as the stream is consumed; transport failures during iteration are
-     * {@link java.io.UncheckedIOException}. Available on GitHub.com and GitHub Enterprise Cloud only.
+     * repository. The stream is lazy and can be used once. Available on GitHub.com and GitHub Enterprise Cloud only.
      *
      * @return the sub-issues
      * @throws UnsupportedOperationException if the client is limited to another flavor of GitHub
@@ -526,9 +523,8 @@ public final class Issue {
 
     /**
      * Lists the issues that block this one ({@code GET
-     * /repos/{owner}/{repo}/issues/{issue_number}/dependencies/blocked_by}), each bound to its own repository. Pages
-     * are fetched only as the stream is consumed; transport failures during iteration are
-     * {@link java.io.UncheckedIOException}. Available on GitHub.com and GitHub Enterprise Cloud only.
+     * /repos/{owner}/{repo}/issues/{issue_number}/dependencies/blocked_by}), each bound to its own repository. The
+     * stream is lazy and can be used once. Available on GitHub.com and GitHub Enterprise Cloud only.
      *
      * @return the blocking issues
      * @throws UnsupportedOperationException if the client is limited to another flavor of GitHub
@@ -545,9 +541,8 @@ public final class Issue {
 
     /**
      * Lists the issues that this one blocks ({@code GET
-     * /repos/{owner}/{repo}/issues/{issue_number}/dependencies/blocking}), each bound to its own repository. Pages are
-     * fetched only as the stream is consumed; transport failures during iteration are
-     * {@link java.io.UncheckedIOException}. Available on GitHub.com and GitHub Enterprise Cloud only.
+     * /repos/{owner}/{repo}/issues/{issue_number}/dependencies/blocking}), each bound to its own repository. The stream
+     * is lazy and can be used once. Available on GitHub.com and GitHub Enterprise Cloud only.
      *
      * @return the blocked issues
      * @throws UnsupportedOperationException if the client is limited to another flavor of GitHub
@@ -601,9 +596,9 @@ public final class Issue {
     }
 
     /**
-     * Returns the body.
+     * Returns the Markdown text of the issue.
      *
-     * @return the body, or empty when the issue has none
+     * @return the text, or empty when the issue has none
      */
     public Optional<String> body() {
         return Optional.ofNullable(response.body());

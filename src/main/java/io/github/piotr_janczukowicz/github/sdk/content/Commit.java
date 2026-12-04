@@ -85,9 +85,8 @@ public final class Commit {
     }
 
     /**
-     * Lists the check runs of the commit ({@code GET /repos/{owner}/{repo}/commits/{ref}/check-runs}). Pages are
-     * fetched only as the stream is consumed; transport failures during iteration are
-     * {@link java.io.UncheckedIOException}.
+     * Lists the check runs of the commit ({@code GET /repos/{owner}/{repo}/commits/{ref}/check-runs}). The stream is
+     * lazy and can be used once.
      *
      * @return the check runs
      * @throws IOException if the first page cannot be loaded
@@ -99,13 +98,12 @@ public final class Commit {
 
     /**
      * Lists the check runs of the commit that have one name ({@code GET
-     * /repos/{owner}/{repo}/commits/{ref}/check-runs?check_name=...}). Pages are fetched only as the stream is
-     * consumed; transport failures during iteration are {@link java.io.UncheckedIOException}.
+     * /repos/{owner}/{repo}/commits/{ref}/check-runs?check_name=...}). The stream is lazy and can be used once.
      *
      * @param name the name of the check, for example {@code build}
      * @return the check runs with this name
-     * @throws IllegalArgumentException if {@code name} is blank
      * @throws NullPointerException if {@code name} is {@code null}
+     * @throws IllegalArgumentException if {@code name} is blank
      * @throws IOException if the first page cannot be loaded
      */
     public Stream<CheckRun> checkRuns(final String name) throws IOException {
@@ -118,8 +116,7 @@ public final class Commit {
 
     /**
      * Lists every status that services reported for the commit ({@code GET
-     * /repos/{owner}/{repo}/commits/{ref}/statuses}). Pages are fetched only as the stream is consumed; transport
-     * failures during iteration are {@link java.io.UncheckedIOException}.
+     * /repos/{owner}/{repo}/commits/{ref}/statuses}). The stream is lazy and can be used once.
      *
      * @return the statuses, newest first
      * @throws IOException if the first page cannot be loaded
@@ -193,9 +190,8 @@ public final class Commit {
     }
 
     /**
-     * Lists the comments on the commit ({@code GET /repos/{owner}/{repo}/commits/{commit_sha}/comments}). Pages are
-     * fetched only as the stream is consumed; transport failures during iteration are
-     * {@link java.io.UncheckedIOException}.
+     * Lists the comments on the commit ({@code GET /repos/{owner}/{repo}/commits/{commit_sha}/comments}). The stream is
+     * lazy and can be used once.
      *
      * @return the comments, oldest first
      * @throws IOException if the first page cannot be loaded
@@ -244,9 +240,8 @@ public final class Commit {
     }
 
     /**
-     * Lists the check suites of the commit ({@code GET /repos/{owner}/{repo}/commits/{ref}/check-suites}). Pages are
-     * fetched only as the stream is consumed; transport failures during iteration are
-     * {@link java.io.UncheckedIOException}.
+     * Lists the check suites of the commit ({@code GET /repos/{owner}/{repo}/commits/{ref}/check-suites}). The stream
+     * is lazy and can be used once.
      *
      * @return the check suites
      * @throws IOException if the first page cannot be loaded

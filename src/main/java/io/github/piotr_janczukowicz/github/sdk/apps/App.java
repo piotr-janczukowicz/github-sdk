@@ -76,8 +76,8 @@ public final class App {
      * Loads the app again ({@code GET /apps/{app_slug}}). This object is not changed.
      *
      * @return the app as GitHub holds it now
-     * @throws IOException if the transport fails
      * @throws IllegalStateException if the app is gone
+     * @throws IOException if the transport fails
      */
     public App refresh() throws IOException {
         return requirePresent(sdk.app(slug()), "App " + slug());
@@ -109,8 +109,8 @@ public final class App {
      *
      * @param login the organization login
      * @return the installation, or empty when the app is not installed there
-     * @throws IllegalArgumentException if {@code login} is blank
      * @throws NullPointerException if {@code login} is {@code null}
+     * @throws IllegalArgumentException if {@code login} is blank
      * @throws IOException if the transport fails
      */
     public Optional<Installation> organizationInstallation(final String login) throws IOException {
@@ -136,8 +136,8 @@ public final class App {
      *
      * @param login the user login
      * @return the installation, or empty when the app is not installed there
-     * @throws IllegalArgumentException if {@code login} is blank
      * @throws NullPointerException if {@code login} is {@code null}
+     * @throws IllegalArgumentException if {@code login} is blank
      * @throws IOException if the transport fails
      */
     public Optional<Installation> userInstallation(final String login) throws IOException {

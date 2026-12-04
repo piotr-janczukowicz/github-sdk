@@ -112,9 +112,8 @@ public final class RulesetUpdate {
      * first loads the ruleset again to get the current rules. The ruleset this update was made from is not changed.
      *
      * @return the ruleset as GitHub holds it afterwards
-     * @throws IOException if the transport fails
      * @throws IllegalStateException if rules were changed and the ruleset is gone, or the refs were replaced with an
-     *     empty include list on a branch or tag ruleset
+     * @throws IOException if the transport fails empty include list on a branch or tag ruleset
      */
     public Ruleset send() throws IOException {
         requireIncludedRefs();

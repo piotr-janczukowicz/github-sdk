@@ -65,8 +65,8 @@ public final class Variable {
      * changed.
      *
      * @return the variable as GitHub holds it now
-     * @throws IOException if the transport fails
      * @throws IllegalStateException if the variable is gone
+     * @throws IOException if the transport fails
      */
     public Variable refresh() throws IOException {
         return requirePresent(
@@ -83,8 +83,8 @@ public final class Variable {
      * @param value the new value
      * @return the variable as GitHub holds it afterwards
      * @throws NullPointerException if {@code value} is {@code null}
-     * @throws IOException if the transport fails
      * @throws IllegalStateException if the variable is gone
+     * @throws IOException if the transport fails
      */
     public Variable update(final String value) throws IOException {
         github().actions()

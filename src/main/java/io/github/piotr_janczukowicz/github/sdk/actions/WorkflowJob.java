@@ -127,8 +127,8 @@ public final class WorkflowJob {
      * Loads the job again ({@code GET /repos/{owner}/{repo}/actions/jobs/{job_id}}). This object is not changed.
      *
      * @return the job as GitHub holds it now
-     * @throws IOException if the transport fails
      * @throws IllegalStateException if the job is gone
+     * @throws IOException if the transport fails
      */
     public WorkflowJob refresh() throws IOException {
         return requirePresent(
@@ -143,8 +143,8 @@ public final class WorkflowJob {
      * Runs the job again ({@code POST /repos/{owner}/{repo}/actions/jobs/{job_id}/rerun}). This object is not changed.
      *
      * @return the job as GitHub holds it afterwards
-     * @throws IOException if the transport fails
      * @throws IllegalStateException if the job is gone
+     * @throws IOException if the transport fails
      */
     public WorkflowJob rerun() throws IOException {
         github().actions().workflowRuns().reRunJobForWorkflowRun(repository.owner(), repository.name(), id());

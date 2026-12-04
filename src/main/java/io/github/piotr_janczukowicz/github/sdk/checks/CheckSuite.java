@@ -105,8 +105,8 @@ public final class CheckSuite {
      * changed.
      *
      * @return the suite as GitHub holds it now
-     * @throws IOException if the transport fails
      * @throws IllegalStateException if the suite is gone
+     * @throws IOException if the transport fails
      */
     public CheckSuite refresh() throws IOException {
         return requirePresent(repository.checkSuite(id()), "Check suite " + id());

@@ -101,8 +101,8 @@ public final class Notification {
      * Loads the notification again ({@code GET /notifications/threads/{thread_id}}). This object is not changed.
      *
      * @return the notification as GitHub holds it now
-     * @throws IOException if the transport fails
      * @throws IllegalStateException if the notification is gone
+     * @throws IOException if the transport fails
      */
     public Notification refresh() throws IOException {
         return requirePresent(sdk.notification(id()), "Notification " + id());

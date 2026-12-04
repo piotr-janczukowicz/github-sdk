@@ -195,9 +195,8 @@ public final class AdvisoryUpdate {
      * was made from is not changed.
      *
      * @return the advisory as GitHub returned it after the update
-     * @throws IllegalStateException if nothing was set
      * @throws IllegalArgumentException if the summary is longer than 1024 or the description longer than 65535
-     *     characters
+     * @throws IllegalStateException if nothing was set characters
      * @throws IOException if the transport fails
      */
     public Advisory send() throws IOException {

@@ -115,8 +115,8 @@ public final class ProjectItem {
      * Loads the item again. This object is not changed.
      *
      * @return the item as GitHub holds it now
-     * @throws IOException if the transport fails
      * @throws IllegalStateException if the item is gone
+     * @throws IOException if the transport fails
      */
     public ProjectItem refresh() throws IOException {
         return requirePresent(project.item(id()), "Item " + id());

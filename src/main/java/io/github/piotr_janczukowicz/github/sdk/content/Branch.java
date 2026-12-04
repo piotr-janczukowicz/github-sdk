@@ -121,8 +121,8 @@ public final class Branch {
      * Loads the branch again ({@code GET /repos/{owner}/{repo}/branches/{branch}}). This object is not changed.
      *
      * @return the branch as GitHub holds it now
-     * @throws IOException if the transport fails
      * @throws IllegalStateException if the branch is gone
+     * @throws IOException if the transport fails
      */
     public Branch refresh() throws IOException {
         return requirePresent(repository.branch(name()), "Branch " + name());

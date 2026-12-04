@@ -126,8 +126,8 @@ public final class GitHubSdk {
      *
      * @param login the login name
      * @return the user, or empty when GitHub answers HTTP 404
-     * @throws IllegalArgumentException if {@code login} is blank
      * @throws NullPointerException if {@code login} is {@code null}
+     * @throws IllegalArgumentException if {@code login} is blank
      * @throws IOException if the transport fails
      */
     public Optional<User> user(final String login) throws IOException {
@@ -142,8 +142,8 @@ public final class GitHubSdk {
      *
      * @param login the organization login name
      * @return the organization handle
-     * @throws IllegalArgumentException if {@code login} is blank
      * @throws NullPointerException if {@code login} is {@code null}
+     * @throws IllegalArgumentException if {@code login} is blank
      */
     public Organization organization(final String login) {
         return new Organization(this, requireNotBlank(login, "login"), null);
@@ -164,9 +164,8 @@ public final class GitHubSdk {
 
     /**
      * Lists the gists of the authenticated user ({@code GET /gists}). GitHub's list holds no file contents, so each
-     * gist is loaded with one more request as the stream reaches it; {@code limit(...)} bounds the cost. Pages are
-     * fetched only as the stream is consumed; transport failures during iteration are
-     * {@link java.io.UncheckedIOException}. A gist that is deleted after it was listed is skipped.
+     * gist is loaded with one more request as the stream reaches it; {@code limit(...)} bounds the cost. The stream is
+     * lazy and can be used once. A gist that is deleted after it was listed is skipped.
      *
      * @return the gists, most recently updated first
      * @throws IOException if the first page cannot be loaded
@@ -219,8 +218,8 @@ public final class GitHubSdk {
 
     /**
      * Lists the notifications of the authenticated user ({@code GET /notifications}). GitHub does not support
-     * fine-grained tokens for notifications, so the client needs a classic token. Pages are fetched only as the stream
-     * is consumed; transport failures during iteration are {@link java.io.UncheckedIOException}.
+     * fine-grained tokens for notifications, so the client needs a classic token. The stream is lazy and can be used
+     * once.
      *
      * @param filter the filter for read state, participation and dates
      * @return the notifications
@@ -259,8 +258,8 @@ public final class GitHubSdk {
     }
 
     /**
-     * Lists the commonly used open source licenses ({@code GET /licenses}) as GitHub returns them. Pages are fetched
-     * only as the stream is consumed; transport failures during iteration are {@link java.io.UncheckedIOException}.
+     * Lists the commonly used open source licenses ({@code GET /licenses}) as GitHub returns them. The stream is lazy
+     * and can be used once.
      *
      * @return the licenses
      * @throws IOException if the first page cannot be loaded
@@ -327,8 +326,8 @@ public final class GitHubSdk {
      *
      * @param ghsaId the GitHub Security Advisory id, for example {@code GHSA-xxxx-xxxx-xxxx}
      * @return the advisory, or empty when GitHub answers HTTP 404
-     * @throws IllegalArgumentException if {@code ghsaId} is blank
      * @throws NullPointerException if {@code ghsaId} is {@code null}
+     * @throws IllegalArgumentException if {@code ghsaId} is blank
      * @throws IOException if the transport fails
      */
     public Optional<GitHubGlobalAdvisory> globalAdvisory(final String ghsaId) throws IOException {
@@ -351,8 +350,8 @@ public final class GitHubSdk {
      *
      * @param slug the app slug, as in the URL of the app
      * @return the app, or empty when GitHub answers HTTP 404
-     * @throws IllegalArgumentException if {@code slug} is blank
      * @throws NullPointerException if {@code slug} is {@code null}
+     * @throws IllegalArgumentException if {@code slug} is blank
      * @throws IOException if the transport fails
      */
     public Optional<App> app(final String slug) throws IOException {

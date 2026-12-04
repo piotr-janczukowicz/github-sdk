@@ -115,8 +115,8 @@ public final class Ruleset {
      * Loads the ruleset again ({@code GET /repos/{owner}/{repo}/rulesets/{ruleset_id}}). This object is not changed.
      *
      * @return the ruleset as GitHub holds it now
-     * @throws IOException if the transport fails
      * @throws IllegalStateException if the ruleset is gone
+     * @throws IOException if the transport fails
      */
     public Ruleset refresh() throws IOException {
         return requirePresent(repository.ruleset(id()), "Ruleset " + id());
@@ -156,7 +156,7 @@ public final class Ruleset {
     }
 
     /**
-     * Returns the conditions.
+     * Returns the branch, tag and repository conditions under which the ruleset applies.
      *
      * @return the conditions, or empty when the ruleset has none
      */

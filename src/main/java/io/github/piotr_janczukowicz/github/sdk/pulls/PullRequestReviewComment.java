@@ -158,8 +158,8 @@ public final class PullRequestReviewComment {
      * changed.
      *
      * @return the comment as GitHub holds it now
-     * @throws IOException if the transport fails
      * @throws IllegalStateException if the comment is gone
+     * @throws IOException if the transport fails
      */
     public PullRequestReviewComment refresh() throws IOException {
         final Repository repository = pullRequest.repository();
@@ -192,9 +192,8 @@ public final class PullRequestReviewComment {
     }
 
     /**
-     * Lists the reactions to the comment ({@code GET /repos/{owner}/{repo}/pulls/comments/{comment_id}/reactions}).
-     * Pages are fetched only as the stream is consumed; transport failures during iteration are
-     * {@link java.io.UncheckedIOException}.
+     * Lists the reactions to the comment ({@code GET /repos/{owner}/{repo}/pulls/comments/{comment_id}/reactions}). The
+     * stream is lazy and can be used once.
      *
      * @return the reactions
      * @throws IOException if the first page cannot be loaded

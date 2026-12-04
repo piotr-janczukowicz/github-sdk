@@ -90,8 +90,8 @@ public final class DeployKey {
      * Loads the key again ({@code GET /repos/{owner}/{repo}/keys/{key_id}}). This object is not changed.
      *
      * @return the key as GitHub holds it now
-     * @throws IOException if the transport fails
      * @throws IllegalStateException if the key is gone
+     * @throws IOException if the transport fails
      */
     public DeployKey refresh() throws IOException {
         return requirePresent(repository.deployKey(id()), "Deploy key " + id());

@@ -73,8 +73,8 @@ public final class GistComment {
      * Loads the comment again ({@code GET /gists/{gist_id}/comments/{comment_id}}). This object is not changed.
      *
      * @return the comment as GitHub holds it now
-     * @throws IOException if the transport fails
      * @throws IllegalStateException if the comment is gone
+     * @throws IOException if the transport fails
      */
     public GistComment refresh() throws IOException {
         return requirePresent(gist.findComment(id()), "Gist comment " + id());
