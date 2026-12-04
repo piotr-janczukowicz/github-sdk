@@ -1,4 +1,4 @@
-package io.github.piotr_janczukowicz.github.sdk.fixtures;
+package io.github.piotr_janczukowicz.github.sdk.packages;
 
 import static org.mockito.Mockito.lenient;
 import static org.mockito.Mockito.mock;
@@ -8,16 +8,17 @@ import io.github.piotr_janczukowicz.github.api.packages.GitHubPackageType;
 import io.github.piotr_janczukowicz.github.api.packages.GitHubPackageVersion;
 import io.github.piotr_janczukowicz.github.api.packages.GitHubPackageVisibility;
 
-public final class PackageFixtures {
-
-    public static final String NAME = "hello-image";
-    public static final long VERSION_ID = 91L;
+final class PackageFixtures {
 
     private PackageFixtures() {
         throw new UnsupportedOperationException("Utility class");
     }
 
-    public static GitHubPackage registryPackage() {
+    static final String NAME = "hello-image";
+
+    static final long VERSION_ID = 91L;
+
+    static GitHubPackage registryPackage() {
         final GitHubPackage registryPackage = mock(GitHubPackage.class);
         lenient().when(registryPackage.name()).thenReturn(NAME);
         lenient().when(registryPackage.packageType()).thenReturn(GitHubPackageType.CONTAINER);
@@ -26,7 +27,7 @@ public final class PackageFixtures {
         return registryPackage;
     }
 
-    public static GitHubPackageVersion version() {
+    static GitHubPackageVersion version() {
         final GitHubPackageVersion version = mock(GitHubPackageVersion.class);
         lenient().when(version.id()).thenReturn(VERSION_ID);
         lenient().when(version.name()).thenReturn("sha256:abc");

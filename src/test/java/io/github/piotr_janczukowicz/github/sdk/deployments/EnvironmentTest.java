@@ -13,7 +13,6 @@ import io.github.piotr_janczukowicz.github.api.deployments.GitHubDeploymentsEnvi
 import io.github.piotr_janczukowicz.github.api.deployments.GitHubEnvironment;
 import io.github.piotr_janczukowicz.github.sdk.GitHubSdk;
 import io.github.piotr_janczukowicz.github.sdk.Repository;
-import io.github.piotr_janczukowicz.github.sdk.fixtures.DeploymentFixtures;
 import io.github.piotr_janczukowicz.testsupport.UnitTest;
 import java.io.IOException;
 import java.util.Optional;

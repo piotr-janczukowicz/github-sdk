@@ -11,7 +11,6 @@ import io.github.piotr_janczukowicz.github.api.projects.GitHubProjectFieldDataTy
 import io.github.piotr_janczukowicz.github.api.projects.GitHubProjectItem;
 import io.github.piotr_janczukowicz.github.api.projects.GitHubProjectView;
 import io.github.piotr_janczukowicz.github.api.projects.GitHubProjectViewLayout;
-import io.github.piotr_janczukowicz.github.sdk.fixtures.ProjectFixtures;
 import io.github.piotr_janczukowicz.testsupport.UnitTest;
 import java.io.IOException;
 import java.util.List;

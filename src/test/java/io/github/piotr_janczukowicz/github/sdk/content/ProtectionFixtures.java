@@ -1,4 +1,4 @@
-package io.github.piotr_janczukowicz.github.sdk.fixtures;
+package io.github.piotr_janczukowicz.github.sdk.content;
 
 import io.github.piotr_janczukowicz.github.api.branches.GitHubBranchProtection;
 import io.github.piotr_janczukowicz.github.api.branches.GitHubBranchProtectionBuilder;
@@ -7,17 +7,17 @@ import io.github.piotr_janczukowicz.github.api.branches.GitHubProtectedBranchAdm
 import io.github.piotr_janczukowicz.github.api.branches.GitHubProtectedBranchPullRequestReview;
 import io.github.piotr_janczukowicz.github.api.branches.GitHubProtectedBranchPullRequestReviewBuilder;
 
-public final class ProtectionFixtures {
-
-    public static final int APPROVALS = 2;
-
-    private static final String URL = "https://api.github.com/repos/octocat/hello-world/branches/main/protection";
+final class ProtectionFixtures {
 
     private ProtectionFixtures() {
         throw new UnsupportedOperationException("Utility class");
     }
 
-    public static GitHubBranchProtection protection() {
+    static final int APPROVALS = 2;
+
+    private static final String URL = "https://api.github.com/repos/octocat/hello-world/branches/main/protection";
+
+    static GitHubBranchProtection protection() {
         return GitHubBranchProtectionBuilder.builder()
                 .url(URL)
                 .enforceAdmins(new GitHubProtectedBranchAdminEnforced(URL + "/enforce_admins", true))
@@ -28,11 +28,11 @@ public final class ProtectionFixtures {
                 .build();
     }
 
-    public static GitHubBranchProtection bareProtection() {
+    static GitHubBranchProtection bareProtection() {
         return GitHubBranchProtectionBuilder.builder().url(URL).build();
     }
 
-    public static GitHubBranchProtection protectionWithoutApprovalCount() {
+    static GitHubBranchProtection protectionWithoutApprovalCount() {
         return GitHubBranchProtectionBuilder.builder(protection())
                 .requiredPullRequestReviews(GitHubProtectedBranchPullRequestReviewBuilder.builder()
                         .url(URL + "/required_pull_request_reviews")

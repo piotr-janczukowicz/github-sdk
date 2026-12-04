@@ -1,4 +1,4 @@
-package io.github.piotr_janczukowicz.github.sdk.fixtures;
+package io.github.piotr_janczukowicz.github.sdk.collaborators;
 
 import static org.mockito.Mockito.mock;
 
@@ -11,17 +11,17 @@ import io.github.piotr_janczukowicz.github.api.common.GitHubMinimalRepository;
 import io.github.piotr_janczukowicz.github.api.common.GitHubSimpleUser;
 import java.time.Instant;
 
-public final class CollaboratorsFixtures {
-
-    public static final long INVITATION_ID = 9009L;
-
-    private static final String USERS = "https://api.github.com/users/hubot";
+final class CollaboratorsFixtures {
 
     private CollaboratorsFixtures() {
         throw new UnsupportedOperationException("Utility class");
     }
 
-    public static GitHubCollaborator collaborator() {
+    static final long INVITATION_ID = 9009L;
+
+    private static final String USERS = "https://api.github.com/users/hubot";
+
+    static GitHubCollaborator collaborator() {
         return GitHubCollaboratorBuilder.builder()
                 .login("hubot")
                 .id(1L)
@@ -44,7 +44,7 @@ public final class CollaboratorsFixtures {
                 .build();
     }
 
-    public static GitHubRepositoryInvitation invitation() {
+    static GitHubRepositoryInvitation invitation() {
         return GitHubRepositoryInvitationBuilder.builder()
                 .id(INVITATION_ID)
                 .repository(mock(GitHubMinimalRepository.class))

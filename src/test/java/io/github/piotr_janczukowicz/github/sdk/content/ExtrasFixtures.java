@@ -1,4 +1,4 @@
-package io.github.piotr_janczukowicz.github.sdk.fixtures;
+package io.github.piotr_janczukowicz.github.sdk.content;
 
 import static org.mockito.Mockito.lenient;
 import static org.mockito.Mockito.mock;
@@ -11,22 +11,25 @@ import io.github.piotr_janczukowicz.github.api.common.GitHubSimpleUser;
 import io.github.piotr_janczukowicz.github.api.repositories.GitHubAutolink;
 import java.time.Instant;
 
-public final class ExtrasFixtures {
-
-    public static final long COMMENT_ID = 11L;
-    public static final long SUITE_ID = 21L;
-    public static final long AUTOLINK_ID = 31L;
-    public static final String SHA = "a".repeat(40);
+final class ExtrasFixtures {
 
     private ExtrasFixtures() {
         throw new UnsupportedOperationException("Utility class");
     }
 
-    public static GitHubCommitComment commitComment() {
+    static final long COMMENT_ID = 11L;
+
+    static final long SUITE_ID = 21L;
+
+    static final long AUTOLINK_ID = 31L;
+
+    static final String SHA = "a".repeat(40);
+
+    static GitHubCommitComment commitComment() {
         return commitCommentWith(null, null);
     }
 
-    public static GitHubCommitComment commitCommentWith(final String path, final Integer line) {
+    static GitHubCommitComment commitCommentWith(final String path, final Integer line) {
         final GitHubSimpleUser author = mock(GitHubSimpleUser.class);
         lenient().when(author.login()).thenReturn("octocat");
         final GitHubCommitComment comment = mock(GitHubCommitComment.class);
@@ -39,18 +42,18 @@ public final class ExtrasFixtures {
         return comment;
     }
 
-    public static GitHubCommitComment commitCommentWithoutAuthor() {
+    static GitHubCommitComment commitCommentWithoutAuthor() {
         final GitHubCommitComment comment = mock(GitHubCommitComment.class);
         lenient().when(comment.id()).thenReturn(COMMENT_ID);
         lenient().when(comment.user()).thenReturn(null);
         return comment;
     }
 
-    public static GitHubCheckSuite checkSuite() {
+    static GitHubCheckSuite checkSuite() {
         return checkSuiteWith("main", GitHubCheckSuiteStatus.COMPLETED, GitHubCheckSuiteConclusion.SUCCESS);
     }
 
-    public static GitHubCheckSuite checkSuiteWith(
+    static GitHubCheckSuite checkSuiteWith(
             final String branch, final GitHubCheckSuiteStatus status, final GitHubCheckSuiteConclusion conclusion) {
         final GitHubCheckSuite suite = mock(GitHubCheckSuite.class);
         lenient().when(suite.id()).thenReturn(SUITE_ID);
@@ -61,7 +64,7 @@ public final class ExtrasFixtures {
         return suite;
     }
 
-    public static GitHubAutolink autolink() {
+    static GitHubAutolink autolink() {
         return new GitHubAutolink(
                 AUTOLINK_ID,
                 "TICKET-",

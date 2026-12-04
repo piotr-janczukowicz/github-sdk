@@ -37,7 +37,6 @@ import io.github.piotr_janczukowicz.github.api.users.GitHubUsersSocialAccountsAp
 import io.github.piotr_janczukowicz.github.api.users.GitHubUsersSshSigningKeysApi;
 import io.github.piotr_janczukowicz.github.sdk.GitHubSdk;
 import io.github.piotr_janczukowicz.github.sdk.User;
-import io.github.piotr_janczukowicz.github.sdk.fixtures.AccountsFixtures;
 import io.github.piotr_janczukowicz.github.sdk.packages.RegistryPackage;
 import io.github.piotr_janczukowicz.testsupport.UnitTest;
 import java.io.IOException;

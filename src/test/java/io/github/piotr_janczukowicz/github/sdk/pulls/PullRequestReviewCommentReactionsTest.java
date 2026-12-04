@@ -16,9 +16,6 @@ import io.github.piotr_janczukowicz.github.api.reactions.GitHubReaction;
 import io.github.piotr_janczukowicz.github.api.reactions.GitHubReactionContent;
 import io.github.piotr_janczukowicz.github.sdk.GitHubSdk;
 import io.github.piotr_janczukowicz.github.sdk.Repository;
-import io.github.piotr_janczukowicz.github.sdk.fixtures.PullRequestsFixtures;
-import io.github.piotr_janczukowicz.github.sdk.fixtures.ReactionsFixtures;
-import io.github.piotr_janczukowicz.github.sdk.fixtures.ReviewsFixtures;
 import io.github.piotr_janczukowicz.github.sdk.reactions.Reaction;
 import io.github.piotr_janczukowicz.testsupport.UnitTest;
 import java.io.IOException;
@@ -41,7 +38,7 @@ class PullRequestReviewCommentReactionsTest {
 
     @Test
     void react_shouldSendTheContentAndReturnTheReaction_whenCalled() throws IOException {
-        final GitHubReaction created = ReactionsFixtures.reaction();
+        final GitHubReaction created = PullRequestsFixtures.reaction();
         when(github.reactions().createForPullRequestReviewComment(eq(OWNER), eq(NAME), eq(ID), any()))
                 .thenReturn(created);
         final ArgumentCaptor<GitHubCreateReactionPayload> payload =
@@ -65,7 +62,7 @@ class PullRequestReviewCommentReactionsTest {
 
     @Test
     void reactions_shouldStreamTheReactions_whenTheyExist() throws IOException {
-        final GitHubReaction listed = ReactionsFixtures.reaction();
+        final GitHubReaction listed = PullRequestsFixtures.reaction();
         when(github.reactions().listForPullRequestReviewComment(OWNER, NAME, ID).stream())
                 .thenReturn(Stream.of(listed));
 
@@ -79,11 +76,11 @@ class PullRequestReviewCommentReactionsTest {
     @Test
     void delete_shouldDeleteFromTheComment_whenCalled() throws IOException {
         when(github.reactions().listForPullRequestReviewComment(OWNER, NAME, ID).stream())
-                .thenReturn(Stream.of(ReactionsFixtures.reaction()));
+                .thenReturn(Stream.of(PullRequestsFixtures.reaction()));
         final Reaction reaction = sut.reactions().toList().getFirst();
 
         reaction.delete();
 
-        verify(github.reactions()).deleteForPullRequestComment(OWNER, NAME, ID, ReactionsFixtures.REACTION_ID);
+        verify(github.reactions()).deleteForPullRequestComment(OWNER, NAME, ID, PullRequestsFixtures.REACTION_ID);
     }
 }

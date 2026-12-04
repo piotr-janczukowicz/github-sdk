@@ -25,8 +25,6 @@ import io.github.piotr_janczukowicz.github.api.gitdatabase.GitHubGitRefsApi;
 import io.github.piotr_janczukowicz.github.api.gitdatabase.GitHubGitTree;
 import io.github.piotr_janczukowicz.github.api.gitdatabase.GitHubGitTreesApi;
 import io.github.piotr_janczukowicz.github.sdk.content.Branch;
-import io.github.piotr_janczukowicz.github.sdk.fixtures.GitFixtures;
-import io.github.piotr_janczukowicz.github.sdk.fixtures.RepositoryContentFixtures;
 import io.github.piotr_janczukowicz.github.sdk.git.Comparison;
 import io.github.piotr_janczukowicz.github.sdk.git.Ref;
 import io.github.piotr_janczukowicz.testsupport.UnitTest;
@@ -48,7 +46,7 @@ class RepositoryGitTest {
 
     @Test
     void compare_shouldReturnTheComparison_whenGitHubHasIt() throws IOException {
-        final GitHubCommitComparison loaded = GitFixtures.comparison();
+        final GitHubCommitComparison loaded = SdkFixtures.comparison();
         final GitHubCommitApi api = github.commits().commit();
         doReturn(Optional.of(loaded)).when(api).compareCommits(OWNER, NAME, "main...feature");
 
@@ -87,7 +85,7 @@ class RepositoryGitTest {
 
     @Test
     void refs_shouldStreamTheMatchingRefs_whenTheyExist() throws IOException {
-        final GitHubGitRef listed = GitFixtures.ref();
+        final GitHubGitRef listed = SdkFixtures.ref();
         when(github.gitDatabase().refs().listMatchingRefs(OWNER, NAME, "heads/").stream())
                 .thenReturn(Stream.of(listed));
 
@@ -110,7 +108,7 @@ class RepositoryGitTest {
 
     @Test
     void ref_shouldReturnTheRef_whenGitHubHasIt() throws IOException {
-        final GitHubGitRef loaded = GitFixtures.ref();
+        final GitHubGitRef loaded = SdkFixtures.ref();
         final GitHubGitRefsApi refs = github.gitDatabase().refs();
         doReturn(Optional.of(loaded)).when(refs).getRef(OWNER, NAME, "heads/main");
 
@@ -141,24 +139,24 @@ class RepositoryGitTest {
 
     @Test
     void createRef_shouldSendTheNameAndShaAndReturnTheRef_whenCalled() throws IOException {
-        final GitHubGitRef created = GitFixtures.refWith("refs/tags/v1", GitFixtures.SHA);
+        final GitHubGitRef created = SdkFixtures.refWith("refs/tags/v1", SdkFixtures.SHA);
         final GitHubGitRefsApi refs = github.gitDatabase().refs();
         doReturn(created).when(refs).createRef(eq(OWNER), eq(NAME), any(GitHubCreateRefPayload.class));
         final ArgumentCaptor<GitHubCreateRefPayload> payload = ArgumentCaptor.forClass(GitHubCreateRefPayload.class);
 
-        final Ref ref = sut.createRef("refs/tags/v1", GitFixtures.SHA);
+        final Ref ref = sut.createRef("refs/tags/v1", SdkFixtures.SHA);
 
         verify(refs).createRef(eq(OWNER), eq(NAME), payload.capture());
         assertSoftly(softly -> {
             softly.assertThat(payload.getValue().ref()).isEqualTo("refs/tags/v1");
-            softly.assertThat(payload.getValue().sha()).isEqualTo(GitFixtures.SHA);
+            softly.assertThat(payload.getValue().sha()).isEqualTo(SdkFixtures.SHA);
             softly.assertThat(ref.response()).isSameAs(created);
         });
     }
 
     @Test
     void createRef_shouldThrowIllegalArgumentException_whenRefIsBlank() {
-        final Throwable thrown = catchThrowable(() -> sut.createRef(" ", GitFixtures.SHA));
+        final Throwable thrown = catchThrowable(() -> sut.createRef(" ", SdkFixtures.SHA));
 
         assertThat(thrown).isInstanceOf(IllegalArgumentException.class).hasMessageContaining("ref");
     }
@@ -173,15 +171,15 @@ class RepositoryGitTest {
     @Test
     void createBranch_shouldCreateTheRefAndReturnTheBranch_whenCalled() throws IOException {
         final GitHubGitRefsApi refs = github.gitDatabase().refs();
-        doReturn(GitFixtures.refWith("refs/heads/feature", GitFixtures.SHA))
+        doReturn(SdkFixtures.refWith("refs/heads/feature", SdkFixtures.SHA))
                 .when(refs)
                 .createRef(eq(OWNER), eq(NAME), any(GitHubCreateRefPayload.class));
         final GitHubBranchApi branches = github.branches().branch();
-        final GitHubBranchWithProtection loaded = RepositoryContentFixtures.branch();
+        final GitHubBranchWithProtection loaded = SdkFixtures.branch();
         doReturn(Optional.of(loaded)).when(branches).getBranch(OWNER, NAME, "feature");
         final ArgumentCaptor<GitHubCreateRefPayload> payload = ArgumentCaptor.forClass(GitHubCreateRefPayload.class);
 
-        final Branch branch = sut.createBranch("feature", GitFixtures.SHA);
+        final Branch branch = sut.createBranch("feature", SdkFixtures.SHA);
 
         verify(refs).createRef(eq(OWNER), eq(NAME), payload.capture());
         assertSoftly(softly -> {
@@ -194,20 +192,20 @@ class RepositoryGitTest {
     @Test
     void createBranch_shouldThrowIllegalStateException_whenTheBranchIsGone() throws IOException {
         final GitHubGitRefsApi refs = github.gitDatabase().refs();
-        doReturn(GitFixtures.refWith("refs/heads/feature", GitFixtures.SHA))
+        doReturn(SdkFixtures.refWith("refs/heads/feature", SdkFixtures.SHA))
                 .when(refs)
                 .createRef(eq(OWNER), eq(NAME), any(GitHubCreateRefPayload.class));
         final GitHubBranchApi branches = github.branches().branch();
         doReturn(Optional.empty()).when(branches).getBranch(OWNER, NAME, "feature");
 
-        final Throwable thrown = catchThrowable(() -> sut.createBranch("feature", GitFixtures.SHA));
+        final Throwable thrown = catchThrowable(() -> sut.createBranch("feature", SdkFixtures.SHA));
 
         assertThat(thrown).isInstanceOf(IllegalStateException.class).hasMessageContaining("is gone");
     }
 
     @Test
     void createBranch_shouldThrowIllegalArgumentException_whenBranchIsBlank() {
-        final Throwable thrown = catchThrowable(() -> sut.createBranch(" ", GitFixtures.SHA));
+        final Throwable thrown = catchThrowable(() -> sut.createBranch(" ", SdkFixtures.SHA));
 
         assertThat(thrown).isInstanceOf(IllegalArgumentException.class).hasMessageContaining("branch");
     }
@@ -216,9 +214,9 @@ class RepositoryGitTest {
     void tree_shouldLoadTheDirectEntries_whenNotRecursive() throws IOException {
         final GitHubGitTree loaded = mock(GitHubGitTree.class);
         final GitHubGitTreesApi trees = github.gitDatabase().trees();
-        doReturn(Optional.of(loaded)).when(trees).getTree(OWNER, NAME, GitFixtures.SHA, GitHubGetTreeFilter.empty());
+        doReturn(Optional.of(loaded)).when(trees).getTree(OWNER, NAME, SdkFixtures.SHA, GitHubGetTreeFilter.empty());
 
-        final Optional<GitHubGitTree> tree = sut.tree(GitFixtures.SHA);
+        final Optional<GitHubGitTree> tree = sut.tree(SdkFixtures.SHA);
 
         assertThat(tree).containsSame(loaded);
     }
@@ -227,9 +225,9 @@ class RepositoryGitTest {
     void tree_shouldLoadAllEntries_whenRecursive() throws IOException {
         final GitHubGitTree loaded = mock(GitHubGitTree.class);
         final GitHubGitTreesApi trees = github.gitDatabase().trees();
-        doReturn(Optional.of(loaded)).when(trees).getTree(OWNER, NAME, GitFixtures.SHA, new GitHubGetTreeFilter("1"));
+        doReturn(Optional.of(loaded)).when(trees).getTree(OWNER, NAME, SdkFixtures.SHA, new GitHubGetTreeFilter("1"));
 
-        final Optional<GitHubGitTree> tree = sut.tree(GitFixtures.SHA, true);
+        final Optional<GitHubGitTree> tree = sut.tree(SdkFixtures.SHA, true);
 
         assertThat(tree).containsSame(loaded);
     }
@@ -237,9 +235,9 @@ class RepositoryGitTest {
     @Test
     void tree_shouldBeEmpty_whenGitHubDoesNotHaveIt() throws IOException {
         final GitHubGitTreesApi trees = github.gitDatabase().trees();
-        doReturn(Optional.empty()).when(trees).getTree(OWNER, NAME, GitFixtures.SHA, GitHubGetTreeFilter.empty());
+        doReturn(Optional.empty()).when(trees).getTree(OWNER, NAME, SdkFixtures.SHA, GitHubGetTreeFilter.empty());
 
-        final Optional<GitHubGitTree> tree = sut.tree(GitFixtures.SHA);
+        final Optional<GitHubGitTree> tree = sut.tree(SdkFixtures.SHA);
 
         assertThat(tree).isEmpty();
     }
@@ -255,9 +253,9 @@ class RepositoryGitTest {
     void blob_shouldReturnTheBlob_whenGitHubHasIt() throws IOException {
         final GitHubBlob loaded = mock(GitHubBlob.class);
         final GitHubGitBlobsApi blobs = github.gitDatabase().blobs();
-        doReturn(Optional.of(loaded)).when(blobs).getBlob(OWNER, NAME, GitFixtures.SHA);
+        doReturn(Optional.of(loaded)).when(blobs).getBlob(OWNER, NAME, SdkFixtures.SHA);
 
-        final Optional<GitHubBlob> blob = sut.blob(GitFixtures.SHA);
+        final Optional<GitHubBlob> blob = sut.blob(SdkFixtures.SHA);
 
         assertThat(blob).containsSame(loaded);
     }
@@ -265,9 +263,9 @@ class RepositoryGitTest {
     @Test
     void blob_shouldBeEmpty_whenGitHubDoesNotHaveIt() throws IOException {
         final GitHubGitBlobsApi blobs = github.gitDatabase().blobs();
-        doReturn(Optional.empty()).when(blobs).getBlob(OWNER, NAME, GitFixtures.SHA);
+        doReturn(Optional.empty()).when(blobs).getBlob(OWNER, NAME, SdkFixtures.SHA);
 
-        final Optional<GitHubBlob> blob = sut.blob(GitFixtures.SHA);
+        final Optional<GitHubBlob> blob = sut.blob(SdkFixtures.SHA);
 
         assertThat(blob).isEmpty();
     }

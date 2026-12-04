@@ -16,8 +16,6 @@ import io.github.piotr_janczukowicz.github.api.reactions.GitHubReaction;
 import io.github.piotr_janczukowicz.github.api.reactions.GitHubReleaseReactionContent;
 import io.github.piotr_janczukowicz.github.sdk.GitHubSdk;
 import io.github.piotr_janczukowicz.github.sdk.Repository;
-import io.github.piotr_janczukowicz.github.sdk.fixtures.ReactionsFixtures;
-import io.github.piotr_janczukowicz.github.sdk.fixtures.RepositoryContentFixtures;
 import io.github.piotr_janczukowicz.github.sdk.reactions.Reaction;
 import io.github.piotr_janczukowicz.testsupport.UnitTest;
 import java.io.IOException;
@@ -39,7 +37,7 @@ class ReleaseReactionsTest {
 
     @Test
     void react_shouldSendTheContentAndReturnTheReaction_whenCalled() throws IOException {
-        final GitHubReaction created = ReactionsFixtures.reaction();
+        final GitHubReaction created = RepositoryContentFixtures.reaction();
         when(github.reactions().createForRelease(eq(OWNER), eq(NAME), eq(ID), any()))
                 .thenReturn(created);
         final ArgumentCaptor<GitHubCreateReactionForReleasePayload> payload =
@@ -63,7 +61,7 @@ class ReleaseReactionsTest {
 
     @Test
     void reactions_shouldStreamTheReactions_whenTheyExist() throws IOException {
-        final GitHubReaction listed = ReactionsFixtures.reaction();
+        final GitHubReaction listed = RepositoryContentFixtures.reaction();
         when(github.reactions().listForRelease(OWNER, NAME, ID).stream()).thenReturn(Stream.of(listed));
 
         final List<Reaction> reactions = sut.reactions().toList();
@@ -76,11 +74,11 @@ class ReleaseReactionsTest {
     @Test
     void reactions_shouldDeleteFromTheParent_whenAReactionIsDeleted() throws IOException {
         when(github.reactions().listForRelease(OWNER, NAME, ID).stream())
-                .thenReturn(Stream.of(ReactionsFixtures.reaction()));
+                .thenReturn(Stream.of(RepositoryContentFixtures.reaction()));
         final Reaction reaction = sut.reactions().toList().getFirst();
 
         reaction.delete();
 
-        verify(github.reactions()).deleteForRelease(OWNER, NAME, ID, ReactionsFixtures.REACTION_ID);
+        verify(github.reactions()).deleteForRelease(OWNER, NAME, ID, RepositoryContentFixtures.REACTION_ID);
     }
 }

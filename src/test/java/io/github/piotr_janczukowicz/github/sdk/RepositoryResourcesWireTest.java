@@ -1,8 +1,8 @@
 package io.github.piotr_janczukowicz.github.sdk;
 
-import static io.github.piotr_janczukowicz.github.sdk.fixtures.WireCall.REPO;
-import static io.github.piotr_janczukowicz.github.sdk.fixtures.WireCall.call;
-import static io.github.piotr_janczukowicz.github.sdk.fixtures.WireCall.repository;
+import static io.github.piotr_janczukowicz.github.sdk.wire.WireCall.REPO;
+import static io.github.piotr_janczukowicz.github.sdk.wire.WireCall.call;
+import static io.github.piotr_janczukowicz.github.sdk.wire.WireCall.repository;
 import static io.github.piotr_janczukowicz.http.HttpMethod.DELETE;
 import static io.github.piotr_janczukowicz.http.HttpMethod.GET;
 import static io.github.piotr_janczukowicz.http.HttpMethod.PATCH;
@@ -26,17 +26,6 @@ import io.github.piotr_janczukowicz.github.sdk.collaborators.Invitation;
 import io.github.piotr_janczukowicz.github.sdk.deploykeys.DeployKey;
 import io.github.piotr_janczukowicz.github.sdk.deployments.Deployment;
 import io.github.piotr_janczukowicz.github.sdk.deployments.Environment;
-import io.github.piotr_janczukowicz.github.sdk.fixtures.AdvisoryFixtures;
-import io.github.piotr_janczukowicz.github.sdk.fixtures.ChecksFixtures;
-import io.github.piotr_janczukowicz.github.sdk.fixtures.CollaboratorsFixtures;
-import io.github.piotr_janczukowicz.github.sdk.fixtures.DeploymentFixtures;
-import io.github.piotr_janczukowicz.github.sdk.fixtures.ExtrasFixtures;
-import io.github.piotr_janczukowicz.github.sdk.fixtures.GitFixtures;
-import io.github.piotr_janczukowicz.github.sdk.fixtures.NotificationFixtures;
-import io.github.piotr_janczukowicz.github.sdk.fixtures.RepositoryContentFixtures;
-import io.github.piotr_janczukowicz.github.sdk.fixtures.RulesetFixtures;
-import io.github.piotr_janczukowicz.github.sdk.fixtures.SecurityFixtures;
-import io.github.piotr_janczukowicz.github.sdk.fixtures.WireCall;
 import io.github.piotr_janczukowicz.github.sdk.git.Comparison;
 import io.github.piotr_janczukowicz.github.sdk.git.Ref;
 import io.github.piotr_janczukowicz.github.sdk.pages.PagesSite;
@@ -45,6 +34,7 @@ import io.github.piotr_janczukowicz.github.sdk.security.CodeScanningAlert;
 import io.github.piotr_janczukowicz.github.sdk.security.DependabotAlert;
 import io.github.piotr_janczukowicz.github.sdk.security.SecretScanningAlert;
 import io.github.piotr_janczukowicz.github.sdk.webhooks.Webhook;
+import io.github.piotr_janczukowicz.github.sdk.wire.WireCall;
 import io.github.piotr_janczukowicz.test.http.StubHttpServer;
 import io.github.piotr_janczukowicz.testsupport.IntegrationTest;
 import java.util.stream.Stream;
@@ -63,7 +53,7 @@ class RepositoryResourcesWireTest {
     private static final String DEPLOYMENT = REPO + "/deployments/7007";
     private static final String PAGES = REPO + "/pages";
     private static final String REF = REPO + "/git/refs/heads/main";
-    private static final String ADVISORY = REPO + "/security-advisories/" + AdvisoryFixtures.GHSA;
+    private static final String ADVISORY = REPO + "/security-advisories/" + SdkFixtures.GHSA;
     private static final String HOOK = REPO + "/hooks/7007";
     private static final String RULESET = REPO + "/rulesets/41";
     private static final String CODE_ALERT = REPO + "/code-scanning/alerts/3";
@@ -348,66 +338,66 @@ class RepositoryResourcesWireTest {
     }
 
     private static CheckRun checkRun(final GitHubSdk sdk) {
-        return new CheckRun(repository(sdk), ChecksFixtures.checkRun());
+        return new CheckRun(repository(sdk), SdkFixtures.checkRun());
     }
 
     private static CheckSuite checkSuite(final GitHubSdk sdk) {
-        return new CheckSuite(repository(sdk), ExtrasFixtures.checkSuite());
+        return new CheckSuite(repository(sdk), SdkFixtures.checkSuite());
     }
 
     private static Collaborator collaborator(final GitHubSdk sdk) {
-        return new Collaborator(repository(sdk), CollaboratorsFixtures.collaborator());
+        return new Collaborator(repository(sdk), SdkFixtures.collaborator());
     }
 
     private static Invitation invitation(final GitHubSdk sdk) {
-        return new Invitation(repository(sdk), CollaboratorsFixtures.invitation());
+        return new Invitation(repository(sdk), SdkFixtures.collaboratorsInvitation());
     }
 
     private static DeployKey deployKey(final GitHubSdk sdk) {
-        return new DeployKey(repository(sdk), NotificationFixtures.deployKey());
+        return new DeployKey(repository(sdk), SdkFixtures.deployKey());
     }
 
     private static Deployment deployment(final GitHubSdk sdk) {
-        return new Deployment(repository(sdk), DeploymentFixtures.deployment());
+        return new Deployment(repository(sdk), SdkFixtures.deployment());
     }
 
     private static Environment environment(final GitHubSdk sdk) {
-        return new Environment(repository(sdk), DeploymentFixtures.environment());
+        return new Environment(repository(sdk), SdkFixtures.environment());
     }
 
     private static PagesSite pages(final GitHubSdk sdk) {
-        return new PagesSite(repository(sdk), DeploymentFixtures.pagesSite());
+        return new PagesSite(repository(sdk), SdkFixtures.pagesSite());
     }
 
     private static Ref ref(final GitHubSdk sdk) {
-        return new Ref(repository(sdk), GitFixtures.ref());
+        return new Ref(repository(sdk), SdkFixtures.ref());
     }
 
     private static Comparison comparison(final GitHubSdk sdk) {
-        return new Comparison(repository(sdk), "main...feature", GitFixtures.comparison());
+        return new Comparison(repository(sdk), "main...feature", SdkFixtures.comparison());
     }
 
     private static Advisory advisory(final GitHubSdk sdk) {
-        return new Advisory(repository(sdk), AdvisoryFixtures.advisory());
+        return new Advisory(repository(sdk), SdkFixtures.advisory());
     }
 
     private static Webhook webhook(final GitHubSdk sdk) {
-        return new Webhook(repository(sdk), RepositoryContentFixtures.webhook());
+        return new Webhook(repository(sdk), SdkFixtures.webhook());
     }
 
     private static Ruleset ruleset(final GitHubSdk sdk) {
-        return new Ruleset(repository(sdk), RulesetFixtures.ruleset());
+        return new Ruleset(repository(sdk), SdkFixtures.ruleset());
     }
 
     private static CodeScanningAlert codeAlert(final GitHubSdk sdk) {
-        return new CodeScanningAlert(repository(sdk), SecurityFixtures.codeAlert());
+        return new CodeScanningAlert(repository(sdk), SdkFixtures.codeAlert());
     }
 
     private static DependabotAlert dependabotAlert(final GitHubSdk sdk) {
-        return new DependabotAlert(repository(sdk), SecurityFixtures.dependabotAlert());
+        return new DependabotAlert(repository(sdk), SdkFixtures.dependabotAlert());
     }
 
     private static SecretScanningAlert secretAlert(final GitHubSdk sdk) {
-        return new SecretScanningAlert(repository(sdk), SecurityFixtures.secretAlert());
+        return new SecretScanningAlert(repository(sdk), SdkFixtures.secretAlert());
     }
 }

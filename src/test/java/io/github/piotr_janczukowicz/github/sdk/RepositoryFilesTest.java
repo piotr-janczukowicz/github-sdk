@@ -20,7 +20,6 @@ import io.github.piotr_janczukowicz.github.api.repositories.GitHubCreateOrUpdate
 import io.github.piotr_janczukowicz.github.api.repositories.GitHubDeleteFilePayload;
 import io.github.piotr_janczukowicz.github.api.repositories.GitHubGetContentFilter;
 import io.github.piotr_janczukowicz.github.sdk.content.RepositoryFile;
-import io.github.piotr_janczukowicz.github.sdk.fixtures.RepositoryContentFixtures;
 import io.github.piotr_janczukowicz.testsupport.UnitTest;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
@@ -38,7 +37,7 @@ class RepositoryFilesTest {
 
     private final GitHub github = mock(GitHub.class, RETURNS_DEEP_STUBS);
     private final Repository sut = GitHubSdk.of(github).repository(OWNER, NAME);
-    private final GitHubContentFile response = RepositoryContentFixtures.contentFile("base64", "SGVsbG8=");
+    private final GitHubContentFile response = SdkFixtures.contentFile("base64", "SGVsbG8=");
 
     @Test
     void file_shouldReturnTheFile_whenGitHubHasIt() throws IOException {

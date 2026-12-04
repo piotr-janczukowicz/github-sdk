@@ -1,5 +1,6 @@
-package io.github.piotr_janczukowicz.github.sdk.fixtures;
+package io.github.piotr_janczukowicz.github.sdk.checks;
 
+import static org.mockito.Mockito.lenient;
 import static org.mockito.Mockito.mock;
 
 import io.github.piotr_janczukowicz.github.api.checks.GitHubCheckRun;
@@ -7,6 +8,7 @@ import io.github.piotr_janczukowicz.github.api.checks.GitHubCheckRunBuilder;
 import io.github.piotr_janczukowicz.github.api.checks.GitHubCheckRunConclusion;
 import io.github.piotr_janczukowicz.github.api.checks.GitHubCheckRunOutput;
 import io.github.piotr_janczukowicz.github.api.checks.GitHubCheckRunStatus;
+import io.github.piotr_janczukowicz.github.api.checks.GitHubCheckSuite;
 import io.github.piotr_janczukowicz.github.api.commits.GitHubCombinedCommitStatus;
 import io.github.piotr_janczukowicz.github.api.commits.GitHubCombinedCommitStatusBuilder;
 import io.github.piotr_janczukowicz.github.api.commits.GitHubCombinedCommitStatusState;
@@ -14,23 +16,29 @@ import io.github.piotr_janczukowicz.github.api.commits.GitHubCommitStatus;
 import io.github.piotr_janczukowicz.github.api.commits.GitHubCommitStatusBuilder;
 import io.github.piotr_janczukowicz.github.api.commits.GitHubCommitStatusState;
 import io.github.piotr_janczukowicz.github.api.commits.GitHubSimpleCommitStatus;
+import io.github.piotr_janczukowicz.github.api.common.GitHubCheckSuiteConclusion;
+import io.github.piotr_janczukowicz.github.api.common.GitHubCheckSuiteStatus;
+import io.github.piotr_janczukowicz.github.api.common.GitHubCommit;
+import io.github.piotr_janczukowicz.github.api.common.GitHubCommitBuilder;
+import io.github.piotr_janczukowicz.github.api.common.GitHubCommitDetail;
 import io.github.piotr_janczukowicz.github.api.common.GitHubMinimalRepository;
 import io.github.piotr_janczukowicz.github.api.common.GitHubSimpleUser;
 import java.time.Instant;
 import java.util.List;
 
-public final class ChecksFixtures {
-
-    public static final long CHECK_RUN_ID = 5005L;
-    public static final String SHA = "abc123";
-
-    private static final String API = "https://api.github.com/repos/octocat/hello-world";
+final class ChecksFixtures {
 
     private ChecksFixtures() {
         throw new UnsupportedOperationException("Utility class");
     }
 
-    public static GitHubCheckRun checkRun() {
+    static final long CHECK_RUN_ID = 5005L;
+
+    static final String SHA = "abc123";
+
+    private static final String API = "https://api.github.com/repos/octocat/hello-world";
+
+    static GitHubCheckRun checkRun() {
         return GitHubCheckRunBuilder.builder()
                 .id(CHECK_RUN_ID)
                 .headSha(SHA)
@@ -45,15 +53,14 @@ public final class ChecksFixtures {
                 .build();
     }
 
-    public static GitHubCheckRun checkRunWith(
-            final GitHubCheckRunStatus status, final GitHubCheckRunConclusion conclusion) {
+    static GitHubCheckRun checkRunWith(final GitHubCheckRunStatus status, final GitHubCheckRunConclusion conclusion) {
         return GitHubCheckRunBuilder.builder(checkRun())
                 .status(status)
                 .conclusion(conclusion)
                 .build();
     }
 
-    public static GitHubCommitStatus commitStatus() {
+    static GitHubCommitStatus commitStatus() {
         return GitHubCommitStatusBuilder.builder()
                 .url(API + "/statuses/abc123")
                 .id(6006L)
@@ -68,7 +75,7 @@ public final class ChecksFixtures {
                 .build();
     }
 
-    public static GitHubCombinedCommitStatus combinedStatus(final GitHubCombinedCommitStatusState state) {
+    static GitHubCombinedCommitStatus combinedStatus(final GitHubCombinedCommitStatusState state) {
         return GitHubCombinedCommitStatusBuilder.builder()
                 .state(state)
                 .statuses(List.of(mock(GitHubSimpleCommitStatus.class)))
@@ -77,6 +84,39 @@ public final class ChecksFixtures {
                 .repository(mock(GitHubMinimalRepository.class))
                 .commitUrl(API + "/commits/abc123")
                 .url(API + "/commits/abc123/status")
+                .build();
+    }
+
+    static GitHubCheckSuite checkSuite() {
+        return checkSuiteWith("main", GitHubCheckSuiteStatus.COMPLETED, GitHubCheckSuiteConclusion.SUCCESS);
+    }
+
+    static GitHubCheckSuite checkSuiteWith(
+            final String branch, final GitHubCheckSuiteStatus status, final GitHubCheckSuiteConclusion conclusion) {
+        final GitHubCheckSuite suite = mock(GitHubCheckSuite.class);
+        lenient().when(suite.id()).thenReturn(SUITE_ID);
+        lenient().when(suite.headSha()).thenReturn(EXTRAS_SHA);
+        lenient().when(suite.headBranch()).thenReturn(branch);
+        lenient().when(suite.status()).thenReturn(status);
+        lenient().when(suite.conclusion()).thenReturn(conclusion);
+        return suite;
+    }
+
+    static final String EXTRAS_SHA = "a".repeat(40);
+
+    static final long SUITE_ID = 21L;
+
+    static GitHubCommit commit() {
+        final GitHubCommitDetail detail = mock(GitHubCommitDetail.class);
+        lenient().when(detail.message()).thenReturn("Fix the bug");
+        return GitHubCommitBuilder.builder()
+                .url(API + "/commits/abc123")
+                .sha("abc123")
+                .nodeId("C_kwDOA")
+                .htmlUrl("https://github.com/octocat/hello-world/commit/abc123")
+                .commentsUrl(API + "/commits/abc123/comments")
+                .commit(detail)
+                .parents(List.of())
                 .build();
     }
 }

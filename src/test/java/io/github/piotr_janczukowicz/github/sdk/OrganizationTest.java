@@ -15,7 +15,6 @@ import io.github.piotr_janczukowicz.github.api.common.GitHubTeam;
 import io.github.piotr_janczukowicz.github.api.organizations.GitHubOrganizationFull;
 import io.github.piotr_janczukowicz.github.api.repositories.GitHubCreateRepositoryInOrgPayload;
 import io.github.piotr_janczukowicz.github.api.teams.GitHubTeamFull;
-import io.github.piotr_janczukowicz.github.sdk.fixtures.OrganizationFixtures;
 import io.github.piotr_janczukowicz.testsupport.UnitTest;
 import java.io.IOException;
 import java.io.UncheckedIOException;
@@ -216,7 +215,7 @@ class OrganizationTest {
     @Test
     void teams_shouldLoadEachListedTeam_whenTheOrganizationHasTeams() throws IOException {
         final GitHubTeamFull teamResponse = mock(GitHubTeamFull.class);
-        final GitHubTeam listed = OrganizationFixtures.listedTeam("core");
+        final GitHubTeam listed = SdkFixtures.listedTeam("core");
         when(github.teams().team().list(ORG).stream()).thenReturn(Stream.of(listed));
         when(github.teams().team().getByName(ORG, "core")).thenReturn(Optional.of(teamResponse));
 
@@ -227,7 +226,7 @@ class OrganizationTest {
 
     @Test
     void teams_shouldSkipTheItem_whenAListedTeamIsGone() throws IOException {
-        final GitHubTeam listed = OrganizationFixtures.listedTeam("core");
+        final GitHubTeam listed = SdkFixtures.listedTeam("core");
         when(github.teams().team().list(ORG).stream()).thenReturn(Stream.of(listed));
         when(github.teams().team().getByName(ORG, "core")).thenReturn(Optional.empty());
         final Stream<Team> teams = sut.teams();
@@ -239,7 +238,7 @@ class OrganizationTest {
 
     @Test
     void teams_shouldThrowUncheckedIoException_whenLoadingAListedTeamFails() throws IOException {
-        final GitHubTeam listed = OrganizationFixtures.listedTeam("core");
+        final GitHubTeam listed = SdkFixtures.listedTeam("core");
         when(github.teams().team().list(ORG).stream()).thenReturn(Stream.of(listed));
         when(github.teams().team().getByName(ORG, "core")).thenThrow(new IOException("transport failed"));
         final Stream<Team> teams = sut.teams();

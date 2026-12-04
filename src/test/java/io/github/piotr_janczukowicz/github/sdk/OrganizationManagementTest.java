@@ -31,7 +31,6 @@ import io.github.piotr_janczukowicz.github.api.organizations.GitHubSetOrganizati
 import io.github.piotr_janczukowicz.github.api.teams.GitHubCreateTeamPayload;
 import io.github.piotr_janczukowicz.github.api.teams.GitHubTeamApi;
 import io.github.piotr_janczukowicz.github.api.teams.GitHubTeamFull;
-import io.github.piotr_janczukowicz.github.sdk.fixtures.OrganizationFixtures;
 import io.github.piotr_janczukowicz.github.sdk.organizations.OrganizationInvitation;
 import io.github.piotr_janczukowicz.github.sdk.organizations.OrganizationVariable;
 import io.github.piotr_janczukowicz.github.sdk.organizations.OrganizationWebhook;
@@ -47,7 +46,7 @@ import org.mockito.ArgumentCaptor;
 @UnitTest
 class OrganizationManagementTest {
 
-    private static final String ORG = OrganizationFixtures.ORG;
+    private static final String ORG = SdkFixtures.ORG;
 
     private final GitHub github = mock(GitHub.class, RETURNS_DEEP_STUBS);
     private final GitHubSdk sdk = GitHubSdk.of(github);
@@ -140,7 +139,7 @@ class OrganizationManagementTest {
     @Test
     void inviteByEmail_shouldSendTheEmailAndRole_whenCalled() throws IOException {
         final GitHubOrganizationsMembersApi api = github.organizations().members();
-        doReturn(OrganizationFixtures.emailInvitation())
+        doReturn(SdkFixtures.emailInvitation())
                 .when(api)
                 .createInvitation(eq(ORG), any(GitHubCreateOrganizationInvitationPayload.class));
         final ArgumentCaptor<GitHubCreateOrganizationInvitationPayload> payload =
@@ -161,7 +160,7 @@ class OrganizationManagementTest {
     @Test
     void inviteUser_shouldSendTheUserIdAndRole_whenCalled() throws IOException {
         final GitHubOrganizationsMembersApi api = github.organizations().members();
-        doReturn(OrganizationFixtures.invitation())
+        doReturn(SdkFixtures.invitation())
                 .when(api)
                 .createInvitation(eq(ORG), any(GitHubCreateOrganizationInvitationPayload.class));
         final ArgumentCaptor<GitHubCreateOrganizationInvitationPayload> payload =
@@ -193,7 +192,7 @@ class OrganizationManagementTest {
 
     @Test
     void invitations_shouldStreamThePendingInvitations_whenTheyExist() throws IOException {
-        final GitHubOrganizationInvitation listed = OrganizationFixtures.invitation();
+        final GitHubOrganizationInvitation listed = SdkFixtures.invitation();
         when(github.organizations().members().listPendingInvitations(ORG).stream())
                 .thenReturn(Stream.of(listed));
 
@@ -241,7 +240,7 @@ class OrganizationManagementTest {
 
     @Test
     void webhooks_shouldStreamTheWebhooks_whenTheyExist() throws IOException {
-        final GitHubOrgHook listed = OrganizationFixtures.hook();
+        final GitHubOrgHook listed = SdkFixtures.hook();
         when(github.organizations().webhooks().listWebhooks(eq(ORG)).stream()).thenReturn(Stream.of(listed));
 
         final List<OrganizationWebhook> webhooks = sut.webhooks().toList();
@@ -257,10 +256,10 @@ class OrganizationManagementTest {
     @Test
     void webhook_shouldReturnTheWebhook_whenGitHubHasIt() throws IOException {
         final GitHubOrganizationsWebhooksApi api = github.organizations().webhooks();
-        final GitHubOrgHook hook = OrganizationFixtures.hook();
-        doReturn(Optional.of(hook)).when(api).getWebhook(ORG, OrganizationFixtures.HOOK_ID);
+        final GitHubOrgHook hook = SdkFixtures.hook();
+        doReturn(Optional.of(hook)).when(api).getWebhook(ORG, SdkFixtures.HOOK_ID);
 
-        final Optional<OrganizationWebhook> found = sut.webhook(OrganizationFixtures.HOOK_ID);
+        final Optional<OrganizationWebhook> found = sut.webhook(SdkFixtures.HOOK_ID);
 
         assertThat(found)
                 .hasValueSatisfying(webhook -> assertSoftly(softly -> {
@@ -282,7 +281,7 @@ class OrganizationManagementTest {
     @Test
     void createWebhook_shouldSendThePayloadAndReturnTheWebhook_whenCalled() throws IOException {
         final GitHubCreateOrgWebhookPayload payload = mock(GitHubCreateOrgWebhookPayload.class);
-        final GitHubOrgHook created = OrganizationFixtures.hook();
+        final GitHubOrgHook created = SdkFixtures.hook();
         final GitHubOrganizationsWebhooksApi api = github.organizations().webhooks();
         doReturn(created).when(api).createWebhook(ORG, payload);
 
@@ -301,7 +300,7 @@ class OrganizationManagementTest {
     @Test
     void variables_shouldStreamTheVariables_whenTheyExist() throws IOException {
         when(github.actions().variables().listOrgVariables(eq(ORG)).stream())
-                .thenReturn(Stream.of(OrganizationFixtures.variable()));
+                .thenReturn(Stream.of(SdkFixtures.variable()));
 
         final List<OrganizationVariable> variables = sut.variables().toList();
 
@@ -316,7 +315,7 @@ class OrganizationManagementTest {
     @Test
     void variable_shouldReturnTheVariable_whenGitHubHasIt() throws IOException {
         final GitHubActionsVariablesApi api = github.actions().variables();
-        doReturn(Optional.of(OrganizationFixtures.variable())).when(api).getOrgVariable(ORG, "DEPLOY_ENV");
+        doReturn(Optional.of(SdkFixtures.variable())).when(api).getOrgVariable(ORG, "DEPLOY_ENV");
 
         final Optional<OrganizationVariable> found = sut.variable("DEPLOY_ENV");
 
@@ -340,7 +339,7 @@ class OrganizationManagementTest {
     @Test
     void createVariable_shouldSendTheVariableAndReturnIt_whenCalled() throws IOException {
         final GitHubActionsVariablesApi api = github.actions().variables();
-        doReturn(Optional.of(OrganizationFixtures.variable())).when(api).getOrgVariable(ORG, "DEPLOY_ENV");
+        doReturn(Optional.of(SdkFixtures.variable())).when(api).getOrgVariable(ORG, "DEPLOY_ENV");
         final ArgumentCaptor<GitHubCreateOrgVariablePayload> payload =
                 ArgumentCaptor.forClass(GitHubCreateOrgVariablePayload.class);
 
@@ -359,7 +358,7 @@ class OrganizationManagementTest {
     @Test
     void createVariable_shouldSendSelectedWithTheRepositoryIds_whenIdsAreGiven() throws IOException {
         final GitHubActionsVariablesApi api = github.actions().variables();
-        doReturn(Optional.of(OrganizationFixtures.variable())).when(api).getOrgVariable(ORG, "DEPLOY_ENV");
+        doReturn(Optional.of(SdkFixtures.variable())).when(api).getOrgVariable(ORG, "DEPLOY_ENV");
         final ArgumentCaptor<GitHubCreateOrgVariablePayload> payload =
                 ArgumentCaptor.forClass(GitHubCreateOrgVariablePayload.class);
 

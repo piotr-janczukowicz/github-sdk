@@ -18,8 +18,6 @@ import io.github.piotr_janczukowicz.github.api.reactions.GitHubReaction;
 import io.github.piotr_janczukowicz.github.api.reactions.GitHubReactionContent;
 import io.github.piotr_janczukowicz.github.sdk.GitHubSdk;
 import io.github.piotr_janczukowicz.github.sdk.Repository;
-import io.github.piotr_janczukowicz.github.sdk.fixtures.IssuesFixtures;
-import io.github.piotr_janczukowicz.github.sdk.fixtures.ReactionsFixtures;
 import io.github.piotr_janczukowicz.github.sdk.reactions.Reaction;
 import io.github.piotr_janczukowicz.testsupport.UnitTest;
 import java.io.IOException;
@@ -41,7 +39,7 @@ class IssueReactionsTest {
 
     @Test
     void react_shouldSendTheContentAndReturnTheReaction_whenCalled() throws IOException {
-        final GitHubReaction created = ReactionsFixtures.reaction();
+        final GitHubReaction created = IssuesFixtures.reaction();
         when(github.reactions().createForIssue(eq(OWNER), eq(NAME), eq(NUMBER), any()))
                 .thenReturn(created);
         final ArgumentCaptor<GitHubCreateReactionPayload> payload =
@@ -65,7 +63,7 @@ class IssueReactionsTest {
 
     @Test
     void reactions_shouldStreamTheReactions_whenTheyExist() throws IOException {
-        final GitHubReaction listed = ReactionsFixtures.reaction();
+        final GitHubReaction listed = IssuesFixtures.reaction();
         when(github.reactions().listForIssue(OWNER, NAME, NUMBER).stream()).thenReturn(Stream.of(listed));
 
         final List<Reaction> reactions = sut.reactions().toList();
@@ -78,12 +76,12 @@ class IssueReactionsTest {
     @Test
     void delete_shouldDeleteFromTheIssue_whenCalled() throws IOException {
         when(github.reactions().listForIssue(OWNER, NAME, NUMBER).stream())
-                .thenReturn(Stream.of(ReactionsFixtures.reaction()));
+                .thenReturn(Stream.of(IssuesFixtures.reaction()));
         final Reaction reaction = sut.reactions().toList().getFirst();
 
         reaction.delete();
 
-        verify(github.reactions()).deleteForIssue(OWNER, NAME, NUMBER, ReactionsFixtures.REACTION_ID);
+        verify(github.reactions()).deleteForIssue(OWNER, NAME, NUMBER, IssuesFixtures.REACTION_ID);
     }
 
     @Test

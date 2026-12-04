@@ -10,8 +10,6 @@ import io.github.piotr_janczukowicz.github.api.commits.GitHubCombinedCommitStatu
 import io.github.piotr_janczukowicz.github.sdk.GitHubSdk;
 import io.github.piotr_janczukowicz.github.sdk.Repository;
 import io.github.piotr_janczukowicz.github.sdk.content.Commit;
-import io.github.piotr_janczukowicz.github.sdk.fixtures.ChecksFixtures;
-import io.github.piotr_janczukowicz.github.sdk.fixtures.RepositoryContentFixtures;
 import io.github.piotr_janczukowicz.testsupport.UnitTest;
 import org.junit.jupiter.api.Test;
 
@@ -19,7 +17,7 @@ import org.junit.jupiter.api.Test;
 class CombinedStatusTest {
 
     private final Repository repository = GitHubSdk.of(mock(GitHub.class)).repository("octocat", "hello-world");
-    private final Commit commit = new Commit(repository, RepositoryContentFixtures.commit());
+    private final Commit commit = new Commit(repository, ChecksFixtures.commit());
 
     @Test
     void accessors_shouldExposeTheResponse_whenStatusIsLoaded() {

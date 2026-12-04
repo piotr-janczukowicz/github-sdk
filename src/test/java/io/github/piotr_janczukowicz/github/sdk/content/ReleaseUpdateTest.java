@@ -16,7 +16,6 @@ import io.github.piotr_janczukowicz.github.api.common.GitHubRelease;
 import io.github.piotr_janczukowicz.github.api.common.GitHubReleaseBuilder;
 import io.github.piotr_janczukowicz.github.api.releases.GitHubUpdateReleasePayload;
 import io.github.piotr_janczukowicz.github.sdk.GitHubSdk;
-import io.github.piotr_janczukowicz.github.sdk.fixtures.RepositoryContentFixtures;
 import io.github.piotr_janczukowicz.testsupport.UnitTest;
 import java.io.IOException;
 import org.junit.jupiter.api.Test;

@@ -29,8 +29,6 @@ import io.github.piotr_janczukowicz.github.api.issues.GitHubSetLabelsPayload;
 import io.github.piotr_janczukowicz.github.api.issues.GitHubUpdateIssuePayload;
 import io.github.piotr_janczukowicz.github.sdk.GitHubSdk;
 import io.github.piotr_janczukowicz.github.sdk.Repository;
-import io.github.piotr_janczukowicz.github.sdk.fixtures.IssuesFixtures;
-import io.github.piotr_janczukowicz.github.sdk.fixtures.RepositoryContentFixtures;
 import io.github.piotr_janczukowicz.testsupport.UnitTest;
 import java.io.IOException;
 import java.util.List;
@@ -177,7 +175,7 @@ class IssueTest {
 
     @Test
     void milestone_shouldWrapTheMilestoneOfTheResponse_whenTheResponseHasOne() {
-        final GitHubMilestone milestoneResponse = RepositoryContentFixtures.milestone();
+        final GitHubMilestone milestoneResponse = IssuesFixtures.milestone();
         final Issue planned = new Issue(
                 repository,
                 GitHubIssueBuilder.builder(response)

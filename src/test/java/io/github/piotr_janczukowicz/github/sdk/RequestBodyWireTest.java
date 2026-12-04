@@ -1,7 +1,7 @@
 package io.github.piotr_janczukowicz.github.sdk;
 
-import static io.github.piotr_janczukowicz.github.sdk.fixtures.WireCall.REPO;
-import static io.github.piotr_janczukowicz.github.sdk.fixtures.WireCall.repository;
+import static io.github.piotr_janczukowicz.github.sdk.wire.WireCall.REPO;
+import static io.github.piotr_janczukowicz.github.sdk.wire.WireCall.repository;
 import static io.github.piotr_janczukowicz.http.HttpMethod.PATCH;
 import static io.github.piotr_janczukowicz.http.HttpMethod.POST;
 import static io.github.piotr_janczukowicz.http.HttpMethod.PUT;
@@ -10,11 +10,9 @@ import static org.assertj.core.api.Assertions.catchThrowable;
 
 import io.github.piotr_janczukowicz.github.client.GitHubClient;
 import io.github.piotr_janczukowicz.github.client.exception.GitHubNotFoundException;
-import io.github.piotr_janczukowicz.github.sdk.fixtures.IssuesFixtures;
-import io.github.piotr_janczukowicz.github.sdk.fixtures.PullRequestsFixtures;
-import io.github.piotr_janczukowicz.github.sdk.fixtures.StubServerFixtures;
 import io.github.piotr_janczukowicz.github.sdk.issues.Issue;
 import io.github.piotr_janczukowicz.github.sdk.pulls.PullRequest;
+import io.github.piotr_janczukowicz.github.sdk.wire.StubServerFixtures;
 import io.github.piotr_janczukowicz.test.http.StubHttpServer;
 import io.github.piotr_janczukowicz.testsupport.IntegrationTest;
 import org.junit.jupiter.api.Test;
@@ -45,8 +43,7 @@ class RequestBodyWireTest {
     void updateBranch_shouldSendNoBody_whenNoHeadShaIsGiven() throws Exception {
         final Throwable thrown;
         try (GitHubClient client = StubServerFixtures.client(HTTP)) {
-            final PullRequest sut =
-                    new PullRequest(repository(GitHubSdk.of(client)), PullRequestsFixtures.pullRequest());
+            final PullRequest sut = new PullRequest(repository(GitHubSdk.of(client)), SdkFixtures.pullRequest());
             thrown = catchThrowable(sut::updateBranch);
         }
 
@@ -58,8 +55,7 @@ class RequestBodyWireTest {
     void updateBranch_shouldSendTheExpectedHeadSha_whenOneIsGiven() throws Exception {
         final Throwable thrown;
         try (GitHubClient client = StubServerFixtures.client(HTTP)) {
-            final PullRequest sut =
-                    new PullRequest(repository(GitHubSdk.of(client)), PullRequestsFixtures.pullRequest());
+            final PullRequest sut = new PullRequest(repository(GitHubSdk.of(client)), SdkFixtures.pullRequest());
             thrown = catchThrowable(() -> sut.updateBranch("abc123"));
         }
 
@@ -71,8 +67,7 @@ class RequestBodyWireTest {
     void close_shouldSendTheClosedState_whenThePullRequestIsClosed() throws Exception {
         final Throwable thrown;
         try (GitHubClient client = StubServerFixtures.client(HTTP)) {
-            final PullRequest sut =
-                    new PullRequest(repository(GitHubSdk.of(client)), PullRequestsFixtures.pullRequest());
+            final PullRequest sut = new PullRequest(repository(GitHubSdk.of(client)), SdkFixtures.pullRequest());
             thrown = catchThrowable(sut::close);
         }
 
@@ -84,7 +79,7 @@ class RequestBodyWireTest {
     void clearMilestone_shouldSendANullMilestone_whenTheIssueIsUpdated() throws Exception {
         final Throwable thrown;
         try (GitHubClient client = StubServerFixtures.client(HTTP)) {
-            final Issue sut = new Issue(repository(GitHubSdk.of(client)), IssuesFixtures.issue());
+            final Issue sut = new Issue(repository(GitHubSdk.of(client)), SdkFixtures.issue());
             final var update = sut.update().clearMilestone();
             thrown = catchThrowable(update::send);
         }

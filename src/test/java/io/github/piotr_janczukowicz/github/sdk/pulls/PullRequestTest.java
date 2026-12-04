@@ -33,9 +33,6 @@ import io.github.piotr_janczukowicz.github.api.pullrequests.GitHubRequestReviewe
 import io.github.piotr_janczukowicz.github.api.pullrequests.GitHubUpdatePullRequestPayload;
 import io.github.piotr_janczukowicz.github.sdk.GitHubSdk;
 import io.github.piotr_janczukowicz.github.sdk.Repository;
-import io.github.piotr_janczukowicz.github.sdk.fixtures.IssuesFixtures;
-import io.github.piotr_janczukowicz.github.sdk.fixtures.PullRequestsFixtures;
-import io.github.piotr_janczukowicz.github.sdk.fixtures.ReviewsFixtures;
 import io.github.piotr_janczukowicz.github.sdk.issues.Issue;
 import io.github.piotr_janczukowicz.testsupport.UnitTest;
 import java.io.IOException;
@@ -421,7 +418,7 @@ class PullRequestTest {
 
     @Test
     void issue_shouldLoadTheIssueWithTheSameNumber_whenItExists() throws IOException {
-        final GitHubIssue issueResponse = IssuesFixtures.issue();
+        final GitHubIssue issueResponse = PullRequestsFixtures.issue();
         when(github.issues().issue().get(OWNER, NAME, NUMBER)).thenReturn(Optional.of(issueResponse));
 
         final Issue issue = sut.issue();

@@ -7,8 +7,8 @@ import static org.mockito.Mockito.when;
 
 import io.github.piotr_janczukowicz.github.api.users.GitHubUser;
 import io.github.piotr_janczukowicz.github.client.GitHubClient;
-import io.github.piotr_janczukowicz.github.sdk.fixtures.StubServerFixtures;
 import io.github.piotr_janczukowicz.github.sdk.gists.Gist;
+import io.github.piotr_janczukowicz.github.sdk.wire.StubServerFixtures;
 import io.github.piotr_janczukowicz.test.http.StubHttpServer;
 import io.github.piotr_janczukowicz.testsupport.IntegrationTest;
 import java.io.IOException;

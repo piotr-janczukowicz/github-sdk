@@ -1,4 +1,4 @@
-package io.github.piotr_janczukowicz.github.sdk.fixtures;
+package io.github.piotr_janczukowicz.github.sdk.pulls;
 
 import static org.mockito.Mockito.mock;
 
@@ -13,19 +13,21 @@ import io.github.piotr_janczukowicz.github.api.pullrequests.GitHubPullRequestRev
 import io.github.piotr_janczukowicz.github.api.pullrequests.GitHubPullRequestReviewState;
 import java.time.Instant;
 
-public final class ReviewsFixtures {
-
-    public static final long REVIEW_ID = 80L;
-    public static final long COMMENT_ID = 91L;
-
-    private static final String API = "https://api.github.com/repos/octocat/hello-world/pulls/7";
-    private static final Instant CREATED_AT = Instant.parse("2026-02-03T04:05:06Z");
+final class ReviewsFixtures {
 
     private ReviewsFixtures() {
         throw new UnsupportedOperationException("Utility class");
     }
 
-    public static GitHubPullRequestReview review() {
+    static final long REVIEW_ID = 80L;
+
+    static final long COMMENT_ID = 91L;
+
+    private static final String API = "https://api.github.com/repos/octocat/hello-world/pulls/7";
+
+    private static final Instant CREATED_AT = Instant.parse("2026-02-03T04:05:06Z");
+
+    static GitHubPullRequestReview review() {
         return GitHubPullRequestReviewBuilder.builder()
                 .id(REVIEW_ID)
                 .nodeId("PRR_kwDOA")
@@ -41,11 +43,11 @@ public final class ReviewsFixtures {
                 .build();
     }
 
-    public static GitHubPullRequestReview reviewInState(final GitHubPullRequestReviewState state) {
+    static GitHubPullRequestReview reviewInState(final GitHubPullRequestReviewState state) {
         return GitHubPullRequestReviewBuilder.builder(review()).state(state).build();
     }
 
-    public static GitHubPullRequestReviewComment comment() {
+    static GitHubPullRequestReviewComment comment() {
         return GitHubPullRequestReviewCommentBuilder.builder()
                 .url(API + "/comments/91")
                 .pullRequestReviewId(REVIEW_ID)

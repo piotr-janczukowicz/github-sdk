@@ -15,7 +15,6 @@ import io.github.piotr_janczukowicz.github.api.common.GitHubActionsVariable;
 import io.github.piotr_janczukowicz.github.api.common.GitHubActionsVariableBuilder;
 import io.github.piotr_janczukowicz.github.sdk.GitHubSdk;
 import io.github.piotr_janczukowicz.github.sdk.Repository;
-import io.github.piotr_janczukowicz.github.sdk.fixtures.ActionsFixtures;
 import io.github.piotr_janczukowicz.testsupport.UnitTest;
 import java.io.IOException;
 import java.util.Optional;

@@ -12,8 +12,6 @@ import io.github.piotr_janczukowicz.github.api.common.GitHubSimpleUser;
 import io.github.piotr_janczukowicz.github.sdk.GitHubSdk;
 import io.github.piotr_janczukowicz.github.sdk.Repository;
 import io.github.piotr_janczukowicz.github.sdk.content.Commit;
-import io.github.piotr_janczukowicz.github.sdk.fixtures.ChecksFixtures;
-import io.github.piotr_janczukowicz.github.sdk.fixtures.RepositoryContentFixtures;
 import io.github.piotr_janczukowicz.testsupport.UnitTest;
 import java.util.Optional;
 import org.junit.jupiter.api.Test;
@@ -22,7 +20,7 @@ import org.junit.jupiter.api.Test;
 class CommitStatusTest {
 
     private final Repository repository = GitHubSdk.of(mock(GitHub.class)).repository("octocat", "hello-world");
-    private final Commit commit = new Commit(repository, RepositoryContentFixtures.commit());
+    private final Commit commit = new Commit(repository, ChecksFixtures.commit());
     private final GitHubCommitStatus response = ChecksFixtures.commitStatus();
     private final CommitStatus sut = new CommitStatus(commit, response);
 

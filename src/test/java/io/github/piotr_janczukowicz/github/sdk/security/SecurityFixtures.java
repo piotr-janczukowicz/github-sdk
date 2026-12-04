@@ -1,4 +1,4 @@
-package io.github.piotr_janczukowicz.github.sdk.fixtures;
+package io.github.piotr_janczukowicz.github.sdk.security;
 
 import static org.mockito.Mockito.lenient;
 import static org.mockito.Mockito.mock;
@@ -16,23 +16,25 @@ import io.github.piotr_janczukowicz.github.api.secretscanning.GitHubSecretScanni
 import io.github.piotr_janczukowicz.github.api.secretscanning.GitHubSecretScanningAlertState;
 import io.github.piotr_janczukowicz.github.api.secretscanning.GitHubSecretScanningAlertWithMetadata;
 
-public final class SecurityFixtures {
-
-    public static final int DEPENDABOT_NUMBER = 7;
-    public static final int SECRET_NUMBER = 5;
-    public static final int CODE_NUMBER = 3;
-
-    private static final String HTML = "https://github.com/octocat/hello-world/security/";
+final class SecurityFixtures {
 
     private SecurityFixtures() {
         throw new UnsupportedOperationException("Utility class");
     }
 
-    public static GitHubDependabotAlert dependabotAlert() {
+    static final int DEPENDABOT_NUMBER = 7;
+
+    static final int SECRET_NUMBER = 5;
+
+    static final int CODE_NUMBER = 3;
+
+    private static final String HTML = "https://github.com/octocat/hello-world/security/";
+
+    static GitHubDependabotAlert dependabotAlert() {
         return dependabotAlertWith(GitHubDependabotAlertState.OPEN);
     }
 
-    public static GitHubDependabotAlert dependabotAlertWith(final GitHubDependabotAlertState state) {
+    static GitHubDependabotAlert dependabotAlertWith(final GitHubDependabotAlertState state) {
         final GitHubDependabotAlertPackage dependencyPackage = mock(GitHubDependabotAlertPackage.class);
         lenient().when(dependencyPackage.name()).thenReturn("lodash");
         final GitHubDependabotAlertDependency dependency = mock(GitHubDependabotAlertDependency.class);
@@ -49,7 +51,7 @@ public final class SecurityFixtures {
         return alert;
     }
 
-    public static GitHubDependabotAlert dependabotAlertWithoutPackage() {
+    static GitHubDependabotAlert dependabotAlertWithoutPackage() {
         final GitHubDependabotAlertDependency dependency = mock(GitHubDependabotAlertDependency.class);
         lenient().when(dependency.packageValue()).thenReturn(null);
         final GitHubDependabotAlert alert = mock(GitHubDependabotAlert.class);
@@ -58,11 +60,11 @@ public final class SecurityFixtures {
         return alert;
     }
 
-    public static GitHubSecretScanningAlertWithMetadata secretAlert() {
+    static GitHubSecretScanningAlertWithMetadata secretAlert() {
         return secretAlertWith(GitHubSecretScanningAlertState.OPEN, null, true);
     }
 
-    public static GitHubSecretScanningAlertWithMetadata secretAlertWith(
+    static GitHubSecretScanningAlertWithMetadata secretAlertWith(
             final GitHubSecretScanningAlertState state,
             final GitHubSecretScanningAlertResolution resolution,
             final Boolean isLeaked) {
@@ -76,11 +78,11 @@ public final class SecurityFixtures {
         return alert;
     }
 
-    public static GitHubCodeScanningAlert codeAlert() {
+    static GitHubCodeScanningAlert codeAlert() {
         return codeAlertWith(GitHubCodeScanningAlertState.OPEN);
     }
 
-    public static GitHubCodeScanningAlert codeAlertWith(final GitHubCodeScanningAlertState state) {
+    static GitHubCodeScanningAlert codeAlertWith(final GitHubCodeScanningAlertState state) {
         final GitHubCodeScanningAlertRule rule = mock(GitHubCodeScanningAlertRule.class);
         lenient().when(rule.id()).thenReturn("java/sql-injection");
         lenient().when(rule.name()).thenReturn("SQL injection");

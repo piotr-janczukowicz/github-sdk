@@ -13,7 +13,6 @@ import io.github.piotr_janczukowicz.github.api.users.GitHubKeySimple;
 import io.github.piotr_janczukowicz.github.api.users.GitHubSocialAccount;
 import io.github.piotr_janczukowicz.github.api.users.GitHubSshSigningKey;
 import io.github.piotr_janczukowicz.github.api.users.GitHubUser;
-import io.github.piotr_janczukowicz.github.sdk.fixtures.AccountsFixtures;
 import io.github.piotr_janczukowicz.testsupport.UnitTest;
 import java.io.IOException;
 import java.util.List;
@@ -62,7 +61,7 @@ class UserAccountsTest {
 
     @Test
     void gpgKeys_shouldStreamThePublicKeys_whenTheyExist() throws IOException {
-        final GitHubGpgKey key = AccountsFixtures.gpgKey();
+        final GitHubGpgKey key = SdkFixtures.gpgKey();
         when(github.users().gpgKeys().listGpgKeysForUser(eq("octocat")).stream())
                 .thenReturn(Stream.of(key));
 
@@ -73,7 +72,7 @@ class UserAccountsTest {
 
     @Test
     void signingKeys_shouldStreamTheSigningKeys_whenTheyExist() throws IOException {
-        final GitHubSshSigningKey key = AccountsFixtures.signingKey();
+        final GitHubSshSigningKey key = SdkFixtures.signingKey();
         when(github.users().sshSigningKeys().listSshSigningKeysForUser(eq("octocat")).stream())
                 .thenReturn(Stream.of(key));
 
@@ -84,7 +83,7 @@ class UserAccountsTest {
 
     @Test
     void socialAccounts_shouldStreamTheAccounts_whenTheyExist() throws IOException {
-        final GitHubSocialAccount account = AccountsFixtures.socialAccount();
+        final GitHubSocialAccount account = SdkFixtures.socialAccount();
         when(github.users().socialAccounts().listSocialAccountsForUser(eq("octocat")).stream())
                 .thenReturn(Stream.of(account));
 

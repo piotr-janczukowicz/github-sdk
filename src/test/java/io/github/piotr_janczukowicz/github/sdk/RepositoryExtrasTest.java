@@ -27,7 +27,6 @@ import io.github.piotr_janczukowicz.github.api.repositories.GitHubRepositoriesAu
 import io.github.piotr_janczukowicz.github.sdk.checks.CheckSuite;
 import io.github.piotr_janczukowicz.github.sdk.content.Autolink;
 import io.github.piotr_janczukowicz.github.sdk.content.CommitComment;
-import io.github.piotr_janczukowicz.github.sdk.fixtures.ExtrasFixtures;
 import io.github.piotr_janczukowicz.github.sdk.metrics.RepositoryStatistics;
 import io.github.piotr_janczukowicz.github.sdk.metrics.RepositoryTraffic;
 import io.github.piotr_janczukowicz.testsupport.UnitTest;
@@ -76,7 +75,7 @@ class RepositoryExtrasTest {
 
     @Test
     void commitComments_shouldStreamTheComments_whenTheyExist() throws IOException {
-        final GitHubCommitComment listed = ExtrasFixtures.commitComment();
+        final GitHubCommitComment listed = SdkFixtures.commitComment();
         when(github.commits().comments().listCommitCommentsForRepo(eq(OWNER), eq(NAME)).stream())
                 .thenReturn(Stream.of(listed));
 
@@ -93,10 +92,10 @@ class RepositoryExtrasTest {
     @Test
     void commitComment_shouldReturnTheComment_whenGitHubHasIt() throws IOException {
         final GitHubCommitsCommentsApi api = github.commits().comments();
-        final GitHubCommitComment loaded = ExtrasFixtures.commitComment();
-        doReturn(Optional.of(loaded)).when(api).getCommitComment(OWNER, NAME, ExtrasFixtures.COMMENT_ID);
+        final GitHubCommitComment loaded = SdkFixtures.commitComment();
+        doReturn(Optional.of(loaded)).when(api).getCommitComment(OWNER, NAME, SdkFixtures.COMMENT_ID);
 
-        final Optional<CommitComment> found = sut.commitComment(ExtrasFixtures.COMMENT_ID);
+        final Optional<CommitComment> found = sut.commitComment(SdkFixtures.COMMENT_ID);
 
         assertSoftly(softly -> {
             softly.assertThat(found).isPresent();
@@ -117,7 +116,7 @@ class RepositoryExtrasTest {
 
     @Test
     void autolinks_shouldStreamTheAutolinks_whenTheyExist() throws IOException {
-        final GitHubAutolink listed = ExtrasFixtures.autolink();
+        final GitHubAutolink listed = SdkFixtures.autolink();
         final GitHubRepositoriesAutolinksApi api = github.repositories().autolinks();
         doReturn(List.of(listed)).when(api).listAutolinks(OWNER, NAME);
 
@@ -134,10 +133,10 @@ class RepositoryExtrasTest {
     @Test
     void autolink_shouldReturnTheAutolink_whenGitHubHasIt() throws IOException {
         final GitHubRepositoriesAutolinksApi api = github.repositories().autolinks();
-        final GitHubAutolink loaded = ExtrasFixtures.autolink();
-        doReturn(Optional.of(loaded)).when(api).getAutolink(OWNER, NAME, ExtrasFixtures.AUTOLINK_ID);
+        final GitHubAutolink loaded = SdkFixtures.autolink();
+        doReturn(Optional.of(loaded)).when(api).getAutolink(OWNER, NAME, SdkFixtures.AUTOLINK_ID);
 
-        final Optional<Autolink> found = sut.autolink(ExtrasFixtures.AUTOLINK_ID);
+        final Optional<Autolink> found = sut.autolink(SdkFixtures.AUTOLINK_ID);
 
         assertSoftly(softly -> {
             softly.assertThat(found).isPresent();
@@ -158,7 +157,7 @@ class RepositoryExtrasTest {
 
     @Test
     void addAutolink_shouldSendThePrefixAndTemplate_whenCalled() throws IOException {
-        final GitHubAutolink created = ExtrasFixtures.autolink();
+        final GitHubAutolink created = SdkFixtures.autolink();
         final GitHubRepositoriesAutolinksApi api = github.repositories().autolinks();
         doReturn(created).when(api).createAutolink(eq(OWNER), eq(NAME), any(GitHubCreateAutolinkPayload.class));
         final ArgumentCaptor<GitHubCreateAutolinkPayload> payload =
@@ -190,11 +189,11 @@ class RepositoryExtrasTest {
 
     @Test
     void checkSuite_shouldReturnTheSuite_whenGitHubHasIt() throws IOException {
-        final GitHubCheckSuite suite = ExtrasFixtures.checkSuite();
+        final GitHubCheckSuite suite = SdkFixtures.checkSuite();
         final GitHubChecksSuitesApi api = github.checks().suites();
-        doReturn(Optional.of(suite)).when(api).getSuite(OWNER, NAME, ExtrasFixtures.SUITE_ID);
+        doReturn(Optional.of(suite)).when(api).getSuite(OWNER, NAME, SdkFixtures.SUITE_ID);
 
-        final Optional<CheckSuite> found = sut.checkSuite(ExtrasFixtures.SUITE_ID);
+        final Optional<CheckSuite> found = sut.checkSuite(SdkFixtures.SUITE_ID);
 
         assertSoftly(softly -> {
             softly.assertThat(found).isPresent();

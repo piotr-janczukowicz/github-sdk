@@ -1,4 +1,4 @@
-package io.github.piotr_janczukowicz.github.sdk.fixtures;
+package io.github.piotr_janczukowicz.github.sdk.advisories;
 
 import static org.mockito.Mockito.lenient;
 import static org.mockito.Mockito.mock;
@@ -7,15 +7,15 @@ import io.github.piotr_janczukowicz.github.api.securityadvisories.GitHubReposito
 import io.github.piotr_janczukowicz.github.api.securityadvisories.GitHubRepositoryAdvisorySeverity;
 import io.github.piotr_janczukowicz.github.api.securityadvisories.GitHubRepositoryAdvisoryState;
 
-public final class AdvisoryFixtures {
-
-    public static final String GHSA = "GHSA-aaaa-bbbb-cccc";
+final class AdvisoryFixtures {
 
     private AdvisoryFixtures() {
         throw new UnsupportedOperationException("Utility class");
     }
 
-    public static GitHubRepositoryAdvisory advisory() {
+    static final String GHSA = "GHSA-aaaa-bbbb-cccc";
+
+    static GitHubRepositoryAdvisory advisory() {
         final GitHubRepositoryAdvisory advisory = mock(GitHubRepositoryAdvisory.class);
         lenient().when(advisory.ghsaId()).thenReturn(GHSA);
         lenient().when(advisory.summary()).thenReturn("Injection in parser");

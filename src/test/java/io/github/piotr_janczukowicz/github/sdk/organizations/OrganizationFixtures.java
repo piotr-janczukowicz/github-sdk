@@ -1,4 +1,4 @@
-package io.github.piotr_janczukowicz.github.sdk.fixtures;
+package io.github.piotr_janczukowicz.github.sdk.organizations;
 
 import static org.mockito.Mockito.lenient;
 import static org.mockito.Mockito.mock;
@@ -13,33 +13,36 @@ import io.github.piotr_janczukowicz.github.api.teams.GitHubTeamFull;
 import java.time.Instant;
 import java.util.List;
 
-public final class OrganizationFixtures {
-
-    public static final String ORG = "acme";
-    public static final String SLUG = "core";
-    public static final long INVITATION_ID = 51L;
-    public static final long HOOK_ID = 61L;
-
-    private static final Instant MOMENT = Instant.parse("2026-11-05T10:00:00Z");
+final class OrganizationFixtures {
 
     private OrganizationFixtures() {
         throw new UnsupportedOperationException("Utility class");
     }
 
-    public static GitHubTeamFull team() {
+    static final String ORG = "acme";
+
+    static final String SLUG = "core";
+
+    static final long INVITATION_ID = 51L;
+
+    static final long HOOK_ID = 61L;
+
+    private static final Instant MOMENT = Instant.parse("2026-11-05T10:00:00Z");
+
+    static GitHubTeamFull team() {
         final GitHubTeamFull team = mock(GitHubTeamFull.class);
         lenient().when(team.slug()).thenReturn(SLUG);
         lenient().when(team.name()).thenReturn("Core");
         return team;
     }
 
-    public static GitHubTeam listedTeam(final String slug) {
+    static GitHubTeam listedTeam(final String slug) {
         final GitHubTeam listed = mock(GitHubTeam.class);
         lenient().when(listed.slug()).thenReturn(slug);
         return listed;
     }
 
-    public static GitHubOrganizationInvitation invitation() {
+    static GitHubOrganizationInvitation invitation() {
         return new GitHubOrganizationInvitation(
                 INVITATION_ID,
                 "hubot",
@@ -55,7 +58,7 @@ public final class OrganizationFixtures {
                 "member");
     }
 
-    public static GitHubOrganizationInvitation emailInvitation() {
+    static GitHubOrganizationInvitation emailInvitation() {
         return new GitHubOrganizationInvitation(
                 INVITATION_ID,
                 null,
@@ -71,7 +74,7 @@ public final class OrganizationFixtures {
                 "member");
     }
 
-    public static GitHubOrgHook hook() {
+    static GitHubOrgHook hook() {
         final GitHubOrgHook hook = mock(GitHubOrgHook.class);
         lenient().when(hook.id()).thenReturn(HOOK_ID);
         lenient().when(hook.events()).thenReturn(List.of("push"));
@@ -79,7 +82,7 @@ public final class OrganizationFixtures {
         return hook;
     }
 
-    public static GitHubOrganizationActionsVariable variable() {
+    static GitHubOrganizationActionsVariable variable() {
         return new GitHubOrganizationActionsVariable(
                 "DEPLOY_ENV", "staging", MOMENT, MOMENT, GitHubOrganizationActionsVariableVisibility.ALL, null);
     }

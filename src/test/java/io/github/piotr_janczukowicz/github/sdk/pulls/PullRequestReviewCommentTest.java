@@ -20,8 +20,6 @@ import io.github.piotr_janczukowicz.github.api.pullrequests.GitHubPullRequestsCo
 import io.github.piotr_janczukowicz.github.api.pullrequests.GitHubUpdateReviewCommentPayload;
 import io.github.piotr_janczukowicz.github.sdk.GitHubSdk;
 import io.github.piotr_janczukowicz.github.sdk.Repository;
-import io.github.piotr_janczukowicz.github.sdk.fixtures.PullRequestsFixtures;
-import io.github.piotr_janczukowicz.github.sdk.fixtures.ReviewsFixtures;
 import io.github.piotr_janczukowicz.testsupport.UnitTest;
 import java.io.IOException;
 import java.util.Optional;

@@ -15,7 +15,6 @@ import io.github.piotr_janczukowicz.github.api.common.GitHubIntegration;
 import io.github.piotr_janczukowicz.github.api.users.GitHubUser;
 import io.github.piotr_janczukowicz.github.sdk.apps.App;
 import io.github.piotr_janczukowicz.github.sdk.apps.Marketplace;
-import io.github.piotr_janczukowicz.github.sdk.fixtures.AppFixtures;
 import io.github.piotr_janczukowicz.testsupport.UnitTest;
 import java.io.IOException;
 import java.util.List;
@@ -97,7 +96,7 @@ class EventsAndAppsEntryPointsTest {
 
     @Test
     void app_shouldReturnTheAuthenticatedApp_whenCalled() throws IOException {
-        final GitHubIntegration integration = AppFixtures.integration();
+        final GitHubIntegration integration = SdkFixtures.integration();
         when(github.apps().app().getAuthenticated()).thenReturn(integration);
 
         final App app = sdk.app();
@@ -107,10 +106,10 @@ class EventsAndAppsEntryPointsTest {
 
     @Test
     void app_shouldReturnThePublicApp_whenTheSlugExists() throws IOException {
-        final GitHubIntegration integration = AppFixtures.integration();
-        when(github.apps().app().getBySlug(AppFixtures.SLUG)).thenReturn(Optional.of(integration));
+        final GitHubIntegration integration = SdkFixtures.integration();
+        when(github.apps().app().getBySlug(SdkFixtures.SLUG)).thenReturn(Optional.of(integration));
 
-        final Optional<App> found = sdk.app(AppFixtures.SLUG);
+        final Optional<App> found = sdk.app(SdkFixtures.SLUG);
 
         assertSoftly(softly -> {
             softly.assertThat(found).isPresent();

@@ -36,8 +36,6 @@ import io.github.piotr_janczukowicz.github.api.gitdatabase.GitHubUpdateRefPayloa
 import io.github.piotr_janczukowicz.github.sdk.GitHubSdk;
 import io.github.piotr_janczukowicz.github.sdk.Repository;
 import io.github.piotr_janczukowicz.github.sdk.content.Commit;
-import io.github.piotr_janczukowicz.github.sdk.fixtures.GitFixtures;
-import io.github.piotr_janczukowicz.github.sdk.fixtures.RepositoryContentFixtures;
 import io.github.piotr_janczukowicz.testsupport.UnitTest;
 import java.io.IOException;
 import java.util.Base64;
@@ -73,7 +71,7 @@ class CommitDraftTest {
     @Test
     void send_shouldCommitWritesAndDeletionsAsOneCommit_whenChangesAreChosen() throws IOException {
         arrangeBranch();
-        final GitHubCommit created = RepositoryContentFixtures.commit();
+        final GitHubCommit created = GitFixtures.commit();
         doReturn(Optional.of(created)).when(commitApi).getCommit(OWNER, NAME, NEW_COMMIT);
         final ArgumentCaptor<GitHubCreateTreePayload> tree = ArgumentCaptor.forClass(GitHubCreateTreePayload.class);
         final ArgumentCaptor<GitHubCreateCommitPayload> commit =
@@ -107,9 +105,7 @@ class CommitDraftTest {
     @Test
     void send_shouldKeepTheModeOfTheExistingFile_whenAnExecutableFileIsRewritten() throws IOException {
         arrangeBranch();
-        doReturn(Optional.of(RepositoryContentFixtures.commit()))
-                .when(commitApi)
-                .getCommit(OWNER, NAME, NEW_COMMIT);
+        doReturn(Optional.of(GitFixtures.commit())).when(commitApi).getCommit(OWNER, NAME, NEW_COMMIT);
         final ArgumentCaptor<GitHubCreateTreePayload> tree = ArgumentCaptor.forClass(GitHubCreateTreePayload.class);
 
         sut.writeFile("run.sh", "echo hi")
@@ -138,9 +134,7 @@ class CommitDraftTest {
         doReturn(new GitHubShortBlob("https://api.github.com/blob", BLOB))
                 .when(blobs)
                 .createBlob(eq(OWNER), eq(NAME), any(GitHubCreateBlobPayload.class));
-        doReturn(Optional.of(RepositoryContentFixtures.commit()))
-                .when(commitApi)
-                .getCommit(OWNER, NAME, NEW_COMMIT);
+        doReturn(Optional.of(GitFixtures.commit())).when(commitApi).getCommit(OWNER, NAME, NEW_COMMIT);
         final ArgumentCaptor<GitHubCreateTreePayload> tree = ArgumentCaptor.forClass(GitHubCreateTreePayload.class);
 
         sut.writeFile("empty.txt", "").writeFile("nul.txt", "a\u0000b").send();
@@ -169,9 +163,7 @@ class CommitDraftTest {
         doReturn(new GitHubShortBlob("https://api.github.com/blob", BLOB))
                 .when(blobs)
                 .createBlob(eq(OWNER), eq(NAME), any(GitHubCreateBlobPayload.class));
-        doReturn(Optional.of(RepositoryContentFixtures.commit()))
-                .when(commitApi)
-                .getCommit(OWNER, NAME, NEW_COMMIT);
+        doReturn(Optional.of(GitFixtures.commit())).when(commitApi).getCommit(OWNER, NAME, NEW_COMMIT);
         final byte[] content = {1, 0, 3};
         final ArgumentCaptor<GitHubCreateBlobPayload> blobPayload =
                 ArgumentCaptor.forClass(GitHubCreateBlobPayload.class);
@@ -188,9 +180,7 @@ class CommitDraftTest {
         doReturn(new GitHubShortBlob("https://api.github.com/blob", BLOB))
                 .when(blobs)
                 .createBlob(eq(OWNER), eq(NAME), any(GitHubCreateBlobPayload.class));
-        doReturn(Optional.of(RepositoryContentFixtures.commit()))
-                .when(commitApi)
-                .getCommit(OWNER, NAME, NEW_COMMIT);
+        doReturn(Optional.of(GitFixtures.commit())).when(commitApi).getCommit(OWNER, NAME, NEW_COMMIT);
         final byte[] content = {(byte) 0xFF, 0x41};
         final ArgumentCaptor<GitHubCreateTreePayload> tree = ArgumentCaptor.forClass(GitHubCreateTreePayload.class);
 
@@ -206,9 +196,7 @@ class CommitDraftTest {
     @Test
     void send_shouldKeepOnlyTheLastChoiceForAPath_whenAPathIsChosenTwice() throws IOException {
         arrangeBranch();
-        doReturn(Optional.of(RepositoryContentFixtures.commit()))
-                .when(commitApi)
-                .getCommit(OWNER, NAME, NEW_COMMIT);
+        doReturn(Optional.of(GitFixtures.commit())).when(commitApi).getCommit(OWNER, NAME, NEW_COMMIT);
         final ArgumentCaptor<GitHubCreateTreePayload> tree = ArgumentCaptor.forClass(GitHubCreateTreePayload.class);
 
         sut.writeFile("a.txt", "first").deleteFile("a.txt").send();

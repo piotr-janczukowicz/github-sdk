@@ -8,9 +8,9 @@ import io.github.piotr_janczukowicz.github.api.commits.GitHubListCommitsFilterBu
 import io.github.piotr_janczukowicz.github.api.issues.GitHubListIssuesForRepoFilter;
 import io.github.piotr_janczukowicz.github.client.GitHubClient;
 import io.github.piotr_janczukowicz.github.sdk.content.Commit;
-import io.github.piotr_janczukowicz.github.sdk.fixtures.StubServerFixtures;
 import io.github.piotr_janczukowicz.github.sdk.issues.Issue;
 import io.github.piotr_janczukowicz.github.sdk.notifications.Notification;
+import io.github.piotr_janczukowicz.github.sdk.wire.StubServerFixtures;
 import io.github.piotr_janczukowicz.test.http.StubHttpServer;
 import io.github.piotr_janczukowicz.testsupport.IntegrationTest;
 import java.io.IOException;

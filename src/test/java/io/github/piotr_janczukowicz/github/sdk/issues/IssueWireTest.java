@@ -1,8 +1,8 @@
 package io.github.piotr_janczukowicz.github.sdk.issues;
 
-import static io.github.piotr_janczukowicz.github.sdk.fixtures.WireCall.REPO;
-import static io.github.piotr_janczukowicz.github.sdk.fixtures.WireCall.call;
-import static io.github.piotr_janczukowicz.github.sdk.fixtures.WireCall.repository;
+import static io.github.piotr_janczukowicz.github.sdk.wire.WireCall.REPO;
+import static io.github.piotr_janczukowicz.github.sdk.wire.WireCall.call;
+import static io.github.piotr_janczukowicz.github.sdk.wire.WireCall.repository;
 import static io.github.piotr_janczukowicz.http.HttpMethod.DELETE;
 import static io.github.piotr_janczukowicz.http.HttpMethod.GET;
 import static io.github.piotr_janczukowicz.http.HttpMethod.PATCH;
@@ -11,9 +11,7 @@ import static io.github.piotr_janczukowicz.http.HttpMethod.PUT;
 
 import io.github.piotr_janczukowicz.github.api.reactions.GitHubReactionContent;
 import io.github.piotr_janczukowicz.github.sdk.GitHubSdk;
-import io.github.piotr_janczukowicz.github.sdk.fixtures.IssuesFixtures;
-import io.github.piotr_janczukowicz.github.sdk.fixtures.RepositoryContentFixtures;
-import io.github.piotr_janczukowicz.github.sdk.fixtures.WireCall;
+import io.github.piotr_janczukowicz.github.sdk.wire.WireCall;
 import io.github.piotr_janczukowicz.test.http.StubHttpServer;
 import io.github.piotr_janczukowicz.testsupport.IntegrationTest;
 import java.util.List;
@@ -254,10 +252,10 @@ class IssueWireTest {
     }
 
     private static Label label(final GitHubSdk sdk) {
-        return new Label(repository(sdk), RepositoryContentFixtures.label());
+        return new Label(repository(sdk), IssuesFixtures.label());
     }
 
     private static Milestone milestone(final GitHubSdk sdk) {
-        return new Milestone(repository(sdk), RepositoryContentFixtures.milestone());
+        return new Milestone(repository(sdk), IssuesFixtures.milestone());
     }
 }

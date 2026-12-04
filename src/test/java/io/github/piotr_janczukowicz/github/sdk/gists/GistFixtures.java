@@ -1,4 +1,4 @@
-package io.github.piotr_janczukowicz.github.sdk.fixtures;
+package io.github.piotr_janczukowicz.github.sdk.gists;
 
 import static org.mockito.Mockito.lenient;
 import static org.mockito.Mockito.mock;
@@ -16,20 +16,23 @@ import io.github.piotr_janczukowicz.github.api.gists.GitHubGistSimpleFileBuilder
 import java.time.Instant;
 import java.util.Map;
 
-public final class GistFixtures {
-
-    public static final String ID = "aa5a315d61ae9438b18d";
-    public static final String FILE = "hello.txt";
-    public static final long COMMENT_ID = 4004L;
-
-    private static final String API = "https://api.github.com/gists/" + ID;
-    private static final Instant MOMENT = Instant.parse("2026-11-05T10:00:00Z");
+final class GistFixtures {
 
     private GistFixtures() {
         throw new UnsupportedOperationException("Utility class");
     }
 
-    public static GitHubGistSimple gist() {
+    static final String ID = "aa5a315d61ae9438b18d";
+
+    static final String FILE = "hello.txt";
+
+    static final long COMMENT_ID = 4004L;
+
+    private static final String API = "https://api.github.com/gists/" + ID;
+
+    private static final Instant MOMENT = Instant.parse("2026-11-05T10:00:00Z");
+
+    static GitHubGistSimple gist() {
         return GitHubGistSimpleBuilder.builder()
                 .id(ID)
                 .nodeId("G_kwDOA")
@@ -42,11 +45,11 @@ public final class GistFixtures {
                 .build();
     }
 
-    public static GitHubGistSimple gistWithFiles(final Map<String, GitHubGistSimpleFile> files) {
+    static GitHubGistSimple gistWithFiles(final Map<String, GitHubGistSimpleFile> files) {
         return GitHubGistSimpleBuilder.builder(gist()).files(files).build();
     }
 
-    public static GitHubGistSimple bareGist() {
+    static GitHubGistSimple bareGist() {
         return GitHubGistSimpleBuilder.builder()
                 .id(ID)
                 .url(API)
@@ -54,7 +57,7 @@ public final class GistFixtures {
                 .build();
     }
 
-    public static GitHubGistSimpleFile file(final String content, final boolean isTruncated) {
+    static GitHubGistSimpleFile file(final String content, final boolean isTruncated) {
         return GitHubGistSimpleFileBuilder.builder()
                 .filename(FILE)
                 .content(content)
@@ -62,7 +65,7 @@ public final class GistFixtures {
                 .build();
     }
 
-    public static GitHubBaseGist baseGist() {
+    static GitHubBaseGist baseGist() {
         return GitHubBaseGistBuilder.builder()
                 .id(ID)
                 .nodeId("G_kwDOA")
@@ -81,7 +84,7 @@ public final class GistFixtures {
                 .build();
     }
 
-    public static GitHubGistComment comment() {
+    static GitHubGistComment comment() {
         return GitHubGistCommentBuilder.builder()
                 .id(COMMENT_ID)
                 .nodeId("GC_kwDOA")
@@ -94,7 +97,7 @@ public final class GistFixtures {
                 .build();
     }
 
-    public static GitHubGistComment commentWithoutAuthor() {
+    static GitHubGistComment commentWithoutAuthor() {
         return GitHubGistCommentBuilder.builder(comment()).user(null).build();
     }
 

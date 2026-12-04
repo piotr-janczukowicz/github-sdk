@@ -18,7 +18,6 @@ import io.github.piotr_janczukowicz.github.api.actions.GitHubJobStatus;
 import io.github.piotr_janczukowicz.github.api.actions.GitHubJobStep;
 import io.github.piotr_janczukowicz.github.sdk.GitHubSdk;
 import io.github.piotr_janczukowicz.github.sdk.Repository;
-import io.github.piotr_janczukowicz.github.sdk.fixtures.ActionsFixtures;
 import io.github.piotr_janczukowicz.testsupport.UnitTest;
 import java.io.IOException;
 import java.net.URI;

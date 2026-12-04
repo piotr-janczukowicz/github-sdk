@@ -14,7 +14,6 @@ import io.github.piotr_janczukowicz.github.api.repositories.GitHubHook;
 import io.github.piotr_janczukowicz.github.api.repositories.GitHubHookBuilder;
 import io.github.piotr_janczukowicz.github.sdk.GitHubSdk;
 import io.github.piotr_janczukowicz.github.sdk.Repository;
-import io.github.piotr_janczukowicz.github.sdk.fixtures.RepositoryContentFixtures;
 import io.github.piotr_janczukowicz.testsupport.UnitTest;
 import java.io.IOException;
 import java.util.Optional;
@@ -29,7 +28,7 @@ class WebhookTest {
 
     private final GitHub github = mock(GitHub.class, RETURNS_DEEP_STUBS);
     private final Repository repository = GitHubSdk.of(github).repository(OWNER, NAME);
-    private final GitHubHook response = RepositoryContentFixtures.webhook();
+    private final GitHubHook response = WebhooksFixtures.webhook();
     private final Webhook sut = new Webhook(repository, response);
 
     @Test

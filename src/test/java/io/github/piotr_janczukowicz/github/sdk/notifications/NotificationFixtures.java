@@ -1,4 +1,4 @@
-package io.github.piotr_janczukowicz.github.sdk.fixtures;
+package io.github.piotr_janczukowicz.github.sdk.notifications;
 
 import static org.mockito.Mockito.lenient;
 import static org.mockito.Mockito.mock;
@@ -15,18 +15,19 @@ import io.github.piotr_janczukowicz.github.api.deploykeys.GitHubDeployKey;
 import io.github.piotr_janczukowicz.github.api.deploykeys.GitHubDeployKeyBuilder;
 import java.time.Instant;
 
-public final class NotificationFixtures {
-
-    public static final String THREAD_ID = "5005";
-    public static final long KEY_ID = 6006L;
-
-    private static final String API = "https://api.github.com/notifications/threads/5005";
+final class NotificationFixtures {
 
     private NotificationFixtures() {
         throw new UnsupportedOperationException("Utility class");
     }
 
-    public static GitHubThread thread() {
+    static final String THREAD_ID = "5005";
+
+    static final long KEY_ID = 6006L;
+
+    private static final String API = "https://api.github.com/notifications/threads/5005";
+
+    static GitHubThread thread() {
         return GitHubThreadBuilder.builder()
                 .id(THREAD_ID)
                 .repository(repository())
@@ -39,11 +40,11 @@ public final class NotificationFixtures {
                 .build();
     }
 
-    public static GitHubThread readThread() {
+    static GitHubThread readThread() {
         return GitHubThreadBuilder.builder(thread()).unread(false).build();
     }
 
-    public static GitHubThreadSubscription subscription() {
+    static GitHubThreadSubscription subscription() {
         return GitHubThreadSubscriptionBuilder.builder()
                 .subscribed(true)
                 .ignored(false)
@@ -53,7 +54,7 @@ public final class NotificationFixtures {
                 .build();
     }
 
-    public static GitHubDeployKey deployKey() {
+    static GitHubDeployKey deployKey() {
         return GitHubDeployKeyBuilder.builder()
                 .id(KEY_ID)
                 .key("ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIExample")

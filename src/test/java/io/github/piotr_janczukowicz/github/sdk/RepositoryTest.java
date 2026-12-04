@@ -25,8 +25,6 @@ import io.github.piotr_janczukowicz.github.api.pullrequests.GitHubCreatePullRequ
 import io.github.piotr_janczukowicz.github.api.pullrequests.GitHubListPullRequestsFilter;
 import io.github.piotr_janczukowicz.github.api.pullrequests.GitHubListPullRequestsFilterBuilder;
 import io.github.piotr_janczukowicz.github.api.pullrequests.GitHubPullRequest;
-import io.github.piotr_janczukowicz.github.sdk.fixtures.IssuesFixtures;
-import io.github.piotr_janczukowicz.github.sdk.fixtures.PullRequestsFixtures;
 import io.github.piotr_janczukowicz.github.sdk.issues.Issue;
 import io.github.piotr_janczukowicz.github.sdk.pulls.PullRequest;
 import io.github.piotr_janczukowicz.testsupport.UnitTest;
@@ -84,7 +82,7 @@ class RepositoryTest {
 
     @Test
     void issue_shouldReturnIssue_whenGitHubHasIt() throws IOException {
-        final GitHubIssue response = IssuesFixtures.issue();
+        final GitHubIssue response = SdkFixtures.issue();
         when(github.issues().issue().get(OWNER, NAME, 42)).thenReturn(Optional.of(response));
 
         final Optional<Issue> issue = sut.issue(42);
@@ -107,7 +105,7 @@ class RepositoryTest {
 
     @Test
     void issues_shouldWrapEachIssue_whenCalledWithAFilter() throws IOException {
-        final GitHubIssue response = IssuesFixtures.issue();
+        final GitHubIssue response = SdkFixtures.issue();
         final GitHubListIssuesForRepoFilter filter =
                 GitHubListIssuesForRepoFilterBuilder.builder().labels("bug").build();
         when(github.issues().issue().listForRepo(eq(OWNER), eq(NAME), eq(filter)).stream())
@@ -124,7 +122,7 @@ class RepositoryTest {
 
     @Test
     void issues_shouldListWithAnEmptyFilter_whenCalledWithoutOne() throws IOException {
-        final GitHubIssue response = IssuesFixtures.issue();
+        final GitHubIssue response = SdkFixtures.issue();
         when(github
                         .issues()
                         .issue()
@@ -146,7 +144,7 @@ class RepositoryTest {
 
     @Test
     void createIssue_shouldSendTheTitle_whenCalledWithATitle() throws IOException {
-        final GitHubIssue response = IssuesFixtures.issue();
+        final GitHubIssue response = SdkFixtures.issue();
         when(github.issues().issue().create(eq(OWNER), eq(NAME), any(GitHubCreateIssuePayload.class)))
                 .thenReturn(response);
         final ArgumentCaptor<GitHubCreateIssuePayload> payload =
@@ -164,7 +162,7 @@ class RepositoryTest {
 
     @Test
     void createIssue_shouldSendThePayload_whenCalledWithAPayload() throws IOException {
-        final GitHubIssue response = IssuesFixtures.issue();
+        final GitHubIssue response = SdkFixtures.issue();
         final GitHubCreateIssuePayload payload = GitHubCreateIssuePayloadBuilder.builder()
                 .title(GitHubCreateIssueTitle.of("Found a bug"))
                 .body("Details")
@@ -192,7 +190,7 @@ class RepositoryTest {
 
     @Test
     void pullRequest_shouldReturnPullRequest_whenGitHubHasIt() throws IOException {
-        final GitHubPullRequest response = PullRequestsFixtures.pullRequest();
+        final GitHubPullRequest response = SdkFixtures.pullRequest();
         when(github.pullRequests().pullRequest().get(OWNER, NAME, 7)).thenReturn(Optional.of(response));
 
         final Optional<PullRequest> pullRequest = sut.pullRequest(7);
@@ -217,7 +215,7 @@ class RepositoryTest {
     void pullRequests_shouldLoadEachListedPullRequest_whenCalledWithAFilter() throws IOException {
         final GitHubPullRequestSimple listed = mock(GitHubPullRequestSimple.class);
         when(listed.number()).thenReturn(7);
-        final GitHubPullRequest response = PullRequestsFixtures.pullRequest();
+        final GitHubPullRequest response = SdkFixtures.pullRequest();
         final GitHubListPullRequestsFilter filter =
                 GitHubListPullRequestsFilterBuilder.builder().base("main").build();
         when(github.pullRequests().pullRequest().list(eq(OWNER), eq(NAME), eq(filter)).stream())
@@ -233,7 +231,7 @@ class RepositoryTest {
     void pullRequests_shouldListWithAnEmptyFilter_whenCalledWithoutOne() throws IOException {
         final GitHubPullRequestSimple listed = mock(GitHubPullRequestSimple.class);
         when(listed.number()).thenReturn(7);
-        final GitHubPullRequest response = PullRequestsFixtures.pullRequest();
+        final GitHubPullRequest response = SdkFixtures.pullRequest();
         when(github
                         .pullRequests()
                         .pullRequest()
@@ -285,7 +283,7 @@ class RepositoryTest {
 
     @Test
     void createPullRequest_shouldSendThePayloadAndReturnThePullRequest_whenCalled() throws IOException {
-        final GitHubPullRequest response = PullRequestsFixtures.pullRequest();
+        final GitHubPullRequest response = SdkFixtures.pullRequest();
         final GitHubCreatePullRequestPayload payload = GitHubCreatePullRequestPayloadBuilder.builder()
                 .head("feature")
                 .base("main")

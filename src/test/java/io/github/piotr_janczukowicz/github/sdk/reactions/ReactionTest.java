@@ -15,8 +15,6 @@ import io.github.piotr_janczukowicz.github.api.reactions.GitHubReactionContent;
 import io.github.piotr_janczukowicz.github.sdk.GitHubSdk;
 import io.github.piotr_janczukowicz.github.sdk.content.CommitComment;
 import io.github.piotr_janczukowicz.github.sdk.content.Release;
-import io.github.piotr_janczukowicz.github.sdk.fixtures.IssuesFixtures;
-import io.github.piotr_janczukowicz.github.sdk.fixtures.ReactionsFixtures;
 import io.github.piotr_janczukowicz.github.sdk.issues.Issue;
 import io.github.piotr_janczukowicz.github.sdk.issues.IssueComment;
 import io.github.piotr_janczukowicz.github.sdk.pulls.PullRequestReviewComment;
@@ -31,7 +29,7 @@ class ReactionTest {
     private static final String NAME = "hello-world";
 
     private final GitHub github = mock(GitHub.class, RETURNS_DEEP_STUBS);
-    private final Issue issue = new Issue(GitHubSdk.of(github).repository(OWNER, NAME), IssuesFixtures.issue());
+    private final Issue issue = new Issue(GitHubSdk.of(github).repository(OWNER, NAME), ReactionsFixtures.issue());
     private final GitHubReaction response = ReactionsFixtures.reaction();
     private final Reaction sut = new Reaction(issue, response);
 

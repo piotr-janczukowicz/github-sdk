@@ -1,4 +1,4 @@
-package io.github.piotr_janczukowicz.github.sdk.fixtures;
+package io.github.piotr_janczukowicz.github.sdk.rulesets;
 
 import static org.mockito.Mockito.lenient;
 import static org.mockito.Mockito.mock;
@@ -8,22 +8,21 @@ import io.github.piotr_janczukowicz.github.api.common.GitHubRepositoryRuleEnforc
 import io.github.piotr_janczukowicz.github.api.common.GitHubRepositoryRuleset;
 import io.github.piotr_janczukowicz.github.api.common.GitHubRepositoryRulesetBypassActor;
 import io.github.piotr_janczukowicz.github.api.common.GitHubRepositoryRulesetTarget;
-import io.github.piotr_janczukowicz.github.sdk.rulesets.Rules;
 import java.util.List;
 
-public final class RulesetFixtures {
-
-    public static final long RULESET_ID = 41L;
+final class RulesetFixtures {
 
     private RulesetFixtures() {
         throw new UnsupportedOperationException("Utility class");
     }
 
-    public static GitHubRepositoryRuleset ruleset() {
+    static final long RULESET_ID = 41L;
+
+    static GitHubRepositoryRuleset ruleset() {
         return rulesetWith(List.of(Rules.restrictCreation()));
     }
 
-    public static GitHubRepositoryRuleset rulesetWith(final List<GitHubRepositoryRule> rules) {
+    static GitHubRepositoryRuleset rulesetWith(final List<GitHubRepositoryRule> rules) {
         final GitHubRepositoryRuleset ruleset = mock(GitHubRepositoryRuleset.class);
         lenient().when(ruleset.id()).thenReturn(RULESET_ID);
         lenient().when(ruleset.name()).thenReturn("protect-main");
@@ -34,7 +33,7 @@ public final class RulesetFixtures {
         return ruleset;
     }
 
-    public static GitHubRepositoryRuleset rulesetWithoutRulesAndActors() {
+    static GitHubRepositoryRuleset rulesetWithoutRulesAndActors() {
         final GitHubRepositoryRuleset ruleset = mock(GitHubRepositoryRuleset.class);
         lenient().when(ruleset.id()).thenReturn(RULESET_ID);
         lenient().when(ruleset.rules()).thenReturn(null);

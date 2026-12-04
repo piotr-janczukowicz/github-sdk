@@ -21,7 +21,6 @@ import io.github.piotr_janczukowicz.github.api.releases.GitHubReleaseNotesConten
 import io.github.piotr_janczukowicz.github.api.repositories.GitHubRepositoryTag;
 import io.github.piotr_janczukowicz.github.sdk.content.Release;
 import io.github.piotr_janczukowicz.github.sdk.content.ReleaseAsset;
-import io.github.piotr_janczukowicz.github.sdk.fixtures.RepositoryContentFixtures;
 import io.github.piotr_janczukowicz.testsupport.UnitTest;
 import java.io.IOException;
 import java.util.List;
@@ -38,7 +37,7 @@ class RepositoryReleasesTest {
 
     private final GitHub github = mock(GitHub.class, RETURNS_DEEP_STUBS);
     private final Repository sut = GitHubSdk.of(github).repository(OWNER, NAME);
-    private final GitHubRelease response = RepositoryContentFixtures.release();
+    private final GitHubRelease response = SdkFixtures.release();
 
     @Test
     void release_shouldReturnTheRelease_whenGitHubHasTheTag() throws IOException {
@@ -152,7 +151,7 @@ class RepositoryReleasesTest {
 
     @Test
     void releaseAsset_shouldWrapTheAsset_whenGitHubHasIt() throws IOException {
-        final GitHubReleaseAsset loaded = RepositoryContentFixtures.releaseAsset();
+        final GitHubReleaseAsset loaded = SdkFixtures.releaseAsset();
         when(github.releases().assets().getReleaseAsset(OWNER, NAME, 77L)).thenReturn(Optional.of(loaded));
 
         final Optional<ReleaseAsset> asset = sut.releaseAsset(77L);

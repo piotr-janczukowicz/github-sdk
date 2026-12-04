@@ -23,8 +23,6 @@ import io.github.piotr_janczukowicz.github.api.repositories.GitHubListActivities
 import io.github.piotr_janczukowicz.github.api.repositories.GitHubRepositoryActivity;
 import io.github.piotr_janczukowicz.github.api.repositories.GitHubRepositoryApi;
 import io.github.piotr_janczukowicz.github.sdk.content.RepositoryFile;
-import io.github.piotr_janczukowicz.github.sdk.fixtures.GitFixtures;
-import io.github.piotr_janczukowicz.github.sdk.fixtures.RepositoryContentFixtures;
 import io.github.piotr_janczukowicz.github.sdk.git.Ref;
 import io.github.piotr_janczukowicz.testsupport.UnitTest;
 import java.io.IOException;
@@ -46,7 +44,7 @@ class RepositoryReadsTest {
 
     @Test
     void readme_shouldWrapTheFile_whenTheRepositoryHasOne() throws IOException {
-        final GitHubContentFile file = RepositoryContentFixtures.contentFile("base64", "SGVsbG8=");
+        final GitHubContentFile file = SdkFixtures.contentFile("base64", "SGVsbG8=");
         when(github.repositories().contents().getReadme(OWNER, NAME)).thenReturn(Optional.of(file));
 
         final Optional<RepositoryFile> readme = sut.readme();
@@ -66,7 +64,7 @@ class RepositoryReadsTest {
 
     @Test
     void readme_shouldWrapTheFile_whenCalledWithADirectory() throws IOException {
-        final GitHubContentFile file = RepositoryContentFixtures.contentFile("base64", "SGVsbG8=");
+        final GitHubContentFile file = SdkFixtures.contentFile("base64", "SGVsbG8=");
         when(github.repositories().contents().getReadmeInDirectory(OWNER, NAME, "docs"))
                 .thenReturn(Optional.of(file));
 
@@ -158,7 +156,7 @@ class RepositoryReadsTest {
         when(created.sha()).thenReturn(TAG_SHA);
         when(github.gitDatabase().tags().createTag(eq(OWNER), eq(NAME), any())).thenReturn(created);
         when(github.gitDatabase().refs().createRef(eq(OWNER), eq(NAME), any()))
-                .thenReturn(GitFixtures.refWith("refs/tags/v1", TAG_SHA));
+                .thenReturn(SdkFixtures.refWith("refs/tags/v1", TAG_SHA));
         final ArgumentCaptor<GitHubCreateRefPayload> payload = ArgumentCaptor.forClass(GitHubCreateRefPayload.class);
         final ArgumentCaptor<GitHubCreateTagPayload> tagPayload = ArgumentCaptor.forClass(GitHubCreateTagPayload.class);
 

@@ -17,7 +17,6 @@ import io.github.piotr_janczukowicz.github.api.issues.GitHubCreateLabelPayload;
 import io.github.piotr_janczukowicz.github.api.issues.GitHubCreateLabelPayloadBuilder;
 import io.github.piotr_janczukowicz.github.api.issues.GitHubCreateMilestonePayload;
 import io.github.piotr_janczukowicz.github.api.issues.GitHubCreateMilestonePayloadBuilder;
-import io.github.piotr_janczukowicz.github.sdk.fixtures.RepositoryContentFixtures;
 import io.github.piotr_janczukowicz.github.sdk.issues.Label;
 import io.github.piotr_janczukowicz.github.sdk.issues.Milestone;
 import io.github.piotr_janczukowicz.testsupport.UnitTest;
@@ -36,8 +35,8 @@ class RepositoryLabelsTest {
 
     private final GitHub github = mock(GitHub.class, RETURNS_DEEP_STUBS);
     private final Repository sut = GitHubSdk.of(github).repository(OWNER, NAME);
-    private final GitHubLabel label = RepositoryContentFixtures.label();
-    private final GitHubMilestone milestone = RepositoryContentFixtures.milestone();
+    private final GitHubLabel label = SdkFixtures.label();
+    private final GitHubMilestone milestone = SdkFixtures.milestone();
 
     @Test
     void label_shouldReturnTheLabel_whenGitHubHasIt() throws IOException {

@@ -21,7 +21,6 @@ import io.github.piotr_janczukowicz.github.api.actions.GitHubRunner;
 import io.github.piotr_janczukowicz.github.api.actions.GitHubSetCustomOidcSubClaimForRepoPayload;
 import io.github.piotr_janczukowicz.github.api.actions.GitHubUpdateOidcCustomSubTemplateForOrgPayload;
 import io.github.piotr_janczukowicz.github.sdk.actions.SelfHostedRunner;
-import io.github.piotr_janczukowicz.github.sdk.fixtures.RunnerFixtures;
 import io.github.piotr_janczukowicz.testsupport.UnitTest;
 import java.io.IOException;
 import java.util.List;
@@ -165,7 +164,7 @@ class OidcSettingsTest {
 
     @Test
     void selfHostedRunners_shouldListTheRunnersOfTheOrganization_whenTheyExist() throws IOException {
-        final GitHubRunner runner = RunnerFixtures.runner();
+        final GitHubRunner runner = SdkFixtures.runner();
         when(api().listSelfHostedRunnersForOrg("acme").stream()).thenReturn(Stream.of(runner));
 
         final List<SelfHostedRunner> runners =

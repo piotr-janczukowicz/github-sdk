@@ -1,6 +1,6 @@
 package io.github.piotr_janczukowicz.github.sdk.projects;
 
-import static io.github.piotr_janczukowicz.github.sdk.fixtures.WireCall.call;
+import static io.github.piotr_janczukowicz.github.sdk.wire.WireCall.call;
 import static io.github.piotr_janczukowicz.http.HttpMethod.DELETE;
 import static io.github.piotr_janczukowicz.http.HttpMethod.GET;
 import static io.github.piotr_janczukowicz.http.HttpMethod.PATCH;
@@ -8,13 +8,10 @@ import static io.github.piotr_janczukowicz.http.HttpMethod.POST;
 
 import io.github.piotr_janczukowicz.github.api.projects.GitHubProjectViewLayout;
 import io.github.piotr_janczukowicz.github.sdk.GitHubSdk;
-import io.github.piotr_janczukowicz.github.sdk.fixtures.IssuesFixtures;
-import io.github.piotr_janczukowicz.github.sdk.fixtures.ProjectFixtures;
-import io.github.piotr_janczukowicz.github.sdk.fixtures.PullRequestsFixtures;
-import io.github.piotr_janczukowicz.github.sdk.fixtures.WireCall;
 import io.github.piotr_janczukowicz.github.sdk.internal.Internals;
 import io.github.piotr_janczukowicz.github.sdk.issues.Issue;
 import io.github.piotr_janczukowicz.github.sdk.pulls.PullRequest;
+import io.github.piotr_janczukowicz.github.sdk.wire.WireCall;
 import io.github.piotr_janczukowicz.test.http.StubHttpServer;
 import io.github.piotr_janczukowicz.testsupport.IntegrationTest;
 import java.util.List;
@@ -94,14 +91,15 @@ class ProjectsWireTest {
                         "Project.addIssue(issue) for " + scope,
                         POST,
                         project + "/items",
-                        sdk -> loaded.apply(sdk).addIssue(new Issue(WireCall.repository(sdk), IssuesFixtures.issue()))),
+                        sdk -> loaded.apply(sdk)
+                                .addIssue(new Issue(WireCall.repository(sdk), ProjectFixtures.issue()))),
                 call(
                         "Project.addPullRequest(pullRequest) for " + scope,
                         POST,
                         project + "/items",
                         sdk -> loaded.apply(sdk)
                                 .addPullRequest(
-                                        new PullRequest(WireCall.repository(sdk), PullRequestsFixtures.pullRequest()))),
+                                        new PullRequest(WireCall.repository(sdk), ProjectFixtures.pullRequest()))),
                 call(
                         "Project.addDraft(title, body) for " + scope,
                         POST,

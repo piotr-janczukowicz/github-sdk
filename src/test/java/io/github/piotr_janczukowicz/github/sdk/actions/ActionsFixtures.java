@@ -1,4 +1,4 @@
-package io.github.piotr_janczukowicz.github.sdk.fixtures;
+package io.github.piotr_janczukowicz.github.sdk.actions;
 
 import static org.mockito.Mockito.mock;
 
@@ -20,22 +20,27 @@ import io.github.piotr_janczukowicz.github.api.common.GitHubCheckSuiteStatus;
 import io.github.piotr_janczukowicz.github.api.common.GitHubMinimalRepository;
 import java.time.Instant;
 
-public final class ActionsFixtures {
-
-    public static final long WORKFLOW_ID = 7007L;
-    public static final long RUN_ID = 8008L;
-    public static final long JOB_ID = 9009L;
-    public static final long ARTIFACT_ID = 1010L;
-    public static final String SHA = "abc123";
-
-    private static final String API = "https://api.github.com/repos/octocat/hello-world";
-    private static final Instant MOMENT = Instant.parse("2026-11-05T10:00:00Z");
+final class ActionsFixtures {
 
     private ActionsFixtures() {
         throw new UnsupportedOperationException("Utility class");
     }
 
-    public static GitHubWorkflow workflow() {
+    static final long WORKFLOW_ID = 7007L;
+
+    static final long RUN_ID = 8008L;
+
+    static final long JOB_ID = 9009L;
+
+    static final long ARTIFACT_ID = 1010L;
+
+    static final String SHA = "abc123";
+
+    private static final String API = "https://api.github.com/repos/octocat/hello-world";
+
+    private static final Instant MOMENT = Instant.parse("2026-11-05T10:00:00Z");
+
+    static GitHubWorkflow workflow() {
         return GitHubWorkflowBuilder.builder()
                 .id(WORKFLOW_ID)
                 .nodeId("W_kwDOA")
@@ -50,11 +55,11 @@ public final class ActionsFixtures {
                 .build();
     }
 
-    public static GitHubWorkflow workflowWith(final GitHubWorkflowState state) {
+    static GitHubWorkflow workflowWith(final GitHubWorkflowState state) {
         return GitHubWorkflowBuilder.builder(workflow()).state(state).build();
     }
 
-    public static GitHubWorkflowRun workflowRun() {
+    static GitHubWorkflowRun workflowRun() {
         return GitHubWorkflowRunBuilder.builder()
                 .id(RUN_ID)
                 .name("build")
@@ -85,7 +90,7 @@ public final class ActionsFixtures {
                 .build();
     }
 
-    public static GitHubWorkflowRun workflowRunWith(
+    static GitHubWorkflowRun workflowRunWith(
             final GitHubCheckSuiteStatus status, final GitHubCheckSuiteConclusion conclusion) {
         return GitHubWorkflowRunBuilder.builder(workflowRun())
                 .status(status)
@@ -93,7 +98,7 @@ public final class ActionsFixtures {
                 .build();
     }
 
-    public static GitHubJob job() {
+    static GitHubJob job() {
         return GitHubJobBuilder.builder()
                 .id(JOB_ID)
                 .runId(RUN_ID)
@@ -115,14 +120,14 @@ public final class ActionsFixtures {
                 .build();
     }
 
-    public static GitHubJob jobWith(final GitHubJobStatus status, final GitHubJobConclusion conclusion) {
+    static GitHubJob jobWith(final GitHubJobStatus status, final GitHubJobConclusion conclusion) {
         return GitHubJobBuilder.builder(job())
                 .status(status)
                 .conclusion(conclusion)
                 .build();
     }
 
-    public static GitHubArtifact artifact() {
+    static GitHubArtifact artifact() {
         return GitHubArtifactBuilder.builder()
                 .id(ARTIFACT_ID)
                 .nodeId("MDg6QXJ0aWZhY3Q")
@@ -137,7 +142,7 @@ public final class ActionsFixtures {
                 .build();
     }
 
-    public static GitHubActionsVariable variable() {
+    static GitHubActionsVariable variable() {
         return GitHubActionsVariableBuilder.builder()
                 .name("DEPLOY_ENV")
                 .value("staging")

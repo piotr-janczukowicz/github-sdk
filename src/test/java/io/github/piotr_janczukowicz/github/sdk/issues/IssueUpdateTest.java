@@ -19,7 +19,6 @@ import io.github.piotr_janczukowicz.github.api.issues.GitHubUpdateIssueLabel;
 import io.github.piotr_janczukowicz.github.api.issues.GitHubUpdateIssuePayload;
 import io.github.piotr_janczukowicz.github.api.issues.GitHubUpdateIssueTitle;
 import io.github.piotr_janczukowicz.github.sdk.GitHubSdk;
-import io.github.piotr_janczukowicz.github.sdk.fixtures.IssuesFixtures;
 import io.github.piotr_janczukowicz.json.OptionalNull;
 import io.github.piotr_janczukowicz.testsupport.UnitTest;
 import java.io.IOException;

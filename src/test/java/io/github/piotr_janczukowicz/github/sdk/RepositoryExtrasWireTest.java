@@ -1,8 +1,8 @@
 package io.github.piotr_janczukowicz.github.sdk;
 
-import static io.github.piotr_janczukowicz.github.sdk.fixtures.WireCall.REPO;
-import static io.github.piotr_janczukowicz.github.sdk.fixtures.WireCall.call;
-import static io.github.piotr_janczukowicz.github.sdk.fixtures.WireCall.repository;
+import static io.github.piotr_janczukowicz.github.sdk.wire.WireCall.REPO;
+import static io.github.piotr_janczukowicz.github.sdk.wire.WireCall.call;
+import static io.github.piotr_janczukowicz.github.sdk.wire.WireCall.repository;
 import static io.github.piotr_janczukowicz.http.HttpMethod.DELETE;
 import static io.github.piotr_janczukowicz.http.HttpMethod.GET;
 import static io.github.piotr_janczukowicz.http.HttpMethod.PATCH;
@@ -23,7 +23,7 @@ import io.github.piotr_janczukowicz.github.api.pages.GitHubPagesBuildType;
 import io.github.piotr_janczukowicz.github.api.repositories.GitHubListActivitiesFilter;
 import io.github.piotr_janczukowicz.github.api.repositories.GitHubRepositoryRulesetPayloadTarget;
 import io.github.piotr_janczukowicz.github.api.secretscanning.GitHubListSecretScanningAlertsFilter;
-import io.github.piotr_janczukowicz.github.sdk.fixtures.WireCall;
+import io.github.piotr_janczukowicz.github.sdk.wire.WireCall;
 import io.github.piotr_janczukowicz.test.http.StubHttpServer;
 import io.github.piotr_janczukowicz.testsupport.IntegrationTest;
 import java.util.List;

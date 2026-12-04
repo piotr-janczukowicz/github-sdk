@@ -19,7 +19,6 @@ import io.github.piotr_janczukowicz.github.api.releases.GitHubReleasesAssetsApi;
 import io.github.piotr_janczukowicz.github.api.releases.GitHubUpdateReleaseAssetPayload;
 import io.github.piotr_janczukowicz.github.sdk.GitHubSdk;
 import io.github.piotr_janczukowicz.github.sdk.Repository;
-import io.github.piotr_janczukowicz.github.sdk.fixtures.RepositoryContentFixtures;
 import io.github.piotr_janczukowicz.testsupport.UnitTest;
 import java.io.ByteArrayOutputStream;
 import java.io.IOException;

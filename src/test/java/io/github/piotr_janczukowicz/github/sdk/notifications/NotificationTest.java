@@ -17,7 +17,6 @@ import io.github.piotr_janczukowicz.github.api.activity.GitHubThread;
 import io.github.piotr_janczukowicz.github.api.activity.GitHubThreadBuilder;
 import io.github.piotr_janczukowicz.github.api.activity.GitHubThreadSubscription;
 import io.github.piotr_janczukowicz.github.sdk.GitHubSdk;
-import io.github.piotr_janczukowicz.github.sdk.fixtures.NotificationFixtures;
 import io.github.piotr_janczukowicz.testsupport.UnitTest;
 import java.io.IOException;
 import java.util.Optional;

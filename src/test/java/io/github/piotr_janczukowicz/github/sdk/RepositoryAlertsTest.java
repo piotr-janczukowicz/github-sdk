@@ -22,7 +22,6 @@ import io.github.piotr_janczukowicz.github.api.secretscanning.GitHubListSecretSc
 import io.github.piotr_janczukowicz.github.api.secretscanning.GitHubSecretScanningAlert;
 import io.github.piotr_janczukowicz.github.api.secretscanning.GitHubSecretScanningAlertWithMetadata;
 import io.github.piotr_janczukowicz.github.api.secretscanning.GitHubSecretScanningAlertsApi;
-import io.github.piotr_janczukowicz.github.sdk.fixtures.SecurityFixtures;
 import io.github.piotr_janczukowicz.github.sdk.security.CodeScanningAlert;
 import io.github.piotr_janczukowicz.github.sdk.security.DependabotAlert;
 import io.github.piotr_janczukowicz.github.sdk.security.RepositorySecurity;
@@ -45,7 +44,7 @@ class RepositoryAlertsTest {
 
     @Test
     void dependabotAlerts_shouldStreamTheAlerts_whenTheyExist() throws IOException {
-        final GitHubDependabotAlert listed = SecurityFixtures.dependabotAlert();
+        final GitHubDependabotAlert listed = SdkFixtures.dependabotAlert();
         when(github
                         .dependabot()
                         .alerts()
@@ -73,10 +72,10 @@ class RepositoryAlertsTest {
     @Test
     void dependabotAlert_shouldReturnTheAlert_whenGitHubHasIt() throws IOException {
         final GitHubDependabotAlertsApi api = github.dependabot().alerts();
-        final GitHubDependabotAlert loaded = SecurityFixtures.dependabotAlert();
-        doReturn(Optional.of(loaded)).when(api).getAlert(OWNER, NAME, SecurityFixtures.DEPENDABOT_NUMBER);
+        final GitHubDependabotAlert loaded = SdkFixtures.dependabotAlert();
+        doReturn(Optional.of(loaded)).when(api).getAlert(OWNER, NAME, SdkFixtures.DEPENDABOT_NUMBER);
 
-        final Optional<DependabotAlert> found = sut.dependabotAlert(SecurityFixtures.DEPENDABOT_NUMBER);
+        final Optional<DependabotAlert> found = sut.dependabotAlert(SdkFixtures.DEPENDABOT_NUMBER);
 
         assertSoftly(softly -> {
             softly.assertThat(found).isPresent();
@@ -98,8 +97,8 @@ class RepositoryAlertsTest {
     @Test
     void secretScanningAlerts_shouldLoadEachListedAlert_whenTheyExist() throws IOException {
         final GitHubSecretScanningAlert listed = mock(GitHubSecretScanningAlert.class);
-        when(listed.number()).thenReturn(SecurityFixtures.SECRET_NUMBER);
-        final GitHubSecretScanningAlertWithMetadata loaded = SecurityFixtures.secretAlert();
+        when(listed.number()).thenReturn(SdkFixtures.SECRET_NUMBER);
+        final GitHubSecretScanningAlertWithMetadata loaded = SdkFixtures.secretAlert();
         when(github
                         .secretScanning()
                         .alerts()
@@ -107,7 +106,7 @@ class RepositoryAlertsTest {
                         .stream())
                 .thenReturn(Stream.of(listed));
         final GitHubSecretScanningAlertsApi api = github.secretScanning().alerts();
-        doReturn(Optional.of(loaded)).when(api).getAlert(OWNER, NAME, SecurityFixtures.SECRET_NUMBER);
+        doReturn(Optional.of(loaded)).when(api).getAlert(OWNER, NAME, SdkFixtures.SECRET_NUMBER);
 
         final List<SecretScanningAlert> alerts = sut.secretScanningAlerts().toList();
 
@@ -119,7 +118,7 @@ class RepositoryAlertsTest {
     @Test
     void secretScanningAlerts_shouldSkipTheItem_whenAListedAlertIsGone() throws IOException {
         final GitHubSecretScanningAlert listed = mock(GitHubSecretScanningAlert.class);
-        when(listed.number()).thenReturn(SecurityFixtures.SECRET_NUMBER);
+        when(listed.number()).thenReturn(SdkFixtures.SECRET_NUMBER);
         when(github
                         .secretScanning()
                         .alerts()
@@ -127,7 +126,7 @@ class RepositoryAlertsTest {
                         .stream())
                 .thenReturn(Stream.of(listed));
         final GitHubSecretScanningAlertsApi api = github.secretScanning().alerts();
-        doReturn(Optional.empty()).when(api).getAlert(OWNER, NAME, SecurityFixtures.SECRET_NUMBER);
+        doReturn(Optional.empty()).when(api).getAlert(OWNER, NAME, SdkFixtures.SECRET_NUMBER);
 
         final long count = sut.secretScanningAlerts().count();
 
@@ -144,10 +143,10 @@ class RepositoryAlertsTest {
     @Test
     void secretScanningAlert_shouldReturnTheAlert_whenGitHubHasIt() throws IOException {
         final GitHubSecretScanningAlertsApi api = github.secretScanning().alerts();
-        final GitHubSecretScanningAlertWithMetadata loaded = SecurityFixtures.secretAlert();
-        doReturn(Optional.of(loaded)).when(api).getAlert(OWNER, NAME, SecurityFixtures.SECRET_NUMBER);
+        final GitHubSecretScanningAlertWithMetadata loaded = SdkFixtures.secretAlert();
+        doReturn(Optional.of(loaded)).when(api).getAlert(OWNER, NAME, SdkFixtures.SECRET_NUMBER);
 
-        final Optional<SecretScanningAlert> found = sut.secretScanningAlert(SecurityFixtures.SECRET_NUMBER);
+        final Optional<SecretScanningAlert> found = sut.secretScanningAlert(SdkFixtures.SECRET_NUMBER);
 
         assertSoftly(softly -> {
             softly.assertThat(found).isPresent();
@@ -169,12 +168,12 @@ class RepositoryAlertsTest {
     @Test
     void codeScanningAlerts_shouldLoadEachListedAlert_whenTheyExist() throws IOException {
         final GitHubCodeScanningAlertItems listed = mock(GitHubCodeScanningAlertItems.class);
-        when(listed.number()).thenReturn(SecurityFixtures.CODE_NUMBER);
-        final GitHubCodeScanningAlert loaded = SecurityFixtures.codeAlert();
+        when(listed.number()).thenReturn(SdkFixtures.CODE_NUMBER);
+        final GitHubCodeScanningAlert loaded = SdkFixtures.codeAlert();
         when(github.codeScanning().alerts().listAlertsForRepo(OWNER, NAME).stream())
                 .thenReturn(Stream.of(listed));
         final GitHubCodeScanningAlertsApi api = github.codeScanning().alerts();
-        doReturn(Optional.of(loaded)).when(api).getAlert(OWNER, NAME, SecurityFixtures.CODE_NUMBER);
+        doReturn(Optional.of(loaded)).when(api).getAlert(OWNER, NAME, SdkFixtures.CODE_NUMBER);
 
         final List<CodeScanningAlert> alerts = sut.codeScanningAlerts().toList();
 
@@ -186,11 +185,11 @@ class RepositoryAlertsTest {
     @Test
     void codeScanningAlerts_shouldSkipTheItem_whenAListedAlertIsGone() throws IOException {
         final GitHubCodeScanningAlertItems listed = mock(GitHubCodeScanningAlertItems.class);
-        when(listed.number()).thenReturn(SecurityFixtures.CODE_NUMBER);
+        when(listed.number()).thenReturn(SdkFixtures.CODE_NUMBER);
         when(github.codeScanning().alerts().listAlertsForRepo(OWNER, NAME).stream())
                 .thenReturn(Stream.of(listed));
         final GitHubCodeScanningAlertsApi api = github.codeScanning().alerts();
-        doReturn(Optional.empty()).when(api).getAlert(OWNER, NAME, SecurityFixtures.CODE_NUMBER);
+        doReturn(Optional.empty()).when(api).getAlert(OWNER, NAME, SdkFixtures.CODE_NUMBER);
 
         final long count = sut.codeScanningAlerts().count();
 
@@ -200,10 +199,10 @@ class RepositoryAlertsTest {
     @Test
     void codeScanningAlert_shouldReturnTheAlert_whenGitHubHasIt() throws IOException {
         final GitHubCodeScanningAlertsApi api = github.codeScanning().alerts();
-        final GitHubCodeScanningAlert loaded = SecurityFixtures.codeAlert();
-        doReturn(Optional.of(loaded)).when(api).getAlert(OWNER, NAME, SecurityFixtures.CODE_NUMBER);
+        final GitHubCodeScanningAlert loaded = SdkFixtures.codeAlert();
+        doReturn(Optional.of(loaded)).when(api).getAlert(OWNER, NAME, SdkFixtures.CODE_NUMBER);
 
-        final Optional<CodeScanningAlert> found = sut.codeScanningAlert(SecurityFixtures.CODE_NUMBER);
+        final Optional<CodeScanningAlert> found = sut.codeScanningAlert(SdkFixtures.CODE_NUMBER);
 
         assertSoftly(softly -> {
             softly.assertThat(found).isPresent();

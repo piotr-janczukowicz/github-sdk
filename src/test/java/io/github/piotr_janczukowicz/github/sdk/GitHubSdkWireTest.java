@@ -1,8 +1,8 @@
 package io.github.piotr_janczukowicz.github.sdk;
 
-import static io.github.piotr_janczukowicz.github.sdk.fixtures.WireCall.REPO;
-import static io.github.piotr_janczukowicz.github.sdk.fixtures.WireCall.call;
-import static io.github.piotr_janczukowicz.github.sdk.fixtures.WireCall.repository;
+import static io.github.piotr_janczukowicz.github.sdk.wire.WireCall.REPO;
+import static io.github.piotr_janczukowicz.github.sdk.wire.WireCall.call;
+import static io.github.piotr_janczukowicz.github.sdk.wire.WireCall.repository;
 import static io.github.piotr_janczukowicz.http.HttpMethod.DELETE;
 import static io.github.piotr_janczukowicz.http.HttpMethod.GET;
 import static io.github.piotr_janczukowicz.http.HttpMethod.PATCH;
@@ -14,10 +14,8 @@ import io.github.piotr_janczukowicz.github.api.repositories.GitHubCreateReposito
 import io.github.piotr_janczukowicz.github.api.securityadvisories.GitHubListGlobalAdvisoriesFilter;
 import io.github.piotr_janczukowicz.github.sdk.apps.App;
 import io.github.piotr_janczukowicz.github.sdk.apps.Installation;
-import io.github.piotr_janczukowicz.github.sdk.fixtures.AppFixtures;
-import io.github.piotr_janczukowicz.github.sdk.fixtures.NotificationFixtures;
-import io.github.piotr_janczukowicz.github.sdk.fixtures.WireCall;
 import io.github.piotr_janczukowicz.github.sdk.notifications.Notification;
+import io.github.piotr_janczukowicz.github.sdk.wire.WireCall;
 import io.github.piotr_janczukowicz.test.http.StubHttpServer;
 import io.github.piotr_janczukowicz.testsupport.IntegrationTest;
 import java.util.List;
@@ -287,14 +285,14 @@ class GitHubSdkWireTest {
     }
 
     private static App app(final GitHubSdk sdk) {
-        return new App(sdk, AppFixtures.integration());
+        return new App(sdk, SdkFixtures.integration());
     }
 
     private static Installation installation(final GitHubSdk sdk) {
-        return new Installation(sdk, AppFixtures.installation());
+        return new Installation(sdk, SdkFixtures.installation());
     }
 
     private static Notification notification(final GitHubSdk sdk) {
-        return new Notification(sdk, NotificationFixtures.thread());
+        return new Notification(sdk, SdkFixtures.thread());
     }
 }

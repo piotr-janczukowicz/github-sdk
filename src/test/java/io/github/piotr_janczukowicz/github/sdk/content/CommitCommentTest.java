@@ -14,7 +14,6 @@ import io.github.piotr_janczukowicz.github.api.commits.GitHubUpdateCommitComment
 import io.github.piotr_janczukowicz.github.api.common.GitHubCommitComment;
 import io.github.piotr_janczukowicz.github.sdk.GitHubSdk;
 import io.github.piotr_janczukowicz.github.sdk.Repository;
-import io.github.piotr_janczukowicz.github.sdk.fixtures.ExtrasFixtures;
 import io.github.piotr_janczukowicz.testsupport.UnitTest;
 import java.io.IOException;
 import java.util.Optional;

@@ -12,7 +12,6 @@ import io.github.piotr_janczukowicz.github.api.packages.GitHubListPackagesFilter
 import io.github.piotr_janczukowicz.github.api.packages.GitHubPackage;
 import io.github.piotr_janczukowicz.github.api.packages.GitHubPackageType;
 import io.github.piotr_janczukowicz.github.api.users.GitHubUser;
-import io.github.piotr_janczukowicz.github.sdk.fixtures.PackageFixtures;
 import io.github.piotr_janczukowicz.github.sdk.packages.RegistryPackage;
 import io.github.piotr_janczukowicz.testsupport.UnitTest;
 import java.io.IOException;
@@ -25,14 +24,14 @@ import org.junit.jupiter.api.Test;
 class OwnerRegistryPackagesTest {
 
     private static final GitHubPackageType TYPE = GitHubPackageType.CONTAINER;
-    private static final String NAME = PackageFixtures.NAME;
+    private static final String NAME = SdkFixtures.NAME;
 
     private final GitHub github = mock(GitHub.class, RETURNS_DEEP_STUBS);
     private final GitHubSdk sdk = GitHubSdk.of(github);
 
     @Test
     void registryPackages_shouldListThePackagesOfTheOrganization_whenTheyExist() throws IOException {
-        final GitHubPackage listed = PackageFixtures.registryPackage();
+        final GitHubPackage listed = SdkFixtures.registryPackage();
         when(github.packages().listPackagesForOrganization("acme", GitHubListPackagesFilter.of(TYPE)).stream())
                 .thenReturn(Stream.of(listed));
         final Organization sut = organization();
@@ -46,7 +45,7 @@ class OwnerRegistryPackagesTest {
 
     @Test
     void registryPackage_shouldLoadThePackageOfTheOrganization_whenItExists() throws IOException {
-        final GitHubPackage loaded = PackageFixtures.registryPackage();
+        final GitHubPackage loaded = SdkFixtures.registryPackage();
         when(github.packages().getPackageForOrganization("acme", TYPE, NAME)).thenReturn(Optional.of(loaded));
         final Organization sut = organization();
 
@@ -70,7 +69,7 @@ class OwnerRegistryPackagesTest {
 
     @Test
     void registryPackages_shouldListThePackagesOfTheUser_whenTheyExist() throws IOException {
-        final GitHubPackage listed = PackageFixtures.registryPackage();
+        final GitHubPackage listed = SdkFixtures.registryPackage();
         when(github.packages().listPackagesForUser("octocat", GitHubListPackagesFilter.of(TYPE)).stream())
                 .thenReturn(Stream.of(listed));
         final User sut = user();
@@ -84,7 +83,7 @@ class OwnerRegistryPackagesTest {
 
     @Test
     void registryPackage_shouldLoadThePackageOfTheUser_whenItExists() throws IOException {
-        final GitHubPackage loaded = PackageFixtures.registryPackage();
+        final GitHubPackage loaded = SdkFixtures.registryPackage();
         when(github.packages().getPackageForUser("octocat", TYPE, NAME)).thenReturn(Optional.of(loaded));
         final User sut = user();
 
@@ -108,7 +107,7 @@ class OwnerRegistryPackagesTest {
 
     @Test
     void registryPackages_shouldListThePackagesOfTheAuthenticatedUser_whenTheyExist() throws IOException {
-        final GitHubPackage listed = PackageFixtures.registryPackage();
+        final GitHubPackage listed = SdkFixtures.registryPackage();
         when(github.packages().listPackagesForAuthenticatedUser(GitHubListPackagesFilter.of(TYPE)).stream())
                 .thenReturn(Stream.of(listed));
 
@@ -121,7 +120,7 @@ class OwnerRegistryPackagesTest {
 
     @Test
     void registryPackage_shouldLoadThePackageOfTheAuthenticatedUser_whenItExists() throws IOException {
-        final GitHubPackage loaded = PackageFixtures.registryPackage();
+        final GitHubPackage loaded = SdkFixtures.registryPackage();
         when(github.packages().getPackageForAuthenticatedUser(TYPE, NAME)).thenReturn(Optional.of(loaded));
 
         final Optional<RegistryPackage> found = sdk.me().registryPackage(TYPE, NAME);

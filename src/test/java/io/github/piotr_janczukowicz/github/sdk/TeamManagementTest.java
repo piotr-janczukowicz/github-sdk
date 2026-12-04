@@ -20,7 +20,6 @@ import io.github.piotr_janczukowicz.github.api.teams.GitHubTeamRole;
 import io.github.piotr_janczukowicz.github.api.teams.GitHubTeamsMembersApi;
 import io.github.piotr_janczukowicz.github.api.teams.GitHubUpsertTeamMembershipPayload;
 import io.github.piotr_janczukowicz.github.api.teams.GitHubUpsertTeamRepositoryPermissionPayload;
-import io.github.piotr_janczukowicz.github.sdk.fixtures.OrganizationFixtures;
 import io.github.piotr_janczukowicz.testsupport.UnitTest;
 import java.io.IOException;
 import java.util.List;
@@ -32,8 +31,8 @@ import org.mockito.ArgumentCaptor;
 @UnitTest
 class TeamManagementTest {
 
-    private static final String ORG = OrganizationFixtures.ORG;
-    private static final String SLUG = OrganizationFixtures.SLUG;
+    private static final String ORG = SdkFixtures.ORG;
+    private static final String SLUG = SdkFixtures.ORGANIZATION_SLUG;
 
     private final GitHub github = mock(GitHub.class, RETURNS_DEEP_STUBS);
     private final GitHubSdk sdk = GitHubSdk.of(github);
@@ -43,7 +42,7 @@ class TeamManagementTest {
 
     @Test
     void childTeams_shouldLoadEachListedTeam_whenTheyExist() throws IOException {
-        final GitHubTeam listed = OrganizationFixtures.listedTeam("backend");
+        final GitHubTeam listed = SdkFixtures.listedTeam("backend");
         final GitHubTeamFull loaded = mock(GitHubTeamFull.class);
         when(github.teams().team().listChildInOrg(ORG, SLUG).stream()).thenReturn(Stream.of(listed));
         final GitHubTeamApi api = github.teams().team();
@@ -58,7 +57,7 @@ class TeamManagementTest {
 
     @Test
     void childTeams_shouldSkipTheTeam_whenAListedTeamIsGone() throws IOException {
-        final GitHubTeam listed = OrganizationFixtures.listedTeam("backend");
+        final GitHubTeam listed = SdkFixtures.listedTeam("backend");
         when(github.teams().team().listChildInOrg(ORG, SLUG).stream()).thenReturn(Stream.of(listed));
         final GitHubTeamApi api = github.teams().team();
         doReturn(Optional.empty()).when(api).getByName(ORG, "backend");

@@ -28,7 +28,6 @@ import io.github.piotr_janczukowicz.github.api.pages.GitHubPagesSite;
 import io.github.piotr_janczukowicz.github.api.pages.GitHubPagesSourcePath;
 import io.github.piotr_janczukowicz.github.sdk.deployments.Deployment;
 import io.github.piotr_janczukowicz.github.sdk.deployments.Environment;
-import io.github.piotr_janczukowicz.github.sdk.fixtures.DeploymentFixtures;
 import io.github.piotr_janczukowicz.github.sdk.pages.PagesSite;
 import io.github.piotr_janczukowicz.testsupport.UnitTest;
 import java.io.IOException;
@@ -49,7 +48,7 @@ class RepositoryDeploymentsTest {
 
     @Test
     void deployments_shouldStreamTheDeployments_whenTheyExist() throws IOException {
-        final GitHubDeployment listed = DeploymentFixtures.deployment();
+        final GitHubDeployment listed = SdkFixtures.deployment();
         when(github
                         .deployments()
                         .deployment()
@@ -77,7 +76,7 @@ class RepositoryDeploymentsTest {
     @Test
     void deployment_shouldReturnTheDeployment_whenGitHubHasIt() throws IOException {
         final GitHubDeploymentApi api = github.deployments().deployment();
-        final GitHubDeployment loaded = DeploymentFixtures.deployment();
+        final GitHubDeployment loaded = SdkFixtures.deployment();
         doReturn(Optional.of(loaded)).when(api).getDeployment(OWNER, NAME, 7007L);
 
         final Optional<Deployment> found = sut.deployment(7007L);
@@ -101,7 +100,7 @@ class RepositoryDeploymentsTest {
 
     @Test
     void createDeployment_shouldSwitchAutoMergeOff_whenOnlyRefAndEnvironmentAreGiven() throws IOException {
-        final GitHubDeployment created = DeploymentFixtures.deployment();
+        final GitHubDeployment created = SdkFixtures.deployment();
         final GitHubDeploymentApi api = github.deployments().deployment();
         doReturn(new GitHubCreateDeploymentResult.Created(created))
                 .when(api)
@@ -158,7 +157,7 @@ class RepositoryDeploymentsTest {
 
     @Test
     void environments_shouldStreamTheEnvironments_whenTheyExist() throws IOException {
-        final GitHubEnvironment listed = DeploymentFixtures.environment();
+        final GitHubEnvironment listed = SdkFixtures.environment();
         when(github.deployments().environments().getAllEnvironments(eq(OWNER), eq(NAME)).stream())
                 .thenReturn(Stream.of(listed));
 
@@ -175,7 +174,7 @@ class RepositoryDeploymentsTest {
     @Test
     void environment_shouldReturnTheEnvironment_whenGitHubHasIt() throws IOException {
         final GitHubDeploymentsEnvironmentsApi api = github.deployments().environments();
-        final GitHubEnvironment loaded = DeploymentFixtures.environment();
+        final GitHubEnvironment loaded = SdkFixtures.environment();
         doReturn(Optional.of(loaded)).when(api).getEnvironment(OWNER, NAME, "staging");
 
         final Optional<Environment> found = sut.environment("staging");
@@ -206,7 +205,7 @@ class RepositoryDeploymentsTest {
 
     @Test
     void saveEnvironment_shouldSendAnEmptyPayload_whenOnlyTheNameIsGiven() throws IOException {
-        final GitHubEnvironment saved = DeploymentFixtures.environment();
+        final GitHubEnvironment saved = SdkFixtures.environment();
         final GitHubDeploymentsEnvironmentsApi api = github.deployments().environments();
         doReturn(Optional.empty()).when(api).getEnvironment(OWNER, NAME, "staging");
         doReturn(saved)
@@ -228,7 +227,7 @@ class RepositoryDeploymentsTest {
 
     @Test
     void saveEnvironment_shouldReturnTheExisting_whenTheEnvironmentExists() throws IOException {
-        final GitHubEnvironment existing = DeploymentFixtures.environment();
+        final GitHubEnvironment existing = SdkFixtures.environment();
         final GitHubDeploymentsEnvironmentsApi api = github.deployments().environments();
         doReturn(Optional.of(existing)).when(api).getEnvironment(OWNER, NAME, "staging");
 
@@ -242,7 +241,7 @@ class RepositoryDeploymentsTest {
     void saveEnvironment_shouldSendThePayload_whenOneIsGiven() throws IOException {
         final GitHubCreateOrUpdateEnvironmentPayload payload = mock(GitHubCreateOrUpdateEnvironmentPayload.class);
         final GitHubDeploymentsEnvironmentsApi api = github.deployments().environments();
-        doReturn(DeploymentFixtures.environment()).when(api).createOrUpdateEnvironment(OWNER, NAME, "staging", payload);
+        doReturn(SdkFixtures.environment()).when(api).createOrUpdateEnvironment(OWNER, NAME, "staging", payload);
 
         final Environment environment = sut.saveEnvironment("staging", payload);
 
@@ -258,7 +257,7 @@ class RepositoryDeploymentsTest {
 
     @Test
     void pages_shouldReturnTheSite_whenTheRepositoryHasOne() throws IOException {
-        final GitHubPagesSite site = DeploymentFixtures.pagesSite();
+        final GitHubPagesSite site = SdkFixtures.pagesSite();
         final GitHubPagesApi api = github.pages();
         doReturn(Optional.of(site)).when(api).getPages(OWNER, NAME);
 
@@ -282,7 +281,7 @@ class RepositoryDeploymentsTest {
 
     @Test
     void enablePages_shouldBuildFromTheRootOfTheBranch_whenOnlyTheBranchIsGiven() throws IOException {
-        final GitHubPagesSite site = DeploymentFixtures.pagesSite();
+        final GitHubPagesSite site = SdkFixtures.pagesSite();
         final GitHubPagesApi api = github.pages();
         doReturn(site).when(api).createPagesSite(eq(OWNER), eq(NAME), any(GitHubCreatePagesSitePayload.class));
         final ArgumentCaptor<GitHubCreatePagesSitePayload> payload =

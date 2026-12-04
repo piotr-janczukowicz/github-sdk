@@ -16,7 +16,6 @@ import io.github.piotr_janczukowicz.github.api.teams.GitHubTeamFull;
 import io.github.piotr_janczukowicz.github.api.teams.GitHubTeamNotificationSetting;
 import io.github.piotr_janczukowicz.github.api.teams.GitHubTeamPrivacy;
 import io.github.piotr_janczukowicz.github.api.teams.GitHubUpdateTeamPayload;
-import io.github.piotr_janczukowicz.github.sdk.fixtures.OrganizationFixtures;
 import io.github.piotr_janczukowicz.json.OptionalNull;
 import io.github.piotr_janczukowicz.testsupport.UnitTest;
 import java.io.IOException;
@@ -26,16 +25,16 @@ import org.mockito.ArgumentCaptor;
 @UnitTest
 class TeamUpdateTest {
 
-    private static final String ORG = OrganizationFixtures.ORG;
-    private static final String SLUG = OrganizationFixtures.SLUG;
+    private static final String ORG = SdkFixtures.ORG;
+    private static final String SLUG = SdkFixtures.ORGANIZATION_SLUG;
 
     private final GitHub github = mock(GitHub.class, RETURNS_DEEP_STUBS);
     private final Organization organization = GitHubSdk.of(github).organization(ORG);
-    private final Team team = new Team(organization, OrganizationFixtures.team());
+    private final Team team = new Team(organization, SdkFixtures.team());
 
     @Test
     void send_shouldSendOnlyTheSetFieldsAndReturnTheTeam_whenSeveralFieldsAreSet() throws IOException {
-        final GitHubTeamFull updated = OrganizationFixtures.team();
+        final GitHubTeamFull updated = SdkFixtures.team();
         final ArgumentCaptor<GitHubUpdateTeamPayload> payload = ArgumentCaptor.forClass(GitHubUpdateTeamPayload.class);
         when(github.teams().team().updateInOrg(eq(ORG), eq(SLUG), any(GitHubUpdateTeamPayload.class)))
                 .thenReturn(updated);
@@ -152,7 +151,7 @@ class TeamUpdateTest {
 
     private GitHubUpdateTeamPayload sentPayload(final TeamUpdate update) throws IOException {
         final ArgumentCaptor<GitHubUpdateTeamPayload> payload = ArgumentCaptor.forClass(GitHubUpdateTeamPayload.class);
-        final GitHubTeamFull updated = OrganizationFixtures.team();
+        final GitHubTeamFull updated = SdkFixtures.team();
         when(github.teams().team().updateInOrg(eq(ORG), eq(SLUG), any(GitHubUpdateTeamPayload.class)))
                 .thenReturn(updated);
         update.send();

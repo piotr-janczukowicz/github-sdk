@@ -19,7 +19,6 @@ import io.github.piotr_janczukowicz.github.api.pages.GitHubPagesSourcePath;
 import io.github.piotr_janczukowicz.github.api.pages.GitHubUpdatePagesSitePayload;
 import io.github.piotr_janczukowicz.github.sdk.GitHubSdk;
 import io.github.piotr_janczukowicz.github.sdk.Repository;
-import io.github.piotr_janczukowicz.github.sdk.fixtures.DeploymentFixtures;
 import io.github.piotr_janczukowicz.json.OptionalNull;
 import io.github.piotr_janczukowicz.testsupport.UnitTest;
 import java.io.IOException;
@@ -36,11 +35,11 @@ class PagesSiteUpdateTest {
     private final GitHub github = mock(GitHub.class, RETURNS_DEEP_STUBS);
     private final GitHubPagesApi api = github.pages();
     private final Repository repository = GitHubSdk.of(github).repository(OWNER, NAME);
-    private final PagesSite site = new PagesSite(repository, DeploymentFixtures.pagesSite());
+    private final PagesSite site = new PagesSite(repository, PagesFixtures.pagesSite());
 
     @Test
     void send_shouldSendOnlyTheSetFieldsAndReturnTheReloadedSite_whenSeveralFieldsAreSet() throws IOException {
-        final GitHubPagesSite reloaded = DeploymentFixtures.barePagesSite();
+        final GitHubPagesSite reloaded = PagesFixtures.barePagesSite();
         doReturn(Optional.of(reloaded)).when(api).getPages(OWNER, NAME);
 
         final PagesSite result = site.update()
@@ -65,7 +64,7 @@ class PagesSiteUpdateTest {
 
     @Test
     void send_shouldSendANullDomain_whenTheDomainIsCleared() throws IOException {
-        doReturn(Optional.of(DeploymentFixtures.barePagesSite())).when(api).getPages(OWNER, NAME);
+        doReturn(Optional.of(PagesFixtures.barePagesSite())).when(api).getPages(OWNER, NAME);
 
         site.update().clearCname().send();
 
@@ -74,7 +73,7 @@ class PagesSiteUpdateTest {
 
     @Test
     void send_shouldSendTheVisibility_whenIsPublicIsSet() throws IOException {
-        doReturn(Optional.of(DeploymentFixtures.barePagesSite())).when(api).getPages(OWNER, NAME);
+        doReturn(Optional.of(PagesFixtures.barePagesSite())).when(api).getPages(OWNER, NAME);
 
         site.update().isPublic(false).send();
 

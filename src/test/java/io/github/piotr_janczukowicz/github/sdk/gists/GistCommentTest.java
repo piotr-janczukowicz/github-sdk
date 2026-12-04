@@ -15,7 +15,6 @@ import io.github.piotr_janczukowicz.github.api.gists.GitHubGistCommentBuilder;
 import io.github.piotr_janczukowicz.github.api.gists.GitHubGistsCommentsApi;
 import io.github.piotr_janczukowicz.github.api.gists.GitHubUpdateCommentPayload;
 import io.github.piotr_janczukowicz.github.sdk.GitHubSdk;
-import io.github.piotr_janczukowicz.github.sdk.fixtures.GistFixtures;
 import io.github.piotr_janczukowicz.testsupport.UnitTest;
 import java.io.IOException;
 import java.util.Optional;

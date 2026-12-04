@@ -1,7 +1,7 @@
 package io.github.piotr_janczukowicz.github.sdk;
 
-import static io.github.piotr_janczukowicz.github.sdk.fixtures.WireCall.call;
-import static io.github.piotr_janczukowicz.github.sdk.fixtures.WireCall.repository;
+import static io.github.piotr_janczukowicz.github.sdk.wire.WireCall.call;
+import static io.github.piotr_janczukowicz.github.sdk.wire.WireCall.repository;
 import static io.github.piotr_janczukowicz.http.HttpMethod.DELETE;
 import static io.github.piotr_janczukowicz.http.HttpMethod.GET;
 import static io.github.piotr_janczukowicz.http.HttpMethod.PATCH;
@@ -17,12 +17,10 @@ import io.github.piotr_janczukowicz.github.api.packages.GitHubPackageType;
 import io.github.piotr_janczukowicz.github.api.repositories.GitHubCreateRepositoryInOrgPayloadBuilder;
 import io.github.piotr_janczukowicz.github.api.teams.GitHubCreateTeamPayloadBuilder;
 import io.github.piotr_janczukowicz.github.api.teams.GitHubTeamRole;
-import io.github.piotr_janczukowicz.github.sdk.fixtures.AccountsFixtures;
-import io.github.piotr_janczukowicz.github.sdk.fixtures.OrganizationFixtures;
-import io.github.piotr_janczukowicz.github.sdk.fixtures.WireCall;
 import io.github.piotr_janczukowicz.github.sdk.organizations.OrganizationInvitation;
 import io.github.piotr_janczukowicz.github.sdk.organizations.OrganizationVariable;
 import io.github.piotr_janczukowicz.github.sdk.organizations.OrganizationWebhook;
+import io.github.piotr_janczukowicz.github.sdk.wire.WireCall;
 import io.github.piotr_janczukowicz.test.http.StubHttpServer;
 import io.github.piotr_janczukowicz.testsupport.IntegrationTest;
 import java.util.List;
@@ -446,26 +444,26 @@ class OwnerWireTest {
     }
 
     private static Organization organization(final GitHubSdk sdk) {
-        return sdk.organization(OrganizationFixtures.ORG);
+        return sdk.organization(SdkFixtures.ORG);
     }
 
     private static Team team(final GitHubSdk sdk) {
-        return new Team(organization(sdk), OrganizationFixtures.team());
+        return new Team(organization(sdk), SdkFixtures.team());
     }
 
     private static User user(final GitHubSdk sdk) {
-        return new User(sdk, AccountsFixtures.userView());
+        return new User(sdk, SdkFixtures.userView());
     }
 
     private static OrganizationInvitation invitation(final GitHubSdk sdk) {
-        return new OrganizationInvitation(organization(sdk), OrganizationFixtures.invitation());
+        return new OrganizationInvitation(organization(sdk), SdkFixtures.invitation());
     }
 
     private static OrganizationVariable organizationVariable(final GitHubSdk sdk) {
-        return new OrganizationVariable(organization(sdk), OrganizationFixtures.variable());
+        return new OrganizationVariable(organization(sdk), SdkFixtures.variable());
     }
 
     private static OrganizationWebhook webhook(final GitHubSdk sdk) {
-        return new OrganizationWebhook(organization(sdk), OrganizationFixtures.hook());
+        return new OrganizationWebhook(organization(sdk), SdkFixtures.hook());
     }
 }

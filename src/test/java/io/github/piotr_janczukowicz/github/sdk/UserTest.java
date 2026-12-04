@@ -21,7 +21,6 @@ import io.github.piotr_janczukowicz.github.api.organizations.GitHubOrganizationF
 import io.github.piotr_janczukowicz.github.api.users.GitHubAuthenticatedUser;
 import io.github.piotr_janczukowicz.github.api.users.GitHubUser;
 import io.github.piotr_janczukowicz.github.api.users.GitHubUserView;
-import io.github.piotr_janczukowicz.github.sdk.fixtures.GistFixtures;
 import io.github.piotr_janczukowicz.github.sdk.gists.Gist;
 import io.github.piotr_janczukowicz.testsupport.UnitTest;
 import java.io.IOException;
@@ -222,11 +221,11 @@ class UserTest {
         final GitHubUser response = mock(GitHubUser.class);
         when(response.login()).thenReturn("octocat");
         final User sut = new User(sdk, response);
-        final GitHubBaseGist listed = GistFixtures.baseGist();
-        final GitHubGistSimple loaded = GistFixtures.gist();
+        final GitHubBaseGist listed = SdkFixtures.baseGist();
+        final GitHubGistSimple loaded = SdkFixtures.gist();
         when(github.gists().gist().listForUser(eq("octocat")).stream()).thenReturn(Stream.of(listed));
         final GitHubGistApi api = github.gists().gist();
-        doReturn(Optional.of(loaded)).when(api).get(GistFixtures.ID);
+        doReturn(Optional.of(loaded)).when(api).get(SdkFixtures.ID);
 
         final List<Gist> gists = sut.gists().toList();
 

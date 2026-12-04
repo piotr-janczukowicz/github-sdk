@@ -1,4 +1,4 @@
-package io.github.piotr_janczukowicz.github.sdk.fixtures;
+package io.github.piotr_janczukowicz.github.sdk.actions;
 
 import static org.mockito.Mockito.lenient;
 import static org.mockito.Mockito.mock;
@@ -7,15 +7,15 @@ import io.github.piotr_janczukowicz.github.api.actions.GitHubRunner;
 import io.github.piotr_janczukowicz.github.api.actions.GitHubRunnerLabel;
 import java.util.List;
 
-public final class RunnerFixtures {
-
-    public static final long RUNNER_ID = 101L;
+final class RunnerFixtures {
 
     private RunnerFixtures() {
         throw new UnsupportedOperationException("Utility class");
     }
 
-    public static GitHubRunner runner() {
+    static final long RUNNER_ID = 101L;
+
+    static GitHubRunner runner() {
         final GitHubRunnerLabel label = mock(GitHubRunnerLabel.class);
         final GitHubRunner runner = mock(GitHubRunner.class);
         lenient().when(runner.id()).thenReturn(RUNNER_ID);

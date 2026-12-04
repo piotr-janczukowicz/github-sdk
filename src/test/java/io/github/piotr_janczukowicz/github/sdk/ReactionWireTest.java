@@ -1,7 +1,7 @@
 package io.github.piotr_janczukowicz.github.sdk;
 
-import static io.github.piotr_janczukowicz.github.sdk.fixtures.WireCall.REPO;
-import static io.github.piotr_janczukowicz.github.sdk.fixtures.WireCall.repository;
+import static io.github.piotr_janczukowicz.github.sdk.wire.WireCall.REPO;
+import static io.github.piotr_janczukowicz.github.sdk.wire.WireCall.repository;
 import static io.github.piotr_janczukowicz.http.HttpHeaderNames.CONTENT_TYPE;
 import static io.github.piotr_janczukowicz.http.HttpMethod.DELETE;
 import static io.github.piotr_janczukowicz.http.HttpMethod.POST;
@@ -12,17 +12,12 @@ import io.github.piotr_janczukowicz.github.api.reactions.GitHubReleaseReactionCo
 import io.github.piotr_janczukowicz.github.client.GitHubClient;
 import io.github.piotr_janczukowicz.github.sdk.content.CommitComment;
 import io.github.piotr_janczukowicz.github.sdk.content.Release;
-import io.github.piotr_janczukowicz.github.sdk.fixtures.ExtrasFixtures;
-import io.github.piotr_janczukowicz.github.sdk.fixtures.IssuesFixtures;
-import io.github.piotr_janczukowicz.github.sdk.fixtures.PullRequestsFixtures;
-import io.github.piotr_janczukowicz.github.sdk.fixtures.RepositoryContentFixtures;
-import io.github.piotr_janczukowicz.github.sdk.fixtures.ReviewsFixtures;
-import io.github.piotr_janczukowicz.github.sdk.fixtures.StubServerFixtures;
 import io.github.piotr_janczukowicz.github.sdk.issues.Issue;
 import io.github.piotr_janczukowicz.github.sdk.issues.IssueComment;
 import io.github.piotr_janczukowicz.github.sdk.pulls.PullRequest;
 import io.github.piotr_janczukowicz.github.sdk.pulls.PullRequestReviewComment;
 import io.github.piotr_janczukowicz.github.sdk.reactions.Reaction;
+import io.github.piotr_janczukowicz.github.sdk.wire.StubServerFixtures;
 import io.github.piotr_janczukowicz.test.http.StubHttpServer;
 import io.github.piotr_janczukowicz.testsupport.IntegrationTest;
 import java.io.IOException;
@@ -61,29 +56,28 @@ class ReactionWireTest {
                 new Flow(
                         "Issue.react(content) then Reaction.delete()",
                         REPO + "/issues/42",
-                        sdk -> new Issue(repository(sdk), IssuesFixtures.issue()).react(heart)),
+                        sdk -> new Issue(repository(sdk), SdkFixtures.issue()).react(heart)),
                 new Flow(
                         "IssueComment.react(content) then Reaction.delete()",
                         REPO + "/issues/comments/2002",
                         sdk -> new IssueComment(
-                                        new Issue(repository(sdk), IssuesFixtures.issue()),
-                                        IssuesFixtures.issueComment())
+                                        new Issue(repository(sdk), SdkFixtures.issue()), SdkFixtures.issueComment())
                                 .react(heart)),
                 new Flow(
                         "PullRequestReviewComment.react(content) then Reaction.delete()",
                         REPO + "/pulls/comments/91",
                         sdk -> new PullRequestReviewComment(
-                                        new PullRequest(repository(sdk), PullRequestsFixtures.pullRequest()),
-                                        ReviewsFixtures.comment())
+                                        new PullRequest(repository(sdk), SdkFixtures.pullRequest()),
+                                        SdkFixtures.comment())
                                 .react(heart)),
                 new Flow(
                         "CommitComment.react(content) then Reaction.delete()",
                         REPO + "/comments/11",
-                        sdk -> new CommitComment(repository(sdk), ExtrasFixtures.commitComment()).react(heart)),
+                        sdk -> new CommitComment(repository(sdk), SdkFixtures.commitComment()).react(heart)),
                 new Flow(
                         "Release.react(content) then Reaction.delete()",
                         REPO + "/releases/9009",
-                        sdk -> new Release(repository(sdk), RepositoryContentFixtures.release())
+                        sdk -> new Release(repository(sdk), SdkFixtures.release())
                                 .react(GitHubReleaseReactionContent.HEART)));
     }
 
