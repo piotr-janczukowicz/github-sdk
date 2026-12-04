@@ -10,6 +10,7 @@ import io.github.piotr_janczukowicz.github.api.pullrequests.GitHubDismissReviewP
 import io.github.piotr_janczukowicz.github.api.pullrequests.GitHubDismissReviewPayloadBuilder;
 import io.github.piotr_janczukowicz.github.api.pullrequests.GitHubPullRequestReview;
 import io.github.piotr_janczukowicz.github.api.pullrequests.GitHubPullRequestReviewEvent;
+import io.github.piotr_janczukowicz.github.api.pullrequests.GitHubPullRequestReviewState;
 import io.github.piotr_janczukowicz.github.api.pullrequests.GitHubReviewComment;
 import io.github.piotr_janczukowicz.github.api.pullrequests.GitHubSubmitReviewPayload;
 import io.github.piotr_janczukowicz.github.api.pullrequests.GitHubSubmitReviewPayloadBuilder;
@@ -27,10 +28,6 @@ import org.jspecify.annotations.Nullable;
  * complete response for every field the accessors here do not cover.
  */
 public final class PullRequestReview {
-
-    private static final String APPROVED = "APPROVED";
-    private static final String DISMISSED = "DISMISSED";
-    private static final String PENDING = "PENDING";
 
     private final PullRequest pullRequest;
     private final GitHubPullRequestReview response;
@@ -67,13 +64,12 @@ public final class PullRequestReview {
     }
 
     /**
-     * Returns the state exactly as GitHub reports it, for example {@code APPROVED}, {@code CHANGES_REQUESTED},
-     * {@code COMMENTED}, {@code DISMISSED} or {@code PENDING}. GitHub's specification does not list the values, so the
-     * SDK does not turn them into an enum.
+     * Returns the review state as the client decoded it. The client maps a state it does not know to its own
+     * {@code UNRECOGNIZED} constant.
      *
      * @return the state
      */
-    public String state() {
+    public GitHubPullRequestReviewState state() {
         return response.state();
     }
 
@@ -83,7 +79,7 @@ public final class PullRequestReview {
      * @return {@code true} when the state is {@code APPROVED}
      */
     public boolean isApproved() {
-        return APPROVED.equals(response.state());
+        return response.state() == GitHubPullRequestReviewState.APPROVED;
     }
 
     /**
@@ -92,7 +88,7 @@ public final class PullRequestReview {
      * @return {@code true} when the state is {@code DISMISSED}
      */
     public boolean isDismissed() {
-        return DISMISSED.equals(response.state());
+        return response.state() == GitHubPullRequestReviewState.DISMISSED;
     }
 
     /**
@@ -101,7 +97,7 @@ public final class PullRequestReview {
      * @return {@code true} when the state is {@code PENDING}
      */
     public boolean isPending() {
-        return PENDING.equals(response.state());
+        return response.state() == GitHubPullRequestReviewState.PENDING;
     }
 
     /**

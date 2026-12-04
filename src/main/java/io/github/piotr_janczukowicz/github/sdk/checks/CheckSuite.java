@@ -5,8 +5,8 @@ import static io.github.piotr_janczukowicz.util.ValidationUtils.requireNonNull;
 
 import io.github.piotr_janczukowicz.github.api.GitHub;
 import io.github.piotr_janczukowicz.github.api.checks.GitHubCheckSuite;
-import io.github.piotr_janczukowicz.github.api.checks.GitHubCheckSuiteConclusion;
-import io.github.piotr_janczukowicz.github.api.checks.GitHubCheckSuiteStatus;
+import io.github.piotr_janczukowicz.github.api.common.GitHubCheckSuiteConclusion;
+import io.github.piotr_janczukowicz.github.api.common.GitHubCheckSuiteStatus;
 import io.github.piotr_janczukowicz.github.sdk.Repository;
 import io.github.piotr_janczukowicz.github.sdk.internal.Internals;
 import java.io.IOException;

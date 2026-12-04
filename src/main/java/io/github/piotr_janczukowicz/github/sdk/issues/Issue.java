@@ -9,6 +9,7 @@ import static io.github.piotr_janczukowicz.util.ValidationUtils.requireNotBlankE
 import io.github.piotr_janczukowicz.github.api.GitHub;
 import io.github.piotr_janczukowicz.github.api.common.GitHubIssue;
 import io.github.piotr_janczukowicz.github.api.common.GitHubIssueLabel;
+import io.github.piotr_janczukowicz.github.api.common.GitHubIssueState;
 import io.github.piotr_janczukowicz.github.api.common.GitHubSimpleUser;
 import io.github.piotr_janczukowicz.github.api.issues.GitHubAddAssigneesAssignee;
 import io.github.piotr_janczukowicz.github.api.issues.GitHubAddAssigneesPayload;
@@ -18,7 +19,6 @@ import io.github.piotr_janczukowicz.github.api.issues.GitHubAddLabelsPayload;
 import io.github.piotr_janczukowicz.github.api.issues.GitHubAddSubIssuePayloadBuilder;
 import io.github.piotr_janczukowicz.github.api.issues.GitHubCreateCommentPayload;
 import io.github.piotr_janczukowicz.github.api.issues.GitHubIssueEventForIssue;
-import io.github.piotr_janczukowicz.github.api.issues.GitHubIssueUpdateState;
 import io.github.piotr_janczukowicz.github.api.issues.GitHubRemoveAssigneesPayload;
 import io.github.piotr_janczukowicz.github.api.issues.GitHubRemoveSubIssuePayload;
 import io.github.piotr_janczukowicz.github.api.issues.GitHubReprioritizeSubIssuePayload;
@@ -90,23 +90,12 @@ public final class Issue {
     }
 
     /**
-     * Returns the issue state.
+     * Returns the issue state as the client decoded it. The client maps a state it does not know to its own
+     * {@code UNRECOGNIZED} constant.
      *
      * @return the state
-     * @throws IllegalArgumentException if GitHub returns a state other than {@code open} or {@code closed};
-     *     {@link #stateName()} still returns it
      */
-    public IssueState state() {
-        return IssueState.of(stateName());
-    }
-
-    /**
-     * Returns the state exactly as GitHub spelled it, such as {@code open}. Use it when {@link #state()} throws
-     * {@link IllegalArgumentException} because GitHub returned a state this SDK does not know yet.
-     *
-     * @return the raw state name
-     */
-    public String stateName() {
+    public GitHubIssueState state() {
         return response.state();
     }
 
@@ -289,7 +278,7 @@ public final class Issue {
      * @throws IllegalStateException if the issue is gone after the update
      */
     public Issue close() throws IOException {
-        return changeState(GitHubIssueUpdateState.CLOSED);
+        return changeState(GitHubIssueState.CLOSED);
     }
 
     /**
@@ -301,7 +290,7 @@ public final class Issue {
      * @throws IllegalStateException if the issue is gone after the update
      */
     public Issue reopen() throws IOException {
-        return changeState(GitHubIssueUpdateState.OPEN);
+        return changeState(GitHubIssueState.OPEN);
     }
 
     /**
@@ -651,7 +640,7 @@ public final class Issue {
                 .reprioritizeSubIssue(repository.owner(), repository.name(), number(), payload));
     }
 
-    private Issue changeState(final GitHubIssueUpdateState state) throws IOException {
+    private Issue changeState(final GitHubIssueState state) throws IOException {
         return apply(GitHubUpdateIssuePayloadBuilder.builder().state(state).build());
     }
 

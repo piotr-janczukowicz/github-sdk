@@ -10,6 +10,8 @@ import io.github.piotr_janczukowicz.github.api.actions.GitHubListJobsForWorkflow
 import io.github.piotr_janczukowicz.github.api.actions.GitHubReRunWorkflowFailedJobsPayload;
 import io.github.piotr_janczukowicz.github.api.actions.GitHubReRunWorkflowPayload;
 import io.github.piotr_janczukowicz.github.api.actions.GitHubWorkflowRun;
+import io.github.piotr_janczukowicz.github.api.common.GitHubCheckSuiteConclusion;
+import io.github.piotr_janczukowicz.github.api.common.GitHubCheckSuiteStatus;
 import io.github.piotr_janczukowicz.github.sdk.Repository;
 import io.github.piotr_janczukowicz.github.sdk.internal.Internals;
 import java.io.IOException;
@@ -20,15 +22,11 @@ import java.util.stream.Stream;
 
 /**
  * A workflow run of a {@link Repository}, as GitHub returned it. The object is immutable, and {@link #response()} gives
- * the complete response for every field the accessors here do not cover. The client types the status and the conclusion
- * of a run as text, so they are kept as GitHub wrote them, for example {@code completed} and {@code success}.
+ * the complete response for every field the accessors here do not cover.
  */
 public final class WorkflowRun {
 
     private static final long FIRST_ATTEMPT = 1;
-
-    private static final String COMPLETED = "completed";
-    private static final String SUCCESS = "success";
 
     private final Repository repository;
     private final GitHubWorkflowRun response;
@@ -110,20 +108,22 @@ public final class WorkflowRun {
     }
 
     /**
-     * Returns how far the run has come, as GitHub wrote it, for example {@code queued} or {@code completed}.
+     * Returns how far the run has come, as the client decoded it. The client maps a status it does not know to its own
+     * {@code UNRECOGNIZED} constant.
      *
      * @return the status, or empty when GitHub reports none
      */
-    public Optional<String> status() {
+    public Optional<GitHubCheckSuiteStatus> status() {
         return Optional.ofNullable(response.status());
     }
 
     /**
-     * Returns the outcome of a finished run, as GitHub wrote it, for example {@code success} or {@code failure}.
+     * Returns the outcome of a finished run, as the client decoded it. The client maps a conclusion it does not know to
+     * its own {@code UNRECOGNIZED} constant.
      *
      * @return the conclusion, or empty while the run has not completed
      */
-    public Optional<String> conclusion() {
+    public Optional<GitHubCheckSuiteConclusion> conclusion() {
         return Optional.ofNullable(response.conclusion());
     }
 
@@ -133,7 +133,7 @@ public final class WorkflowRun {
      * @return {@code true} when the status is {@code completed}
      */
     public boolean isCompleted() {
-        return COMPLETED.equals(response.status());
+        return response.status() == GitHubCheckSuiteStatus.COMPLETED;
     }
 
     /**
@@ -142,7 +142,7 @@ public final class WorkflowRun {
      * @return {@code true} when the conclusion is {@code success}
      */
     public boolean isSuccessful() {
-        return SUCCESS.equals(response.conclusion());
+        return response.conclusion() == GitHubCheckSuiteConclusion.SUCCESS;
     }
 
     /**

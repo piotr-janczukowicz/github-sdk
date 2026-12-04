@@ -12,6 +12,7 @@ import static io.github.piotr_janczukowicz.http.HttpMethod.PUT;
 import io.github.piotr_janczukowicz.github.api.checks.GitHubUpdateCheckRunConclusion;
 import io.github.piotr_janczukowicz.github.api.checks.GitHubUpdateCheckRunPayloadBuilder;
 import io.github.piotr_janczukowicz.github.api.codescanning.GitHubCodeScanningAlertDismissedReason;
+import io.github.piotr_janczukowicz.github.api.collaborators.GitHubRepositoryInvitationPermission;
 import io.github.piotr_janczukowicz.github.api.common.GitHubRepositoryRuleEnforcement;
 import io.github.piotr_janczukowicz.github.api.dependabot.GitHubDependabotAlertDismissedReason;
 import io.github.piotr_janczukowicz.github.api.deployments.GitHubCreateDeploymentStatusPayloadBuilder;
@@ -24,7 +25,6 @@ import io.github.piotr_janczukowicz.github.sdk.checks.CheckRun;
 import io.github.piotr_janczukowicz.github.sdk.checks.CheckSuite;
 import io.github.piotr_janczukowicz.github.sdk.collaborators.Collaborator;
 import io.github.piotr_janczukowicz.github.sdk.collaborators.Invitation;
-import io.github.piotr_janczukowicz.github.sdk.collaborators.RepositoryPermission;
 import io.github.piotr_janczukowicz.github.sdk.deploykeys.DeployKey;
 import io.github.piotr_janczukowicz.github.sdk.deployments.Deployment;
 import io.github.piotr_janczukowicz.github.sdk.deployments.Environment;
@@ -125,7 +125,7 @@ class RepositoryResourcesWireTest {
                         "Invitation.updatePermission(permission)",
                         PATCH,
                         INVITATION,
-                        sdk -> invitation(sdk).updatePermission(RepositoryPermission.PUSH)),
+                        sdk -> invitation(sdk).updatePermission(GitHubRepositoryInvitationPermission.WRITE)),
                 call(
                         "Invitation.cancel()",
                         DELETE,

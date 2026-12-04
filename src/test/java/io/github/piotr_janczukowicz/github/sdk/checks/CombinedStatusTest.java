@@ -6,6 +6,7 @@ import static org.mockito.Mockito.mock;
 
 import io.github.piotr_janczukowicz.github.api.GitHub;
 import io.github.piotr_janczukowicz.github.api.commits.GitHubCombinedCommitStatus;
+import io.github.piotr_janczukowicz.github.api.commits.GitHubCombinedCommitStatusState;
 import io.github.piotr_janczukowicz.github.sdk.GitHubSdk;
 import io.github.piotr_janczukowicz.github.sdk.Repository;
 import io.github.piotr_janczukowicz.github.sdk.content.Commit;
@@ -22,12 +23,13 @@ class CombinedStatusTest {
 
     @Test
     void accessors_shouldExposeTheResponse_whenStatusIsLoaded() {
-        final GitHubCombinedCommitStatus response = ChecksFixtures.combinedStatus("success");
+        final GitHubCombinedCommitStatus response =
+                ChecksFixtures.combinedStatus(GitHubCombinedCommitStatusState.SUCCESS);
         final CombinedStatus sut = new CombinedStatus(commit, response);
 
         assertSoftly(softly -> {
             softly.assertThat(sut.commit()).isSameAs(commit);
-            softly.assertThat(sut.state()).isEqualTo("success");
+            softly.assertThat(sut.state()).isEqualTo(GitHubCombinedCommitStatusState.SUCCESS);
             softly.assertThat(sut.statuses()).isSameAs(response.statuses());
             softly.assertThat(sut.response()).isSameAs(response);
         });
@@ -35,7 +37,7 @@ class CombinedStatusTest {
 
     @Test
     void isSuccessful_shouldBeTrue_whenTheStateIsSuccess() {
-        final CombinedStatus status = combined("success");
+        final CombinedStatus status = combined(GitHubCombinedCommitStatusState.SUCCESS);
 
         final boolean success = status.isSuccessful();
 
@@ -44,7 +46,7 @@ class CombinedStatusTest {
 
     @Test
     void isSuccessful_shouldBeFalse_whenTheStateIsFailure() {
-        final CombinedStatus status = combined("failure");
+        final CombinedStatus status = combined(GitHubCombinedCommitStatusState.FAILURE);
 
         final boolean success = status.isSuccessful();
 
@@ -53,7 +55,7 @@ class CombinedStatusTest {
 
     @Test
     void isFailed_shouldBeTrue_whenTheStateIsFailure() {
-        final CombinedStatus status = combined("failure");
+        final CombinedStatus status = combined(GitHubCombinedCommitStatusState.FAILURE);
 
         final boolean failure = status.isFailed();
 
@@ -62,7 +64,7 @@ class CombinedStatusTest {
 
     @Test
     void isFailed_shouldBeFalse_whenTheStateIsSuccess() {
-        final CombinedStatus status = combined("success");
+        final CombinedStatus status = combined(GitHubCombinedCommitStatusState.SUCCESS);
 
         final boolean failure = status.isFailed();
 
@@ -71,7 +73,7 @@ class CombinedStatusTest {
 
     @Test
     void isPending_shouldBeTrue_whenTheStateIsPending() {
-        final CombinedStatus status = combined("pending");
+        final CombinedStatus status = combined(GitHubCombinedCommitStatusState.PENDING);
 
         final boolean pending = status.isPending();
 
@@ -80,14 +82,14 @@ class CombinedStatusTest {
 
     @Test
     void isPending_shouldBeFalse_whenTheStateIsSuccess() {
-        final CombinedStatus status = combined("success");
+        final CombinedStatus status = combined(GitHubCombinedCommitStatusState.SUCCESS);
 
         final boolean pending = status.isPending();
 
         assertThat(pending).isFalse();
     }
 
-    private CombinedStatus combined(final String state) {
+    private CombinedStatus combined(final GitHubCombinedCommitStatusState state) {
         return new CombinedStatus(commit, ChecksFixtures.combinedStatus(state));
     }
 }

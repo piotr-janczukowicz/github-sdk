@@ -18,7 +18,6 @@ import io.github.piotr_janczukowicz.github.api.collaborators.GitHubRepositoryCol
 import io.github.piotr_janczukowicz.github.api.collaborators.GitHubRepositoryInvitation;
 import io.github.piotr_janczukowicz.github.sdk.collaborators.Collaborator;
 import io.github.piotr_janczukowicz.github.sdk.collaborators.Invitation;
-import io.github.piotr_janczukowicz.github.sdk.collaborators.RepositoryPermission;
 import io.github.piotr_janczukowicz.github.sdk.fixtures.CollaboratorsFixtures;
 import io.github.piotr_janczukowicz.testsupport.UnitTest;
 import java.io.IOException;
@@ -155,11 +154,32 @@ class RepositoryCollaboratorsTest {
         final ArgumentCaptor<GitHubAddCollaboratorPayload> payload =
                 ArgumentCaptor.forClass(GitHubAddCollaboratorPayload.class);
 
-        sut.addCollaborator("hubot", RepositoryPermission.PUSH);
+        sut.addCollaborator("hubot", "push");
 
         verify(github.collaborators().collaborator())
                 .addCollaborator(eq(OWNER), eq(NAME), eq("hubot"), payload.capture());
         assertThat(payload.getValue().permission()).isEqualTo("push");
+    }
+
+    @Test
+    void addCollaborator_shouldSendTheCustomRoleName_whenOneIsGiven() throws IOException {
+        when(github.collaborators().collaborator().addCollaborator(eq(OWNER), eq(NAME), eq("hubot"), any()))
+                .thenReturn(Optional.of(CollaboratorsFixtures.invitation()));
+        final ArgumentCaptor<GitHubAddCollaboratorPayload> payload =
+                ArgumentCaptor.forClass(GitHubAddCollaboratorPayload.class);
+
+        sut.addCollaborator("hubot", "release-manager");
+
+        verify(github.collaborators().collaborator())
+                .addCollaborator(eq(OWNER), eq(NAME), eq("hubot"), payload.capture());
+        assertThat(payload.getValue().permission()).isEqualTo("release-manager");
+    }
+
+    @Test
+    void addCollaborator_shouldThrowIllegalArgumentException_whenPermissionIsBlank() {
+        final Throwable thrown = catchThrowable(() -> sut.addCollaborator("hubot", " "));
+
+        assertThat(thrown).isInstanceOf(IllegalArgumentException.class).hasMessageContaining("permission");
     }
 
     @Test

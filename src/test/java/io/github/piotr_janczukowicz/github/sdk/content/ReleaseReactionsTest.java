@@ -13,7 +13,6 @@ import static org.mockito.Mockito.when;
 import io.github.piotr_janczukowicz.github.api.GitHub;
 import io.github.piotr_janczukowicz.github.api.reactions.GitHubCreateReactionForReleasePayload;
 import io.github.piotr_janczukowicz.github.api.reactions.GitHubReaction;
-import io.github.piotr_janczukowicz.github.api.reactions.GitHubReactionContent;
 import io.github.piotr_janczukowicz.github.api.reactions.GitHubReleaseReactionContent;
 import io.github.piotr_janczukowicz.github.sdk.GitHubSdk;
 import io.github.piotr_janczukowicz.github.sdk.Repository;
@@ -25,8 +24,6 @@ import java.io.IOException;
 import java.util.List;
 import java.util.stream.Stream;
 import org.junit.jupiter.api.Test;
-import org.junit.jupiter.params.ParameterizedTest;
-import org.junit.jupiter.params.provider.EnumSource;
 import org.mockito.ArgumentCaptor;
 
 @UnitTest
@@ -48,7 +45,7 @@ class ReleaseReactionsTest {
         final ArgumentCaptor<GitHubCreateReactionForReleasePayload> payload =
                 ArgumentCaptor.forClass(GitHubCreateReactionForReleasePayload.class);
 
-        final Reaction reaction = sut.react(GitHubReactionContent.EYES);
+        final Reaction reaction = sut.react(GitHubReleaseReactionContent.EYES);
 
         verify(github.reactions()).createForRelease(eq(OWNER), eq(NAME), eq(ID), payload.capture());
         assertSoftly(softly -> {
@@ -62,17 +59,6 @@ class ReleaseReactionsTest {
         final Throwable thrown = catchThrowable(() -> sut.react(null));
 
         assertThat(thrown).isInstanceOf(NullPointerException.class).hasMessageContaining("content");
-    }
-
-    @ParameterizedTest
-    @EnumSource(
-            value = GitHubReactionContent.class,
-            names = {"MINUS_ONE", "CONFUSED"})
-    void react_shouldThrowIllegalArgumentException_whenTheReleaseDoesNotAcceptTheEmoji(
-            final GitHubReactionContent content) {
-        final Throwable thrown = catchThrowable(() -> sut.react(content));
-
-        assertThat(thrown).isInstanceOf(IllegalArgumentException.class).hasMessageContaining(content.name());
     }
 
     @Test

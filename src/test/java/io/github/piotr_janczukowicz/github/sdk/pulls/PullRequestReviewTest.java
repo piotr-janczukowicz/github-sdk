@@ -17,6 +17,7 @@ import io.github.piotr_janczukowicz.github.api.pullrequests.GitHubDismissReviewP
 import io.github.piotr_janczukowicz.github.api.pullrequests.GitHubPullRequestReview;
 import io.github.piotr_janczukowicz.github.api.pullrequests.GitHubPullRequestReviewBuilder;
 import io.github.piotr_janczukowicz.github.api.pullrequests.GitHubPullRequestReviewEvent;
+import io.github.piotr_janczukowicz.github.api.pullrequests.GitHubPullRequestReviewState;
 import io.github.piotr_janczukowicz.github.api.pullrequests.GitHubPullRequestsCommentsApi;
 import io.github.piotr_janczukowicz.github.api.pullrequests.GitHubPullRequestsReviewsApi;
 import io.github.piotr_janczukowicz.github.api.pullrequests.GitHubReviewComment;
@@ -53,7 +54,7 @@ class PullRequestReviewTest {
         assertSoftly(softly -> {
             softly.assertThat(sut.pullRequest()).isSameAs(pullRequest);
             softly.assertThat(sut.id()).isEqualTo(ID);
-            softly.assertThat(sut.state()).isEqualTo("APPROVED");
+            softly.assertThat(sut.state()).isEqualTo(GitHubPullRequestReviewState.APPROVED);
             softly.assertThat(sut.body()).isEqualTo("Looks good");
             softly.assertThat(sut.author()).containsSame(response.user());
             softly.assertThat(sut.response()).isSameAs(response);
@@ -78,7 +79,7 @@ class PullRequestReviewTest {
 
     @Test
     void isApproved_shouldBeFalse_whenTheStateIsDismissed() {
-        final PullRequestReview dismissed = review("DISMISSED");
+        final PullRequestReview dismissed = review(GitHubPullRequestReviewState.DISMISSED);
 
         final boolean result = dismissed.isApproved();
 
@@ -87,7 +88,7 @@ class PullRequestReviewTest {
 
     @Test
     void isDismissed_shouldBeTrue_whenTheStateIsDismissed() {
-        final PullRequestReview dismissed = review("DISMISSED");
+        final PullRequestReview dismissed = review(GitHubPullRequestReviewState.DISMISSED);
 
         final boolean result = dismissed.isDismissed();
 
@@ -103,7 +104,7 @@ class PullRequestReviewTest {
 
     @Test
     void isPending_shouldBeTrue_whenTheStateIsPending() {
-        final PullRequestReview pending = review("PENDING");
+        final PullRequestReview pending = review(GitHubPullRequestReviewState.PENDING);
 
         final boolean result = pending.isPending();
 
@@ -119,7 +120,8 @@ class PullRequestReviewTest {
 
     @Test
     void update_shouldSendTheBodyAndReturnTheUpdatedReview_whenCalled() throws IOException {
-        final GitHubPullRequestReview updated = review("PENDING").response();
+        final GitHubPullRequestReview updated =
+                review(GitHubPullRequestReviewState.PENDING).response();
         when(github.pullRequests().reviews().updateReview(eq(OWNER), eq(NAME), eq(NUMBER), eq(ID), any()))
                 .thenReturn(updated);
         final ArgumentCaptor<GitHubUpdateReviewPayload> payload =
@@ -145,7 +147,8 @@ class PullRequestReviewTest {
 
     @Test
     void submit_shouldSendTheEventAndBody_whenBothAreGiven() throws IOException {
-        final GitHubPullRequestReview submitted = review("CHANGES_REQUESTED").response();
+        final GitHubPullRequestReview submitted =
+                review(GitHubPullRequestReviewState.CHANGES_REQUESTED).response();
         when(github.pullRequests().reviews().submitReview(eq(OWNER), eq(NAME), eq(NUMBER), eq(ID), any()))
                 .thenReturn(submitted);
         final ArgumentCaptor<GitHubSubmitReviewPayload> payload =
@@ -189,7 +192,8 @@ class PullRequestReviewTest {
 
     @Test
     void dismiss_shouldSendTheMessageAndReturnTheDismissedReview_whenCalled() throws IOException {
-        final GitHubPullRequestReview dismissed = review("DISMISSED").response();
+        final GitHubPullRequestReview dismissed =
+                review(GitHubPullRequestReviewState.DISMISSED).response();
         when(github.pullRequests().reviews().dismissReview(eq(OWNER), eq(NAME), eq(NUMBER), eq(ID), any()))
                 .thenReturn(dismissed);
         final ArgumentCaptor<GitHubDismissReviewPayload> payload =
@@ -256,7 +260,8 @@ class PullRequestReviewTest {
 
     @Test
     void refresh_shouldReturnTheReloadedReview_whenItExists() throws IOException {
-        final GitHubPullRequestReview reloaded = review("DISMISSED").response();
+        final GitHubPullRequestReview reloaded =
+                review(GitHubPullRequestReviewState.DISMISSED).response();
         final GitHubPullRequestsReviewsApi reviews = github.pullRequests().reviews();
         doReturn(Optional.of(reloaded)).when(reviews).getReview(OWNER, NAME, NUMBER, ID);
 
@@ -279,7 +284,7 @@ class PullRequestReviewTest {
         assertThat(thrown).isInstanceOf(IllegalStateException.class).hasMessageContaining("is gone");
     }
 
-    private PullRequestReview review(final String state) {
+    private PullRequestReview review(final GitHubPullRequestReviewState state) {
         return new PullRequestReview(pullRequest, ReviewsFixtures.reviewInState(state));
     }
 

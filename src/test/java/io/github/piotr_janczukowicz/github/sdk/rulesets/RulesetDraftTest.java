@@ -25,11 +25,7 @@ import io.github.piotr_janczukowicz.github.sdk.fixtures.RulesetFixtures;
 import io.github.piotr_janczukowicz.json.OptionalNull;
 import io.github.piotr_janczukowicz.testsupport.UnitTest;
 import java.io.IOException;
-import java.util.stream.Stream;
 import org.junit.jupiter.api.Test;
-import org.junit.jupiter.params.ParameterizedTest;
-import org.junit.jupiter.params.provider.Arguments;
-import org.junit.jupiter.params.provider.MethodSource;
 import org.mockito.ArgumentCaptor;
 
 @UnitTest
@@ -56,8 +52,8 @@ class RulesetDraftTest {
                 .includeRefs("~DEFAULT_BRANCH")
                 .excludeRefs("refs/heads/legacy")
                 .rule(rule)
-                .bypass(BypassActorType.TEAM, 7L, BypassMode.ALWAYS)
-                .bypassDeployKeys(BypassMode.PULL_REQUEST);
+                .bypass(GitHubRepositoryRulesetBypassActorType.TEAM, 7L, GitHubRepositoryRulesetBypassMode.ALWAYS)
+                .bypassDeployKeys(GitHubRepositoryRulesetBypassMode.PULL_REQUEST);
         final ArgumentCaptor<GitHubCreateRepoRulesetPayload> payload =
                 ArgumentCaptor.forClass(GitHubCreateRepoRulesetPayload.class);
 
@@ -202,7 +198,7 @@ class RulesetDraftTest {
     void bypass_shouldThrowNullPointerException_whenTypeIsNull() {
         final RulesetDraft sut = branchDraft();
 
-        final Throwable thrown = catchThrowable(() -> sut.bypass(null, 1L, BypassMode.ALWAYS));
+        final Throwable thrown = catchThrowable(() -> sut.bypass(null, 1L, GitHubRepositoryRulesetBypassMode.ALWAYS));
 
         assertThat(thrown).isInstanceOf(NullPointerException.class).hasMessageContaining("type");
     }
@@ -211,7 +207,8 @@ class RulesetDraftTest {
     void bypass_shouldThrowNullPointerException_whenModeIsNull() {
         final RulesetDraft sut = branchDraft();
 
-        final Throwable thrown = catchThrowable(() -> sut.bypass(BypassActorType.TEAM, 1L, null));
+        final Throwable thrown =
+                catchThrowable(() -> sut.bypass(GitHubRepositoryRulesetBypassActorType.TEAM, 1L, null));
 
         assertThat(thrown).isInstanceOf(NullPointerException.class).hasMessageContaining("mode");
     }
@@ -223,25 +220,6 @@ class RulesetDraftTest {
         final Throwable thrown = catchThrowable(() -> sut.bypassDeployKeys(null));
 
         assertThat(thrown).isInstanceOf(NullPointerException.class).hasMessageContaining("mode");
-    }
-
-    @ParameterizedTest
-    @MethodSource("actorTypes")
-    void toClient_shouldMapTheValueToTheClient_whenUsed(
-            final BypassActorType type, final GitHubRepositoryRulesetBypassActorType expected) {
-        final GitHubRepositoryRulesetBypassActorType client = type.toClient();
-
-        assertThat(client).isEqualTo(expected);
-    }
-
-    private static Stream<Arguments> actorTypes() {
-        return Stream.of(
-                Arguments.of(BypassActorType.INTEGRATION, GitHubRepositoryRulesetBypassActorType.INTEGRATION),
-                Arguments.of(BypassActorType.REPOSITORY_ROLE, GitHubRepositoryRulesetBypassActorType.REPOSITORY_ROLE),
-                Arguments.of(BypassActorType.TEAM, GitHubRepositoryRulesetBypassActorType.TEAM),
-                Arguments.of(BypassActorType.DEPLOY_KEY, GitHubRepositoryRulesetBypassActorType.DEPLOY_KEY),
-                Arguments.of(
-                        BypassActorType.ORGANIZATION_ADMIN, GitHubRepositoryRulesetBypassActorType.ORGANIZATION_ADMIN));
     }
 
     @Test
@@ -266,7 +244,8 @@ class RulesetDraftTest {
     void bypass_shouldThrowIllegalArgumentException_whenTheTypeIsADeployKey() {
         final RulesetDraft sut = branchDraft();
 
-        final Throwable thrown = catchThrowable(() -> sut.bypass(BypassActorType.DEPLOY_KEY, 5L, BypassMode.ALWAYS));
+        final Throwable thrown = catchThrowable(() -> sut.bypass(
+                GitHubRepositoryRulesetBypassActorType.DEPLOY_KEY, 5L, GitHubRepositoryRulesetBypassMode.ALWAYS));
 
         assertThat(thrown).isInstanceOf(IllegalArgumentException.class).hasMessageContaining("deploy key");
     }

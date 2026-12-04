@@ -7,6 +7,8 @@ import io.github.piotr_janczukowicz.github.api.GitHub;
 import io.github.piotr_janczukowicz.github.api.common.GitHubRepositoryRule;
 import io.github.piotr_janczukowicz.github.api.common.GitHubRepositoryRuleEnforcement;
 import io.github.piotr_janczukowicz.github.api.common.GitHubRepositoryRulesetBypassActor;
+import io.github.piotr_janczukowicz.github.api.common.GitHubRepositoryRulesetBypassActorType;
+import io.github.piotr_janczukowicz.github.api.common.GitHubRepositoryRulesetBypassMode;
 import io.github.piotr_janczukowicz.github.api.common.GitHubRepositoryRulesetConditions;
 import io.github.piotr_janczukowicz.github.api.common.GitHubRepositoryRulesetConditionsRefName;
 import io.github.piotr_janczukowicz.github.api.repositories.GitHubCreateRepoRulesetPayload;
@@ -107,21 +109,23 @@ public final class RulesetDraft {
      * Lets an actor bypass the ruleset.
      *
      * @param type the kind of actor
-     * @param actorId the id of the actor, see {@link BypassActorType} for what each kind uses
+     * @param actorId the id of the actor: the app id, the team id, the user id, the repository role id (for example 5
+     *     for admin) or 1 for the administrators of the organization
      * @param mode how the actor may bypass
      * @return this draft
      * @throws NullPointerException if {@code type} or {@code mode} is {@code null}
-     * @throws IllegalArgumentException if {@code type} is {@link BypassActorType#DEPLOY_KEY}, which has no actor id;
-     *     use {@link #bypassDeployKeys(BypassMode)}
+     * @throws IllegalArgumentException if {@code type} is {@link GitHubRepositoryRulesetBypassActorType#DEPLOY_KEY},
+     *     which has no actor id; use {@link #bypassDeployKeys(GitHubRepositoryRulesetBypassMode)}
      */
-    public RulesetDraft bypass(final BypassActorType type, final long actorId, final BypassMode mode) {
-        if (requireNonNull(type, "type") == BypassActorType.DEPLOY_KEY) {
+    public RulesetDraft bypass(
+            final GitHubRepositoryRulesetBypassActorType type,
+            final long actorId,
+            final GitHubRepositoryRulesetBypassMode mode) {
+        if (requireNonNull(type, "type") == GitHubRepositoryRulesetBypassActorType.DEPLOY_KEY) {
             throw new IllegalArgumentException("A deploy key has no actor id; use bypassDeployKeys(mode)");
         }
-        bypassActors.add(new GitHubRepositoryRulesetBypassActor(
-                OptionalNull.of(actorId),
-                type.toClient(),
-                requireNonNull(mode, "mode").toClient()));
+        bypassActors.add(
+                new GitHubRepositoryRulesetBypassActor(OptionalNull.of(actorId), type, requireNonNull(mode, "mode")));
         return this;
     }
 
@@ -132,11 +136,9 @@ public final class RulesetDraft {
      * @return this draft
      * @throws NullPointerException if {@code mode} is {@code null}
      */
-    public RulesetDraft bypassDeployKeys(final BypassMode mode) {
+    public RulesetDraft bypassDeployKeys(final GitHubRepositoryRulesetBypassMode mode) {
         bypassActors.add(new GitHubRepositoryRulesetBypassActor(
-                null,
-                BypassActorType.DEPLOY_KEY.toClient(),
-                requireNonNull(mode, "mode").toClient()));
+                null, GitHubRepositoryRulesetBypassActorType.DEPLOY_KEY, requireNonNull(mode, "mode")));
         return this;
     }
 

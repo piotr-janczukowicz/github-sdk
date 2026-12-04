@@ -9,8 +9,10 @@ import io.github.piotr_janczukowicz.github.api.checks.GitHubCheckRunOutput;
 import io.github.piotr_janczukowicz.github.api.checks.GitHubCheckRunStatus;
 import io.github.piotr_janczukowicz.github.api.commits.GitHubCombinedCommitStatus;
 import io.github.piotr_janczukowicz.github.api.commits.GitHubCombinedCommitStatusBuilder;
+import io.github.piotr_janczukowicz.github.api.commits.GitHubCombinedCommitStatusState;
 import io.github.piotr_janczukowicz.github.api.commits.GitHubCommitStatus;
 import io.github.piotr_janczukowicz.github.api.commits.GitHubCommitStatusBuilder;
+import io.github.piotr_janczukowicz.github.api.commits.GitHubCommitStatusState;
 import io.github.piotr_janczukowicz.github.api.commits.GitHubSimpleCommitStatus;
 import io.github.piotr_janczukowicz.github.api.common.GitHubMinimalRepository;
 import io.github.piotr_janczukowicz.github.api.common.GitHubSimpleUser;
@@ -56,7 +58,7 @@ public final class ChecksFixtures {
                 .url(API + "/statuses/abc123")
                 .id(6006L)
                 .nodeId("SC_kwDOA")
-                .state("success")
+                .state(GitHubCommitStatusState.SUCCESS)
                 .description("Build passed")
                 .targetUrl("https://ci.example.com/build/1")
                 .context("ci/build")
@@ -66,7 +68,7 @@ public final class ChecksFixtures {
                 .build();
     }
 
-    public static GitHubCombinedCommitStatus combinedStatus(final String state) {
+    public static GitHubCombinedCommitStatus combinedStatus(final GitHubCombinedCommitStatusState state) {
         return GitHubCombinedCommitStatusBuilder.builder()
                 .state(state)
                 .statuses(List.of(mock(GitHubSimpleCommitStatus.class)))

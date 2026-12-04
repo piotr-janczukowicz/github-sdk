@@ -4,6 +4,7 @@ import io.github.piotr_janczukowicz.github.api.common.GitHubIssue;
 import io.github.piotr_janczukowicz.github.api.common.GitHubIssueBuilder;
 import io.github.piotr_janczukowicz.github.api.common.GitHubIssueComment;
 import io.github.piotr_janczukowicz.github.api.common.GitHubIssueCommentBuilder;
+import io.github.piotr_janczukowicz.github.api.common.GitHubIssueState;
 import java.time.Instant;
 import java.util.List;
 
@@ -30,7 +31,7 @@ public final class IssuesFixtures {
                 .title("Found a bug")
                 .locked(false)
                 .labels(List.of())
-                .state("open")
+                .state(GitHubIssueState.OPEN)
                 .comments(0)
                 .createdAt(CREATED_AT)
                 .updatedAt(CREATED_AT)

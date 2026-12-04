@@ -15,6 +15,7 @@ import io.github.piotr_janczukowicz.github.api.GitHub;
 import io.github.piotr_janczukowicz.github.api.checks.GitHubCheckRun;
 import io.github.piotr_janczukowicz.github.api.checks.GitHubListCheckRunsForRefFilter;
 import io.github.piotr_janczukowicz.github.api.commits.GitHubCombinedCommitStatus;
+import io.github.piotr_janczukowicz.github.api.commits.GitHubCombinedCommitStatusState;
 import io.github.piotr_janczukowicz.github.api.commits.GitHubCommitStatus;
 import io.github.piotr_janczukowicz.github.api.commits.GitHubCommitStatusState;
 import io.github.piotr_janczukowicz.github.api.commits.GitHubCommitsStatusesApi;
@@ -114,7 +115,8 @@ class CommitChecksTest {
 
     @Test
     void combinedStatus_shouldReturnTheStatus_whenTheCommitExists() throws IOException {
-        final GitHubCombinedCommitStatus loaded = ChecksFixtures.combinedStatus("success");
+        final GitHubCombinedCommitStatus loaded =
+                ChecksFixtures.combinedStatus(GitHubCombinedCommitStatusState.SUCCESS);
         final GitHubCommitsStatusesApi statuses = github.commits().statuses();
         doReturn(Optional.of(loaded)).when(statuses).getCombinedStatusForRef(OWNER, NAME, SHA);
 

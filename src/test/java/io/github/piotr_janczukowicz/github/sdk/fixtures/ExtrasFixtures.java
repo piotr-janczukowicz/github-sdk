@@ -4,8 +4,8 @@ import static org.mockito.Mockito.lenient;
 import static org.mockito.Mockito.mock;
 
 import io.github.piotr_janczukowicz.github.api.checks.GitHubCheckSuite;
-import io.github.piotr_janczukowicz.github.api.checks.GitHubCheckSuiteConclusion;
-import io.github.piotr_janczukowicz.github.api.checks.GitHubCheckSuiteStatus;
+import io.github.piotr_janczukowicz.github.api.common.GitHubCheckSuiteConclusion;
+import io.github.piotr_janczukowicz.github.api.common.GitHubCheckSuiteStatus;
 import io.github.piotr_janczukowicz.github.api.common.GitHubCommitComment;
 import io.github.piotr_janczukowicz.github.api.common.GitHubSimpleUser;
 import io.github.piotr_janczukowicz.github.api.repositories.GitHubAutolink;

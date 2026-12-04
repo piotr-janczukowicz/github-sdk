@@ -11,6 +11,7 @@ import static io.github.piotr_janczukowicz.http.HttpMethod.PUT;
 
 import io.github.piotr_janczukowicz.github.api.commits.GitHubCommitStatusState;
 import io.github.piotr_janczukowicz.github.api.reactions.GitHubReactionContent;
+import io.github.piotr_janczukowicz.github.api.reactions.GitHubReleaseReactionContent;
 import io.github.piotr_janczukowicz.github.sdk.GitHubSdk;
 import io.github.piotr_janczukowicz.github.sdk.fixtures.ExtrasFixtures;
 import io.github.piotr_janczukowicz.github.sdk.fixtures.ProtectionFixtures;
@@ -173,7 +174,7 @@ class ContentWireTest {
                         "Release.react(content)",
                         POST,
                         RELEASE + "/reactions",
-                        sdk -> release(sdk).react(GitHubReactionContent.ROCKET)),
+                        sdk -> release(sdk).react(GitHubReleaseReactionContent.ROCKET)),
                 call(
                         "Release.reactions()",
                         GET,

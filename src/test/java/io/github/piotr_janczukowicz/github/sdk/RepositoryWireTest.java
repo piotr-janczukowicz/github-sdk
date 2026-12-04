@@ -25,7 +25,6 @@ import io.github.piotr_janczukowicz.github.api.repositories.GitHubCreateForkPayl
 import io.github.piotr_janczukowicz.github.api.repositories.GitHubCreateRepositoryUsingTemplatePayloadBuilder;
 import io.github.piotr_janczukowicz.github.api.repositories.GitHubCreateWebhookPayloadBuilder;
 import io.github.piotr_janczukowicz.github.api.repositories.GitHubListForksFilter;
-import io.github.piotr_janczukowicz.github.sdk.collaborators.RepositoryPermission;
 import io.github.piotr_janczukowicz.github.sdk.fixtures.WireCall;
 import io.github.piotr_janczukowicz.test.http.StubHttpServer;
 import io.github.piotr_janczukowicz.testsupport.IntegrationTest;
@@ -318,7 +317,7 @@ class RepositoryWireTest {
                         "Repository.addCollaborator(login, permission)",
                         PUT,
                         REPO + "/collaborators/hubot",
-                        sdk -> repository(sdk).addCollaborator("hubot", RepositoryPermission.PUSH)),
+                        sdk -> repository(sdk).addCollaborator("hubot", "push")),
                 call(
                         "Repository.invitations()",
                         GET,

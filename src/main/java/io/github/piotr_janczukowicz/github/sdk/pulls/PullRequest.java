@@ -95,12 +95,13 @@ public final class PullRequest {
     }
 
     /**
-     * Returns the pull request state. A merged pull request is closed.
+     * Returns the pull request state as the client decoded it. A merged pull request is closed; {@link #isMerged()}
+     * tells the two apart. The client maps a state it does not know to its own {@code UNRECOGNIZED} constant.
      *
      * @return the state
      */
-    public PullRequestState state() {
-        return PullRequestState.of(response.state());
+    public GitHubPullRequestUpdateState state() {
+        return response.state();
     }
 
     /**

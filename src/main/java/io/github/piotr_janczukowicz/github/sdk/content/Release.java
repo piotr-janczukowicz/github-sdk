@@ -7,11 +7,10 @@ import static io.github.piotr_janczukowicz.util.ValidationUtils.requireNotBlank;
 import io.github.piotr_janczukowicz.github.api.GitHub;
 import io.github.piotr_janczukowicz.github.api.common.GitHubRelease;
 import io.github.piotr_janczukowicz.github.api.reactions.GitHubCreateReactionForReleasePayload;
-import io.github.piotr_janczukowicz.github.api.reactions.GitHubReactionContent;
+import io.github.piotr_janczukowicz.github.api.reactions.GitHubReleaseReactionContent;
 import io.github.piotr_janczukowicz.github.api.releases.GitHubUpdateReleasePayload;
 import io.github.piotr_janczukowicz.github.api.releases.GitHubUploadReleaseAssetFilter;
 import io.github.piotr_janczukowicz.github.sdk.Repository;
-import io.github.piotr_janczukowicz.github.sdk.internal.ClientValues;
 import io.github.piotr_janczukowicz.github.sdk.internal.Internals;
 import io.github.piotr_janczukowicz.github.sdk.reactions.Reaction;
 import io.github.piotr_janczukowicz.http.HttpBody;
@@ -194,17 +193,16 @@ public final class Release {
 
     /**
      * Reacts to the release ({@code POST /repos/{owner}/{repo}/releases/{release_id}/reactions}). A release accepts six
-     * emojis: not {@code MINUS_ONE} and not {@code CONFUSED}. A draft release refuses reactions with HTTP 403 (checked
-     * live), so publish the release first. If the current user already reacted with the same emoji, GitHub returns that
-     * reaction. This object is not changed.
+     * emojis, which {@link GitHubReleaseReactionContent} lists. A draft release refuses reactions with HTTP 403
+     * (checked live), so publish the release first. If the current user already reacted with the same emoji, GitHub
+     * returns that reaction. This object is not changed.
      *
      * @param content the emoji
      * @return the reaction
      * @throws NullPointerException if {@code content} is {@code null}
-     * @throws IllegalArgumentException if {@code content} is {@code MINUS_ONE} or {@code CONFUSED}
      * @throws IOException if the transport fails
      */
-    public Reaction react(final GitHubReactionContent content) throws IOException {
+    public Reaction react(final GitHubReleaseReactionContent content) throws IOException {
         return new Reaction(
                 this,
                 github().reactions()
@@ -212,8 +210,7 @@ public final class Release {
                                 repository.owner(),
                                 repository.name(),
                                 response.id(),
-                                new GitHubCreateReactionForReleasePayload(
-                                        ClientValues.releaseReactionToClient(requireNonNull(content, "content")))));
+                                new GitHubCreateReactionForReleasePayload(requireNonNull(content, "content"))));
     }
 
     /**

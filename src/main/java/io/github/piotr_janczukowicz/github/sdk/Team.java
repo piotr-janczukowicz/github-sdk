@@ -12,8 +12,6 @@ import io.github.piotr_janczukowicz.github.api.teams.GitHubTeamRole;
 import io.github.piotr_janczukowicz.github.api.teams.GitHubUpdateTeamPayload;
 import io.github.piotr_janczukowicz.github.api.teams.GitHubUpsertTeamMembershipPayload;
 import io.github.piotr_janczukowicz.github.api.teams.GitHubUpsertTeamRepositoryPermissionPayload;
-import io.github.piotr_janczukowicz.github.sdk.collaborators.RepositoryPermission;
-import io.github.piotr_janczukowicz.github.sdk.internal.ClientValues;
 import java.io.IOException;
 import java.util.Optional;
 import java.util.stream.Stream;
@@ -207,7 +205,7 @@ public final class Team {
 
     /**
      * Gives the team access to a repository with the permission the organization sets by default. See
-     * {@link #addRepository(Repository, RepositoryPermission)}.
+     * {@link #addRepository(Repository, String)}.
      *
      * @param repository the repository
      * @throws NullPointerException if {@code repository} is {@code null}
@@ -225,11 +223,13 @@ public final class Team {
      * /orgs/{org}/teams/{team_slug}/repos/{owner}/{repo}}).
      *
      * @param repository the repository
-     * @param permission the permission of the team on the repository
+     * @param permission the permission of the team on the repository: {@code pull}, {@code triage}, {@code push},
+     *     {@code maintain}, {@code admin}, or the name of a custom repository role of the organization
      * @throws NullPointerException if {@code repository} or {@code permission} is {@code null}
+     * @throws IllegalArgumentException if {@code permission} is blank
      * @throws IOException if the transport fails
      */
-    public void addRepository(final Repository repository, final RepositoryPermission permission) throws IOException {
+    public void addRepository(final Repository repository, final String permission) throws IOException {
         final Repository target = requireNonNull(repository, REPOSITORY);
         github().teams()
                 .team()
@@ -238,9 +238,7 @@ public final class Team {
                         slug(),
                         target.owner(),
                         target.name(),
-                        new GitHubUpsertTeamRepositoryPermissionPayload(
-                                ClientValues.permissionToClient(requireNonNull(permission, "permission"))
-                                        .value()));
+                        new GitHubUpsertTeamRepositoryPermissionPayload(requireNotBlank(permission, "permission")));
     }
 
     /**

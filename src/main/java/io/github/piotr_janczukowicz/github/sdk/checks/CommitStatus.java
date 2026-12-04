@@ -3,6 +3,7 @@ package io.github.piotr_janczukowicz.github.sdk.checks;
 import static io.github.piotr_janczukowicz.util.ValidationUtils.requireNonNull;
 
 import io.github.piotr_janczukowicz.github.api.commits.GitHubCommitStatus;
+import io.github.piotr_janczukowicz.github.api.commits.GitHubCommitStatusState;
 import io.github.piotr_janczukowicz.github.api.common.GitHubSimpleUser;
 import io.github.piotr_janczukowicz.github.sdk.content.Commit;
 import java.util.Optional;
@@ -12,8 +13,6 @@ import java.util.Optional;
  * {@link #response()} gives the complete response for every field the accessors here do not cover.
  */
 public final class CommitStatus {
-
-    private static final String SUCCESS = "success";
 
     private final Commit commit;
     private final GitHubCommitStatus response;
@@ -59,12 +58,12 @@ public final class CommitStatus {
     }
 
     /**
-     * Returns the state exactly as GitHub reports it: {@code error}, {@code failure}, {@code pending} or
-     * {@code success}. GitHub's specification types the field as text, so the SDK does not turn it into an enum.
+     * Returns the state as the client decoded it. The client maps a state it does not know to its own
+     * {@code UNRECOGNIZED} constant.
      *
      * @return the state
      */
-    public String state() {
+    public GitHubCommitStatusState state() {
         return response.state();
     }
 
@@ -74,7 +73,7 @@ public final class CommitStatus {
      * @return {@code true} when the state is {@code success}
      */
     public boolean isSuccessful() {
-        return SUCCESS.equals(response.state());
+        return response.state() == GitHubCommitStatusState.SUCCESS;
     }
 
     /**

@@ -23,7 +23,6 @@ import io.github.piotr_janczukowicz.github.api.teams.GitHubTeamsMembersApi;
 import io.github.piotr_janczukowicz.github.api.teams.GitHubUpdateTeamPayload;
 import io.github.piotr_janczukowicz.github.api.teams.GitHubUpsertTeamMembershipPayload;
 import io.github.piotr_janczukowicz.github.api.teams.GitHubUpsertTeamRepositoryPermissionPayload;
-import io.github.piotr_janczukowicz.github.sdk.collaborators.RepositoryPermission;
 import io.github.piotr_janczukowicz.github.sdk.fixtures.OrganizationFixtures;
 import io.github.piotr_janczukowicz.testsupport.UnitTest;
 import java.io.IOException;
@@ -189,12 +188,33 @@ class TeamManagementTest {
         final ArgumentCaptor<GitHubUpsertTeamRepositoryPermissionPayload> payload =
                 ArgumentCaptor.forClass(GitHubUpsertTeamRepositoryPermissionPayload.class);
 
-        sut.addRepository(repository, RepositoryPermission.MAINTAIN);
+        sut.addRepository(repository, "maintain");
 
         verify(api)
                 .addOrUpdateRepoPermissionsInOrg(
                         eq(ORG), eq(SLUG), eq("octocat"), eq("hello-world"), payload.capture());
         assertThat(payload.getValue().permission()).isEqualTo("maintain");
+    }
+
+    @Test
+    void addRepository_shouldSendTheCustomRoleName_whenOneIsGiven() throws IOException {
+        final GitHubTeamApi api = github.teams().team();
+        final ArgumentCaptor<GitHubUpsertTeamRepositoryPermissionPayload> payload =
+                ArgumentCaptor.forClass(GitHubUpsertTeamRepositoryPermissionPayload.class);
+
+        sut.addRepository(repository, "release-manager");
+
+        verify(api)
+                .addOrUpdateRepoPermissionsInOrg(
+                        eq(ORG), eq(SLUG), eq("octocat"), eq("hello-world"), payload.capture());
+        assertThat(payload.getValue().permission()).isEqualTo("release-manager");
+    }
+
+    @Test
+    void addRepository_shouldThrowIllegalArgumentException_whenPermissionIsBlank() {
+        final Throwable thrown = catchThrowable(() -> sut.addRepository(repository, " "));
+
+        assertThat(thrown).isInstanceOf(IllegalArgumentException.class).hasMessageContaining("permission");
     }
 
     @Test

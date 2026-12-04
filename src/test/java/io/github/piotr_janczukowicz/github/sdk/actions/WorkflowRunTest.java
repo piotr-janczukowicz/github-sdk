@@ -20,6 +20,8 @@ import io.github.piotr_janczukowicz.github.api.actions.GitHubReRunWorkflowFailed
 import io.github.piotr_janczukowicz.github.api.actions.GitHubReRunWorkflowPayload;
 import io.github.piotr_janczukowicz.github.api.actions.GitHubWorkflowRun;
 import io.github.piotr_janczukowicz.github.api.actions.GitHubWorkflowRunBuilder;
+import io.github.piotr_janczukowicz.github.api.common.GitHubCheckSuiteConclusion;
+import io.github.piotr_janczukowicz.github.api.common.GitHubCheckSuiteStatus;
 import io.github.piotr_janczukowicz.github.sdk.GitHubSdk;
 import io.github.piotr_janczukowicz.github.sdk.Repository;
 import io.github.piotr_janczukowicz.github.sdk.fixtures.ActionsFixtures;
@@ -54,8 +56,8 @@ class WorkflowRunTest {
             softly.assertThat(sut.headBranch()).hasValue("main");
             softly.assertThat(sut.headSha()).isEqualTo(ActionsFixtures.SHA);
             softly.assertThat(sut.event()).isEqualTo("push");
-            softly.assertThat(sut.status()).hasValue("completed");
-            softly.assertThat(sut.conclusion()).hasValue("success");
+            softly.assertThat(sut.status()).hasValue(GitHubCheckSuiteStatus.COMPLETED);
+            softly.assertThat(sut.conclusion()).hasValue(GitHubCheckSuiteConclusion.SUCCESS);
             softly.assertThat(sut.runNumber()).isEqualTo(12);
             softly.assertThat(sut.runAttempt()).hasValue(1);
             softly.assertThat(sut.htmlUrl()).endsWith("/actions/runs/8008");
@@ -105,7 +107,7 @@ class WorkflowRunTest {
                 GitHubWorkflowRunBuilder.builder(response).status(null).build();
         final WorkflowRun run = new WorkflowRun(repository, bare);
 
-        final Optional<String> result = run.status();
+        final Optional<GitHubCheckSuiteStatus> result = run.status();
 
         assertThat(result).isEmpty();
     }
@@ -116,7 +118,7 @@ class WorkflowRunTest {
                 GitHubWorkflowRunBuilder.builder(response).conclusion(null).build();
         final WorkflowRun run = new WorkflowRun(repository, bare);
 
-        final Optional<String> result = run.conclusion();
+        final Optional<GitHubCheckSuiteConclusion> result = run.conclusion();
 
         assertThat(result).isEmpty();
     }
@@ -141,7 +143,7 @@ class WorkflowRunTest {
 
     @Test
     void isCompleted_shouldBeFalse_whenTheRunIsInProgress() {
-        final WorkflowRun running = run("in_progress", null);
+        final WorkflowRun running = run(GitHubCheckSuiteStatus.IN_PROGRESS, null);
 
         final boolean result = running.isCompleted();
 
@@ -157,7 +159,7 @@ class WorkflowRunTest {
 
     @Test
     void isSuccessful_shouldBeFalse_whenTheConclusionIsFailure() {
-        final WorkflowRun failed = run("completed", "failure");
+        final WorkflowRun failed = run(GitHubCheckSuiteStatus.COMPLETED, GitHubCheckSuiteConclusion.FAILURE);
 
         final boolean result = failed.isSuccessful();
 
@@ -166,7 +168,7 @@ class WorkflowRunTest {
 
     @Test
     void isSuccessful_shouldBeFalse_whenTheRunIsInProgress() {
-        final WorkflowRun running = run("in_progress", null);
+        final WorkflowRun running = run(GitHubCheckSuiteStatus.IN_PROGRESS, null);
 
         final boolean result = running.isSuccessful();
 
@@ -175,7 +177,7 @@ class WorkflowRunTest {
 
     @Test
     void refresh_shouldReturnTheReloadedRun_whenItExists() throws IOException {
-        final GitHubWorkflowRun reloaded = ActionsFixtures.workflowRunWith("queued", null);
+        final GitHubWorkflowRun reloaded = ActionsFixtures.workflowRunWith(GitHubCheckSuiteStatus.QUEUED, null);
         final GitHubActionsWorkflowRunsApi runs = github.actions().workflowRuns();
         doReturn(Optional.of(reloaded)).when(runs).getWorkflowRun(OWNER, NAME, ID);
 
@@ -220,61 +222,67 @@ class WorkflowRunTest {
 
     @Test
     void cancel_shouldCancelAndReturnTheRun_whenCalled() throws IOException {
-        final GitHubActionsWorkflowRunsApi runs = reloadable(ActionsFixtures.workflowRunWith("completed", "cancelled"));
+        final GitHubActionsWorkflowRunsApi runs = reloadable(ActionsFixtures.workflowRunWith(
+                GitHubCheckSuiteStatus.COMPLETED, GitHubCheckSuiteConclusion.CANCELLED));
 
         final WorkflowRun result = sut.cancel();
 
-        assertThat(result.conclusion()).hasValue("cancelled");
+        assertThat(result.conclusion()).hasValue(GitHubCheckSuiteConclusion.CANCELLED);
         verify(runs).cancelWorkflowRun(OWNER, NAME, ID);
     }
 
     @Test
     void forceCancel_shouldForceCancelAndReturnTheRun_whenCalled() throws IOException {
-        final GitHubActionsWorkflowRunsApi runs = reloadable(ActionsFixtures.workflowRunWith("completed", "cancelled"));
+        final GitHubActionsWorkflowRunsApi runs = reloadable(ActionsFixtures.workflowRunWith(
+                GitHubCheckSuiteStatus.COMPLETED, GitHubCheckSuiteConclusion.CANCELLED));
 
         final WorkflowRun result = sut.forceCancel();
 
-        assertThat(result.conclusion()).hasValue("cancelled");
+        assertThat(result.conclusion()).hasValue(GitHubCheckSuiteConclusion.CANCELLED);
         verify(runs).forceCancelWorkflowRun(OWNER, NAME, ID);
     }
 
     @Test
     void rerun_shouldRunWithoutDebugLogging_whenNoFlagIsGiven() throws IOException {
-        final GitHubActionsWorkflowRunsApi runs = reloadable(ActionsFixtures.workflowRunWith("queued", null));
+        final GitHubActionsWorkflowRunsApi runs =
+                reloadable(ActionsFixtures.workflowRunWith(GitHubCheckSuiteStatus.QUEUED, null));
 
         final WorkflowRun result = sut.rerun();
 
-        assertThat(result.status()).hasValue("queued");
+        assertThat(result.status()).hasValue(GitHubCheckSuiteStatus.QUEUED);
         verify(runs).reRunWorkflow(OWNER, NAME, ID, new GitHubReRunWorkflowPayload(false));
     }
 
     @Test
     void rerun_shouldEnableDebugLogging_whenAskedTo() throws IOException {
-        final GitHubActionsWorkflowRunsApi runs = reloadable(ActionsFixtures.workflowRunWith("queued", null));
+        final GitHubActionsWorkflowRunsApi runs =
+                reloadable(ActionsFixtures.workflowRunWith(GitHubCheckSuiteStatus.QUEUED, null));
 
         final WorkflowRun result = sut.rerun(true);
 
-        assertThat(result.status()).hasValue("queued");
+        assertThat(result.status()).hasValue(GitHubCheckSuiteStatus.QUEUED);
         verify(runs).reRunWorkflow(OWNER, NAME, ID, new GitHubReRunWorkflowPayload(true));
     }
 
     @Test
     void rerunFailedJobs_shouldRunWithoutDebugLogging_whenNoFlagIsGiven() throws IOException {
-        final GitHubActionsWorkflowRunsApi runs = reloadable(ActionsFixtures.workflowRunWith("queued", null));
+        final GitHubActionsWorkflowRunsApi runs =
+                reloadable(ActionsFixtures.workflowRunWith(GitHubCheckSuiteStatus.QUEUED, null));
 
         final WorkflowRun result = sut.rerunFailedJobs();
 
-        assertThat(result.status()).hasValue("queued");
+        assertThat(result.status()).hasValue(GitHubCheckSuiteStatus.QUEUED);
         verify(runs).reRunWorkflowFailedJobs(OWNER, NAME, ID, new GitHubReRunWorkflowFailedJobsPayload(false));
     }
 
     @Test
     void rerunFailedJobs_shouldEnableDebugLogging_whenAskedTo() throws IOException {
-        final GitHubActionsWorkflowRunsApi runs = reloadable(ActionsFixtures.workflowRunWith("queued", null));
+        final GitHubActionsWorkflowRunsApi runs =
+                reloadable(ActionsFixtures.workflowRunWith(GitHubCheckSuiteStatus.QUEUED, null));
 
         final WorkflowRun result = sut.rerunFailedJobs(true);
 
-        assertThat(result.status()).hasValue("queued");
+        assertThat(result.status()).hasValue(GitHubCheckSuiteStatus.QUEUED);
         verify(runs).reRunWorkflowFailedJobs(OWNER, NAME, ID, new GitHubReRunWorkflowFailedJobsPayload(true));
     }
 
@@ -378,7 +386,7 @@ class WorkflowRunTest {
         assertThat(thrown).isInstanceOf(IllegalArgumentException.class).hasMessageContaining("attempt");
     }
 
-    private WorkflowRun run(final String status, final String conclusion) {
+    private WorkflowRun run(final GitHubCheckSuiteStatus status, final GitHubCheckSuiteConclusion conclusion) {
         return new WorkflowRun(repository, ActionsFixtures.workflowRunWith(status, conclusion));
     }
 

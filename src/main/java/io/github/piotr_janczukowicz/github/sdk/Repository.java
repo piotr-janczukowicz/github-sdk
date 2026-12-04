@@ -107,7 +107,6 @@ import io.github.piotr_janczukowicz.github.sdk.checks.CheckRun;
 import io.github.piotr_janczukowicz.github.sdk.checks.CheckSuite;
 import io.github.piotr_janczukowicz.github.sdk.collaborators.Collaborator;
 import io.github.piotr_janczukowicz.github.sdk.collaborators.Invitation;
-import io.github.piotr_janczukowicz.github.sdk.collaborators.RepositoryPermission;
 import io.github.piotr_janczukowicz.github.sdk.content.Autolink;
 import io.github.piotr_janczukowicz.github.sdk.content.Branch;
 import io.github.piotr_janczukowicz.github.sdk.content.Commit;
@@ -123,7 +122,6 @@ import io.github.piotr_janczukowicz.github.sdk.git.CommitDraft;
 import io.github.piotr_janczukowicz.github.sdk.git.Comparison;
 import io.github.piotr_janczukowicz.github.sdk.git.Ref;
 import io.github.piotr_janczukowicz.github.sdk.interactions.RepositoryInteractions;
-import io.github.piotr_janczukowicz.github.sdk.internal.ClientValues;
 import io.github.piotr_janczukowicz.github.sdk.internal.Internals;
 import io.github.piotr_janczukowicz.github.sdk.issues.Issue;
 import io.github.piotr_janczukowicz.github.sdk.issues.Label;
@@ -1195,17 +1193,16 @@ public final class Repository {
      * Invites a user ({@code PUT /repos/{owner}/{repo}/collaborators/{username}}). GitHub emails the user.
      *
      * @param login the user's login
-     * @param permission the access to grant
+     * @param permission the access to grant: {@code pull}, {@code triage}, {@code push}, {@code maintain},
+     *     {@code admin}, or the name of a custom repository role of the organization
      * @return the invitation, or empty when GitHub added the user without one
-     * @throws IllegalArgumentException if {@code login} is blank
+     * @throws IllegalArgumentException if {@code login} or {@code permission} is blank
      * @throws NullPointerException if {@code permission} is {@code null}
      * @throws IOException if the transport fails
      */
-    public Optional<Invitation> addCollaborator(final String login, final RepositoryPermission permission)
-            throws IOException {
-        final GitHubAddCollaboratorPayload payload = new GitHubAddCollaboratorPayload(
-                ClientValues.permissionToClient(requireNonNull(permission, "permission"))
-                        .value());
+    public Optional<Invitation> addCollaborator(final String login, final String permission) throws IOException {
+        final GitHubAddCollaboratorPayload payload =
+                new GitHubAddCollaboratorPayload(requireNotBlank(permission, "permission"));
         return sdk.github()
                 .collaborators()
                 .collaborator()

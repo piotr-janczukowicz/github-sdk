@@ -8,6 +8,7 @@ import static io.github.piotr_janczukowicz.http.HttpMethod.POST;
 import static java.nio.charset.StandardCharsets.UTF_8;
 
 import io.github.piotr_janczukowicz.github.api.reactions.GitHubReactionContent;
+import io.github.piotr_janczukowicz.github.api.reactions.GitHubReleaseReactionContent;
 import io.github.piotr_janczukowicz.github.client.GitHubClient;
 import io.github.piotr_janczukowicz.github.sdk.content.CommitComment;
 import io.github.piotr_janczukowicz.github.sdk.content.Release;
@@ -82,7 +83,8 @@ class ReactionWireTest {
                 new Flow(
                         "Release.react(content) then Reaction.delete()",
                         REPO + "/releases/9009",
-                        sdk -> new Release(repository(sdk), RepositoryContentFixtures.release()).react(heart)));
+                        sdk -> new Release(repository(sdk), RepositoryContentFixtures.release())
+                                .react(GitHubReleaseReactionContent.HEART)));
     }
 
     @ParameterizedTest(name = "{0}")

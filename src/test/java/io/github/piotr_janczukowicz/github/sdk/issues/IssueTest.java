@@ -15,6 +15,7 @@ import io.github.piotr_janczukowicz.github.api.common.GitHubIssue;
 import io.github.piotr_janczukowicz.github.api.common.GitHubIssueBuilder;
 import io.github.piotr_janczukowicz.github.api.common.GitHubIssueComment;
 import io.github.piotr_janczukowicz.github.api.common.GitHubIssueLabel;
+import io.github.piotr_janczukowicz.github.api.common.GitHubIssueState;
 import io.github.piotr_janczukowicz.github.api.common.GitHubMilestone;
 import io.github.piotr_janczukowicz.github.api.common.GitHubSimpleUser;
 import io.github.piotr_janczukowicz.github.api.issues.GitHubAddAssigneesAssignee;
@@ -22,7 +23,6 @@ import io.github.piotr_janczukowicz.github.api.issues.GitHubAddAssigneesPayload;
 import io.github.piotr_janczukowicz.github.api.issues.GitHubAddLabelsLabel;
 import io.github.piotr_janczukowicz.github.api.issues.GitHubAddLabelsPayload;
 import io.github.piotr_janczukowicz.github.api.issues.GitHubCreateCommentPayload;
-import io.github.piotr_janczukowicz.github.api.issues.GitHubIssueUpdateState;
 import io.github.piotr_janczukowicz.github.api.issues.GitHubRemoveAssigneesPayload;
 import io.github.piotr_janczukowicz.github.api.issues.GitHubSetLabelsLabel;
 import io.github.piotr_janczukowicz.github.api.issues.GitHubSetLabelsPayload;
@@ -57,7 +57,7 @@ class IssueTest {
             softly.assertThat(sut.repository()).isSameAs(repository);
             softly.assertThat(sut.number()).isEqualTo(NUMBER);
             softly.assertThat(sut.title()).isEqualTo("Found a bug");
-            softly.assertThat(sut.state()).isEqualTo(IssueState.OPEN);
+            softly.assertThat(sut.state()).isEqualTo(GitHubIssueState.OPEN);
             softly.assertThat(sut.response()).isSameAs(response);
         });
     }
@@ -81,21 +81,10 @@ class IssueTest {
     }
 
     @Test
-    void stateName_shouldReturnRawState_whenStateIsUnknown() {
-        final Issue unknown = new Issue(
-                repository,
-                GitHubIssueBuilder.builder(response).state("archived").build());
-
-        assertSoftly(softly -> {
-            softly.assertThat(unknown.stateName()).isEqualTo("archived");
-            softly.assertThat(catchThrowable(unknown::state)).isInstanceOf(IllegalArgumentException.class);
-        });
-    }
-
-    @Test
     void close_shouldSendClosedAndReturnTheReloadedIssue_whenUpdateSucceeds() throws IOException {
-        final GitHubIssue reloaded =
-                GitHubIssueBuilder.builder(response).state("closed").build();
+        final GitHubIssue reloaded = GitHubIssueBuilder.builder(response)
+                .state(GitHubIssueState.CLOSED)
+                .build();
         when(github.issues().issue().get(OWNER, NAME, NUMBER)).thenReturn(Optional.of(reloaded));
         final ArgumentCaptor<GitHubUpdateIssuePayload> payload =
                 ArgumentCaptor.forClass(GitHubUpdateIssuePayload.class);
@@ -104,16 +93,17 @@ class IssueTest {
 
         verify(github.issues().issue()).update(eq(OWNER), eq(NAME), eq(NUMBER), payload.capture());
         assertSoftly(softly -> {
-            softly.assertThat(payload.getValue().state()).isEqualTo(GitHubIssueUpdateState.CLOSED);
+            softly.assertThat(payload.getValue().state()).isEqualTo(GitHubIssueState.CLOSED);
             softly.assertThat(closed.response()).isSameAs(reloaded);
-            softly.assertThat(sut.state()).isEqualTo(IssueState.OPEN);
+            softly.assertThat(sut.state()).isEqualTo(GitHubIssueState.OPEN);
         });
     }
 
     @Test
     void reopen_shouldSendOpenAndReturnTheReloadedIssue_whenUpdateSucceeds() throws IOException {
-        final GitHubIssue reloaded =
-                GitHubIssueBuilder.builder(response).state("open").build();
+        final GitHubIssue reloaded = GitHubIssueBuilder.builder(response)
+                .state(GitHubIssueState.OPEN)
+                .build();
         when(github.issues().issue().get(OWNER, NAME, NUMBER)).thenReturn(Optional.of(reloaded));
         final ArgumentCaptor<GitHubUpdateIssuePayload> payload =
                 ArgumentCaptor.forClass(GitHubUpdateIssuePayload.class);
@@ -122,7 +112,7 @@ class IssueTest {
 
         verify(github.issues().issue()).update(eq(OWNER), eq(NAME), eq(NUMBER), payload.capture());
         assertSoftly(softly -> {
-            softly.assertThat(payload.getValue().state()).isEqualTo(GitHubIssueUpdateState.OPEN);
+            softly.assertThat(payload.getValue().state()).isEqualTo(GitHubIssueState.OPEN);
             softly.assertThat(reopened.response()).isSameAs(reloaded);
         });
     }

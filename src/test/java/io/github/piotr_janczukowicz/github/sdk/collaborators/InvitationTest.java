@@ -15,7 +15,6 @@ import io.github.piotr_janczukowicz.github.api.collaborators.GitHubRepositoryInv
 import io.github.piotr_janczukowicz.github.api.collaborators.GitHubRepositoryInvitationBuilder;
 import io.github.piotr_janczukowicz.github.api.collaborators.GitHubRepositoryInvitationPermission;
 import io.github.piotr_janczukowicz.github.api.collaborators.GitHubUpdateRepositoryInvitationPayload;
-import io.github.piotr_janczukowicz.github.api.collaborators.GitHubUpdateRepositoryInvitationPermission;
 import io.github.piotr_janczukowicz.github.api.common.GitHubSimpleUser;
 import io.github.piotr_janczukowicz.github.sdk.GitHubSdk;
 import io.github.piotr_janczukowicz.github.sdk.Repository;
@@ -108,12 +107,11 @@ class InvitationTest {
         final ArgumentCaptor<GitHubUpdateRepositoryInvitationPayload> payload =
                 ArgumentCaptor.forClass(GitHubUpdateRepositoryInvitationPayload.class);
 
-        final Invitation result = sut.updatePermission(RepositoryPermission.PULL);
+        final Invitation result = sut.updatePermission(GitHubRepositoryInvitationPermission.READ);
 
         verify(github.collaborators().invitations()).updateInvitation(eq(OWNER), eq(NAME), eq(ID), payload.capture());
         assertSoftly(softly -> {
-            softly.assertThat(payload.getValue().permissions())
-                    .isEqualTo(GitHubUpdateRepositoryInvitationPermission.READ);
+            softly.assertThat(payload.getValue().permissions()).isEqualTo(GitHubRepositoryInvitationPermission.READ);
             softly.assertThat(result.response()).isSameAs(updated);
             softly.assertThat(result.repository()).isSameAs(repository);
         });

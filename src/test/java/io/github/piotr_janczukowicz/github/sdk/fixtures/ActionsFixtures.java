@@ -15,6 +15,8 @@ import io.github.piotr_janczukowicz.github.api.actions.GitHubWorkflowRunBuilder;
 import io.github.piotr_janczukowicz.github.api.actions.GitHubWorkflowState;
 import io.github.piotr_janczukowicz.github.api.common.GitHubActionsVariable;
 import io.github.piotr_janczukowicz.github.api.common.GitHubActionsVariableBuilder;
+import io.github.piotr_janczukowicz.github.api.common.GitHubCheckSuiteConclusion;
+import io.github.piotr_janczukowicz.github.api.common.GitHubCheckSuiteStatus;
 import io.github.piotr_janczukowicz.github.api.common.GitHubMinimalRepository;
 import java.time.Instant;
 
@@ -63,8 +65,8 @@ public final class ActionsFixtures {
                 .runNumber(12)
                 .runAttempt(1)
                 .event("push")
-                .status("completed")
-                .conclusion("success")
+                .status(GitHubCheckSuiteStatus.COMPLETED)
+                .conclusion(GitHubCheckSuiteConclusion.SUCCESS)
                 .workflowId(WORKFLOW_ID)
                 .url(API + "/actions/runs/8008")
                 .htmlUrl("https://github.com/octocat/hello-world/actions/runs/8008")
@@ -83,7 +85,8 @@ public final class ActionsFixtures {
                 .build();
     }
 
-    public static GitHubWorkflowRun workflowRunWith(final String status, final String conclusion) {
+    public static GitHubWorkflowRun workflowRunWith(
+            final GitHubCheckSuiteStatus status, final GitHubCheckSuiteConclusion conclusion) {
         return GitHubWorkflowRunBuilder.builder(workflowRun())
                 .status(status)
                 .conclusion(conclusion)

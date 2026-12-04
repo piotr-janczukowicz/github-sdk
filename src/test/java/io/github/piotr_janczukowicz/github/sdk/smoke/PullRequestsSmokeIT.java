@@ -12,7 +12,6 @@ import io.github.piotr_janczukowicz.github.api.pullrequests.GitHubUpdatePullRequ
 import io.github.piotr_janczukowicz.github.api.repositories.GitHubCreateOrUpdateFileContentsPayloadBuilder;
 import io.github.piotr_janczukowicz.github.sdk.Repository;
 import io.github.piotr_janczukowicz.github.sdk.pulls.PullRequest;
-import io.github.piotr_janczukowicz.github.sdk.pulls.PullRequestState;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.util.Base64;
@@ -87,7 +86,7 @@ class PullRequestsSmokeIT {
 
             final PullRequest opened = created;
             assertSoftly(softly -> {
-                softly.assertThat(opened.state()).isEqualTo(PullRequestState.OPEN);
+                softly.assertThat(opened.state()).isEqualTo(GitHubPullRequestUpdateState.OPEN);
                 softly.assertThat(read).map(PullRequest::title).contains(ENV.name("pr"));
                 softly.assertThat(isListed).isTrue();
                 softly.assertThat(files).contains(path);

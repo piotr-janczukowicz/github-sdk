@@ -10,6 +10,7 @@ import io.github.piotr_janczukowicz.github.api.common.GitHubSimpleUser;
 import io.github.piotr_janczukowicz.github.api.pullrequests.GitHubPullRequestReview;
 import io.github.piotr_janczukowicz.github.api.pullrequests.GitHubPullRequestReviewBuilder;
 import io.github.piotr_janczukowicz.github.api.pullrequests.GitHubPullRequestReviewLinks;
+import io.github.piotr_janczukowicz.github.api.pullrequests.GitHubPullRequestReviewState;
 import java.time.Instant;
 
 public final class ReviewsFixtures {
@@ -30,7 +31,7 @@ public final class ReviewsFixtures {
                 .nodeId("PRR_kwDOA")
                 .user(mock(GitHubSimpleUser.class))
                 .body("Looks good")
-                .state("APPROVED")
+                .state(GitHubPullRequestReviewState.APPROVED)
                 .htmlUrl("https://github.com/octocat/hello-world/pull/7#pullrequestreview-80")
                 .pullRequestUrl(API)
                 .links(mock(GitHubPullRequestReviewLinks.class))
@@ -40,7 +41,7 @@ public final class ReviewsFixtures {
                 .build();
     }
 
-    public static GitHubPullRequestReview reviewInState(final String state) {
+    public static GitHubPullRequestReview reviewInState(final GitHubPullRequestReviewState state) {
         return GitHubPullRequestReviewBuilder.builder(review()).state(state).build();
     }
 

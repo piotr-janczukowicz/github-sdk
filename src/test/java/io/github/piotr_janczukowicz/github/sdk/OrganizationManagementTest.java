@@ -34,13 +34,12 @@ import io.github.piotr_janczukowicz.github.api.teams.GitHubCreateTeamPayload;
 import io.github.piotr_janczukowicz.github.api.teams.GitHubTeamApi;
 import io.github.piotr_janczukowicz.github.api.teams.GitHubTeamFull;
 import io.github.piotr_janczukowicz.github.sdk.fixtures.OrganizationFixtures;
-import io.github.piotr_janczukowicz.github.sdk.organizations.InvitationRole;
 import io.github.piotr_janczukowicz.github.sdk.organizations.OrganizationInvitation;
 import io.github.piotr_janczukowicz.github.sdk.organizations.OrganizationVariable;
 import io.github.piotr_janczukowicz.github.sdk.organizations.OrganizationWebhook;
-import io.github.piotr_janczukowicz.github.sdk.organizations.VariableVisibility;
 import io.github.piotr_janczukowicz.testsupport.UnitTest;
 import java.io.IOException;
+import java.util.Collection;
 import java.util.List;
 import java.util.Optional;
 import java.util.stream.Stream;
@@ -149,7 +148,8 @@ class OrganizationManagementTest {
         final ArgumentCaptor<GitHubCreateOrganizationInvitationPayload> payload =
                 ArgumentCaptor.forClass(GitHubCreateOrganizationInvitationPayload.class);
 
-        final OrganizationInvitation invitation = sut.inviteByEmail("new@example.com", InvitationRole.ADMIN);
+        final OrganizationInvitation invitation =
+                sut.inviteByEmail("new@example.com", GitHubOrganizationInvitationRole.ADMIN);
 
         verify(api).createInvitation(eq(ORG), payload.capture());
         assertSoftly(softly -> {
@@ -169,7 +169,7 @@ class OrganizationManagementTest {
         final ArgumentCaptor<GitHubCreateOrganizationInvitationPayload> payload =
                 ArgumentCaptor.forClass(GitHubCreateOrganizationInvitationPayload.class);
 
-        sut.inviteUser(42L, InvitationRole.DIRECT_MEMBER);
+        sut.inviteUser(42L, GitHubOrganizationInvitationRole.DIRECT_MEMBER);
 
         verify(api).createInvitation(eq(ORG), payload.capture());
         assertSoftly(softly -> {
@@ -181,7 +181,7 @@ class OrganizationManagementTest {
 
     @Test
     void inviteByEmail_shouldThrowIllegalArgumentException_whenEmailIsBlank() {
-        final Throwable thrown = catchThrowable(() -> sut.inviteByEmail(" ", InvitationRole.ADMIN));
+        final Throwable thrown = catchThrowable(() -> sut.inviteByEmail(" ", GitHubOrganizationInvitationRole.ADMIN));
 
         assertThat(thrown).isInstanceOf(IllegalArgumentException.class).hasMessageContaining("email");
     }
@@ -346,7 +346,8 @@ class OrganizationManagementTest {
         final ArgumentCaptor<GitHubCreateOrgVariablePayload> payload =
                 ArgumentCaptor.forClass(GitHubCreateOrgVariablePayload.class);
 
-        final OrganizationVariable variable = sut.createVariable("DEPLOY_ENV", "staging", VariableVisibility.PRIVATE);
+        final OrganizationVariable variable =
+                sut.createVariable("DEPLOY_ENV", "staging", GitHubOrgVariableVisibility.PRIVATE);
 
         verify(api).createOrgVariable(eq(ORG), payload.capture());
         assertSoftly(softly -> {
@@ -358,33 +359,71 @@ class OrganizationManagementTest {
     }
 
     @Test
+    void createVariable_shouldSendSelectedWithTheRepositoryIds_whenIdsAreGiven() throws IOException {
+        final GitHubActionsVariablesApi api = github.actions().variables();
+        doReturn(Optional.of(OrganizationFixtures.variable())).when(api).getOrgVariable(ORG, "DEPLOY_ENV");
+        final ArgumentCaptor<GitHubCreateOrgVariablePayload> payload =
+                ArgumentCaptor.forClass(GitHubCreateOrgVariablePayload.class);
+
+        final OrganizationVariable variable = sut.createVariable("DEPLOY_ENV", "staging", List.of(11L, 12L));
+
+        verify(api).createOrgVariable(eq(ORG), payload.capture());
+        assertSoftly(softly -> {
+            softly.assertThat(payload.getValue().visibility()).isEqualTo(GitHubOrgVariableVisibility.SELECTED);
+            softly.assertThat(payload.getValue().selectedRepositoryIds()).containsExactly(11L, 12L);
+            softly.assertThat(variable.name()).isEqualTo("DEPLOY_ENV");
+        });
+    }
+
+    @Test
+    void createVariable_shouldThrowIllegalArgumentException_whenVisibilityIsSelectedWithoutRepositoryIds() {
+        final Throwable thrown =
+                catchThrowable(() -> sut.createVariable("DEPLOY_ENV", "staging", GitHubOrgVariableVisibility.SELECTED));
+
+        assertThat(thrown).isInstanceOf(IllegalArgumentException.class).hasMessageContaining("SELECTED");
+    }
+
+    @Test
+    void createVariable_shouldThrowNullPointerException_whenRepositoryIdsAreNull() {
+        final Collection<Long> repositoryIds = null;
+
+        final Throwable thrown = catchThrowable(() -> sut.createVariable("DEPLOY_ENV", "staging", repositoryIds));
+
+        assertThat(thrown).isInstanceOf(NullPointerException.class).hasMessageContaining("repositoryIds");
+    }
+
+    @Test
     void createVariable_shouldThrowIllegalStateException_whenTheVariableIsGone() throws IOException {
         final GitHubActionsVariablesApi api = github.actions().variables();
         doReturn(Optional.empty()).when(api).getOrgVariable(ORG, "DEPLOY_ENV");
 
         final Throwable thrown =
-                catchThrowable(() -> sut.createVariable("DEPLOY_ENV", "staging", VariableVisibility.ALL));
+                catchThrowable(() -> sut.createVariable("DEPLOY_ENV", "staging", GitHubOrgVariableVisibility.ALL));
 
         assertThat(thrown).isInstanceOf(IllegalStateException.class).hasMessageContaining("is gone");
     }
 
     @Test
     void createVariable_shouldThrowIllegalArgumentException_whenNameIsBlank() {
-        final Throwable thrown = catchThrowable(() -> sut.createVariable(" ", "staging", VariableVisibility.ALL));
+        final Throwable thrown =
+                catchThrowable(() -> sut.createVariable(" ", "staging", GitHubOrgVariableVisibility.ALL));
 
         assertThat(thrown).isInstanceOf(IllegalArgumentException.class).hasMessageContaining("variableName");
     }
 
     @Test
     void createVariable_shouldThrowNullPointerException_whenValueIsNull() {
-        final Throwable thrown = catchThrowable(() -> sut.createVariable("DEPLOY_ENV", null, VariableVisibility.ALL));
+        final Throwable thrown =
+                catchThrowable(() -> sut.createVariable("DEPLOY_ENV", null, GitHubOrgVariableVisibility.ALL));
 
         assertThat(thrown).isInstanceOf(NullPointerException.class).hasMessageContaining("value");
     }
 
     @Test
     void createVariable_shouldThrowNullPointerException_whenVisibilityIsNull() {
-        final Throwable thrown = catchThrowable(() -> sut.createVariable("DEPLOY_ENV", "staging", null));
+        final GitHubOrgVariableVisibility visibility = null;
+
+        final Throwable thrown = catchThrowable(() -> sut.createVariable("DEPLOY_ENV", "staging", visibility));
 
         assertThat(thrown).isInstanceOf(NullPointerException.class).hasMessageContaining("visibility");
     }

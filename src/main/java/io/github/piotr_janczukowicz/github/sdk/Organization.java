@@ -6,10 +6,12 @@ import static io.github.piotr_janczukowicz.util.ValidationUtils.requireNotBlank;
 
 import io.github.piotr_janczukowicz.github.api.actions.GitHubActionsCacheUsageByRepository;
 import io.github.piotr_janczukowicz.github.api.actions.GitHubActionsCacheUsageOrgEnterprise;
+import io.github.piotr_janczukowicz.github.api.actions.GitHubCreateOrgVariablePayload;
 import io.github.piotr_janczukowicz.github.api.actions.GitHubCreateOrgVariablePayloadBuilder;
 import io.github.piotr_janczukowicz.github.api.actions.GitHubOidcCustomPropertyInclusion;
 import io.github.piotr_janczukowicz.github.api.actions.GitHubOidcCustomPropertyInclusionInput;
 import io.github.piotr_janczukowicz.github.api.actions.GitHubOidcCustomSub;
+import io.github.piotr_janczukowicz.github.api.actions.GitHubOrgVariableVisibility;
 import io.github.piotr_janczukowicz.github.api.actions.GitHubUpdateOidcCustomSubTemplateForOrgPayloadBuilder;
 import io.github.piotr_janczukowicz.github.api.activity.GitHubEvent;
 import io.github.piotr_janczukowicz.github.api.common.GitHubFullRepository;
@@ -21,6 +23,7 @@ import io.github.piotr_janczukowicz.github.api.organizations.GitHubCreateOrganiz
 import io.github.piotr_janczukowicz.github.api.organizations.GitHubCreateOrganizationInvitationPayloadBuilder;
 import io.github.piotr_janczukowicz.github.api.organizations.GitHubOrgMembership;
 import io.github.piotr_janczukowicz.github.api.organizations.GitHubOrganizationFull;
+import io.github.piotr_janczukowicz.github.api.organizations.GitHubOrganizationInvitationRole;
 import io.github.piotr_janczukowicz.github.api.organizations.GitHubOrganizationMembershipRole;
 import io.github.piotr_janczukowicz.github.api.organizations.GitHubSetOrganizationMembershipPayload;
 import io.github.piotr_janczukowicz.github.api.packages.GitHubPackageType;
@@ -29,12 +32,9 @@ import io.github.piotr_janczukowicz.github.api.securityadvisories.GitHubReposito
 import io.github.piotr_janczukowicz.github.api.teams.GitHubCreateTeamPayload;
 import io.github.piotr_janczukowicz.github.api.teams.GitHubCreateTeamPayloadBuilder;
 import io.github.piotr_janczukowicz.github.sdk.actions.SelfHostedRunners;
-import io.github.piotr_janczukowicz.github.sdk.internal.ClientValues;
-import io.github.piotr_janczukowicz.github.sdk.organizations.InvitationRole;
 import io.github.piotr_janczukowicz.github.sdk.organizations.OrganizationInvitation;
 import io.github.piotr_janczukowicz.github.sdk.organizations.OrganizationVariable;
 import io.github.piotr_janczukowicz.github.sdk.organizations.OrganizationWebhook;
-import io.github.piotr_janczukowicz.github.sdk.organizations.VariableVisibility;
 import io.github.piotr_janczukowicz.github.sdk.packages.RegistryPackage;
 import io.github.piotr_janczukowicz.github.sdk.packages.RegistryPackages;
 import io.github.piotr_janczukowicz.github.sdk.projects.Project;
@@ -42,6 +42,7 @@ import io.github.piotr_janczukowicz.github.sdk.projects.Projects;
 import io.github.piotr_janczukowicz.util.IoUtils;
 import io.github.piotr_janczukowicz.util.ValidationUtils;
 import java.io.IOException;
+import java.util.Collection;
 import java.util.List;
 import java.util.Optional;
 import java.util.stream.Stream;
@@ -240,10 +241,11 @@ public final class Organization {
      * @throws IllegalArgumentException if {@code email} is blank
      * @throws IOException if the transport fails
      */
-    public OrganizationInvitation inviteByEmail(final String email, final InvitationRole role) throws IOException {
+    public OrganizationInvitation inviteByEmail(final String email, final GitHubOrganizationInvitationRole role)
+            throws IOException {
         return invite(GitHubCreateOrganizationInvitationPayloadBuilder.builder()
                 .email(requireNotBlank(email, "email"))
-                .role(ClientValues.invitationRoleToClient(requireNonNull(role, ROLE)))
+                .role(requireNonNull(role, ROLE))
                 .build());
     }
 
@@ -256,10 +258,11 @@ public final class Organization {
      * @throws NullPointerException if {@code role} is {@code null}
      * @throws IOException if the transport fails
      */
-    public OrganizationInvitation inviteUser(final long userId, final InvitationRole role) throws IOException {
+    public OrganizationInvitation inviteUser(final long userId, final GitHubOrganizationInvitationRole role)
+            throws IOException {
         return invite(GitHubCreateOrganizationInvitationPayloadBuilder.builder()
                 .inviteeId(userId)
-                .role(ClientValues.invitationRoleToClient(requireNonNull(role, ROLE)))
+                .role(requireNonNull(role, ROLE))
                 .build());
     }
 
@@ -375,32 +378,55 @@ public final class Organization {
     }
 
     /**
-     * Creates an Actions variable of the organization ({@code POST /orgs/{org}/actions/variables}).
+     * Creates an Actions variable of the organization ({@code POST /orgs/{org}/actions/variables}) that all or the
+     * private repositories can read. For selected repositories use {@link #createVariable(String, String, Collection)}.
      *
      * @param variableName the variable name
      * @param value the value
-     * @param visibility which repositories can read the variable
+     * @param visibility {@code ALL} or {@code PRIVATE}
      * @return the variable as GitHub holds it afterwards
      * @throws NullPointerException if {@code variableName}, {@code value} or {@code visibility} is {@code null}
+     * @throws IllegalArgumentException if {@code variableName} is blank or {@code visibility} is {@code SELECTED}
+     * @throws IOException if the transport fails
+     * @throws IllegalStateException if GitHub does not have the variable it just created
+     */
+    public OrganizationVariable createVariable(
+            final String variableName, final String value, final GitHubOrgVariableVisibility visibility)
+            throws IOException {
+        final String validName = requireNotBlank(variableName, VARIABLE_NAME);
+        if (requireNonNull(visibility, "visibility") == GitHubOrgVariableVisibility.SELECTED) {
+            throw new IllegalArgumentException(
+                    "Visibility SELECTED needs repository ids; use createVariable(name, value, repositoryIds)");
+        }
+        return create(GitHubCreateOrgVariablePayloadBuilder.builder()
+                .name(validName)
+                .value(requireNonNull(value, "value"))
+                .visibility(visibility)
+                .build());
+    }
+
+    /**
+     * Creates an Actions variable that only the given repositories can read ({@code POST
+     * /orgs/{org}/actions/variables}).
+     *
+     * @param variableName the variable name
+     * @param value the value
+     * @param repositoryIds the ids of the repositories that can read the variable
+     * @return the variable as GitHub holds it afterwards
+     * @throws NullPointerException if {@code variableName}, {@code value} or {@code repositoryIds} is {@code null}
      * @throws IllegalArgumentException if {@code variableName} is blank
      * @throws IOException if the transport fails
      * @throws IllegalStateException if GitHub does not have the variable it just created
      */
     public OrganizationVariable createVariable(
-            final String variableName, final String value, final VariableVisibility visibility) throws IOException {
+            final String variableName, final String value, final Collection<Long> repositoryIds) throws IOException {
         final String validName = requireNotBlank(variableName, VARIABLE_NAME);
-        sdk.github()
-                .actions()
-                .variables()
-                .createOrgVariable(
-                        login(),
-                        GitHubCreateOrgVariablePayloadBuilder.builder()
-                                .name(validName)
-                                .value(requireNonNull(value, "value"))
-                                .visibility(ClientValues.variableVisibilityToClient(
-                                        requireNonNull(visibility, "visibility")))
-                                .build());
-        return requirePresent(variable(validName), "Organization variable " + validName);
+        return create(GitHubCreateOrgVariablePayloadBuilder.builder()
+                .name(validName)
+                .value(requireNonNull(value, "value"))
+                .visibility(GitHubOrgVariableVisibility.SELECTED)
+                .selectedRepositoryIds(List.copyOf(requireNonNull(repositoryIds, "repositoryIds")))
+                .build());
     }
 
     /**
@@ -628,6 +654,11 @@ public final class Organization {
 
     Optional<Team> loadTeam(final GitHubTeam listed) {
         return IoUtils.uncheckedIo(() -> team(listed.slug()));
+    }
+
+    private OrganizationVariable create(final GitHubCreateOrgVariablePayload payload) throws IOException {
+        sdk.github().actions().variables().createOrgVariable(login(), payload);
+        return requirePresent(variable(payload.name()), "Organization variable " + payload.name());
     }
 
     private OrganizationInvitation invite(final GitHubCreateOrganizationInvitationPayload payload) throws IOException {

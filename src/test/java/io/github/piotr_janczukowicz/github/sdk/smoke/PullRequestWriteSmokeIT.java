@@ -2,12 +2,12 @@ package io.github.piotr_janczukowicz.github.sdk.smoke;
 
 import static org.assertj.core.api.SoftAssertions.assertSoftly;
 
+import io.github.piotr_janczukowicz.github.api.common.GitHubPullRequestUpdateState;
 import io.github.piotr_janczukowicz.github.api.pullrequests.GitHubPullRequestBranchUpdateResult;
 import io.github.piotr_janczukowicz.github.api.pullrequests.GitHubPullRequestMergeMethod;
 import io.github.piotr_janczukowicz.github.sdk.Repository;
 import io.github.piotr_janczukowicz.github.sdk.issues.Issue;
 import io.github.piotr_janczukowicz.github.sdk.pulls.PullRequest;
-import io.github.piotr_janczukowicz.github.sdk.pulls.PullRequestState;
 import java.io.IOException;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Tag;
@@ -44,8 +44,8 @@ class PullRequestWriteSmokeIT {
 
             assertSoftly(softly -> {
                 softly.assertThat(updated.title()).isEqualTo(ENV.name("renamed"));
-                softly.assertThat(closed.state()).isEqualTo(PullRequestState.CLOSED);
-                softly.assertThat(reopened.state()).isEqualTo(PullRequestState.OPEN);
+                softly.assertThat(closed.state()).isEqualTo(GitHubPullRequestUpdateState.CLOSED);
+                softly.assertThat(reopened.state()).isEqualTo(GitHubPullRequestUpdateState.OPEN);
                 softly.assertThat(comment).isEqualTo("smoke comment");
             });
         } finally {
@@ -75,7 +75,7 @@ class PullRequestWriteSmokeIT {
             assertSoftly(softly -> {
                 softly.assertThat(created.isMerged()).isFalse();
                 softly.assertThat(merged.isMerged()).isTrue();
-                softly.assertThat(merged.state()).isEqualTo(PullRequestState.CLOSED);
+                softly.assertThat(merged.state()).isEqualTo(GitHubPullRequestUpdateState.CLOSED);
             });
         } finally {
             SandboxBranches.deleteBranch(ENV, head);

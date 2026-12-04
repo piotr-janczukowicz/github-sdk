@@ -7,6 +7,7 @@ import static org.mockito.Mockito.mock;
 import io.github.piotr_janczukowicz.github.api.GitHub;
 import io.github.piotr_janczukowicz.github.api.commits.GitHubCommitStatus;
 import io.github.piotr_janczukowicz.github.api.commits.GitHubCommitStatusBuilder;
+import io.github.piotr_janczukowicz.github.api.commits.GitHubCommitStatusState;
 import io.github.piotr_janczukowicz.github.api.common.GitHubSimpleUser;
 import io.github.piotr_janczukowicz.github.sdk.GitHubSdk;
 import io.github.piotr_janczukowicz.github.sdk.Repository;
@@ -31,7 +32,7 @@ class CommitStatusTest {
             softly.assertThat(sut.commit()).isSameAs(commit);
             softly.assertThat(sut.id()).isEqualTo(6006L);
             softly.assertThat(sut.context()).isEqualTo("ci/build");
-            softly.assertThat(sut.state()).isEqualTo("success");
+            softly.assertThat(sut.state()).isEqualTo(GitHubCommitStatusState.SUCCESS);
             softly.assertThat(sut.description()).hasValue("Build passed");
             softly.assertThat(sut.targetUrl()).hasValue("https://ci.example.com/build/1");
             softly.assertThat(sut.creator()).containsSame(response.creator());
@@ -75,8 +76,9 @@ class CommitStatusTest {
 
     @Test
     void isSuccessful_shouldBeFalse_whenTheStateIsFailure() {
-        final GitHubCommitStatus failedResponse =
-                GitHubCommitStatusBuilder.builder(response).state("failure").build();
+        final GitHubCommitStatus failedResponse = GitHubCommitStatusBuilder.builder(response)
+                .state(GitHubCommitStatusState.FAILURE)
+                .build();
         final CommitStatus failed = new CommitStatus(commit, failedResponse);
 
         final boolean success = failed.isSuccessful();

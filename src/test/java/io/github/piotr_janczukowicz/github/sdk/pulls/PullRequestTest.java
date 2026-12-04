@@ -26,6 +26,7 @@ import io.github.piotr_janczukowicz.github.api.pullrequests.GitHubPullRequestMer
 import io.github.piotr_janczukowicz.github.api.pullrequests.GitHubPullRequestReview;
 import io.github.piotr_janczukowicz.github.api.pullrequests.GitHubPullRequestReviewEvent;
 import io.github.piotr_janczukowicz.github.api.pullrequests.GitHubPullRequestReviewRequest;
+import io.github.piotr_janczukowicz.github.api.pullrequests.GitHubPullRequestReviewState;
 import io.github.piotr_janczukowicz.github.api.pullrequests.GitHubPullRequestsReviewsApi;
 import io.github.piotr_janczukowicz.github.api.pullrequests.GitHubRemoveReviewersPayload;
 import io.github.piotr_janczukowicz.github.api.pullrequests.GitHubRequestReviewersPayload;
@@ -62,7 +63,7 @@ class PullRequestTest {
             softly.assertThat(sut.repository()).isSameAs(repository);
             softly.assertThat(sut.number()).isEqualTo(NUMBER);
             softly.assertThat(sut.title()).isEqualTo("Add feature");
-            softly.assertThat(sut.state()).isEqualTo(PullRequestState.OPEN);
+            softly.assertThat(sut.state()).isEqualTo(GitHubPullRequestUpdateState.OPEN);
             softly.assertThat(sut.author()).isSameAs(response.user());
             softly.assertThat(sut.isDraft()).isFalse();
             softly.assertThat(sut.isMerged()).isFalse();
@@ -132,8 +133,8 @@ class PullRequestTest {
         verify(github.pullRequests().pullRequest()).update(eq(OWNER), eq(NAME), eq(NUMBER), payload.capture());
         assertSoftly(softly -> {
             softly.assertThat(payload.getValue().state()).isEqualTo(GitHubPullRequestUpdateState.CLOSED);
-            softly.assertThat(result.state()).isEqualTo(PullRequestState.CLOSED);
-            softly.assertThat(sut.state()).isEqualTo(PullRequestState.OPEN);
+            softly.assertThat(result.state()).isEqualTo(GitHubPullRequestUpdateState.CLOSED);
+            softly.assertThat(sut.state()).isEqualTo(GitHubPullRequestUpdateState.OPEN);
         });
     }
 
@@ -285,7 +286,7 @@ class PullRequestTest {
     @Test
     void createPendingReview_shouldCreateAReviewWithoutEvent_whenCalled() throws IOException {
         when(github.pullRequests().reviews().createReview(eq(OWNER), eq(NAME), eq(NUMBER), any()))
-                .thenReturn(ReviewsFixtures.reviewInState("PENDING"));
+                .thenReturn(ReviewsFixtures.reviewInState(GitHubPullRequestReviewState.PENDING));
         final ArgumentCaptor<GitHubCreateReviewPayload> payload =
                 ArgumentCaptor.forClass(GitHubCreateReviewPayload.class);
 

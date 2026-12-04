@@ -6,6 +6,7 @@ import static org.assertj.core.api.SoftAssertions.assertSoftly;
 import io.github.piotr_janczukowicz.github.api.issues.GitHubIssueEventForIssue;
 import io.github.piotr_janczukowicz.github.api.issues.GitHubTimelineEvent;
 import io.github.piotr_janczukowicz.github.api.reactions.GitHubReactionContent;
+import io.github.piotr_janczukowicz.github.api.reactions.GitHubReleaseReactionContent;
 import io.github.piotr_janczukowicz.github.api.releases.GitHubCreateReleasePayloadBuilder;
 import io.github.piotr_janczukowicz.github.client.exception.GitHubForbiddenException;
 import io.github.piotr_janczukowicz.github.sdk.Repository;
@@ -163,7 +164,7 @@ class ReactionsSmokeIT {
                 .draft(false)
                 .build());
         try {
-            final Reaction rocket = release.react(GitHubReactionContent.ROCKET);
+            final Reaction rocket = release.react(GitHubReleaseReactionContent.ROCKET);
             final List<GitHubReactionContent> before =
                     release.reactions().map(Reaction::content).toList();
             rocket.delete();

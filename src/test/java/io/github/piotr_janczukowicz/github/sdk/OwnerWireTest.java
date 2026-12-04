@@ -8,8 +8,10 @@ import static io.github.piotr_janczukowicz.http.HttpMethod.PATCH;
 import static io.github.piotr_janczukowicz.http.HttpMethod.POST;
 import static io.github.piotr_janczukowicz.http.HttpMethod.PUT;
 
+import io.github.piotr_janczukowicz.github.api.actions.GitHubOrgVariableVisibility;
 import io.github.piotr_janczukowicz.github.api.organizations.GitHubCreateOrgWebhookConfig;
 import io.github.piotr_janczukowicz.github.api.organizations.GitHubCreateOrgWebhookPayloadBuilder;
+import io.github.piotr_janczukowicz.github.api.organizations.GitHubOrganizationInvitationRole;
 import io.github.piotr_janczukowicz.github.api.organizations.GitHubOrganizationMembershipRole;
 import io.github.piotr_janczukowicz.github.api.organizations.GitHubUpdateOrgWebhookPayloadBuilder;
 import io.github.piotr_janczukowicz.github.api.packages.GitHubPackageType;
@@ -17,15 +19,12 @@ import io.github.piotr_janczukowicz.github.api.repositories.GitHubCreateReposito
 import io.github.piotr_janczukowicz.github.api.teams.GitHubCreateTeamPayloadBuilder;
 import io.github.piotr_janczukowicz.github.api.teams.GitHubTeamRole;
 import io.github.piotr_janczukowicz.github.api.teams.GitHubUpdateTeamPayloadBuilder;
-import io.github.piotr_janczukowicz.github.sdk.collaborators.RepositoryPermission;
 import io.github.piotr_janczukowicz.github.sdk.fixtures.AccountsFixtures;
 import io.github.piotr_janczukowicz.github.sdk.fixtures.OrganizationFixtures;
 import io.github.piotr_janczukowicz.github.sdk.fixtures.WireCall;
-import io.github.piotr_janczukowicz.github.sdk.organizations.InvitationRole;
 import io.github.piotr_janczukowicz.github.sdk.organizations.OrganizationInvitation;
 import io.github.piotr_janczukowicz.github.sdk.organizations.OrganizationVariable;
 import io.github.piotr_janczukowicz.github.sdk.organizations.OrganizationWebhook;
-import io.github.piotr_janczukowicz.github.sdk.organizations.VariableVisibility;
 import io.github.piotr_janczukowicz.test.http.StubHttpServer;
 import io.github.piotr_janczukowicz.testsupport.IntegrationTest;
 import java.util.List;
@@ -105,12 +104,13 @@ class OwnerWireTest {
                         "Organization.inviteByEmail(email, role)",
                         POST,
                         ORG + "/invitations",
-                        sdk -> organization(sdk).inviteByEmail("new@example.com", InvitationRole.DIRECT_MEMBER)),
+                        sdk -> organization(sdk)
+                                .inviteByEmail("new@example.com", GitHubOrganizationInvitationRole.DIRECT_MEMBER)),
                 call(
                         "Organization.inviteUser(userId, role)",
                         POST,
                         ORG + "/invitations",
-                        sdk -> organization(sdk).inviteUser(583_231L, InvitationRole.ADMIN)),
+                        sdk -> organization(sdk).inviteUser(583_231L, GitHubOrganizationInvitationRole.ADMIN)),
                 call(
                         "Organization.invitations()",
                         GET,
@@ -163,7 +163,7 @@ class OwnerWireTest {
                         "Organization.createVariable(name, value, visibility)",
                         POST,
                         ORG + "/actions/variables",
-                        sdk -> organization(sdk).createVariable("DEPLOY_ENV", "x", VariableVisibility.ALL)),
+                        sdk -> organization(sdk).createVariable("DEPLOY_ENV", "x", GitHubOrgVariableVisibility.ALL)),
                 call(
                         "Organization.secrets()",
                         GET,
@@ -339,7 +339,7 @@ class OwnerWireTest {
                         "Team.addRepository(repository, permission)",
                         PUT,
                         TEAM + "/repos/octocat/hello-world",
-                        sdk -> team(sdk).addRepository(repository(sdk), RepositoryPermission.PUSH)),
+                        sdk -> team(sdk).addRepository(repository(sdk), "push")),
                 call(
                         "Team.removeRepository(repository)",
                         DELETE,

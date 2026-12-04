@@ -4,6 +4,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.SoftAssertions.assertSoftly;
 
 import io.github.piotr_janczukowicz.github.api.common.GitHubIssueLabel;
+import io.github.piotr_janczukowicz.github.api.common.GitHubIssueState;
 import io.github.piotr_janczukowicz.github.api.issues.GitHubCreateLabelPayloadBuilder;
 import io.github.piotr_janczukowicz.github.api.issues.GitHubListIssuesForRepoFilter;
 import io.github.piotr_janczukowicz.github.api.issues.GitHubListIssuesForRepoFilterBuilder;
@@ -11,7 +12,6 @@ import io.github.piotr_janczukowicz.github.api.issues.GitHubListIssuesState;
 import io.github.piotr_janczukowicz.github.sdk.Repository;
 import io.github.piotr_janczukowicz.github.sdk.issues.Issue;
 import io.github.piotr_janczukowicz.github.sdk.issues.IssueComment;
-import io.github.piotr_janczukowicz.github.sdk.issues.IssueState;
 import java.io.IOException;
 import java.util.List;
 import java.util.Optional;
@@ -56,8 +56,8 @@ class IssuesSmokeIT {
             final IssueComment edited = comment;
             final Issue reopened = issue;
             assertSoftly(softly -> {
-                softly.assertThat(closed.state()).isEqualTo(IssueState.CLOSED);
-                softly.assertThat(reopened.state()).isEqualTo(IssueState.OPEN);
+                softly.assertThat(closed.state()).isEqualTo(GitHubIssueState.CLOSED);
+                softly.assertThat(reopened.state()).isEqualTo(GitHubIssueState.OPEN);
                 softly.assertThat(comments).extracting(IssueComment::id).contains(edited.id());
                 softly.assertThat(edited.body()).contains("smoke comment, edited");
                 softly.assertThat(reloaded).map(Issue::title).contains(ENV.name("issue"));
