@@ -5,12 +5,22 @@ such as `Me`, `Utilities` or `RepositoryTraffic` is a handle that makes no reque
 The accessors in the table return it, and so does its static factory: `forSdk(sdk)` on `Me`, `Marketplace` and
 `Utilities`; `forRepository(repository)` on `RepositoryActionsCache`, `RepositoryAdvisories`, `RepositoryCodeQuality`,
 `RepositoryCodeScanning`, `RepositoryDependencies`, `RepositoryInteractions`, `RepositorySecurity`,
-`RepositoryStatistics`, `RepositoryTraffic` and `SelfHostedRunners`, which also has `forOrganization(sdk, login)`.
+`RepositoryStatistics`, `RepositoryTraffic` and `SelfHostedRunners`, which also has `forOrganization(sdk, login)`;
+`Projects` has `forOrganization(sdk, login)` and `forUser(sdk, login)`; `RegistryPackages` has the same two and
+`forAuthenticatedUser(sdk)`.
+
+Enumerated values are the client's enums, in what the SDK returns and in what it accepts, for example `Issue.state()`,
+`PullRequest.state()`, `CommitStatus.state()`, `PullRequestReview.state()`, `WorkflowRun.status()` and `conclusion()`,
+`RulesetDraft.bypass(...)`, `Organization.inviteUser(...)` and `Release.react(...)`. Each method takes the enum of its own
+operation. A value the client does not know reads `UNRECOGNIZED`, and the caller must not send it. A repository
+permission is text, because custom repository roles are valid: `Repository.addCollaborator(login, permission)` and
+`Team.addRepository(repository, permission)`. `Organization.createVariable(name, value, visibility)` refuses `SELECTED`;
+`createVariable(name, value, repositoryIds)` sends it.
 
 | Entry point | Objects and what they do |
 |---|---|
 | `sdk.repository(owner, name)` | `Repository`: `find()`, `refresh()`, issues, pull requests, branches, commits, files (`file(path)`, `writeFile(...)`), releases, tags, labels, milestones, webhooks |
-| `Issue` | `stateName()` (the raw state, for a value `IssueState` does not know), `update()`, `refresh()`, `close()`, `reopen()`, `lock()`, `unlock()`, labels (`addLabels(names...)`, `replaceLabels(names)` with a collection), assignees, `comment(...)`, `comments()`, `react(...)`, `reactions()`, `events()`, `timeline()`; on GitHub.com and Enterprise Cloud also sub-issues (`parent()`, `subIssues()`, `addSubIssue(child)`, `removeSubIssue(child)`, `moveSubIssueBefore(child, other)`, `moveSubIssueAfter(child, other)`) and dependencies (`blockedBy()`, `blocking()`, `addBlockedBy(issue)`, `removeBlockedBy(issue)`); related issues can be in another repository. `IssueComment` has `pin()` and `unpin()`; `repository.assignees()` and `canBeAssigned(login)` list who can be assigned |
+| `Issue` | `state()` (the client's `GitHubIssueState`), `update()`, `refresh()`, `close()`, `reopen()`, `lock()`, `unlock()`, labels (`addLabels(names...)`, `replaceLabels(names)` with a collection), assignees, `comment(...)`, `comments()`, `react(...)`, `reactions()`, `events()`, `timeline()`; on GitHub.com and Enterprise Cloud also sub-issues (`parent()`, `subIssues()`, `addSubIssue(child)`, `removeSubIssue(child)`, `moveSubIssueBefore(child, other)`, `moveSubIssueAfter(child, other)`) and dependencies (`blockedBy()`, `blocking()`, `addBlockedBy(issue)`, `removeBlockedBy(issue)`); related issues can be in another repository. `IssueComment` has `pin()` and `unpin()`; `repository.assignees()` and `canBeAssigned(login)` list who can be assigned |
 | `Collaborator`, `Invitation` | `repository.collaborators()`, `isCollaborator(...)`, `collaboratorPermission(...)`, `addCollaborator(...)`, `invitations()`; a collaborator has `remove()`, an invitation `updatePermission(...)` and `cancel()` |
 | `Repository` (activity) | `star()`, `unstar()`, `isStarred()`, `stargazers()`, `watchers()`, `subscription()`, `watch()`, `ignore()`, `unwatch()`, `forks()`, `fork()`; `User` lists `starredRepositories()` and `watchedRepositories()` |
 | `Repository` (management) | `update()` (name, description, homepage, visibility, default branch, merge settings), `archive()` (not undoable through the API), `delete()`, `transfer(...)`, `topics()`, `replaceTopics(topics)` (a collection), `languages()`, `contributors()`, `dispatchEvent(...)`, `createFromTemplate(...)` from a template; `sdk.createRepository(payload)` creates one for the authenticated user |
