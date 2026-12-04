@@ -15,7 +15,15 @@ public final class RegistryPackageVersion {
     private final RegistryPackage registryPackage;
     private final GitHubPackageVersion response;
 
-    RegistryPackageVersion(final RegistryPackage registryPackage, final GitHubPackageVersion response) {
+    /**
+     * Wraps a response. Applications normally get this object from {@link RegistryPackage}; call the constructor only
+     * to wrap a response that was loaded some other way.
+     *
+     * @param registryPackage the package the version belongs to
+     * @param response the response record the object is built from
+     * @throws NullPointerException if an argument is {@code null}
+     */
+    public RegistryPackageVersion(final RegistryPackage registryPackage, final GitHubPackageVersion response) {
         this.registryPackage = requireNonNull(registryPackage, "registryPackage");
         this.response = requireNonNull(response, "response");
     }

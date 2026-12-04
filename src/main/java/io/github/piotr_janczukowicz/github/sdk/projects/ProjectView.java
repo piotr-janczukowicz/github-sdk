@@ -16,7 +16,15 @@ public final class ProjectView {
     private final Project project;
     private final GitHubProjectView response;
 
-    ProjectView(final Project project, final GitHubProjectView response) {
+    /**
+     * Wraps a response. Applications normally get this object from {@link Project}; call the constructor only to wrap a
+     * response that was loaded some other way.
+     *
+     * @param project the project the object belongs to
+     * @param response the response record the object is built from
+     * @throws NullPointerException if an argument is {@code null}
+     */
+    public ProjectView(final Project project, final GitHubProjectView response) {
         this.project = requireNonNull(project, "project");
         this.response = requireNonNull(response, "response");
     }

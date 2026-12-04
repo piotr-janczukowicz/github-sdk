@@ -223,6 +223,13 @@ class RepositoryActionsCacheTest {
     }
 
     @Test
+    void actionsCache_shouldReturnTheCachesTheEntryWasMadeFrom_whenCalled() {
+        final ActionsCache cache = new ActionsCache(sut, mock(GitHubActionsCache.class));
+
+        assertThat(cache.actionsCache()).isSameAs(sut);
+    }
+
+    @Test
     void constructor_shouldThrowNullPointerException_whenTheCacheResponseIsNull() {
         final Throwable thrown = catchThrowable(() -> new ActionsCache(sut, null));
 

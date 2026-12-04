@@ -58,7 +58,7 @@ public final class Projects {
      * @throws IOException if the transport fails
      */
     public Stream<Project> all() throws IOException {
-        return gateway.projects().map(listed -> new Project(gateway, listed));
+        return gateway.projects().map(listed -> new Project(this, listed));
     }
 
     /**
@@ -69,6 +69,10 @@ public final class Projects {
      * @throws IOException if the transport fails
      */
     public Optional<Project> find(final long number) throws IOException {
-        return gateway.project(number).map(loaded -> new Project(gateway, loaded));
+        return gateway.project(number).map(loaded -> new Project(this, loaded));
+    }
+
+    ProjectGateway gateway() {
+        return gateway;
     }
 }

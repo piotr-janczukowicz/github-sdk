@@ -37,12 +37,31 @@ import org.jspecify.annotations.Nullable;
  */
 public final class Project {
 
+    private final Projects projects;
     private final ProjectGateway gateway;
     private final GitHubProject response;
 
-    Project(final ProjectGateway gateway, final GitHubProject response) {
-        this.gateway = requireNonNull(gateway, "gateway");
+    /**
+     * Wraps a response. Applications normally get this object from {@link Projects}; call the constructor only to wrap
+     * a response that was loaded some other way.
+     *
+     * @param projects the projects handle the project belongs to
+     * @param response the response record the object is built from
+     * @throws NullPointerException if an argument is {@code null}
+     */
+    public Project(final Projects projects, final GitHubProject response) {
+        this.projects = requireNonNull(projects, "projects");
+        this.gateway = projects.gateway();
         this.response = requireNonNull(response, "response");
+    }
+
+    /**
+     * Returns the projects handle this project was listed from.
+     *
+     * @return the projects handle
+     */
+    public Projects projects() {
+        return projects;
     }
 
     /**
@@ -109,7 +128,7 @@ public final class Project {
      */
     public Project refresh() throws IOException {
         return requirePresent(
-                gateway.project(number()).map(loaded -> new Project(gateway, loaded)), "Project " + number());
+                gateway.project(number()).map(loaded -> new Project(projects, loaded)), "Project " + number());
     }
 
     /**

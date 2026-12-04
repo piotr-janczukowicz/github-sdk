@@ -22,9 +22,26 @@ public final class SelfHostedRunner {
     private final SelfHostedRunners runners;
     private final GitHubRunner response;
 
-    SelfHostedRunner(final SelfHostedRunners runners, final GitHubRunner response) {
+    /**
+     * Wraps a response. Applications normally get this object from {@link SelfHostedRunners}; call the constructor only
+     * to wrap a response that was loaded some other way.
+     *
+     * @param runners the runners handle the runner belongs to
+     * @param response the response record the object is built from
+     * @throws NullPointerException if an argument is {@code null}
+     */
+    public SelfHostedRunner(final SelfHostedRunners runners, final GitHubRunner response) {
         this.runners = requireNonNull(runners, "runners");
         this.response = requireNonNull(response, "response");
+    }
+
+    /**
+     * Returns the self-hosted runners this runner was listed from.
+     *
+     * @return the runners handle
+     */
+    public SelfHostedRunners selfHostedRunners() {
+        return runners;
     }
 
     /**

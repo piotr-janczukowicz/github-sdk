@@ -16,9 +16,26 @@ public final class ActionsCache {
     private final RepositoryActionsCache caches;
     private final GitHubActionsCache response;
 
-    ActionsCache(final RepositoryActionsCache caches, final GitHubActionsCache response) {
+    /**
+     * Wraps a response. Applications normally get this object from {@link RepositoryActionsCache}; call the constructor
+     * only to wrap a response that was loaded some other way.
+     *
+     * @param caches the caches of the repository the cache entry belongs to
+     * @param response the response record the object is built from
+     * @throws NullPointerException if an argument is {@code null}
+     */
+    public ActionsCache(final RepositoryActionsCache caches, final GitHubActionsCache response) {
         this.caches = requireNonNull(caches, "caches");
         this.response = requireNonNull(response, "response");
+    }
+
+    /**
+     * Returns the caches of the repository this entry was listed from.
+     *
+     * @return the caches handle
+     */
+    public RepositoryActionsCache actionsCache() {
+        return caches;
     }
 
     /**

@@ -7,7 +7,6 @@ import static io.github.piotr_janczukowicz.http.HttpMethod.POST;
 
 import io.github.piotr_janczukowicz.github.api.packages.GitHubPackageType;
 import io.github.piotr_janczukowicz.github.sdk.GitHubSdk;
-import io.github.piotr_janczukowicz.github.sdk.internal.Internals;
 import io.github.piotr_janczukowicz.github.sdk.wire.WireCall;
 import io.github.piotr_janczukowicz.test.http.StubHttpServer;
 import io.github.piotr_janczukowicz.testsupport.IntegrationTest;
@@ -28,18 +27,9 @@ class PackagesWireTest {
                         rows(
                                 "organization",
                                 "/orgs/acme/packages",
-                                sdk -> RegistryPackages.forOrganization(sdk.organization("acme")),
-                                sdk -> new OrganizationPackageGateway(Internals.github(sdk), "acme")),
-                        rows(
-                                "user",
-                                "/users/octocat/packages",
-                                sdk -> RegistryPackages.forUser(sdk, "octocat"),
-                                sdk -> new UserPackageGateway(Internals.github(sdk), "octocat")),
-                        rows(
-                                "authenticated user",
-                                "/user/packages",
-                                RegistryPackages::forAuthenticatedUser,
-                                sdk -> new AuthenticatedPackageGateway(Internals.github(sdk))))
+                                sdk -> RegistryPackages.forOrganization(sdk.organization("acme"))),
+                        rows("user", "/users/octocat/packages", sdk -> RegistryPackages.forUser(sdk, "octocat")),
+                        rows("authenticated user", "/user/packages", RegistryPackages::forAuthenticatedUser))
                 .flatMap(rows -> rows);
     }
 
@@ -50,14 +40,11 @@ class PackagesWireTest {
     }
 
     private static Stream<WireCall> rows(
-            final String scope,
-            final String base,
-            final Function<GitHubSdk, RegistryPackages> packages,
-            final Function<GitHubSdk, PackageGateway> gateway) {
+            final String scope, final String base, final Function<GitHubSdk, RegistryPackages> packages) {
         final String name = base + "/container/hello-image";
         final String version = name + "/versions/91";
         final Function<GitHubSdk, RegistryPackage> registryPackage =
-                sdk -> new RegistryPackage(gateway.apply(sdk), PackageFixtures.registryPackage());
+                sdk -> new RegistryPackage(packages.apply(sdk), PackageFixtures.registryPackage());
         final Function<GitHubSdk, RegistryPackageVersion> packageVersion =
                 sdk -> new RegistryPackageVersion(registryPackage.apply(sdk), PackageFixtures.version());
         return Stream.of(

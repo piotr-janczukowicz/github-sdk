@@ -50,6 +50,11 @@ class SelfHostedRunnerTest {
     }
 
     @Test
+    void selfHostedRunners_shouldReturnTheRunnersTheRunnerWasMadeFrom_whenCalled() {
+        assertThat(sut.selfHostedRunners()).isSameAs(runners);
+    }
+
+    @Test
     void constructor_shouldThrowNullPointerException_whenResponseIsNull() {
         final Throwable thrown = catchThrowable(() -> new SelfHostedRunner(runners, null));
 

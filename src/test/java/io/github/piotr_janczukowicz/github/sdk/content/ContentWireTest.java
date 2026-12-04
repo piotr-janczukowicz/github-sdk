@@ -244,7 +244,7 @@ class ContentWireTest {
     }
 
     private static RepositoryFile file(final GitHubSdk sdk) {
-        return new RepositoryFile(repository(sdk), RepositoryContentFixtures.contentFile("base64", "aGVsbG8="), null);
+        return new RepositoryFile(repository(sdk), null, RepositoryContentFixtures.contentFile("base64", "aGVsbG8="));
     }
 
     private static Autolink autolink(final GitHubSdk sdk) {

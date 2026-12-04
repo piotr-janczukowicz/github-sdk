@@ -74,7 +74,7 @@ public final class RegistryPackages {
      * @throws IOException if the first page cannot be loaded
      */
     public Stream<RegistryPackage> all(final GitHubPackageType type) throws IOException {
-        return gateway.packages(requireNonNull(type, "type")).map(listed -> new RegistryPackage(gateway, listed));
+        return gateway.packages(requireNonNull(type, "type")).map(listed -> new RegistryPackage(this, listed));
     }
 
     /**
@@ -89,6 +89,10 @@ public final class RegistryPackages {
      */
     public Optional<RegistryPackage> find(final GitHubPackageType type, final String name) throws IOException {
         return gateway.registryPackage(requireNonNull(type, "type"), requireNotBlank(name, "name"))
-                .map(loaded -> new RegistryPackage(gateway, loaded));
+                .map(loaded -> new RegistryPackage(this, loaded));
+    }
+
+    PackageGateway gateway() {
+        return gateway;
     }
 }

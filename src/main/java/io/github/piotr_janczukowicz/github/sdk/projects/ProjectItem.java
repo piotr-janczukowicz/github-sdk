@@ -24,7 +24,15 @@ public final class ProjectItem {
     private final Project project;
     private final GitHubProjectItem response;
 
-    ProjectItem(final Project project, final GitHubProjectItem response) {
+    /**
+     * Wraps a response. Applications normally get this object from {@link Project}; call the constructor only to wrap a
+     * response that was loaded some other way.
+     *
+     * @param project the project the object belongs to
+     * @param response the response record the object is built from
+     * @throws NullPointerException if an argument is {@code null}
+     */
+    public ProjectItem(final Project project, final GitHubProjectItem response) {
         this.project = requireNonNull(project, "project");
         this.response = requireNonNull(response, "response");
     }

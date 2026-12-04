@@ -8,7 +8,6 @@ import static io.github.piotr_janczukowicz.http.HttpMethod.POST;
 
 import io.github.piotr_janczukowicz.github.api.projects.GitHubProjectViewLayout;
 import io.github.piotr_janczukowicz.github.sdk.GitHubSdk;
-import io.github.piotr_janczukowicz.github.sdk.internal.Internals;
 import io.github.piotr_janczukowicz.github.sdk.issues.Issue;
 import io.github.piotr_janczukowicz.github.sdk.pulls.PullRequest;
 import io.github.piotr_janczukowicz.github.sdk.wire.WireCall;
@@ -32,13 +31,8 @@ class ProjectsWireTest {
                         rows(
                                 "organization",
                                 "/orgs/acme/projectsV2",
-                                sdk -> Projects.forOrganization(sdk.organization("acme")),
-                                sdk -> new OrganizationProjectGateway(Internals.github(sdk), "acme")),
-                        rows(
-                                "user",
-                                "/users/octocat/projectsV2",
-                                sdk -> Projects.forUser(sdk, "octocat"),
-                                sdk -> new UserProjectGateway(Internals.github(sdk), "octocat")))
+                                sdk -> Projects.forOrganization(sdk.organization("acme"))),
+                        rows("user", "/users/octocat/projectsV2", sdk -> Projects.forUser(sdk, "octocat")))
                 .flatMap(rows -> rows);
     }
 
@@ -49,12 +43,9 @@ class ProjectsWireTest {
     }
 
     private static Stream<WireCall> rows(
-            final String scope,
-            final String base,
-            final Function<GitHubSdk, Projects> projects,
-            final Function<GitHubSdk, ProjectGateway> gateway) {
+            final String scope, final String base, final Function<GitHubSdk, Projects> projects) {
         final String project = base + "/7";
-        final Function<GitHubSdk, Project> loaded = sdk -> new Project(gateway.apply(sdk), ProjectFixtures.project());
+        final Function<GitHubSdk, Project> loaded = sdk -> new Project(projects.apply(sdk), ProjectFixtures.project());
         final Function<GitHubSdk, ProjectItem> item = sdk -> new ProjectItem(loaded.apply(sdk), ProjectFixtures.item());
         return Stream.of(
                 call(

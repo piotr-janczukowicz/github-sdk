@@ -31,13 +31,13 @@ class RepositoryFileTest {
 
     private RepositoryFile fileOf(final byte[] content) {
         final String encoded = Base64.getMimeEncoder(4, new byte[] {'\n'}).encodeToString(content);
-        return new RepositoryFile(repository, RepositoryContentFixtures.contentFile("base64", encoded), null);
+        return new RepositoryFile(repository, null, RepositoryContentFixtures.contentFile("base64", encoded));
     }
 
     @Test
     void accessors_shouldExposeTheResponse_whenFileIsLoaded() {
         final GitHubContentFile response = RepositoryContentFixtures.contentFile("base64", "SGVsbG8=");
-        final RepositoryFile sut = new RepositoryFile(repository, response, null);
+        final RepositoryFile sut = new RepositoryFile(repository, null, response);
 
         assertSoftly(softly -> {
             softly.assertThat(sut.repository()).isSameAs(repository);
@@ -80,7 +80,7 @@ class RepositoryFileTest {
     @Test
     void bytes_shouldThrowIllegalStateException_whenGitHubSendsNoContent() {
         final RepositoryFile sut =
-                new RepositoryFile(repository, RepositoryContentFixtures.contentFile("none", ""), null);
+                new RepositoryFile(repository, null, RepositoryContentFixtures.contentFile("none", ""));
 
         final Throwable thrown = catchThrowable(sut::bytes);
 
@@ -90,7 +90,7 @@ class RepositoryFileTest {
     @Test
     void bytes_shouldThrowIllegalStateException_whenTheContentIsNotValidBase64() {
         final RepositoryFile sut =
-                new RepositoryFile(repository, RepositoryContentFixtures.contentFile("base64", "SGVs*bG8="), null);
+                new RepositoryFile(repository, null, RepositoryContentFixtures.contentFile("base64", "SGVs*bG8="));
 
         final Throwable thrown = catchThrowable(sut::bytes);
 
@@ -146,7 +146,7 @@ class RepositoryFileTest {
     @Test
     void delete_shouldSendTheRefAsTheBranch_whenTheFileWasReadAtARef() throws IOException {
         final RepositoryFile sut =
-                new RepositoryFile(repository, RepositoryContentFixtures.contentFile("base64", "SGVsbG8="), "feature");
+                new RepositoryFile(repository, "feature", RepositoryContentFixtures.contentFile("base64", "SGVsbG8="));
         final ArgumentCaptor<GitHubDeleteFilePayload> payload = ArgumentCaptor.forClass(GitHubDeleteFilePayload.class);
 
         sut.delete("Remove the file");
@@ -159,7 +159,7 @@ class RepositoryFileTest {
     @Test
     void delete_shouldPreferTheGivenBranch_whenTheFileWasReadAtARef() throws IOException {
         final RepositoryFile sut =
-                new RepositoryFile(repository, RepositoryContentFixtures.contentFile("base64", "SGVsbG8="), "feature");
+                new RepositoryFile(repository, "feature", RepositoryContentFixtures.contentFile("base64", "SGVsbG8="));
         final ArgumentCaptor<GitHubDeleteFilePayload> payload = ArgumentCaptor.forClass(GitHubDeleteFilePayload.class);
 
         sut.delete("Remove the file", "other");

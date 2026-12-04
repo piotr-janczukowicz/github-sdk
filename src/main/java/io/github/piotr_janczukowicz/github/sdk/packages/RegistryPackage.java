@@ -16,12 +16,31 @@ import java.util.stream.Stream;
  */
 public final class RegistryPackage {
 
+    private final RegistryPackages registryPackages;
     private final PackageGateway gateway;
     private final GitHubPackage response;
 
-    RegistryPackage(final PackageGateway gateway, final GitHubPackage response) {
-        this.gateway = requireNonNull(gateway, "gateway");
+    /**
+     * Wraps a response. Applications normally get this object from {@link RegistryPackages}; call the constructor only
+     * to wrap a response that was loaded some other way.
+     *
+     * @param registryPackages the packages handle the package belongs to
+     * @param response the response record the object is built from
+     * @throws NullPointerException if an argument is {@code null}
+     */
+    public RegistryPackage(final RegistryPackages registryPackages, final GitHubPackage response) {
+        this.registryPackages = requireNonNull(registryPackages, "registryPackages");
+        this.gateway = registryPackages.gateway();
         this.response = requireNonNull(response, "response");
+    }
+
+    /**
+     * Returns the packages handle this package was listed from.
+     *
+     * @return the packages handle
+     */
+    public RegistryPackages registryPackages() {
+        return registryPackages;
     }
 
     /**
@@ -69,7 +88,7 @@ public final class RegistryPackage {
      */
     public RegistryPackage refresh() throws IOException {
         return requirePresent(
-                gateway.registryPackage(type(), name()).map(loaded -> new RegistryPackage(gateway, loaded)),
+                gateway.registryPackage(type(), name()).map(loaded -> new RegistryPackage(registryPackages, loaded)),
                 "Package " + name());
     }
 
