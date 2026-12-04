@@ -10,6 +10,7 @@ import io.github.piotr_janczukowicz.github.api.common.GitHubOrganizationActionsV
 import io.github.piotr_janczukowicz.github.sdk.Organization;
 import io.github.piotr_janczukowicz.github.sdk.internal.Internals;
 import java.io.IOException;
+import java.time.Instant;
 
 /**
  * An Actions variable of an organization, as GitHub returned it. The object is immutable, and {@link #response()} gives
@@ -108,6 +109,24 @@ public final class OrganizationVariable {
      */
     public void delete() throws IOException {
         github().actions().variables().deleteOrgVariable(organization.login(), name());
+    }
+
+    /**
+     * Returns the time the organization variable was created.
+     *
+     * @return the creation time
+     */
+    public Instant createdAt() {
+        return response.createdAt();
+    }
+
+    /**
+     * Returns the time the organization variable was last updated.
+     *
+     * @return the time of the last update
+     */
+    public Instant updatedAt() {
+        return response.updatedAt();
     }
 
     /**

@@ -10,6 +10,7 @@ import io.github.piotr_janczukowicz.github.api.organizations.GitHubUpdateOrgWebh
 import io.github.piotr_janczukowicz.github.sdk.Organization;
 import io.github.piotr_janczukowicz.github.sdk.internal.Internals;
 import java.io.IOException;
+import java.time.Instant;
 import java.util.List;
 import java.util.stream.Stream;
 
@@ -120,6 +121,24 @@ public final class OrganizationWebhook {
      */
     public void delete() throws IOException {
         github().organizations().webhooks().deleteWebhook(organization.login(), id());
+    }
+
+    /**
+     * Returns the time the organization webhook was created.
+     *
+     * @return the creation time
+     */
+    public Instant createdAt() {
+        return response.createdAt();
+    }
+
+    /**
+     * Returns the time the organization webhook was last updated.
+     *
+     * @return the time of the last update
+     */
+    public Instant updatedAt() {
+        return response.updatedAt();
     }
 
     /**

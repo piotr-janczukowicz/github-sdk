@@ -24,6 +24,7 @@ import io.github.piotr_janczukowicz.github.api.projects.GitHubProjectViewLayout;
 import io.github.piotr_janczukowicz.github.sdk.issues.Issue;
 import io.github.piotr_janczukowicz.github.sdk.pulls.PullRequest;
 import java.io.IOException;
+import java.time.Instant;
 import java.util.Collection;
 import java.util.List;
 import java.util.Optional;
@@ -335,6 +336,24 @@ public final class Project {
                                 .name(requireNotBlank(name, "name"))
                                 .layout(requireNonNull(layout, "layout"))
                                 .build()));
+    }
+
+    /**
+     * Returns the time the project was created.
+     *
+     * @return the creation time
+     */
+    public Instant createdAt() {
+        return response.createdAt();
+    }
+
+    /**
+     * Returns the time the project was last updated.
+     *
+     * @return the time of the last update
+     */
+    public Instant updatedAt() {
+        return response.updatedAt();
     }
 
     /**

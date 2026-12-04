@@ -8,6 +8,7 @@ import io.github.piotr_janczukowicz.github.api.repositories.GitHubUpdateWebhookP
 import io.github.piotr_janczukowicz.github.sdk.Repository;
 import io.github.piotr_janczukowicz.github.sdk.internal.Internals;
 import java.io.IOException;
+import java.time.Instant;
 import java.util.List;
 import java.util.Optional;
 
@@ -109,6 +110,24 @@ public final class Webhook {
                 .repositories()
                 .webhooks()
                 .deleteWebhook(repository.owner(), repository.name(), id());
+    }
+
+    /**
+     * Returns the time the webhook was created.
+     *
+     * @return the creation time
+     */
+    public Instant createdAt() {
+        return response.createdAt();
+    }
+
+    /**
+     * Returns the time the webhook was last updated.
+     *
+     * @return the time of the last update
+     */
+    public Instant updatedAt() {
+        return response.updatedAt();
     }
 
     /**

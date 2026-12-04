@@ -5,6 +5,7 @@ import static io.github.piotr_janczukowicz.util.ValidationUtils.requireNonNull;
 import io.github.piotr_janczukowicz.github.api.projects.GitHubProjectView;
 import io.github.piotr_janczukowicz.github.api.projects.GitHubProjectViewLayout;
 import java.io.IOException;
+import java.time.Instant;
 import java.util.stream.Stream;
 
 /**
@@ -84,6 +85,24 @@ public final class ProjectView {
      */
     public Stream<ProjectItem> items() throws IOException {
         return project.gateway().viewItems(project.number(), number()).map(listed -> new ProjectItem(project, listed));
+    }
+
+    /**
+     * Returns the time the project view was created.
+     *
+     * @return the creation time
+     */
+    public Instant createdAt() {
+        return response.createdAt();
+    }
+
+    /**
+     * Returns the time the project view was last updated.
+     *
+     * @return the time of the last update
+     */
+    public Instant updatedAt() {
+        return response.updatedAt();
     }
 
     /**

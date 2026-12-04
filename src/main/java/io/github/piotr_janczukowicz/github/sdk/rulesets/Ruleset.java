@@ -14,6 +14,7 @@ import io.github.piotr_janczukowicz.github.api.common.GitHubRulesetVersion;
 import io.github.piotr_janczukowicz.github.sdk.Repository;
 import io.github.piotr_janczukowicz.github.sdk.internal.Internals;
 import java.io.IOException;
+import java.time.Instant;
 import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
@@ -161,6 +162,24 @@ public final class Ruleset {
      */
     public Optional<GitHubRepositoryRulesetAnyOfConditions> conditions() {
         return Optional.ofNullable(response.conditions());
+    }
+
+    /**
+     * Returns the time the ruleset was created.
+     *
+     * @return the creation time, or empty when GitHub gives none
+     */
+    public Optional<Instant> createdAt() {
+        return Optional.ofNullable(response.createdAt());
+    }
+
+    /**
+     * Returns the time the ruleset was last updated.
+     *
+     * @return the time of the last update, or empty when GitHub gives none
+     */
+    public Optional<Instant> updatedAt() {
+        return Optional.ofNullable(response.updatedAt());
     }
 
     /**

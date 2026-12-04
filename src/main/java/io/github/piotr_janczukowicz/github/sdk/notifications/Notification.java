@@ -12,6 +12,7 @@ import io.github.piotr_janczukowicz.github.sdk.Repository;
 import io.github.piotr_janczukowicz.github.sdk.internal.Internals;
 import io.github.piotr_janczukowicz.util.NumberUtils;
 import java.io.IOException;
+import java.time.Instant;
 import java.util.Optional;
 
 /**
@@ -167,6 +168,15 @@ public final class Notification {
      */
     public void unsubscribe() throws IOException {
         github().activity().notifications().deleteThreadSubscription(threadId());
+    }
+
+    /**
+     * Returns the time the notification was last updated.
+     *
+     * @return the time of the last update
+     */
+    public Instant updatedAt() {
+        return response.updatedAt();
     }
 
     /**

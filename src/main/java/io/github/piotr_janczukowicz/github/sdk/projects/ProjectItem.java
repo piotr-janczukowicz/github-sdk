@@ -11,6 +11,7 @@ import io.github.piotr_janczukowicz.github.api.projects.GitHubUpdateProjectItemP
 import io.github.piotr_janczukowicz.json.OptionalNull;
 import io.github.piotr_janczukowicz.util.MapUtils;
 import java.io.IOException;
+import java.time.Instant;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -129,6 +130,24 @@ public final class ProjectItem {
      */
     public void delete() throws IOException {
         project.gateway().deleteItem(project.number(), id());
+    }
+
+    /**
+     * Returns the time the project item was created.
+     *
+     * @return the creation time
+     */
+    public Instant createdAt() {
+        return response.createdAt();
+    }
+
+    /**
+     * Returns the time the project item was last updated.
+     *
+     * @return the time of the last update
+     */
+    public Instant updatedAt() {
+        return response.updatedAt();
     }
 
     /**

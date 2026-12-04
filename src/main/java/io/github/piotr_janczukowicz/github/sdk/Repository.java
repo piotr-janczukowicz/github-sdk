@@ -145,6 +145,7 @@ import io.github.piotr_janczukowicz.util.EncodingUtils;
 import io.github.piotr_janczukowicz.util.IoUtils;
 import io.github.piotr_janczukowicz.util.ValidationUtils;
 import java.io.IOException;
+import java.time.Instant;
 import java.util.Collection;
 import java.util.Collections;
 import java.util.LinkedHashMap;
@@ -393,6 +394,26 @@ public final class Repository {
      */
     public boolean isWebCommitSignoffRequired() {
         return Boolean.TRUE.equals(response().webCommitSignoffRequired());
+    }
+
+    /**
+     * Returns the time the repository was created.
+     *
+     * @return the creation time
+     * @throws IllegalStateException if this is a handle that was not loaded with {@link #find()}
+     */
+    public Instant createdAt() {
+        return response().createdAt();
+    }
+
+    /**
+     * Returns the time the repository was last updated.
+     *
+     * @return the time of the last update
+     * @throws IllegalStateException if this is a handle that was not loaded with {@link #find()}
+     */
+    public Instant updatedAt() {
+        return response().updatedAt();
     }
 
     /**

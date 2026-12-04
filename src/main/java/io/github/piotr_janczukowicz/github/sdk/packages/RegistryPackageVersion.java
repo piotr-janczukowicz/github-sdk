@@ -5,6 +5,7 @@ import static io.github.piotr_janczukowicz.util.ValidationUtils.requireNonNull;
 
 import io.github.piotr_janczukowicz.github.api.packages.GitHubPackageVersion;
 import java.io.IOException;
+import java.time.Instant;
 
 /**
  * A version of a {@link RegistryPackage}. The object is immutable, and {@link #response()} gives the complete response,
@@ -84,6 +85,24 @@ public final class RegistryPackageVersion {
      */
     public void restore() throws IOException {
         registryPackage.gateway().restoreVersion(registryPackage.type(), registryPackage.name(), id());
+    }
+
+    /**
+     * Returns the time the registry package version was created.
+     *
+     * @return the creation time
+     */
+    public Instant createdAt() {
+        return response.createdAt();
+    }
+
+    /**
+     * Returns the time the registry package version was last updated.
+     *
+     * @return the time of the last update
+     */
+    public Instant updatedAt() {
+        return response.updatedAt();
     }
 
     /**

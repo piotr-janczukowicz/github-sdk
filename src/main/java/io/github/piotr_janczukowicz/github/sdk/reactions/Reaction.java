@@ -11,6 +11,7 @@ import io.github.piotr_janczukowicz.github.sdk.issues.Issue;
 import io.github.piotr_janczukowicz.github.sdk.issues.IssueComment;
 import io.github.piotr_janczukowicz.github.sdk.pulls.PullRequestReviewComment;
 import java.io.IOException;
+import java.time.Instant;
 import java.util.Optional;
 
 /**
@@ -123,6 +124,15 @@ public final class Reaction {
      */
     public void delete() throws IOException {
         target.remover().remove(id());
+    }
+
+    /**
+     * Returns the time the reaction was created.
+     *
+     * @return the creation time
+     */
+    public Instant createdAt() {
+        return response.createdAt();
     }
 
     /**

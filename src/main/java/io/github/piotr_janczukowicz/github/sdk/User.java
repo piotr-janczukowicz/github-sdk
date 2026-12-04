@@ -21,6 +21,7 @@ import io.github.piotr_janczukowicz.github.sdk.projects.Project;
 import io.github.piotr_janczukowicz.github.sdk.projects.Projects;
 import io.github.piotr_janczukowicz.util.IoUtils;
 import java.io.IOException;
+import java.time.Instant;
 import java.util.Optional;
 import java.util.stream.Stream;
 
@@ -372,6 +373,30 @@ public final class User {
                     case final GitHubUser user -> user.hireable();
                     case final GitHubAuthenticatedUser user -> user.hireable();
                 });
+    }
+
+    /**
+     * Returns the time the account was created.
+     *
+     * @return the creation time
+     */
+    public Instant createdAt() {
+        return switch (response) {
+            case final GitHubUser user -> user.createdAt();
+            case final GitHubAuthenticatedUser user -> user.createdAt();
+        };
+    }
+
+    /**
+     * Returns the time the account was last updated.
+     *
+     * @return the time of the last update
+     */
+    public Instant updatedAt() {
+        return switch (response) {
+            case final GitHubUser user -> user.updatedAt();
+            case final GitHubAuthenticatedUser user -> user.updatedAt();
+        };
     }
 
     /**

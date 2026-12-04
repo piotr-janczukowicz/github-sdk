@@ -7,6 +7,7 @@ import io.github.piotr_janczukowicz.github.api.common.GitHubOrganizationInvitati
 import io.github.piotr_janczukowicz.github.sdk.Organization;
 import io.github.piotr_janczukowicz.github.sdk.internal.Internals;
 import java.io.IOException;
+import java.time.Instant;
 import java.util.Optional;
 
 /**
@@ -94,6 +95,15 @@ public final class OrganizationInvitation {
     public void cancel() throws IOException {
         final GitHub github = Internals.github(organization);
         github.organizations().members().cancelInvitation(organization.login(), id());
+    }
+
+    /**
+     * Returns the time the organization invitation was created.
+     *
+     * @return the creation time
+     */
+    public Instant createdAt() {
+        return response.createdAt();
     }
 
     /**

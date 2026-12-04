@@ -43,6 +43,7 @@ import io.github.piotr_janczukowicz.github.sdk.projects.Projects;
 import io.github.piotr_janczukowicz.util.IoUtils;
 import io.github.piotr_janczukowicz.util.ValidationUtils;
 import java.io.IOException;
+import java.time.Instant;
 import java.util.Collection;
 import java.util.List;
 import java.util.Optional;
@@ -108,6 +109,26 @@ public final class Organization {
      */
     public Organization refresh() throws IOException {
         return requirePresent(find(), "Organization " + login);
+    }
+
+    /**
+     * Returns the time the organization was created.
+     *
+     * @return the creation time
+     * @throws IllegalStateException if this is a handle that was not loaded with {@link #find()}
+     */
+    public Instant createdAt() {
+        return response().createdAt();
+    }
+
+    /**
+     * Returns the time the organization was last updated.
+     *
+     * @return the time of the last update
+     * @throws IllegalStateException if this is a handle that was not loaded with {@link #find()}
+     */
+    public Instant updatedAt() {
+        return response().updatedAt();
     }
 
     /**
