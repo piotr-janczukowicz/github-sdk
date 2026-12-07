@@ -3,7 +3,6 @@ package io.github.piotr_janczukowicz.github.sdk.gists;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.catchThrowable;
 import static org.assertj.core.api.SoftAssertions.assertSoftly;
-import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.RETURNS_DEEP_STUBS;
 import static org.mockito.Mockito.doReturn;
@@ -23,7 +22,7 @@ import io.github.piotr_janczukowicz.github.api.gists.GitHubGistSimpleBuilder;
 import io.github.piotr_janczukowicz.github.api.gists.GitHubGistSimpleFile;
 import io.github.piotr_janczukowicz.github.api.gists.GitHubGistsCommentsApi;
 import io.github.piotr_janczukowicz.github.sdk.GitHubSdk;
-import io.github.piotr_janczukowicz.github.sdk.fixtures.GistFixtures;
+import io.github.piotr_janczukowicz.github.sdk.User;
 import io.github.piotr_janczukowicz.testsupport.UnitTest;
 import java.io.IOException;
 import java.util.List;
@@ -89,17 +88,17 @@ class GistTest {
     }
 
     @Test
-    void owner_shouldReturnTheLogin_whenGistHasOwner() {
-        final Optional<String> owner = sut.owner();
+    void owner_shouldReturnTheUser_whenGistHasOwner() {
+        final Optional<User> owner = sut.owner();
 
-        assertThat(owner).hasValue("octocat");
+        assertThat(owner).hasValueSatisfying(user -> assertThat(user.login()).isEqualTo("octocat"));
     }
 
     @Test
     void owner_shouldBeEmpty_whenGitHubReportsNone() {
         final Gist bare = new Gist(sdk, GistFixtures.bareGist());
 
-        final Optional<String> owner = bare.owner();
+        final Optional<User> owner = bare.owner();
 
         assertThat(owner).isEmpty();
     }
@@ -168,11 +167,11 @@ class GistTest {
     }
 
     @Test
-    void constructor_shouldThrowNullPointerException_whenResponseHasNoId() {
-        final GitHubGistSimple withoutId =
-                GitHubGistSimpleBuilder.builder(response).id(null).build();
+    void id_shouldThrowNullPointerException_whenResponseHasNoId() {
+        final Gist withoutId =
+                new Gist(sdk, GitHubGistSimpleBuilder.builder(response).id(null).build());
 
-        final Throwable thrown = catchThrowable(() -> new Gist(sdk, withoutId));
+        final Throwable thrown = catchThrowable(withoutId::id);
 
         assertThat(thrown).isInstanceOf(NullPointerException.class).hasMessageContaining("id");
     }
@@ -269,7 +268,7 @@ class GistTest {
     @Test
     void forks_shouldStreamTheForks_whenTheyExist() throws IOException {
         final GitHubGistSimple listed = GistFixtures.gist();
-        when(github.gists().gist().listForks(eq(ID), any()).stream()).thenReturn(Stream.of(listed));
+        when(github.gists().gist().listForks(eq(ID)).stream()).thenReturn(Stream.of(listed));
 
         final List<Gist> forks = sut.forks().toList();
 
@@ -281,7 +280,7 @@ class GistTest {
     @Test
     void commits_shouldStreamTheRevisions_whenTheyExist() throws IOException {
         final GitHubGistCommit revision = mock(GitHubGistCommit.class);
-        when(github.gists().gist().listCommits(eq(ID), any()).stream()).thenReturn(Stream.of(revision));
+        when(github.gists().gist().listCommits(eq(ID)).stream()).thenReturn(Stream.of(revision));
 
         final List<GitHubGistCommit> commits = sut.commits().toList();
 
@@ -329,7 +328,7 @@ class GistTest {
     @Test
     void comments_shouldStreamTheComments_whenTheyExist() throws IOException {
         final GitHubGistComment listed = GistFixtures.comment();
-        when(github.gists().comments().listComments(eq(ID), any()).stream()).thenReturn(Stream.of(listed));
+        when(github.gists().comments().listComments(eq(ID)).stream()).thenReturn(Stream.of(listed));
 
         final List<GistComment> comments = sut.comments().toList();
 

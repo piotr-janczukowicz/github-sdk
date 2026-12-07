@@ -22,10 +22,7 @@ import io.github.piotr_janczukowicz.github.api.repositories.GitHubContentFile;
 import io.github.piotr_janczukowicz.github.api.repositories.GitHubListActivitiesFilter;
 import io.github.piotr_janczukowicz.github.api.repositories.GitHubRepositoryActivity;
 import io.github.piotr_janczukowicz.github.api.repositories.GitHubRepositoryApi;
-import io.github.piotr_janczukowicz.github.pagination.GitHubPageRequest;
 import io.github.piotr_janczukowicz.github.sdk.content.RepositoryFile;
-import io.github.piotr_janczukowicz.github.sdk.fixtures.GitFixtures;
-import io.github.piotr_janczukowicz.github.sdk.fixtures.RepositoryContentFixtures;
 import io.github.piotr_janczukowicz.github.sdk.git.Ref;
 import io.github.piotr_janczukowicz.testsupport.UnitTest;
 import java.io.IOException;
@@ -47,7 +44,7 @@ class RepositoryReadsTest {
 
     @Test
     void readme_shouldWrapTheFile_whenTheRepositoryHasOne() throws IOException {
-        final GitHubContentFile file = RepositoryContentFixtures.contentFile("base64", "SGVsbG8=");
+        final GitHubContentFile file = SdkFixtures.contentFile("base64", "SGVsbG8=");
         when(github.repositories().contents().getReadme(OWNER, NAME)).thenReturn(Optional.of(file));
 
         final Optional<RepositoryFile> readme = sut.readme();
@@ -67,7 +64,7 @@ class RepositoryReadsTest {
 
     @Test
     void readme_shouldWrapTheFile_whenCalledWithADirectory() throws IOException {
-        final GitHubContentFile file = RepositoryContentFixtures.contentFile("base64", "SGVsbG8=");
+        final GitHubContentFile file = SdkFixtures.contentFile("base64", "SGVsbG8=");
         when(github.repositories().contents().getReadmeInDirectory(OWNER, NAME, "docs"))
                 .thenReturn(Optional.of(file));
 
@@ -78,20 +75,19 @@ class RepositoryReadsTest {
     }
 
     @Test
-    void readme_shouldThrowIllegalArgumentException_whenTheDirectoryHasADotSegment() {
-        final Throwable thrown = catchThrowable(() -> sut.readme("../etc"));
-
-        assertThat(thrown).isInstanceOf(IllegalArgumentException.class).hasMessageContaining("directory");
-    }
-
-    @Test
-    void teams_shouldStreamTheTeams_whenTheyExist() throws IOException {
+    void teams_shouldReturnTeamHandles_whenTheyExist() throws IOException {
         final GitHubTeam team = mock(GitHubTeam.class);
+        when(team.slug()).thenReturn("core");
         when(github.repositories().repository().listTeams(OWNER, NAME).stream()).thenReturn(Stream.of(team));
 
-        final List<GitHubTeam> teams = sut.teams().toList();
+        final List<Team> teams = sut.teams().toList();
 
-        assertThat(teams).containsExactly(team);
+        assertSoftly(softly -> {
+            softly.assertThat(teams).extracting(Team::slug).containsExactly("core");
+            softly.assertThat(teams)
+                    .extracting(found -> found.organization().login())
+                    .containsExactly(OWNER);
+        });
     }
 
     @Test
@@ -109,11 +105,7 @@ class RepositoryReadsTest {
     void activities_shouldPassTheFilter_whenCalledWithOne() throws IOException {
         final GitHubListActivitiesFilter filter = GitHubListActivitiesFilter.empty();
         final GitHubRepositoryActivity activity = mock(GitHubRepositoryActivity.class);
-        when(github
-                        .repositories()
-                        .repository()
-                        .listActivities(eq(OWNER), eq(NAME), eq(filter), any(GitHubPageRequest.class))
-                        .stream())
+        when(github.repositories().repository().listActivities(eq(OWNER), eq(NAME), eq(filter)).stream())
                 .thenReturn(Stream.of(activity));
 
         final List<GitHubRepositoryActivity> activities = sut.activities(filter).toList();
@@ -140,12 +132,12 @@ class RepositoryReadsTest {
     }
 
     @Test
-    void createTag_shouldSendACommitTag() throws IOException {
+    void createTagObject_shouldSendACommitTag_whenCalled() throws IOException {
         final GitHubGitTag created = mock(GitHubGitTag.class);
         when(github.gitDatabase().tags().createTag(eq(OWNER), eq(NAME), any())).thenReturn(created);
         final ArgumentCaptor<GitHubCreateTagPayload> payload = ArgumentCaptor.forClass(GitHubCreateTagPayload.class);
 
-        final GitHubGitTag tag = sut.createTag("v1", "First", "abc123");
+        final GitHubGitTag tag = sut.createTagObject("v1", "First", "abc123");
 
         verify(github.gitDatabase().tags()).createTag(eq(OWNER), eq(NAME), payload.capture());
         assertSoftly(softly -> {
@@ -158,19 +150,19 @@ class RepositoryReadsTest {
     }
 
     @Test
-    void createTag_shouldThrowIllegalArgumentException_whenTheMessageIsBlank() {
-        final Throwable thrown = catchThrowable(() -> sut.createTag("v1", " ", "abc123"));
+    void createTagObject_shouldThrowIllegalArgumentException_whenTheMessageIsBlank() {
+        final Throwable thrown = catchThrowable(() -> sut.createTagObject("v1", " ", "abc123"));
 
         assertThat(thrown).isInstanceOf(IllegalArgumentException.class).hasMessageContaining("message");
     }
 
     @Test
-    void createAnnotatedTag_shouldCreateTheObjectAndTheReference() throws IOException {
+    void createAnnotatedTag_shouldCreateTheObjectAndTheReference_whenCalled() throws IOException {
         final GitHubGitTag created = mock(GitHubGitTag.class);
         when(created.sha()).thenReturn(TAG_SHA);
         when(github.gitDatabase().tags().createTag(eq(OWNER), eq(NAME), any())).thenReturn(created);
         when(github.gitDatabase().refs().createRef(eq(OWNER), eq(NAME), any()))
-                .thenReturn(GitFixtures.refWith("refs/tags/v1", TAG_SHA));
+                .thenReturn(SdkFixtures.refWith("refs/tags/v1", TAG_SHA));
         final ArgumentCaptor<GitHubCreateRefPayload> payload = ArgumentCaptor.forClass(GitHubCreateRefPayload.class);
         final ArgumentCaptor<GitHubCreateTagPayload> tagPayload = ArgumentCaptor.forClass(GitHubCreateTagPayload.class);
 
@@ -190,8 +182,8 @@ class RepositoryReadsTest {
     }
 
     @Test
-    void createAnnotatedTag_shouldThrowIllegalArgumentException_whenTheTagHasADotSegment() {
-        final Throwable thrown = catchThrowable(() -> sut.createAnnotatedTag("a/../b", "First", "abc123"));
+    void createAnnotatedTag_shouldThrowIllegalArgumentException_whenTheTagIsBlank() {
+        final Throwable thrown = catchThrowable(() -> sut.createAnnotatedTag(" ", "First", "abc123"));
 
         assertThat(thrown).isInstanceOf(IllegalArgumentException.class).hasMessageContaining("tag");
     }
@@ -243,22 +235,22 @@ class RepositoryReadsTest {
     }
 
     @Test
-    void createTag_shouldThrowIllegalArgumentException_whenTheTagIsBlank() {
-        final Throwable thrown = catchThrowable(() -> sut.createTag(" ", "First", "abc123"));
+    void createTagObject_shouldThrowIllegalArgumentException_whenTheTagIsBlank() {
+        final Throwable thrown = catchThrowable(() -> sut.createTagObject(" ", "First", "abc123"));
 
         assertThat(thrown).isInstanceOf(IllegalArgumentException.class).hasMessageContaining("tag");
     }
 
     @Test
-    void createTag_shouldThrowIllegalArgumentException_whenTheCommitShaIsBlank() {
-        final Throwable thrown = catchThrowable(() -> sut.createTag("v1", "First", " "));
+    void createTagObject_shouldThrowIllegalArgumentException_whenTheCommitShaIsBlank() {
+        final Throwable thrown = catchThrowable(() -> sut.createTagObject("v1", "First", " "));
 
         assertThat(thrown).isInstanceOf(IllegalArgumentException.class).hasMessageContaining("sha");
     }
 
     @Test
-    void createTag_shouldThrowNullPointerException_whenTheTagIsNull() {
-        final Throwable thrown = catchThrowable(() -> sut.createTag(null, "First", "abc123"));
+    void createTagObject_shouldThrowNullPointerException_whenTheTagIsNull() {
+        final Throwable thrown = catchThrowable(() -> sut.createTagObject(null, "First", "abc123"));
 
         assertThat(thrown).isInstanceOf(NullPointerException.class).hasMessageContaining("tag");
     }

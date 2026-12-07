@@ -3,7 +3,7 @@ package io.github.piotr_janczukowicz.github.sdk.issues;
 import static io.github.piotr_janczukowicz.util.ValidationUtils.requireNonNull;
 import static io.github.piotr_janczukowicz.util.ValidationUtils.requireNotBlank;
 
-import io.github.piotr_janczukowicz.github.api.issues.GitHubUpdateLabelPayload;
+import io.github.piotr_janczukowicz.github.api.issues.GitHubUpdateLabelPayloadBuilder;
 import io.github.piotr_janczukowicz.github.sdk.internal.UpdateState;
 import java.io.IOException;
 import org.jspecify.annotations.Nullable;
@@ -21,13 +21,12 @@ public final class LabelUpdate {
     private final UpdateState state = new UpdateState();
 
     /**
-     * Starts a change of one object. Applications normally get it from the {@code update()} method of that object.
-     * Nothing is sent until {@code send()}.
+     * Starts a change of one object. Nothing is sent until {@code send()}.
      *
      * @param label the label
      * @throws NullPointerException if {@code label} is {@code null}
      */
-    public LabelUpdate(final Label label) {
+    LabelUpdate(final Label label) {
         this.label = requireNonNull(label, "label");
     }
 
@@ -77,7 +76,11 @@ public final class LabelUpdate {
      */
     public Label send() throws IOException {
         state.requireChange();
-        return label.apply(new GitHubUpdateLabelPayload(name, color, description, null));
+        return label.apply(GitHubUpdateLabelPayloadBuilder.builder()
+                .newName(name)
+                .color(color)
+                .description(description)
+                .build());
     }
 
     private LabelUpdate changed() {

@@ -4,6 +4,7 @@ import static io.github.piotr_janczukowicz.util.ValidationUtils.requireBetween;
 
 import io.github.piotr_janczukowicz.github.api.GitHub;
 import io.github.piotr_janczukowicz.github.api.branches.GitHubUpdateBranchProtectionPayload;
+import io.github.piotr_janczukowicz.github.api.branches.GitHubUpdateBranchProtectionPayloadBuilder;
 import io.github.piotr_janczukowicz.github.api.branches.GitHubUpdateBranchProtectionRequiredPullRequestReviews;
 import io.github.piotr_janczukowicz.github.api.branches.GitHubUpdateBranchProtectionRequiredStatusChecks;
 import io.github.piotr_janczukowicz.github.api.branches.GitHubUpdateBranchProtectionRestrictions;
@@ -12,6 +13,7 @@ import io.github.piotr_janczukowicz.github.sdk.internal.Internals;
 import io.github.piotr_janczukowicz.json.OptionalNull;
 import io.github.piotr_janczukowicz.util.ValidationUtils;
 import java.io.IOException;
+import java.util.Collection;
 import java.util.List;
 import org.jspecify.annotations.Nullable;
 
@@ -51,7 +53,7 @@ public final class BranchProtectionUpdate {
      * @throws NullPointerException if {@code contexts} or a context is {@code null}
      * @throws IllegalArgumentException if a context is blank
      */
-    public BranchProtectionUpdate requireStatusChecks(final boolean isStrict, final List<String> contexts) {
+    public BranchProtectionUpdate requireStatusChecks(final boolean isStrict, final Collection<String> contexts) {
         this.statusChecks = new GitHubUpdateBranchProtectionRequiredStatusChecks(
                 isStrict, ValidationUtils.requireNotBlankElements(contexts, "contexts"), null);
         return this;
@@ -194,8 +196,8 @@ public final class BranchProtectionUpdate {
      * this update was made from is not changed.
      *
      * @return the rule as GitHub holds it afterwards
-     * @throws IOException if the transport fails
      * @throws IllegalStateException if GitHub does not report the rule it just set
+     * @throws IOException if the transport fails
      */
     public BranchProtection send() throws IOException {
         final Repository repository = branch.repository();
@@ -208,21 +210,22 @@ public final class BranchProtectionUpdate {
     }
 
     private GitHubUpdateBranchProtectionPayload payload() {
-        return new GitHubUpdateBranchProtectionPayload(
-                optional(statusChecks),
-                OptionalNull.of(isAdminsEnforced),
-                optional(pullRequestReviews),
-                optional(restrictions),
-                isLinearHistoryRequired,
-                OptionalNull.of(isForcePushAllowed),
-                isDeletionAllowed,
-                isCreationBlocked,
-                isConversationResolutionRequired,
-                isLocked,
-                isForkSyncingAllowed);
+        return GitHubUpdateBranchProtectionPayloadBuilder.builder()
+                .requiredStatusChecks(optionalNull(statusChecks))
+                .enforceAdmins(OptionalNull.of(isAdminsEnforced))
+                .requiredPullRequestReviews(optionalNull(pullRequestReviews))
+                .restrictions(optionalNull(restrictions))
+                .requiredLinearHistory(isLinearHistoryRequired)
+                .allowForcePushes(OptionalNull.of(isForcePushAllowed))
+                .allowDeletions(isDeletionAllowed)
+                .blockCreations(isCreationBlocked)
+                .requiredConversationResolution(isConversationResolutionRequired)
+                .lockBranch(isLocked)
+                .allowForkSyncing(isForkSyncingAllowed)
+                .build();
     }
 
-    private static <T> OptionalNull<T> optional(final @Nullable T value) {
+    private static <T> OptionalNull<T> optionalNull(final @Nullable T value) {
         return value == null ? OptionalNull.ofNull() : OptionalNull.of(value);
     }
 }

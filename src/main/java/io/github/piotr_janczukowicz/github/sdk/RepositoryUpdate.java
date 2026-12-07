@@ -3,8 +3,8 @@ package io.github.piotr_janczukowicz.github.sdk;
 import static io.github.piotr_janczukowicz.util.ValidationUtils.requireNonNull;
 import static io.github.piotr_janczukowicz.util.ValidationUtils.requireNotBlank;
 
-import io.github.piotr_janczukowicz.github.api.repositories.GitHubRepositoryVisibility;
-import io.github.piotr_janczukowicz.github.api.repositories.GitHubUpdatePayloadBuilder;
+import io.github.piotr_janczukowicz.github.api.common.GitHubRepositoryVisibility;
+import io.github.piotr_janczukowicz.github.api.repositories.GitHubUpdateRepositoryPayloadBuilder;
 import io.github.piotr_janczukowicz.github.sdk.internal.UpdateState;
 import java.io.IOException;
 
@@ -12,10 +12,11 @@ import java.io.IOException;
  * Collects changes to a {@link Repository} and sends them in one request. Only the fields that were set are sent, and
  * nothing is sent until {@link #send()}. Archiving is {@link Repository#archive()}, because GitHub cannot undo it.
  */
+@SuppressWarnings("PMD.LinguisticNaming")
 public final class RepositoryUpdate {
 
     private final Repository repository;
-    private final GitHubUpdatePayloadBuilder payload = GitHubUpdatePayloadBuilder.builder();
+    private final GitHubUpdateRepositoryPayloadBuilder payload = GitHubUpdateRepositoryPayloadBuilder.builder();
     private final UpdateState state = new UpdateState();
 
     RepositoryUpdate(final Repository repository) {
@@ -90,7 +91,7 @@ public final class RepositoryUpdate {
      * @param isIssues {@code true} to enable issues
      * @return this update
      */
-    public RepositoryUpdate issues(final boolean isIssues) {
+    public RepositoryUpdate hasIssues(final boolean isIssues) {
         payload.hasIssues(isIssues);
         return changed();
     }
@@ -101,7 +102,7 @@ public final class RepositoryUpdate {
      * @param isProjects {@code true} to enable projects
      * @return this update
      */
-    public RepositoryUpdate projects(final boolean isProjects) {
+    public RepositoryUpdate hasProjects(final boolean isProjects) {
         payload.hasProjects(isProjects);
         return changed();
     }
@@ -112,7 +113,7 @@ public final class RepositoryUpdate {
      * @param isWiki {@code true} to enable the wiki
      * @return this update
      */
-    public RepositoryUpdate wiki(final boolean isWiki) {
+    public RepositoryUpdate hasWiki(final boolean isWiki) {
         payload.hasWiki(isWiki);
         return changed();
     }
@@ -123,7 +124,7 @@ public final class RepositoryUpdate {
      * @param isTemplate {@code true} to make it a template
      * @return this update
      */
-    public RepositoryUpdate template(final boolean isTemplate) {
+    public RepositoryUpdate isTemplate(final boolean isTemplate) {
         payload.isTemplate(isTemplate);
         return changed();
     }

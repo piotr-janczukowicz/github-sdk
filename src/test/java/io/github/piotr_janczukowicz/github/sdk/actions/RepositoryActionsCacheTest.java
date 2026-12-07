@@ -19,8 +19,7 @@ import io.github.piotr_janczukowicz.github.api.actions.GitHubActionsCacheRetenti
 import io.github.piotr_janczukowicz.github.api.actions.GitHubActionsCacheStorageLimitForRepository;
 import io.github.piotr_janczukowicz.github.api.actions.GitHubActionsCacheUsageByRepository;
 import io.github.piotr_janczukowicz.github.api.actions.GitHubDeleteActionsCacheByKeyFilter;
-import io.github.piotr_janczukowicz.github.api.actions.GitHubGetActionsCacheListFilter;
-import io.github.piotr_janczukowicz.github.pagination.GitHubPageRequest;
+import io.github.piotr_janczukowicz.github.api.actions.GitHubListActionsCachesFilter;
 import io.github.piotr_janczukowicz.github.sdk.GitHubSdk;
 import io.github.piotr_janczukowicz.github.sdk.Repository;
 import io.github.piotr_janczukowicz.testsupport.UnitTest;
@@ -62,10 +61,9 @@ class RepositoryActionsCacheTest {
 
     @Test
     void caches_shouldPassTheFilter_whenOneIsGiven() throws IOException {
-        final GitHubGetActionsCacheListFilter filter = mock(GitHubGetActionsCacheListFilter.class);
+        final GitHubListActionsCachesFilter filter = mock(GitHubListActionsCachesFilter.class);
         final GitHubActionsCache listed = cache(9L);
-        when(api.getActionsCacheList(eq(OWNER), eq(NAME), eq(filter), any(GitHubPageRequest.class)).stream())
-                .thenReturn(Stream.of(listed));
+        when(api.getActionsCacheList(eq(OWNER), eq(NAME), eq(filter)).stream()).thenReturn(Stream.of(listed));
 
         final List<ActionsCache> caches = sut.caches(filter).toList();
 
@@ -158,19 +156,19 @@ class RepositoryActionsCacheTest {
     }
 
     @Test
-    void setRetentionDays_shouldSendTheDays_whenCalled() throws IOException {
+    void updateRetentionDays_shouldSendTheDays_whenCalled() throws IOException {
         final ArgumentCaptor<GitHubActionsCacheRetentionLimitForRepository> limit =
                 ArgumentCaptor.forClass(GitHubActionsCacheRetentionLimitForRepository.class);
 
-        sut.setRetentionDays(10);
+        sut.updateRetentionDays(10);
 
         verify(api).setActionsCacheRetentionLimitForRepository(eq(OWNER), eq(NAME), limit.capture());
         assertThat(limit.getValue().maxCacheRetentionDays()).isEqualTo(10);
     }
 
     @Test
-    void setRetentionDays_shouldThrowIllegalArgumentException_whenDaysAreBelowOne() {
-        final Throwable thrown = catchThrowable(() -> sut.setRetentionDays(0));
+    void updateRetentionDays_shouldThrowIllegalArgumentException_whenDaysAreBelowOne() {
+        final Throwable thrown = catchThrowable(() -> sut.updateRetentionDays(0));
 
         assertThat(thrown).isInstanceOf(IllegalArgumentException.class).hasMessageContaining("days");
     }
@@ -200,28 +198,35 @@ class RepositoryActionsCacheTest {
     }
 
     @Test
-    void setStorageGigabytes_shouldSendTheGigabytes_whenCalled() throws IOException {
+    void updateStorageGigabytes_shouldSendTheGigabytes_whenCalled() throws IOException {
         final ArgumentCaptor<GitHubActionsCacheStorageLimitForRepository> limit =
                 ArgumentCaptor.forClass(GitHubActionsCacheStorageLimitForRepository.class);
 
-        sut.setStorageGigabytes(3);
+        sut.updateStorageGigabytes(3);
 
         verify(api).setActionsCacheStorageLimitForRepository(eq(OWNER), eq(NAME), limit.capture());
         assertThat(limit.getValue().maxCacheSizeGb()).isEqualTo(3);
     }
 
     @Test
-    void setStorageGigabytes_shouldThrowIllegalArgumentException_whenGigabytesAreBelowOne() {
-        final Throwable thrown = catchThrowable(() -> sut.setStorageGigabytes(0));
+    void updateStorageGigabytes_shouldThrowIllegalArgumentException_whenGigabytesAreBelowOne() {
+        final Throwable thrown = catchThrowable(() -> sut.updateStorageGigabytes(0));
 
         assertThat(thrown).isInstanceOf(IllegalArgumentException.class).hasMessageContaining("gigabytes");
     }
 
     @Test
-    void constructor_shouldThrowNullPointerException_whenRepositoryIsNull() {
-        final Throwable thrown = catchThrowable(() -> new RepositoryActionsCache(null));
+    void forRepository_shouldThrowNullPointerException_whenRepositoryIsNull() {
+        final Throwable thrown = catchThrowable(() -> RepositoryActionsCache.forRepository(null));
 
         assertThat(thrown).isInstanceOf(NullPointerException.class).hasMessageContaining("repository");
+    }
+
+    @Test
+    void actionsCache_shouldReturnTheCachesTheEntryWasMadeFrom_whenCalled() {
+        final ActionsCache cache = new ActionsCache(sut, mock(GitHubActionsCache.class));
+
+        assertThat(cache.actionsCache()).isSameAs(sut);
     }
 
     @Test
@@ -232,19 +237,19 @@ class RepositoryActionsCacheTest {
     }
 
     @Test
-    void constructor_shouldThrowNullPointerException_whenTheCacheResponseHasNoId() {
+    void id_shouldThrowNullPointerException_whenTheCacheResponseHasNoId() {
         final GitHubActionsCache noId = mock(GitHubActionsCache.class);
         when(noId.id()).thenReturn(null);
+        final ActionsCache cache = new ActionsCache(sut, noId);
 
-        final Throwable thrown = catchThrowable(() -> new ActionsCache(sut, noId));
+        final Throwable thrown = catchThrowable(cache::id);
 
-        assertThat(thrown).isInstanceOf(NullPointerException.class).hasMessageContaining("response.id");
+        assertThat(thrown).isInstanceOf(NullPointerException.class).hasMessageContaining("id");
     }
 
     @Test
     void key_shouldBeEmpty_whenTheCacheResponseHasNoKey() {
         final GitHubActionsCache noKey = mock(GitHubActionsCache.class);
-        when(noKey.id()).thenReturn(7L);
         final ActionsCache cache = new ActionsCache(sut, noKey);
 
         final Optional<String> key = cache.key();
@@ -255,7 +260,6 @@ class RepositoryActionsCacheTest {
     @Test
     void ref_shouldBeEmpty_whenTheCacheResponseHasNoRef() {
         final GitHubActionsCache noRef = mock(GitHubActionsCache.class);
-        when(noRef.id()).thenReturn(7L);
         final ActionsCache cache = new ActionsCache(sut, noRef);
 
         final Optional<String> ref = cache.ref();

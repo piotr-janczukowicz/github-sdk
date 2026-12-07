@@ -1,23 +1,23 @@
 package io.github.piotr_janczukowicz.github.sdk.content;
 
+import static io.github.piotr_janczukowicz.github.sdk.internal.Resources.requirePresent;
 import static io.github.piotr_janczukowicz.util.ValidationUtils.requireNonNull;
 import static io.github.piotr_janczukowicz.util.ValidationUtils.requireNotBlank;
 
 import io.github.piotr_janczukowicz.github.api.GitHub;
 import io.github.piotr_janczukowicz.github.api.common.GitHubRelease;
-import io.github.piotr_janczukowicz.github.api.reactions.GitHubCreateForReleasePayload;
-import io.github.piotr_janczukowicz.github.api.reactions.GitHubReaction;
-import io.github.piotr_janczukowicz.github.api.reactions.GitHubReactionContent;
+import io.github.piotr_janczukowicz.github.api.reactions.GitHubCreateReactionForReleasePayload;
+import io.github.piotr_janczukowicz.github.api.reactions.GitHubReleaseReactionContent;
 import io.github.piotr_janczukowicz.github.api.releases.GitHubUpdateReleasePayload;
 import io.github.piotr_janczukowicz.github.api.releases.GitHubUploadReleaseAssetFilter;
 import io.github.piotr_janczukowicz.github.sdk.Repository;
-import io.github.piotr_janczukowicz.github.sdk.internal.ClientValues;
 import io.github.piotr_janczukowicz.github.sdk.internal.Internals;
 import io.github.piotr_janczukowicz.github.sdk.reactions.Reaction;
 import io.github.piotr_janczukowicz.http.HttpBody;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.time.Instant;
 import java.util.Optional;
 import java.util.stream.Stream;
 import org.jspecify.annotations.Nullable;
@@ -92,9 +92,8 @@ public final class Release {
     }
 
     /**
-     * Lists the files attached to the release ({@code GET /repos/{owner}/{repo}/releases/{release_id}/assets}). Pages
-     * are fetched only as the stream is consumed; transport failures during iteration are
-     * {@link java.io.UncheckedIOException}.
+     * Lists the files attached to the release ({@code GET /repos/{owner}/{repo}/releases/{release_id}/assets}). The
+     * stream is lazy and can be used once.
      *
      * @return the assets
      * @throws IOException if the first page cannot be loaded
@@ -162,15 +161,16 @@ public final class Release {
      * Loads the release again ({@code GET /repos/{owner}/{repo}/releases/{release_id}}). This object is not changed.
      *
      * @return the release as GitHub holds it now
-     * @throws IOException if the transport fails
      * @throws IllegalStateException if the release is gone
+     * @throws IOException if the transport fails
      */
     public Release refresh() throws IOException {
-        return github().releases()
-                .release()
-                .getRelease(repository.owner(), repository.name(), response.id())
-                .map(reloaded -> new Release(repository, reloaded))
-                .orElseThrow(() -> new IllegalStateException("Release " + tagName() + " is gone"));
+        return requirePresent(
+                github().releases()
+                        .release()
+                        .getRelease(repository.owner(), repository.name(), response.id())
+                        .map(reloaded -> new Release(repository, reloaded)),
+                "Release " + tagName());
     }
 
     /**
@@ -193,37 +193,63 @@ public final class Release {
 
     /**
      * Reacts to the release ({@code POST /repos/{owner}/{repo}/releases/{release_id}/reactions}). A release accepts six
-     * emojis: not {@code MINUS_ONE} and not {@code CONFUSED}. A draft release refuses reactions with HTTP 403 (checked
-     * live), so publish the release first. If the current user already reacted with the same emoji, GitHub returns that
+     * emojis, which {@link GitHubReleaseReactionContent} lists. GitHub refuses a reaction on a draft release with HTTP
+     * 403, so publish the release first. If the current user already reacted with the same emoji, GitHub returns that
      * reaction. This object is not changed.
      *
      * @param content the emoji
      * @return the reaction
      * @throws NullPointerException if {@code content} is {@code null}
-     * @throws IllegalArgumentException if {@code content} is {@code MINUS_ONE} or {@code CONFUSED}
      * @throws IOException if the transport fails
      */
-    public Reaction react(final GitHubReactionContent content) throws IOException {
-        return reaction(github().reactions()
-                .createForRelease(
-                        repository.owner(),
-                        repository.name(),
-                        response.id(),
-                        new GitHubCreateForReleasePayload(
-                                ClientValues.releaseReactionToClient(requireNonNull(content, "content")))));
+    public Reaction react(final GitHubReleaseReactionContent content) throws IOException {
+        return new Reaction(
+                this,
+                github().reactions()
+                        .createForRelease(
+                                repository.owner(),
+                                repository.name(),
+                                response.id(),
+                                new GitHubCreateReactionForReleasePayload(requireNonNull(content, "content"))));
     }
 
     /**
-     * Lists the reactions to the release ({@code GET /repos/{owner}/{repo}/releases/{release_id}/reactions}). Pages are
-     * fetched only as the stream is consumed; transport failures during iteration are
-     * {@link java.io.UncheckedIOException}.
+     * Lists the reactions to the release ({@code GET /repos/{owner}/{repo}/releases/{release_id}/reactions}). The
+     * stream is lazy and can be used once.
      *
      * @return the reactions
      * @throws IOException if the first page cannot be loaded
      */
     public Stream<Reaction> reactions() throws IOException {
         return github().reactions().listForRelease(repository.owner(), repository.name(), response.id()).stream()
-                .map(this::reaction);
+                .map(reaction -> new Reaction(this, reaction));
+    }
+
+    /**
+     * Returns the Markdown text of the release notes.
+     *
+     * @return the text, or empty when the release has none
+     */
+    public Optional<String> body() {
+        return Optional.ofNullable(response.body());
+    }
+
+    /**
+     * Returns the time the release was created.
+     *
+     * @return the creation time
+     */
+    public Instant createdAt() {
+        return response.createdAt();
+    }
+
+    /**
+     * Returns the time the release was last updated.
+     *
+     * @return the time of the last update, or empty when GitHub gives none
+     */
+    public Optional<Instant> updatedAt() {
+        return Optional.ofNullable(response.updatedAt());
     }
 
     /**
@@ -241,13 +267,6 @@ public final class Release {
                 github().releases()
                         .release()
                         .updateRelease(repository.owner(), repository.name(), response.id(), payload));
-    }
-
-    private Reaction reaction(final GitHubReaction listed) {
-        return new Reaction(
-                listed,
-                reactionId -> github().reactions()
-                        .deleteForRelease(repository.owner(), repository.name(), response.id(), reactionId));
     }
 
     private GitHub github() {

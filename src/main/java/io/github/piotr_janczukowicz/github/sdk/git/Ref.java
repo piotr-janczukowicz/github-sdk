@@ -1,11 +1,12 @@
 package io.github.piotr_janczukowicz.github.sdk.git;
 
+import static io.github.piotr_janczukowicz.github.sdk.internal.Resources.requirePresent;
 import static io.github.piotr_janczukowicz.util.ValidationUtils.requireNonNull;
 import static io.github.piotr_janczukowicz.util.ValidationUtils.requireNotBlank;
 
 import io.github.piotr_janczukowicz.github.api.GitHub;
 import io.github.piotr_janczukowicz.github.api.gitdatabase.GitHubGitRef;
-import io.github.piotr_janczukowicz.github.api.gitdatabase.GitHubUpdateRefPayload;
+import io.github.piotr_janczukowicz.github.api.gitdatabase.GitHubUpdateRefPayloadBuilder;
 import io.github.piotr_janczukowicz.github.sdk.Repository;
 import io.github.piotr_janczukowicz.github.sdk.internal.Internals;
 import java.io.IOException;
@@ -74,11 +75,11 @@ public final class Ref {
      * Loads the reference again ({@code GET /repos/{owner}/{repo}/git/ref/{ref}}). This object is not changed.
      *
      * @return the reference as GitHub holds it now
-     * @throws IOException if the transport fails
      * @throws IllegalStateException if the reference is gone
+     * @throws IOException if the transport fails
      */
     public Ref refresh() throws IOException {
-        return repository.ref(key()).orElseThrow(() -> new IllegalStateException("Ref " + name() + " is gone"));
+        return requirePresent(repository.ref(key()), "Ref " + name());
     }
 
     /**
@@ -117,7 +118,10 @@ public final class Ref {
                                 repository.owner(),
                                 repository.name(),
                                 key(),
-                                new GitHubUpdateRefPayload(requireNotBlank(sha, "sha"), isForced)));
+                                GitHubUpdateRefPayloadBuilder.builder()
+                                        .sha(requireNotBlank(sha, "sha"))
+                                        .force(isForced)
+                                        .build()));
     }
 
     /**

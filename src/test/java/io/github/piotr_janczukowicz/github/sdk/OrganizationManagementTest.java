@@ -7,7 +7,6 @@ import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.RETURNS_DEEP_STUBS;
 import static org.mockito.Mockito.doReturn;
-import static org.mockito.Mockito.lenient;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
@@ -24,7 +23,6 @@ import io.github.piotr_janczukowicz.github.api.organizations.GitHubCreateOrgWebh
 import io.github.piotr_janczukowicz.github.api.organizations.GitHubCreateOrganizationInvitationPayload;
 import io.github.piotr_janczukowicz.github.api.organizations.GitHubOrgHook;
 import io.github.piotr_janczukowicz.github.api.organizations.GitHubOrgMembership;
-import io.github.piotr_janczukowicz.github.api.organizations.GitHubOrganizationFull;
 import io.github.piotr_janczukowicz.github.api.organizations.GitHubOrganizationInvitationRole;
 import io.github.piotr_janczukowicz.github.api.organizations.GitHubOrganizationMembershipRole;
 import io.github.piotr_janczukowicz.github.api.organizations.GitHubOrganizationsMembersApi;
@@ -33,15 +31,12 @@ import io.github.piotr_janczukowicz.github.api.organizations.GitHubSetOrganizati
 import io.github.piotr_janczukowicz.github.api.teams.GitHubCreateTeamPayload;
 import io.github.piotr_janczukowicz.github.api.teams.GitHubTeamApi;
 import io.github.piotr_janczukowicz.github.api.teams.GitHubTeamFull;
-import io.github.piotr_janczukowicz.github.pagination.GitHubPageRequest;
-import io.github.piotr_janczukowicz.github.sdk.fixtures.OrganizationFixtures;
-import io.github.piotr_janczukowicz.github.sdk.organizations.InvitationRole;
 import io.github.piotr_janczukowicz.github.sdk.organizations.OrganizationInvitation;
 import io.github.piotr_janczukowicz.github.sdk.organizations.OrganizationVariable;
 import io.github.piotr_janczukowicz.github.sdk.organizations.OrganizationWebhook;
-import io.github.piotr_janczukowicz.github.sdk.organizations.VariableVisibility;
 import io.github.piotr_janczukowicz.testsupport.UnitTest;
 import java.io.IOException;
+import java.util.Collection;
 import java.util.List;
 import java.util.Optional;
 import java.util.stream.Stream;
@@ -51,7 +46,7 @@ import org.mockito.ArgumentCaptor;
 @UnitTest
 class OrganizationManagementTest {
 
-    private static final String ORG = OrganizationFixtures.ORG;
+    private static final String ORG = SdkFixtures.ORG;
 
     private final GitHub github = mock(GitHub.class, RETURNS_DEEP_STUBS);
     private final GitHubSdk sdk = GitHubSdk.of(github);
@@ -89,7 +84,7 @@ class OrganizationManagementTest {
     }
 
     @Test
-    void changeMembership_shouldSendTheRoleAndReturnTheMembership_whenCalled() throws IOException {
+    void updateMembership_shouldSendTheRoleAndReturnTheMembership_whenCalled() throws IOException {
         final GitHubOrgMembership membership = mock(GitHubOrgMembership.class);
         final GitHubOrganizationsMembersApi api = github.organizations().members();
         doReturn(membership)
@@ -98,7 +93,7 @@ class OrganizationManagementTest {
         final ArgumentCaptor<GitHubSetOrganizationMembershipPayload> payload =
                 ArgumentCaptor.forClass(GitHubSetOrganizationMembershipPayload.class);
 
-        final GitHubOrgMembership result = sut.changeMembership("hubot", GitHubOrganizationMembershipRole.ADMIN);
+        final GitHubOrgMembership result = sut.updateMembership("hubot", GitHubOrganizationMembershipRole.ADMIN);
 
         verify(api).setMembershipForUser(eq(ORG), eq("hubot"), payload.capture());
         assertSoftly(softly -> {
@@ -108,8 +103,8 @@ class OrganizationManagementTest {
     }
 
     @Test
-    void changeMembership_shouldThrowNullPointerException_whenRoleIsNull() {
-        final Throwable thrown = catchThrowable(() -> sut.changeMembership("hubot", null));
+    void updateMembership_shouldThrowNullPointerException_whenRoleIsNull() {
+        final Throwable thrown = catchThrowable(() -> sut.updateMembership("hubot", null));
 
         assertThat(thrown).isInstanceOf(NullPointerException.class).hasMessageContaining("role");
     }
@@ -133,48 +128,47 @@ class OrganizationManagementTest {
     @Test
     void outsideCollaborators_shouldStreamTheCollaborators_whenTheyExist() throws IOException {
         final GitHubSimpleUser collaborator = mock(GitHubSimpleUser.class);
-        when(github
-                        .organizations()
-                        .outsideCollaborators()
-                        .listOutsideCollaborators(eq(ORG), any(GitHubPageRequest.class))
-                        .stream())
+        when(collaborator.login()).thenReturn("hubot");
+        when(github.organizations().outsideCollaborators().listOutsideCollaborators(eq(ORG)).stream())
                 .thenReturn(Stream.of(collaborator));
 
-        final List<GitHubSimpleUser> collaborators = sut.outsideCollaborators().toList();
+        final List<String> collaborators =
+                sut.outsideCollaborators().map(User::login).toList();
 
-        assertThat(collaborators).containsExactly(collaborator);
+        assertThat(collaborators).containsExactly("hubot");
     }
 
     @Test
     void inviteByEmail_shouldSendTheEmailAndRole_whenCalled() throws IOException {
         final GitHubOrganizationsMembersApi api = github.organizations().members();
-        doReturn(OrganizationFixtures.emailInvitation())
+        doReturn(SdkFixtures.emailInvitation())
                 .when(api)
                 .createInvitation(eq(ORG), any(GitHubCreateOrganizationInvitationPayload.class));
         final ArgumentCaptor<GitHubCreateOrganizationInvitationPayload> payload =
                 ArgumentCaptor.forClass(GitHubCreateOrganizationInvitationPayload.class);
 
-        final OrganizationInvitation invitation = sut.inviteByEmail("new@example.com", InvitationRole.ADMIN);
+        final OrganizationInvitation invitation =
+                sut.inviteByEmail("new@example.com", GitHubOrganizationInvitationRole.ADMIN);
 
         verify(api).createInvitation(eq(ORG), payload.capture());
         assertSoftly(softly -> {
             softly.assertThat(payload.getValue().email()).isEqualTo("new@example.com");
             softly.assertThat(payload.getValue().inviteeId()).isNull();
             softly.assertThat(payload.getValue().role()).isEqualTo(GitHubOrganizationInvitationRole.ADMIN);
-            softly.assertThat(invitation.organization()).isEqualTo(ORG);
+            softly.assertThat(invitation.organization()).isSameAs(sut);
         });
     }
 
     @Test
     void inviteUser_shouldSendTheUserIdAndRole_whenCalled() throws IOException {
         final GitHubOrganizationsMembersApi api = github.organizations().members();
-        doReturn(OrganizationFixtures.invitation())
+        doReturn(SdkFixtures.invitation())
                 .when(api)
                 .createInvitation(eq(ORG), any(GitHubCreateOrganizationInvitationPayload.class));
         final ArgumentCaptor<GitHubCreateOrganizationInvitationPayload> payload =
                 ArgumentCaptor.forClass(GitHubCreateOrganizationInvitationPayload.class);
 
-        sut.inviteUser(42L, InvitationRole.DIRECT_MEMBER);
+        sut.inviteUser(42L, GitHubOrganizationInvitationRole.DIRECT_MEMBER);
 
         verify(api).createInvitation(eq(ORG), payload.capture());
         assertSoftly(softly -> {
@@ -186,7 +180,7 @@ class OrganizationManagementTest {
 
     @Test
     void inviteByEmail_shouldThrowIllegalArgumentException_whenEmailIsBlank() {
-        final Throwable thrown = catchThrowable(() -> sut.inviteByEmail(" ", InvitationRole.ADMIN));
+        final Throwable thrown = catchThrowable(() -> sut.inviteByEmail(" ", GitHubOrganizationInvitationRole.ADMIN));
 
         assertThat(thrown).isInstanceOf(IllegalArgumentException.class).hasMessageContaining("email");
     }
@@ -200,7 +194,7 @@ class OrganizationManagementTest {
 
     @Test
     void invitations_shouldStreamThePendingInvitations_whenTheyExist() throws IOException {
-        final GitHubOrganizationInvitation listed = OrganizationFixtures.invitation();
+        final GitHubOrganizationInvitation listed = SdkFixtures.invitation();
         when(github.organizations().members().listPendingInvitations(ORG).stream())
                 .thenReturn(Stream.of(listed));
 
@@ -210,7 +204,7 @@ class OrganizationManagementTest {
                 .singleElement()
                 .satisfies(invitation -> assertSoftly(softly -> {
                     softly.assertThat(invitation.response()).isSameAs(listed);
-                    softly.assertThat(invitation.organization()).isEqualTo(ORG);
+                    softly.assertThat(invitation.organization()).isSameAs(sut);
                 }));
     }
 
@@ -248,9 +242,8 @@ class OrganizationManagementTest {
 
     @Test
     void webhooks_shouldStreamTheWebhooks_whenTheyExist() throws IOException {
-        final GitHubOrgHook listed = OrganizationFixtures.hook();
-        when(github.organizations().webhooks().listWebhooks(eq(ORG), any(GitHubPageRequest.class)).stream())
-                .thenReturn(Stream.of(listed));
+        final GitHubOrgHook listed = SdkFixtures.hook();
+        when(github.organizations().webhooks().listWebhooks(eq(ORG)).stream()).thenReturn(Stream.of(listed));
 
         final List<OrganizationWebhook> webhooks = sut.webhooks().toList();
 
@@ -258,22 +251,22 @@ class OrganizationManagementTest {
                 .singleElement()
                 .satisfies(webhook -> assertSoftly(softly -> {
                     softly.assertThat(webhook.response()).isSameAs(listed);
-                    softly.assertThat(webhook.organization()).isEqualTo(ORG);
+                    softly.assertThat(webhook.organization()).isSameAs(sut);
                 }));
     }
 
     @Test
     void webhook_shouldReturnTheWebhook_whenGitHubHasIt() throws IOException {
         final GitHubOrganizationsWebhooksApi api = github.organizations().webhooks();
-        final GitHubOrgHook hook = OrganizationFixtures.hook();
-        doReturn(Optional.of(hook)).when(api).getWebhook(ORG, OrganizationFixtures.HOOK_ID);
+        final GitHubOrgHook hook = SdkFixtures.hook();
+        doReturn(Optional.of(hook)).when(api).getWebhook(ORG, SdkFixtures.HOOK_ID);
 
-        final Optional<OrganizationWebhook> found = sut.webhook(OrganizationFixtures.HOOK_ID);
+        final Optional<OrganizationWebhook> found = sut.webhook(SdkFixtures.HOOK_ID);
 
         assertThat(found)
                 .hasValueSatisfying(webhook -> assertSoftly(softly -> {
                     softly.assertThat(webhook.response()).isSameAs(hook);
-                    softly.assertThat(webhook.organization()).isEqualTo(ORG);
+                    softly.assertThat(webhook.organization()).isSameAs(sut);
                 }));
     }
 
@@ -290,7 +283,7 @@ class OrganizationManagementTest {
     @Test
     void createWebhook_shouldSendThePayloadAndReturnTheWebhook_whenCalled() throws IOException {
         final GitHubCreateOrgWebhookPayload payload = mock(GitHubCreateOrgWebhookPayload.class);
-        final GitHubOrgHook created = OrganizationFixtures.hook();
+        final GitHubOrgHook created = SdkFixtures.hook();
         final GitHubOrganizationsWebhooksApi api = github.organizations().webhooks();
         doReturn(created).when(api).createWebhook(ORG, payload);
 
@@ -308,8 +301,8 @@ class OrganizationManagementTest {
 
     @Test
     void variables_shouldStreamTheVariables_whenTheyExist() throws IOException {
-        when(github.actions().variables().listOrgVariables(eq(ORG), any(GitHubPageRequest.class)).stream())
-                .thenReturn(Stream.of(OrganizationFixtures.variable()));
+        when(github.actions().variables().listOrgVariables(eq(ORG)).stream())
+                .thenReturn(Stream.of(SdkFixtures.variable()));
 
         final List<OrganizationVariable> variables = sut.variables().toList();
 
@@ -317,21 +310,21 @@ class OrganizationManagementTest {
                 .singleElement()
                 .satisfies(variable -> assertSoftly(softly -> {
                     softly.assertThat(variable.name()).isEqualTo("DEPLOY_ENV");
-                    softly.assertThat(variable.organization()).isEqualTo(ORG);
+                    softly.assertThat(variable.organization()).isSameAs(sut);
                 }));
     }
 
     @Test
     void variable_shouldReturnTheVariable_whenGitHubHasIt() throws IOException {
         final GitHubActionsVariablesApi api = github.actions().variables();
-        doReturn(Optional.of(OrganizationFixtures.variable())).when(api).getOrgVariable(ORG, "DEPLOY_ENV");
+        doReturn(Optional.of(SdkFixtures.variable())).when(api).getOrgVariable(ORG, "DEPLOY_ENV");
 
         final Optional<OrganizationVariable> found = sut.variable("DEPLOY_ENV");
 
         assertThat(found)
                 .hasValueSatisfying(variable -> assertSoftly(softly -> {
                     softly.assertThat(variable.name()).isEqualTo("DEPLOY_ENV");
-                    softly.assertThat(variable.organization()).isEqualTo(ORG);
+                    softly.assertThat(variable.organization()).isSameAs(sut);
                 }));
     }
 
@@ -348,11 +341,12 @@ class OrganizationManagementTest {
     @Test
     void createVariable_shouldSendTheVariableAndReturnIt_whenCalled() throws IOException {
         final GitHubActionsVariablesApi api = github.actions().variables();
-        doReturn(Optional.of(OrganizationFixtures.variable())).when(api).getOrgVariable(ORG, "DEPLOY_ENV");
+        doReturn(Optional.of(SdkFixtures.variable())).when(api).getOrgVariable(ORG, "DEPLOY_ENV");
         final ArgumentCaptor<GitHubCreateOrgVariablePayload> payload =
                 ArgumentCaptor.forClass(GitHubCreateOrgVariablePayload.class);
 
-        final OrganizationVariable variable = sut.createVariable("DEPLOY_ENV", "staging", VariableVisibility.PRIVATE);
+        final OrganizationVariable variable =
+                sut.createVariable("DEPLOY_ENV", "staging", GitHubOrgVariableVisibility.PRIVATE);
 
         verify(api).createOrgVariable(eq(ORG), payload.capture());
         assertSoftly(softly -> {
@@ -364,33 +358,71 @@ class OrganizationManagementTest {
     }
 
     @Test
+    void createVariable_shouldSendSelectedWithTheRepositoryIds_whenIdsAreGiven() throws IOException {
+        final GitHubActionsVariablesApi api = github.actions().variables();
+        doReturn(Optional.of(SdkFixtures.variable())).when(api).getOrgVariable(ORG, "DEPLOY_ENV");
+        final ArgumentCaptor<GitHubCreateOrgVariablePayload> payload =
+                ArgumentCaptor.forClass(GitHubCreateOrgVariablePayload.class);
+
+        final OrganizationVariable variable = sut.createVariable("DEPLOY_ENV", "staging", List.of(11L, 12L));
+
+        verify(api).createOrgVariable(eq(ORG), payload.capture());
+        assertSoftly(softly -> {
+            softly.assertThat(payload.getValue().visibility()).isEqualTo(GitHubOrgVariableVisibility.SELECTED);
+            softly.assertThat(payload.getValue().selectedRepositoryIds()).containsExactly(11L, 12L);
+            softly.assertThat(variable.name()).isEqualTo("DEPLOY_ENV");
+        });
+    }
+
+    @Test
+    void createVariable_shouldThrowIllegalArgumentException_whenVisibilityIsSelectedWithoutRepositoryIds() {
+        final Throwable thrown =
+                catchThrowable(() -> sut.createVariable("DEPLOY_ENV", "staging", GitHubOrgVariableVisibility.SELECTED));
+
+        assertThat(thrown).isInstanceOf(IllegalArgumentException.class).hasMessageContaining("SELECTED");
+    }
+
+    @Test
+    void createVariable_shouldThrowNullPointerException_whenRepositoryIdsAreNull() {
+        final Collection<Long> repositoryIds = null;
+
+        final Throwable thrown = catchThrowable(() -> sut.createVariable("DEPLOY_ENV", "staging", repositoryIds));
+
+        assertThat(thrown).isInstanceOf(NullPointerException.class).hasMessageContaining("repositoryIds");
+    }
+
+    @Test
     void createVariable_shouldThrowIllegalStateException_whenTheVariableIsGone() throws IOException {
         final GitHubActionsVariablesApi api = github.actions().variables();
         doReturn(Optional.empty()).when(api).getOrgVariable(ORG, "DEPLOY_ENV");
 
         final Throwable thrown =
-                catchThrowable(() -> sut.createVariable("DEPLOY_ENV", "staging", VariableVisibility.ALL));
+                catchThrowable(() -> sut.createVariable("DEPLOY_ENV", "staging", GitHubOrgVariableVisibility.ALL));
 
         assertThat(thrown).isInstanceOf(IllegalStateException.class).hasMessageContaining("is gone");
     }
 
     @Test
     void createVariable_shouldThrowIllegalArgumentException_whenNameIsBlank() {
-        final Throwable thrown = catchThrowable(() -> sut.createVariable(" ", "staging", VariableVisibility.ALL));
+        final Throwable thrown =
+                catchThrowable(() -> sut.createVariable(" ", "staging", GitHubOrgVariableVisibility.ALL));
 
-        assertThat(thrown).isInstanceOf(IllegalArgumentException.class).hasMessageContaining("variableName");
+        assertThat(thrown).isInstanceOf(IllegalArgumentException.class).hasMessageContaining("name");
     }
 
     @Test
     void createVariable_shouldThrowNullPointerException_whenValueIsNull() {
-        final Throwable thrown = catchThrowable(() -> sut.createVariable("DEPLOY_ENV", null, VariableVisibility.ALL));
+        final Throwable thrown =
+                catchThrowable(() -> sut.createVariable("DEPLOY_ENV", null, GitHubOrgVariableVisibility.ALL));
 
         assertThat(thrown).isInstanceOf(NullPointerException.class).hasMessageContaining("value");
     }
 
     @Test
     void createVariable_shouldThrowNullPointerException_whenVisibilityIsNull() {
-        final Throwable thrown = catchThrowable(() -> sut.createVariable("DEPLOY_ENV", "staging", null));
+        final GitHubOrgVariableVisibility visibility = null;
+
+        final Throwable thrown = catchThrowable(() -> sut.createVariable("DEPLOY_ENV", "staging", visibility));
 
         assertThat(thrown).isInstanceOf(NullPointerException.class).hasMessageContaining("visibility");
     }
@@ -398,8 +430,7 @@ class OrganizationManagementTest {
     @Test
     void secrets_shouldStreamTheSecrets_whenTheyExist() throws IOException {
         final GitHubOrganizationActionsSecret secret = mock(GitHubOrganizationActionsSecret.class);
-        when(github.actions().secrets().listOrgSecrets(eq(ORG), any(GitHubPageRequest.class)).stream())
-                .thenReturn(Stream.of(secret));
+        when(github.actions().secrets().listOrgSecrets(eq(ORG)).stream()).thenReturn(Stream.of(secret));
 
         final List<GitHubOrganizationActionsSecret> secrets = sut.secrets().toList();
 
@@ -419,12 +450,10 @@ class OrganizationManagementTest {
     void deleteSecret_shouldThrowIllegalArgumentException_whenNameIsBlank() {
         final Throwable thrown = catchThrowable(() -> sut.deleteSecret(" "));
 
-        assertThat(thrown).isInstanceOf(IllegalArgumentException.class).hasMessageContaining("secretName");
+        assertThat(thrown).isInstanceOf(IllegalArgumentException.class).hasMessageContaining("name");
     }
 
     private Organization organization() {
-        final GitHubOrganizationFull response = mock(GitHubOrganizationFull.class);
-        lenient().when(response.login()).thenReturn(ORG);
-        return new Organization(sdk, response);
+        return sdk.organization(ORG);
     }
 }

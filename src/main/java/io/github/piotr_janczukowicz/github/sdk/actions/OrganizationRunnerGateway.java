@@ -9,7 +9,6 @@ import io.github.piotr_janczukowicz.github.api.actions.GitHubRunner;
 import io.github.piotr_janczukowicz.github.api.actions.GitHubRunnerApplication;
 import io.github.piotr_janczukowicz.github.api.actions.GitHubRunnerLabels;
 import io.github.piotr_janczukowicz.github.api.actions.GitHubSetCustomLabelsForSelfHostedRunnerForOrgPayload;
-import io.github.piotr_janczukowicz.github.pagination.GitHubPageRequest;
 import java.io.IOException;
 import java.util.List;
 import java.util.Optional;
@@ -33,10 +32,7 @@ final class OrganizationRunnerGateway implements RunnerGateway {
 
     @Override
     public Stream<GitHubRunner> runners(final String name) throws IOException {
-        return api()
-                .listSelfHostedRunnersForOrg(
-                        login, new GitHubListSelfHostedRunnersForOrgFilter(name), GitHubPageRequest.byPage())
-                .stream();
+        return api().listSelfHostedRunnersForOrg(login, new GitHubListSelfHostedRunnersForOrgFilter(name)).stream();
     }
 
     @Override
@@ -82,12 +78,12 @@ final class OrganizationRunnerGateway implements RunnerGateway {
     }
 
     @Override
-    public GitHubAuthenticationToken registrationToken() throws IOException {
+    public GitHubAuthenticationToken createRegistrationToken() throws IOException {
         return api().createRegistrationTokenForOrg(login);
     }
 
     @Override
-    public GitHubAuthenticationToken removeToken() throws IOException {
+    public GitHubAuthenticationToken createRemovalToken() throws IOException {
         return api().createRemoveTokenForOrg(login);
     }
 

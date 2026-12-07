@@ -17,10 +17,8 @@ import io.github.piotr_janczukowicz.github.api.securityadvisories.GitHubReposito
 import io.github.piotr_janczukowicz.github.api.securityadvisories.GitHubRepositoryAdvisorySeverity;
 import io.github.piotr_janczukowicz.github.api.securityadvisories.GitHubRepositoryAdvisoryState;
 import io.github.piotr_janczukowicz.github.api.securityadvisories.GitHubSecurityAdvisoriesRepositoryAdvisoriesApi;
-import io.github.piotr_janczukowicz.github.api.securityadvisories.GitHubUpdateRepositoryAdvisoryPayload;
 import io.github.piotr_janczukowicz.github.sdk.GitHubSdk;
 import io.github.piotr_janczukowicz.github.sdk.Repository;
-import io.github.piotr_janczukowicz.github.sdk.fixtures.AdvisoryFixtures;
 import io.github.piotr_janczukowicz.testsupport.UnitTest;
 import java.io.IOException;
 import java.util.List;
@@ -93,24 +91,6 @@ class AdvisoryTest {
     }
 
     @Test
-    void update_shouldSendThePayloadAndReturnTheAdvisory_whenCalled() throws IOException {
-        final GitHubUpdateRepositoryAdvisoryPayload payload = mock(GitHubUpdateRepositoryAdvisoryPayload.class);
-        final GitHubRepositoryAdvisory updated = AdvisoryFixtures.advisory();
-        when(api.updateRepositoryAdvisory(OWNER, NAME, GHSA, payload)).thenReturn(updated);
-
-        final Advisory result = sut.update(payload);
-
-        assertThat(result.response()).isSameAs(updated);
-    }
-
-    @Test
-    void update_shouldThrowNullPointerException_whenPayloadIsNull() {
-        final Throwable thrown = catchThrowable(() -> sut.update(null));
-
-        assertThat(thrown).isInstanceOf(NullPointerException.class).hasMessageContaining("payload");
-    }
-
-    @Test
     void comments_shouldStreamTheComments_whenTheyExist() throws IOException {
         final GitHubRepositoryAdvisoryComment comment = mock(GitHubRepositoryAdvisoryComment.class);
         when(api.listRepositoryAdvisoryComments(OWNER, NAME, GHSA).stream()).thenReturn(Stream.of(comment));
@@ -121,14 +101,14 @@ class AdvisoryTest {
     }
 
     @Test
-    void addComment_shouldSendTheBodyAndReturnTheComment_whenCalled() throws IOException {
+    void comment_shouldSendTheBodyAndReturnTheComment_whenCalled() throws IOException {
         final GitHubRepositoryAdvisoryComment created = mock(GitHubRepositoryAdvisoryComment.class);
         when(api.createRepositoryAdvisoryComment(eq(OWNER), eq(NAME), eq(GHSA), any()))
                 .thenReturn(created);
         final ArgumentCaptor<GitHubCreateRepositoryAdvisoryCommentPayload> payload =
                 ArgumentCaptor.forClass(GitHubCreateRepositoryAdvisoryCommentPayload.class);
 
-        final GitHubRepositoryAdvisoryComment result = sut.addComment("Looking into it");
+        final GitHubRepositoryAdvisoryComment result = sut.comment("Looking into it");
 
         verify(api).createRepositoryAdvisoryComment(eq(OWNER), eq(NAME), eq(GHSA), payload.capture());
         assertSoftly(softly -> {
@@ -138,15 +118,15 @@ class AdvisoryTest {
     }
 
     @Test
-    void addComment_shouldThrowNullPointerException_whenBodyIsNull() {
-        final Throwable thrown = catchThrowable(() -> sut.addComment(null));
+    void comment_shouldThrowNullPointerException_whenBodyIsNull() {
+        final Throwable thrown = catchThrowable(() -> sut.comment(null));
 
         assertThat(thrown).isInstanceOf(NullPointerException.class).hasMessageContaining("body");
     }
 
     @Test
-    void addComment_shouldThrowIllegalArgumentException_whenBodyIsBlank() {
-        final Throwable thrown = catchThrowable(() -> sut.addComment(" "));
+    void comment_shouldThrowIllegalArgumentException_whenBodyIsBlank() {
+        final Throwable thrown = catchThrowable(() -> sut.comment(" "));
 
         assertThat(thrown).isInstanceOf(IllegalArgumentException.class).hasMessageContaining("body");
     }

@@ -5,8 +5,8 @@ import static io.github.piotr_janczukowicz.util.ValidationUtils.requireNonNull;
 import static io.github.piotr_janczukowicz.util.ValidationUtils.requireNotBlank;
 
 import io.github.piotr_janczukowicz.github.api.gists.GitHubCreateGistFile;
-import io.github.piotr_janczukowicz.github.api.gists.GitHubCreatePayload;
-import io.github.piotr_janczukowicz.github.api.gists.GitHubCreatePublic;
+import io.github.piotr_janczukowicz.github.api.gists.GitHubCreateGistPayloadBuilder;
+import io.github.piotr_janczukowicz.github.api.gists.GitHubCreateGistPublic;
 import io.github.piotr_janczukowicz.github.sdk.GitHubSdk;
 import io.github.piotr_janczukowicz.github.sdk.internal.Internals;
 import java.io.IOException;
@@ -16,14 +16,18 @@ import org.jspecify.annotations.Nullable;
 
 /**
  * Collects the description and files of a new {@link Gist} and creates it in one request. Nothing is sent until
- * {@link #send()}. The gist is secret unless {@link #listed(boolean)} says otherwise.
+ * {@link #send()}. The gist is secret unless {@link #isPublic(boolean)} says otherwise.
  */
 public final class GistDraft {
+
+    static {
+        Internals.registerGistDraftFactory(GistDraft::new);
+    }
 
     private final GitHubSdk sdk;
     private final Map<String, GitHubCreateGistFile> files = new LinkedHashMap<>();
     private @Nullable String description;
-    private boolean isListed;
+    private boolean isPublic;
 
     /**
      * Starts a new gist. Applications normally get it from {@code GitHubSdk.newGist()}. Nothing is sent until the draft
@@ -32,7 +36,7 @@ public final class GistDraft {
      * @param sdk the SDK that makes the calls
      * @throws NullPointerException if an argument is {@code null}
      */
-    public GistDraft(final GitHubSdk sdk) {
+    GistDraft(final GitHubSdk sdk) {
         this.sdk = requireNonNull(sdk, "sdk");
     }
 
@@ -58,20 +62,21 @@ public final class GistDraft {
      * @throws IllegalArgumentException if {@code name} is blank or {@code content} is empty
      */
     public GistDraft file(final String name, final String content) {
-        files.put(
-                requireNotBlank(name, "name"),
-                new GitHubCreateGistFile(requireMinLength(requireNonNull(content, "content"), 1, "content")));
+        final String fileName = requireNotBlank(name, "name");
+        requireMinLength(requireNonNull(content, "content"), 1, "content");
+        files.put(fileName, new GitHubCreateGistFile(content));
         return this;
     }
 
     /**
      * Sets whether the gist is listed publicly.
      *
-     * @param isListed {@code true} for a public gist, {@code false} for a secret one
+     * @param isPublic {@code true} for a public gist, {@code false} for a secret one
      * @return this draft
      */
-    public GistDraft listed(final boolean isListed) {
-        this.isListed = isListed;
+    @SuppressWarnings("PMD.LinguisticNaming")
+    public GistDraft isPublic(final boolean isPublic) {
+        this.isPublic = isPublic;
         return this;
     }
 
@@ -91,6 +96,10 @@ public final class GistDraft {
                 Internals.github(sdk)
                         .gists()
                         .gist()
-                        .create(new GitHubCreatePayload(description, files, GitHubCreatePublic.of(isListed))));
+                        .create(GitHubCreateGistPayloadBuilder.builder()
+                                .description(description)
+                                .files(files)
+                                .isPublic(GitHubCreateGistPublic.of(isPublic))
+                                .build()));
     }
 }

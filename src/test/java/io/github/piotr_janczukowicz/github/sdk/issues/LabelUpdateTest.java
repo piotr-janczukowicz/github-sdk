@@ -16,7 +16,6 @@ import io.github.piotr_janczukowicz.github.api.common.GitHubLabel;
 import io.github.piotr_janczukowicz.github.api.common.GitHubLabelBuilder;
 import io.github.piotr_janczukowicz.github.api.issues.GitHubUpdateLabelPayload;
 import io.github.piotr_janczukowicz.github.sdk.GitHubSdk;
-import io.github.piotr_janczukowicz.github.sdk.fixtures.RepositoryContentFixtures;
 import io.github.piotr_janczukowicz.testsupport.UnitTest;
 import java.io.IOException;
 import org.junit.jupiter.api.Test;
@@ -29,7 +28,7 @@ class LabelUpdateTest {
     private static final String NAME = "hello-world";
 
     private final GitHub github = mock(GitHub.class, RETURNS_DEEP_STUBS);
-    private final GitHubLabel response = RepositoryContentFixtures.label();
+    private final GitHubLabel response = IssuesFixtures.label();
     private final Label label = new Label(GitHubSdk.of(github).repository(OWNER, NAME), response);
 
     @Test

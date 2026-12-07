@@ -3,7 +3,6 @@ package io.github.piotr_janczukowicz.github.sdk;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.catchThrowable;
 import static org.assertj.core.api.SoftAssertions.assertSoftly;
-import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.RETURNS_DEEP_STUBS;
 import static org.mockito.Mockito.doReturn;
 import static org.mockito.Mockito.doThrow;
@@ -14,8 +13,6 @@ import io.github.piotr_janczukowicz.github.api.GitHub;
 import io.github.piotr_janczukowicz.github.api.common.GitHubBaseGist;
 import io.github.piotr_janczukowicz.github.api.gists.GitHubGistApi;
 import io.github.piotr_janczukowicz.github.api.gists.GitHubGistSimple;
-import io.github.piotr_janczukowicz.github.pagination.GitHubPageRequest;
-import io.github.piotr_janczukowicz.github.sdk.fixtures.GistFixtures;
 import io.github.piotr_janczukowicz.github.sdk.gists.Gist;
 import io.github.piotr_janczukowicz.testsupport.UnitTest;
 import java.io.IOException;
@@ -33,11 +30,11 @@ class GitHubSdkGistsTest {
 
     @Test
     void gist_shouldReturnTheGist_whenGitHubHasIt() throws IOException {
-        final GitHubGistSimple loaded = GistFixtures.gist();
+        final GitHubGistSimple loaded = SdkFixtures.gist();
         final GitHubGistApi api = github.gists().gist();
-        doReturn(Optional.of(loaded)).when(api).get(GistFixtures.ID);
+        doReturn(Optional.of(loaded)).when(api).get(SdkFixtures.ID);
 
-        final Optional<Gist> found = sut.gist(GistFixtures.ID);
+        final Optional<Gist> found = sut.gist(SdkFixtures.ID);
 
         assertSoftly(softly -> {
             softly.assertThat(found).isPresent();
@@ -71,11 +68,11 @@ class GitHubSdkGistsTest {
 
     @Test
     void gists_shouldLoadEachListedGist_whenTheyExist() throws IOException {
-        final GitHubBaseGist listed = GistFixtures.baseGist();
-        final GitHubGistSimple loaded = GistFixtures.gist();
-        when(github.gists().gist().list(any(GitHubPageRequest.class)).stream()).thenReturn(Stream.of(listed));
+        final GitHubBaseGist listed = SdkFixtures.baseGist();
+        final GitHubGistSimple loaded = SdkFixtures.gist();
+        when(github.gists().gist().list().stream()).thenReturn(Stream.of(listed));
         final GitHubGistApi api = github.gists().gist();
-        doReturn(Optional.of(loaded)).when(api).get(GistFixtures.ID);
+        doReturn(Optional.of(loaded)).when(api).get(SdkFixtures.ID);
 
         final List<Gist> gists = sut.gists().toList();
 
@@ -86,10 +83,10 @@ class GitHubSdkGistsTest {
 
     @Test
     void gists_shouldSkipTheGist_whenAListedGistIsGone() throws IOException {
-        final GitHubBaseGist listed = GistFixtures.baseGist();
-        when(github.gists().gist().list(any(GitHubPageRequest.class)).stream()).thenReturn(Stream.of(listed));
+        final GitHubBaseGist listed = SdkFixtures.baseGist();
+        when(github.gists().gist().list().stream()).thenReturn(Stream.of(listed));
         final GitHubGistApi api = github.gists().gist();
-        doReturn(Optional.empty()).when(api).get(GistFixtures.ID);
+        doReturn(Optional.empty()).when(api).get(SdkFixtures.ID);
 
         final List<Gist> gists = sut.gists().toList();
 
@@ -97,11 +94,11 @@ class GitHubSdkGistsTest {
     }
 
     @Test
-    void gists_shouldFail_whenLoadingAListedGistFails() throws IOException {
-        final GitHubBaseGist listed = GistFixtures.baseGist();
-        when(github.gists().gist().list(any(GitHubPageRequest.class)).stream()).thenReturn(Stream.of(listed));
+    void gists_shouldThrowUncheckedIOException_whenLoadingAListedGistFails() throws IOException {
+        final GitHubBaseGist listed = SdkFixtures.baseGist();
+        when(github.gists().gist().list().stream()).thenReturn(Stream.of(listed));
         final GitHubGistApi api = github.gists().gist();
-        doThrow(new IOException("down")).when(api).get(GistFixtures.ID);
+        doThrow(new IOException("down")).when(api).get(SdkFixtures.ID);
         final Stream<Gist> gists = sut.gists();
 
         final Throwable thrown = catchThrowable(gists::toList);
@@ -111,12 +108,11 @@ class GitHubSdkGistsTest {
 
     @Test
     void publicGists_shouldLoadEachListedGist_whenTheyExist() throws IOException {
-        final GitHubBaseGist listed = GistFixtures.baseGist();
-        final GitHubGistSimple loaded = GistFixtures.gist();
-        when(github.gists().gist().listPublic(any(GitHubPageRequest.class)).stream())
-                .thenReturn(Stream.of(listed));
+        final GitHubBaseGist listed = SdkFixtures.baseGist();
+        final GitHubGistSimple loaded = SdkFixtures.gist();
+        when(github.gists().gist().listPublic().stream()).thenReturn(Stream.of(listed));
         final GitHubGistApi api = github.gists().gist();
-        doReturn(Optional.of(loaded)).when(api).get(GistFixtures.ID);
+        doReturn(Optional.of(loaded)).when(api).get(SdkFixtures.ID);
 
         final List<Gist> gists = sut.publicGists().toList();
 
@@ -127,12 +123,11 @@ class GitHubSdkGistsTest {
 
     @Test
     void starredGists_shouldLoadEachListedGist_whenTheyExist() throws IOException {
-        final GitHubBaseGist listed = GistFixtures.baseGist();
-        final GitHubGistSimple loaded = GistFixtures.gist();
-        when(github.gists().gist().listStarred(any(GitHubPageRequest.class)).stream())
-                .thenReturn(Stream.of(listed));
+        final GitHubBaseGist listed = SdkFixtures.baseGist();
+        final GitHubGistSimple loaded = SdkFixtures.gist();
+        when(github.gists().gist().listStarred().stream()).thenReturn(Stream.of(listed));
         final GitHubGistApi api = github.gists().gist();
-        doReturn(Optional.of(loaded)).when(api).get(GistFixtures.ID);
+        doReturn(Optional.of(loaded)).when(api).get(SdkFixtures.ID);
 
         final List<Gist> gists = sut.starredGists().toList();
 

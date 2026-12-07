@@ -11,7 +11,6 @@ import io.github.piotr_janczukowicz.github.api.collaborators.GitHubCollaborator;
 import io.github.piotr_janczukowicz.github.api.collaborators.GitHubCollaboratorBuilder;
 import io.github.piotr_janczukowicz.github.sdk.GitHubSdk;
 import io.github.piotr_janczukowicz.github.sdk.Repository;
-import io.github.piotr_janczukowicz.github.sdk.fixtures.CollaboratorsFixtures;
 import io.github.piotr_janczukowicz.testsupport.UnitTest;
 import java.io.IOException;
 import org.junit.jupiter.api.Test;

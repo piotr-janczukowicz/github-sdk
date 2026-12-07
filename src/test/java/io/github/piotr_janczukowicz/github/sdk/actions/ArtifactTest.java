@@ -15,7 +15,6 @@ import io.github.piotr_janczukowicz.github.api.actions.GitHubArtifactBuilder;
 import io.github.piotr_janczukowicz.github.api.actions.GitHubDownloadArtifactArchiveFormat;
 import io.github.piotr_janczukowicz.github.sdk.GitHubSdk;
 import io.github.piotr_janczukowicz.github.sdk.Repository;
-import io.github.piotr_janczukowicz.github.sdk.fixtures.ActionsFixtures;
 import io.github.piotr_janczukowicz.testsupport.UnitTest;
 import java.io.IOException;
 import java.net.URI;
@@ -97,12 +96,12 @@ class ArtifactTest {
     }
 
     @Test
-    void downloadUrl_shouldReturnTheRedirectLink_whenCalled() throws IOException {
+    void requestDownloadUrl_shouldReturnTheRedirectLink_whenCalled() throws IOException {
         final URI link = URI.create("https://artifacts.example.com/report.zip");
         final GitHubActionsArtifactsApi artifacts = github.actions().artifacts();
         doReturn(link).when(artifacts).downloadArtifact(OWNER, NAME, ID, GitHubDownloadArtifactArchiveFormat.ZIP);
 
-        final URI result = sut.downloadUrl();
+        final URI result = sut.requestDownloadUrl();
 
         assertThat(result).isEqualTo(link);
     }

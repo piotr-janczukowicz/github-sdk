@@ -15,7 +15,6 @@ import io.github.piotr_janczukowicz.github.api.common.GitHubReleaseBuilder;
 import io.github.piotr_janczukowicz.github.api.releases.GitHubUploadReleaseAssetFilter;
 import io.github.piotr_janczukowicz.github.sdk.GitHubSdk;
 import io.github.piotr_janczukowicz.github.sdk.Repository;
-import io.github.piotr_janczukowicz.github.sdk.fixtures.RepositoryContentFixtures;
 import io.github.piotr_janczukowicz.http.HttpBody;
 import io.github.piotr_janczukowicz.testsupport.UnitTest;
 import java.io.IOException;
@@ -129,7 +128,7 @@ class ReleaseTest {
     }
 
     @Test
-    void flags_shouldBeTrue_whenTheResponseSaysDraftAndPrerelease() {
+    void accessors_shouldBeTrueForTheFlags_whenTheResponseSaysDraftAndPrerelease() {
         final Release flagged = new Release(
                 repository,
                 GitHubReleaseBuilder.builder(response)

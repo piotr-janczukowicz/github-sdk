@@ -36,20 +36,20 @@ class RepositoryInteractionsTest {
     private final RepositoryInteractions sut = repository.interactions();
 
     @Test
-    void current_shouldReturnTheLimit_whenOneIsActive() throws IOException {
+    void limit_shouldReturnTheLimit_whenOneIsActive() throws IOException {
         final GitHubInteractionLimitResponse active = mock(GitHubInteractionLimitResponse.class);
         when(api.getRestrictionsForRepo(OWNER, NAME)).thenReturn(Optional.of(active));
 
-        final Optional<GitHubInteractionLimitResponse> current = sut.current();
+        final Optional<GitHubInteractionLimitResponse> current = sut.limit();
 
         assertThat(current).containsSame(active);
     }
 
     @Test
-    void current_shouldBeEmpty_whenNoLimitIsActive() throws IOException {
+    void limit_shouldBeEmpty_whenNoLimitIsActive() throws IOException {
         when(api.getRestrictionsForRepo(OWNER, NAME)).thenReturn(Optional.empty());
 
-        final Optional<GitHubInteractionLimitResponse> current = sut.current();
+        final Optional<GitHubInteractionLimitResponse> current = sut.limit();
 
         assertThat(current).isEmpty();
     }
@@ -100,15 +100,15 @@ class RepositoryInteractionsTest {
     }
 
     @Test
-    void remove_shouldRemoveTheLimit_whenCalled() throws IOException {
-        sut.remove();
+    void removeLimit_shouldRemoveTheLimit_whenCalled() throws IOException {
+        sut.removeLimit();
 
         verify(api).removeRestrictionsForRepo(OWNER, NAME);
     }
 
     @Test
-    void constructor_shouldThrowNullPointerException_whenRepositoryIsNull() {
-        final Throwable thrown = catchThrowable(() -> new RepositoryInteractions(null));
+    void forRepository_shouldThrowNullPointerException_whenRepositoryIsNull() {
+        final Throwable thrown = catchThrowable(() -> RepositoryInteractions.forRepository(null));
 
         assertThat(thrown).isInstanceOf(NullPointerException.class).hasMessageContaining("repository");
     }

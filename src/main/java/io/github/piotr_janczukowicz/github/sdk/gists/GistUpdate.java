@@ -4,7 +4,7 @@ import static io.github.piotr_janczukowicz.util.ValidationUtils.requireNonNull;
 import static io.github.piotr_janczukowicz.util.ValidationUtils.requireNotBlank;
 
 import io.github.piotr_janczukowicz.github.api.gists.GitHubUpdateGistFile;
-import io.github.piotr_janczukowicz.github.api.gists.GitHubUpdatePayload;
+import io.github.piotr_janczukowicz.github.api.gists.GitHubUpdateGistPayloadBuilder;
 import io.github.piotr_janczukowicz.github.sdk.internal.UpdateState;
 import io.github.piotr_janczukowicz.json.OptionalNull;
 import java.io.IOException;
@@ -48,7 +48,7 @@ public final class GistUpdate {
      * @throws NullPointerException if {@code name} or {@code content} is {@code null}
      * @throws IllegalArgumentException if {@code name} is blank
      */
-    public GistUpdate write(final String name, final String content) {
+    public GistUpdate writeFile(final String name, final String content) {
         files.put(requireNotBlank(name, "name"), new GitHubUpdateGistFile(requireNonNull(content, "content"), null));
         return changed();
     }
@@ -62,7 +62,7 @@ public final class GistUpdate {
      * @throws NullPointerException if {@code name} or {@code newName} is {@code null}
      * @throws IllegalArgumentException if {@code name} or {@code newName} is blank
      */
-    public GistUpdate rename(final String name, final String newName) {
+    public GistUpdate renameFile(final String name, final String newName) {
         files.put(
                 requireNotBlank(name, "name"),
                 new GitHubUpdateGistFile(null, OptionalNull.of(requireNotBlank(newName, "newName"))));
@@ -94,7 +94,15 @@ public final class GistUpdate {
         final Map<String, @Nullable GitHubUpdateGistFile> sentFiles = files.isEmpty() ? null : files;
         return new Gist(
                 gist.sdk(),
-                gist.github().gists().gist().update(gist.id(), new GitHubUpdatePayload(description, sentFiles)));
+                gist.github()
+                        .gists()
+                        .gist()
+                        .update(
+                                gist.id(),
+                                GitHubUpdateGistPayloadBuilder.builder()
+                                        .description(description)
+                                        .files(sentFiles)
+                                        .build()));
     }
 
     private GistUpdate changed() {

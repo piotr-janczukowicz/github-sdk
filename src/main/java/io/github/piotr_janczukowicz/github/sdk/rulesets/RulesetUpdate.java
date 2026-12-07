@@ -10,11 +10,13 @@ import io.github.piotr_janczukowicz.github.api.common.GitHubRepositoryRulesetCon
 import io.github.piotr_janczukowicz.github.api.common.GitHubRepositoryRulesetConditionsRefName;
 import io.github.piotr_janczukowicz.github.api.common.GitHubRepositoryRulesetTarget;
 import io.github.piotr_janczukowicz.github.api.repositories.GitHubUpdateRepoRulesetPayload;
+import io.github.piotr_janczukowicz.github.api.repositories.GitHubUpdateRepoRulesetPayloadBuilder;
 import io.github.piotr_janczukowicz.github.sdk.Repository;
 import io.github.piotr_janczukowicz.github.sdk.internal.Internals;
 import io.github.piotr_janczukowicz.util.ValidationUtils;
 import java.io.IOException;
 import java.util.ArrayList;
+import java.util.Collection;
 import java.util.List;
 import org.jspecify.annotations.Nullable;
 
@@ -72,7 +74,7 @@ public final class RulesetUpdate {
      * @throws NullPointerException if {@code include}, {@code exclude} or a pattern is {@code null}
      * @throws IllegalArgumentException if a pattern is blank
      */
-    public RulesetUpdate refs(final List<String> include, final List<String> exclude) {
+    public RulesetUpdate refs(final Collection<String> include, final Collection<String> exclude) {
         this.includedRefs = ValidationUtils.requireNotBlankElements(include, "include");
         this.excludedRefs = ValidationUtils.requireNotBlankElements(exclude, "exclude");
         return this;
@@ -110,9 +112,8 @@ public final class RulesetUpdate {
      * first loads the ruleset again to get the current rules. The ruleset this update was made from is not changed.
      *
      * @return the ruleset as GitHub holds it afterwards
-     * @throws IOException if the transport fails
      * @throws IllegalStateException if rules were changed and the ruleset is gone, or the refs were replaced with an
-     *     empty include list on a branch or tag ruleset
+     * @throws IOException if the transport fails empty include list on a branch or tag ruleset
      */
     public Ruleset send() throws IOException {
         requireIncludedRefs();
@@ -125,8 +126,12 @@ public final class RulesetUpdate {
     }
 
     private GitHubUpdateRepoRulesetPayload payload() throws IOException {
-        return new GitHubUpdateRepoRulesetPayload(
-                name, null, enforcement, null, conditions(), areRulesChanged() ? changedRules() : null);
+        return GitHubUpdateRepoRulesetPayloadBuilder.builder()
+                .name(name)
+                .enforcement(enforcement)
+                .conditions(conditions())
+                .rules(areRulesChanged() ? changedRules() : null)
+                .build();
     }
 
     private @Nullable GitHubRepositoryRulesetConditions conditions() {

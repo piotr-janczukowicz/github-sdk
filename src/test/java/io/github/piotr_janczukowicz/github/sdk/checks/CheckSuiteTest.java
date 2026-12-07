@@ -10,12 +10,11 @@ import static org.mockito.Mockito.verify;
 
 import io.github.piotr_janczukowicz.github.api.GitHub;
 import io.github.piotr_janczukowicz.github.api.checks.GitHubCheckSuite;
-import io.github.piotr_janczukowicz.github.api.checks.GitHubCheckSuiteConclusion;
-import io.github.piotr_janczukowicz.github.api.checks.GitHubCheckSuiteStatus;
 import io.github.piotr_janczukowicz.github.api.checks.GitHubChecksSuitesApi;
+import io.github.piotr_janczukowicz.github.api.common.GitHubCheckSuiteConclusion;
+import io.github.piotr_janczukowicz.github.api.common.GitHubCheckSuiteStatus;
 import io.github.piotr_janczukowicz.github.sdk.GitHubSdk;
 import io.github.piotr_janczukowicz.github.sdk.Repository;
-import io.github.piotr_janczukowicz.github.sdk.fixtures.ExtrasFixtures;
 import io.github.piotr_janczukowicz.testsupport.UnitTest;
 import java.io.IOException;
 import java.util.Optional;
@@ -26,11 +25,11 @@ class CheckSuiteTest {
 
     private static final String OWNER = "octocat";
     private static final String NAME = "hello-world";
-    private static final long ID = ExtrasFixtures.SUITE_ID;
+    private static final long ID = ChecksFixtures.SUITE_ID;
 
     private final GitHub github = mock(GitHub.class, RETURNS_DEEP_STUBS);
     private final Repository repository = GitHubSdk.of(github).repository(OWNER, NAME);
-    private final GitHubCheckSuite response = ExtrasFixtures.checkSuite();
+    private final GitHubCheckSuite response = ChecksFixtures.checkSuite();
     private final CheckSuite sut = new CheckSuite(repository, response);
 
     @Test
@@ -38,7 +37,7 @@ class CheckSuiteTest {
         assertSoftly(softly -> {
             softly.assertThat(sut.repository()).isSameAs(repository);
             softly.assertThat(sut.id()).isEqualTo(ID);
-            softly.assertThat(sut.headSha()).isEqualTo(ExtrasFixtures.SHA);
+            softly.assertThat(sut.headSha()).isEqualTo(ChecksFixtures.EXTRAS_SHA);
             softly.assertThat(sut.headBranch()).hasValue("main");
             softly.assertThat(sut.status()).hasValue(GitHubCheckSuiteStatus.COMPLETED);
             softly.assertThat(sut.conclusion()).hasValue(GitHubCheckSuiteConclusion.SUCCESS);
@@ -76,14 +75,14 @@ class CheckSuiteTest {
 
     @Test
     void status_shouldBeEmpty_whenGitHubReportsNone() {
-        final CheckSuite bare = new CheckSuite(repository, ExtrasFixtures.checkSuiteWith("main", null, null));
+        final CheckSuite bare = new CheckSuite(repository, ChecksFixtures.checkSuiteWith("main", null, null));
 
         assertThat(bare.status()).isEmpty();
     }
 
     @Test
     void refresh_shouldReturnTheReloadedSuite_whenItExists() throws IOException {
-        final GitHubCheckSuite reloaded = ExtrasFixtures.checkSuite();
+        final GitHubCheckSuite reloaded = ChecksFixtures.checkSuite();
         final GitHubChecksSuitesApi api = github.checks().suites();
         doReturn(Optional.of(reloaded)).when(api).getSuite(OWNER, NAME, ID);
 
@@ -104,7 +103,7 @@ class CheckSuiteTest {
 
     private CheckSuite runningSuite() {
         return new CheckSuite(
-                repository, ExtrasFixtures.checkSuiteWith(null, GitHubCheckSuiteStatus.IN_PROGRESS, null));
+                repository, ChecksFixtures.checkSuiteWith(null, GitHubCheckSuiteStatus.IN_PROGRESS, null));
     }
 
     @Test

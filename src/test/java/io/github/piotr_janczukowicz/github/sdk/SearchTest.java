@@ -23,7 +23,6 @@ import io.github.piotr_janczukowicz.github.api.search.GitHubUserSearchResultItem
 import io.github.piotr_janczukowicz.github.api.users.GitHubUser;
 import io.github.piotr_janczukowicz.github.api.users.GitHubUserApi;
 import io.github.piotr_janczukowicz.github.api.users.GitHubUserView;
-import io.github.piotr_janczukowicz.github.sdk.fixtures.IssuesFixtures;
 import io.github.piotr_janczukowicz.github.sdk.issues.Issue;
 import io.github.piotr_janczukowicz.testsupport.UnitTest;
 import java.io.IOException;
@@ -49,7 +48,7 @@ class SearchTest {
     @Test
     void issues_shouldLoadEachFoundIssue_whenTheQueryMatches() throws IOException {
         final GitHubIssueSearchResultItem item = foundIssue("https://api.github.com/repos/octocat/hello-world", 42);
-        final GitHubIssue response = IssuesFixtures.issue();
+        final GitHubIssue response = SdkFixtures.issue();
         when(github.search().issuesAndPullRequests(GitHubSearchIssuesFilter.of("is:open bug")).stream())
                 .thenReturn(Stream.of(item));
         when(github.issues().issue().get("octocat", "hello-world", 42)).thenReturn(Optional.of(response));
@@ -70,7 +69,7 @@ class SearchTest {
                 foundIssue("https://ghe.example.com/api/v3/repos/octocat/hello-world/", 7);
         when(github.search().issuesAndPullRequests(GitHubSearchIssuesFilter.of("bug")).stream())
                 .thenReturn(Stream.of(item));
-        when(github.issues().issue().get("octocat", "hello-world", 7)).thenReturn(Optional.of(IssuesFixtures.issue()));
+        when(github.issues().issue().get("octocat", "hello-world", 7)).thenReturn(Optional.of(SdkFixtures.issue()));
 
         final List<Issue> issues = sut.issues("bug").toList();
 

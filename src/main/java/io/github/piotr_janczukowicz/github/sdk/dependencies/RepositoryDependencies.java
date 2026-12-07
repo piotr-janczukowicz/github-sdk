@@ -24,26 +24,30 @@ public final class RepositoryDependencies {
 
     private final Repository repository;
 
+    private RepositoryDependencies(final Repository repository) {
+        this.repository = requireNonNull(repository, "repository");
+    }
+
     /**
-     * Creates the handle. Applications normally get it from the object it belongs to. Nothing is requested until a
-     * method is called.
+     * Returns the handle. Nothing is requested until a method is called.
      *
      * @param repository the repository the object belongs to
-     * @throws NullPointerException if an argument is {@code null}
+     * @return the handle
+     * @throws NullPointerException if {@code repository} is {@code null}
      */
-    public RepositoryDependencies(final Repository repository) {
-        this.repository = requireNonNull(repository, "repository");
+    public static RepositoryDependencies forRepository(final Repository repository) {
+        return new RepositoryDependencies(repository);
     }
 
     /**
      * Requests the generation of the software bill of materials ({@code GET
      * /repos/{owner}/{repo}/dependency-graph/sbom/generate-report}). This is the first step of the asynchronous flow;
-     * the URL in the result ends with the report id to pass to {@link #sbomReport(String)}. Available on GitHub.com and
-     * GitHub Enterprise Cloud only.
+     * the URL in the result ends with the report id to pass to {@link #sbomReportUrl(String)}. Available on GitHub.com
+     * and GitHub Enterprise Cloud only.
      *
      * @return the response with the URL to poll, as GitHub returns it
-     * @throws IOException if the transport fails
      * @throws UnsupportedOperationException if the client is limited to another flavor of GitHub
+     * @throws IOException if the transport fails
      */
     public GitHubGenerateSbomReportResponse requestSbomReport() throws IOException {
         return github().dependencyGraph().sboms().generateSbomReport(repository.owner(), repository.name());
@@ -59,10 +63,10 @@ public final class RepositoryDependencies {
      * @return the temporary download location, or empty while GitHub is still generating the report
      * @throws NullPointerException if {@code reportId} is {@code null}
      * @throws IllegalArgumentException if {@code reportId} is blank
-     * @throws IOException if the transport fails
      * @throws UnsupportedOperationException if the client is limited to another flavor of GitHub
+     * @throws IOException if the transport fails
      */
-    public Optional<URI> sbomReport(final String reportId) throws IOException {
+    public Optional<URI> sbomReportUrl(final String reportId) throws IOException {
         return github().dependencyGraph()
                 .sboms()
                 .fetchSbomReport(repository.owner(), repository.name(), requireNotBlank(reportId, "reportId"));
@@ -94,7 +98,7 @@ public final class RepositoryDependencies {
      * @throws NullPointerException if {@code snapshot} is {@code null}
      * @throws IOException if the transport fails
      */
-    public GitHubCreateRepositorySnapshotResponse submit(final GitHubCreateRepositorySnapshotPayload snapshot)
+    public GitHubCreateRepositorySnapshotResponse submitSnapshot(final GitHubCreateRepositorySnapshotPayload snapshot)
             throws IOException {
         return github().dependencyGraph()
                 .dependencySubmission()

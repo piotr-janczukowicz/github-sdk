@@ -18,10 +18,8 @@ import io.github.piotr_janczukowicz.github.api.secretscanning.GitHubSecretScanni
 import io.github.piotr_janczukowicz.github.api.secretscanning.GitHubSecretScanningAlertsApi;
 import io.github.piotr_janczukowicz.github.api.secretscanning.GitHubSecretScanningLocation;
 import io.github.piotr_janczukowicz.github.api.secretscanning.GitHubUpdateSecretScanningAlertPayload;
-import io.github.piotr_janczukowicz.github.pagination.GitHubPageRequest;
 import io.github.piotr_janczukowicz.github.sdk.GitHubSdk;
 import io.github.piotr_janczukowicz.github.sdk.Repository;
-import io.github.piotr_janczukowicz.github.sdk.fixtures.SecurityFixtures;
 import io.github.piotr_janczukowicz.json.OptionalNull;
 import io.github.piotr_janczukowicz.testsupport.UnitTest;
 import java.io.IOException;
@@ -98,11 +96,7 @@ class SecretScanningAlertTest {
     @Test
     void locations_shouldStreamTheLocations_whenTheyExist() throws IOException {
         final GitHubSecretScanningLocation location = mock(GitHubSecretScanningLocation.class);
-        when(github
-                        .secretScanning()
-                        .alerts()
-                        .listLocationsForAlert(eq(OWNER), eq(NAME), eq(NUMBER), any(GitHubPageRequest.class))
-                        .stream())
+        when(github.secretScanning().alerts().listLocationsForAlert(eq(OWNER), eq(NAME), eq(NUMBER)).stream())
                 .thenReturn(Stream.of(location));
 
         final List<GitHubSecretScanningLocation> locations = sut.locations().toList();

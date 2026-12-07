@@ -1,5 +1,6 @@
 package io.github.piotr_janczukowicz.github.sdk.deployments;
 
+import static io.github.piotr_janczukowicz.github.sdk.internal.Resources.requirePresent;
 import static io.github.piotr_janczukowicz.util.ValidationUtils.requireNonNull;
 
 import io.github.piotr_janczukowicz.github.api.GitHub;
@@ -7,7 +8,9 @@ import io.github.piotr_janczukowicz.github.api.deployments.GitHubEnvironment;
 import io.github.piotr_janczukowicz.github.api.deployments.GitHubEnvironmentProtectionRule;
 import io.github.piotr_janczukowicz.github.sdk.Repository;
 import io.github.piotr_janczukowicz.github.sdk.internal.Internals;
+import io.github.piotr_janczukowicz.util.ListUtils;
 import java.io.IOException;
+import java.time.Instant;
 import java.util.List;
 
 /**
@@ -66,7 +69,7 @@ public final class Environment {
      */
     public List<GitHubEnvironmentProtectionRule> protectionRules() {
         final List<GitHubEnvironmentProtectionRule> rules = response.protectionRules();
-        return rules == null ? List.of() : rules;
+        return ListUtils.orEmpty(rules);
     }
 
     /**
@@ -74,13 +77,11 @@ public final class Environment {
      * not changed.
      *
      * @return the environment as GitHub holds it now
-     * @throws IOException if the transport fails
      * @throws IllegalStateException if the environment is gone
+     * @throws IOException if the transport fails
      */
     public Environment refresh() throws IOException {
-        return repository
-                .environment(name())
-                .orElseThrow(() -> new IllegalStateException("Environment " + name() + " is gone"));
+        return requirePresent(repository.environment(name()), "Environment " + name());
     }
 
     /**
@@ -92,6 +93,24 @@ public final class Environment {
     public void delete() throws IOException {
         final GitHub github = Internals.github(repository);
         github.deployments().environments().deleteAnEnvironment(repository.owner(), repository.name(), name());
+    }
+
+    /**
+     * Returns the time the environment was created.
+     *
+     * @return the creation time
+     */
+    public Instant createdAt() {
+        return response.createdAt();
+    }
+
+    /**
+     * Returns the time the environment was last updated.
+     *
+     * @return the time of the last update
+     */
+    public Instant updatedAt() {
+        return response.updatedAt();
     }
 
     /**

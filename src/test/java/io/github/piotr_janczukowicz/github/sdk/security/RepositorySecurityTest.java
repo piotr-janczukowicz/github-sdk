@@ -16,6 +16,7 @@ import io.github.piotr_janczukowicz.github.sdk.GitHubSdk;
 import io.github.piotr_janczukowicz.github.sdk.Repository;
 import io.github.piotr_janczukowicz.testsupport.UnitTest;
 import java.io.IOException;
+import java.util.Optional;
 import org.junit.jupiter.api.Test;
 
 @UnitTest
@@ -63,7 +64,7 @@ class RepositorySecurityTest {
 
     @Test
     void isAutomatedSecurityFixesEnabled_shouldBeTrue_whenEnabledAndNotPaused() throws IOException {
-        doReturn(new GitHubAutomatedSecurityFixesStatus(true, false))
+        doReturn(Optional.of(new GitHubAutomatedSecurityFixesStatus(true, false)))
                 .when(api)
                 .checkAutomatedSecurityFixes(OWNER, NAME);
 
@@ -74,7 +75,9 @@ class RepositorySecurityTest {
 
     @Test
     void isAutomatedSecurityFixesEnabled_shouldBeFalse_whenEnabledButPaused() throws IOException {
-        doReturn(new GitHubAutomatedSecurityFixesStatus(true, true)).when(api).checkAutomatedSecurityFixes(OWNER, NAME);
+        doReturn(Optional.of(new GitHubAutomatedSecurityFixesStatus(true, true)))
+                .when(api)
+                .checkAutomatedSecurityFixes(OWNER, NAME);
 
         final boolean isEnabled = sut.isAutomatedSecurityFixesEnabled();
 
@@ -82,10 +85,8 @@ class RepositorySecurityTest {
     }
 
     @Test
-    void isAutomatedSecurityFixesEnabled_shouldBeFalse_whenNotEnabled() throws IOException {
-        doReturn(new GitHubAutomatedSecurityFixesStatus(false, false))
-                .when(api)
-                .checkAutomatedSecurityFixes(OWNER, NAME);
+    void isAutomatedSecurityFixesEnabled_shouldBeFalse_whenGitHubAnswersNotFound() throws IOException {
+        doReturn(Optional.empty()).when(api).checkAutomatedSecurityFixes(OWNER, NAME);
 
         final boolean isEnabled = sut.isAutomatedSecurityFixesEnabled();
 
@@ -144,7 +145,9 @@ class RepositorySecurityTest {
 
     @Test
     void isImmutableReleasesEnabled_shouldReportGitHubsAnswer_whenCalled() throws IOException {
-        doReturn(new GitHubImmutableReleasesStatus(true, false)).when(api).checkImmutableReleases(OWNER, NAME);
+        doReturn(Optional.of(new GitHubImmutableReleasesStatus(true, false)))
+                .when(api)
+                .checkImmutableReleases(OWNER, NAME);
 
         final boolean isEnabled = sut.isImmutableReleasesEnabled();
 
@@ -152,8 +155,8 @@ class RepositorySecurityTest {
     }
 
     @Test
-    void isImmutableReleasesEnabled_shouldBeFalse_whenNotEnabled() throws IOException {
-        doReturn(new GitHubImmutableReleasesStatus(false, false)).when(api).checkImmutableReleases(OWNER, NAME);
+    void isImmutableReleasesEnabled_shouldBeFalse_whenGitHubAnswersNotFound() throws IOException {
+        doReturn(Optional.empty()).when(api).checkImmutableReleases(OWNER, NAME);
 
         final boolean isEnabled = sut.isImmutableReleasesEnabled();
 
@@ -175,8 +178,8 @@ class RepositorySecurityTest {
     }
 
     @Test
-    void constructor_shouldThrowNullPointerException_whenRepositoryIsNull() {
-        final Throwable thrown = catchThrowable(() -> new RepositorySecurity(null));
+    void forRepository_shouldThrowNullPointerException_whenRepositoryIsNull() {
+        final Throwable thrown = catchThrowable(() -> RepositorySecurity.forRepository(null));
 
         assertThat(thrown).isInstanceOf(NullPointerException.class).hasMessageContaining("repository");
     }

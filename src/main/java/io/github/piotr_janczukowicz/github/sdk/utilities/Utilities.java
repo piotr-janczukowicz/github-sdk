@@ -6,7 +6,7 @@ import static io.github.piotr_janczukowicz.util.ValidationUtils.requireNotBlank;
 import io.github.piotr_janczukowicz.github.api.GitHub;
 import io.github.piotr_janczukowicz.github.api.gitignore.GitHubGitignoreTemplate;
 import io.github.piotr_janczukowicz.github.api.markdown.GitHubMarkdownMode;
-import io.github.piotr_janczukowicz.github.api.markdown.GitHubRenderMarkdownPayload;
+import io.github.piotr_janczukowicz.github.api.markdown.GitHubRenderMarkdownPayloadBuilder;
 import io.github.piotr_janczukowicz.github.api.meta.GitHubApiOverview;
 import io.github.piotr_janczukowicz.github.sdk.GitHubSdk;
 import io.github.piotr_janczukowicz.github.sdk.Repository;
@@ -25,15 +25,19 @@ public final class Utilities {
 
     private final GitHubSdk sdk;
 
+    private Utilities(final GitHubSdk sdk) {
+        this.sdk = requireNonNull(sdk, "sdk");
+    }
+
     /**
-     * Creates the handle. Applications normally get it from the object it belongs to. Nothing is requested until a
-     * method is called.
+     * Returns the handle. Nothing is requested until a method is called.
      *
      * @param sdk the SDK that makes the calls
-     * @throws NullPointerException if an argument is {@code null}
+     * @return the handle
+     * @throws NullPointerException if {@code sdk} is {@code null}
      */
-    public Utilities(final GitHubSdk sdk) {
-        this.sdk = requireNonNull(sdk, "sdk");
+    public static Utilities forSdk(final GitHubSdk sdk) {
+        return new Utilities(sdk);
     }
 
     /**
@@ -76,8 +80,10 @@ public final class Utilities {
      */
     public String renderMarkdown(final String text) throws IOException {
         return github().markdown()
-                .render(new GitHubRenderMarkdownPayload(
-                        requireNonNull(text, "text"), GitHubMarkdownMode.MARKDOWN, null));
+                .render(GitHubRenderMarkdownPayloadBuilder.builder()
+                        .text(requireNonNull(text, "text"))
+                        .mode(GitHubMarkdownMode.MARKDOWN)
+                        .build());
     }
 
     /**
@@ -93,10 +99,11 @@ public final class Utilities {
     public String renderMarkdown(final String text, final Repository context) throws IOException {
         final Repository repository = requireNonNull(context, "context");
         return github().markdown()
-                .render(new GitHubRenderMarkdownPayload(
-                        requireNonNull(text, "text"),
-                        GitHubMarkdownMode.GFM,
-                        repository.owner() + "/" + repository.name()));
+                .render(GitHubRenderMarkdownPayloadBuilder.builder()
+                        .text(requireNonNull(text, "text"))
+                        .mode(GitHubMarkdownMode.GFM)
+                        .context(repository.owner() + "/" + repository.name())
+                        .build());
     }
 
     /**

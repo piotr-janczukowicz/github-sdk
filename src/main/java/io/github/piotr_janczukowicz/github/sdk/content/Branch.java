@@ -1,5 +1,6 @@
 package io.github.piotr_janczukowicz.github.sdk.content;
 
+import static io.github.piotr_janczukowicz.github.sdk.internal.Resources.requirePresent;
 import static io.github.piotr_janczukowicz.util.ValidationUtils.requireNonNull;
 
 import io.github.piotr_janczukowicz.github.api.GitHub;
@@ -57,7 +58,7 @@ public final class Branch {
      * @return {@code true} when protected
      */
     public boolean isProtected() {
-        return response.protectedBranch();
+        return response.isProtected();
     }
 
     /**
@@ -89,8 +90,19 @@ public final class Branch {
      *
      * @return a new update for this branch
      */
-    public BranchProtectionUpdate protect() {
+    public BranchProtectionUpdate updateProtection() {
         return new BranchProtectionUpdate(this);
+    }
+
+    /**
+     * Removes the protection rule of the branch ({@code DELETE /repos/{owner}/{repo}/branches/{branch}/protection}).
+     * The branch stays.
+     *
+     * @throws IOException if the transport fails
+     */
+    public void unprotect() throws IOException {
+        final GitHub github = Internals.github(repository);
+        github.branches().branchProtection().deleteBranchProtection(repository.owner(), repository.name(), name());
     }
 
     /**
@@ -109,11 +121,11 @@ public final class Branch {
      * Loads the branch again ({@code GET /repos/{owner}/{repo}/branches/{branch}}). This object is not changed.
      *
      * @return the branch as GitHub holds it now
-     * @throws IOException if the transport fails
      * @throws IllegalStateException if the branch is gone
+     * @throws IOException if the transport fails
      */
     public Branch refresh() throws IOException {
-        return repository.branch(name()).orElseThrow(() -> new IllegalStateException("Branch " + name() + " is gone"));
+        return requirePresent(repository.branch(name()), "Branch " + name());
     }
 
     /**

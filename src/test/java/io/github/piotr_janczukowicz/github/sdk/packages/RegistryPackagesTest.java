@@ -11,7 +11,6 @@ import io.github.piotr_janczukowicz.github.api.packages.GitHubListPackagesFilter
 import io.github.piotr_janczukowicz.github.api.packages.GitHubPackage;
 import io.github.piotr_janczukowicz.github.api.packages.GitHubPackageType;
 import io.github.piotr_janczukowicz.github.sdk.GitHubSdk;
-import io.github.piotr_janczukowicz.github.sdk.fixtures.PackageFixtures;
 import io.github.piotr_janczukowicz.testsupport.UnitTest;
 import java.io.IOException;
 import java.util.List;
@@ -34,8 +33,9 @@ class RegistryPackagesTest {
         when(github.packages().listPackagesForOrganization("acme", GitHubListPackagesFilter.of(TYPE)).stream())
                 .thenReturn(Stream.of(listed));
 
-        final List<RegistryPackage> packages =
-                RegistryPackages.forOrganization(sdk, "acme").all(TYPE).toList();
+        final List<RegistryPackage> packages = RegistryPackages.forOrganization(sdk.organization("acme"))
+                .all(TYPE)
+                .toList();
 
         assertThat(packages)
                 .singleElement()
@@ -68,7 +68,7 @@ class RegistryPackagesTest {
         when(github.packages().getPackageForOrganization("acme", TYPE, NAME)).thenReturn(Optional.empty());
 
         final Optional<RegistryPackage> found =
-                RegistryPackages.forOrganization(sdk, "acme").find(TYPE, NAME);
+                RegistryPackages.forOrganization(sdk.organization("acme")).find(TYPE, NAME);
 
         assertThat(found).isEmpty();
     }
@@ -102,13 +102,6 @@ class RegistryPackagesTest {
     }
 
     @Test
-    void forOrganization_shouldThrowNullPointerException_whenLoginIsNull() {
-        final Throwable thrown = catchThrowable(() -> RegistryPackages.forOrganization(sdk, null));
-
-        assertThat(thrown).isInstanceOf(NullPointerException.class).hasMessageContaining("login");
-    }
-
-    @Test
     void forUser_shouldThrowNullPointerException_whenLoginIsNull() {
         final Throwable thrown = catchThrowable(() -> RegistryPackages.forUser(sdk, null));
 
@@ -134,13 +127,6 @@ class RegistryPackagesTest {
     }
 
     @Test
-    void forOrganization_shouldThrowIllegalArgumentException_whenLoginIsBlank() {
-        final Throwable thrown = catchThrowable(() -> RegistryPackages.forOrganization(sdk, " "));
-
-        assertThat(thrown).isInstanceOf(IllegalArgumentException.class).hasMessageContaining("login");
-    }
-
-    @Test
     void forUser_shouldThrowIllegalArgumentException_whenLoginIsBlank() {
         final Throwable thrown = catchThrowable(() -> RegistryPackages.forUser(sdk, " "));
 
@@ -155,16 +141,16 @@ class RegistryPackagesTest {
     }
 
     @Test
-    void forOrganization_shouldThrowNullPointerException_whenSdkIsNull() {
-        final Throwable thrown = catchThrowable(() -> RegistryPackages.forOrganization(null, "acme"));
+    void forUser_shouldThrowNullPointerException_whenSdkIsNull() {
+        final Throwable thrown = catchThrowable(() -> RegistryPackages.forUser(null, "octocat"));
 
         assertThat(thrown).isInstanceOf(NullPointerException.class).hasMessageContaining("sdk");
     }
 
     @Test
-    void forUser_shouldThrowNullPointerException_whenSdkIsNull() {
-        final Throwable thrown = catchThrowable(() -> RegistryPackages.forUser(null, "octocat"));
+    void forOrganization_shouldThrowNullPointerException_whenOrganizationIsNull() {
+        final Throwable thrown = catchThrowable(() -> RegistryPackages.forOrganization(null));
 
-        assertThat(thrown).isInstanceOf(NullPointerException.class).hasMessageContaining("sdk");
+        assertThat(thrown).isInstanceOf(NullPointerException.class).hasMessageContaining("organization");
     }
 }

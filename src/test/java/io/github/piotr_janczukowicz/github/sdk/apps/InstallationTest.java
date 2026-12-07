@@ -16,7 +16,6 @@ import io.github.piotr_janczukowicz.github.api.apps.GitHubCreateInstallationAcce
 import io.github.piotr_janczukowicz.github.api.apps.GitHubInstallationToken;
 import io.github.piotr_janczukowicz.github.api.common.GitHubInstallation;
 import io.github.piotr_janczukowicz.github.sdk.GitHubSdk;
-import io.github.piotr_janczukowicz.github.sdk.fixtures.AppFixtures;
 import io.github.piotr_janczukowicz.testsupport.UnitTest;
 import java.io.IOException;
 import java.time.Instant;
@@ -114,24 +113,24 @@ class InstallationTest {
     }
 
     @Test
-    void accessToken_shouldReturnTheToken_whenCalledWithoutLimits() throws IOException {
+    void createAccessToken_shouldReturnTheToken_whenCalledWithoutLimits() throws IOException {
         final GitHubInstallationToken token = mock(GitHubInstallationToken.class);
         when(api.createInstallationAccessToken(ID)).thenReturn(token);
 
-        final GitHubInstallationToken result = sut.accessToken();
+        final GitHubInstallationToken result = sut.createAccessToken();
 
         assertThat(result).isSameAs(token);
     }
 
     @Test
-    void accessToken_shouldSendTheRepositoryNames_whenTheyAreGiven() throws IOException {
+    void createAccessToken_shouldSendTheRepositoryNames_whenTheyAreGiven() throws IOException {
         final GitHubInstallationToken token = mock(GitHubInstallationToken.class);
         when(api.createInstallationAccessToken(eq(ID), any(GitHubCreateInstallationAccessTokenPayload.class)))
                 .thenReturn(token);
         final ArgumentCaptor<GitHubCreateInstallationAccessTokenPayload> payload =
                 ArgumentCaptor.forClass(GitHubCreateInstallationAccessTokenPayload.class);
 
-        final GitHubInstallationToken result = sut.accessToken(List.of("hello-world"));
+        final GitHubInstallationToken result = sut.createAccessToken(List.of("hello-world"));
 
         verify(api).createInstallationAccessToken(eq(ID), payload.capture());
         assertSoftly(softly -> {
@@ -142,22 +141,22 @@ class InstallationTest {
     }
 
     @Test
-    void accessToken_shouldThrowNullPointerException_whenRepositoryNamesAreNull() {
-        final Throwable thrown = catchThrowable(() -> sut.accessToken(null));
+    void createAccessToken_shouldThrowNullPointerException_whenRepositoryNamesAreNull() {
+        final Throwable thrown = catchThrowable(() -> sut.createAccessToken(null));
 
         assertThat(thrown).isInstanceOf(NullPointerException.class).hasMessageContaining("repositoryNames");
     }
 
     @Test
-    void accessToken_shouldThrowIllegalArgumentException_whenNamesAreEmpty() {
-        final Throwable thrown = catchThrowable(() -> sut.accessToken(List.of()));
+    void createAccessToken_shouldThrowIllegalArgumentException_whenNamesAreEmpty() {
+        final Throwable thrown = catchThrowable(() -> sut.createAccessToken(List.of()));
 
         assertThat(thrown).isInstanceOf(IllegalArgumentException.class).hasMessageContaining("repositoryNames");
     }
 
     @Test
-    void accessToken_shouldThrowIllegalArgumentException_whenANameIsBlank() {
-        final Throwable thrown = catchThrowable(() -> sut.accessToken(List.of(" ")));
+    void createAccessToken_shouldThrowIllegalArgumentException_whenANameIsBlank() {
+        final Throwable thrown = catchThrowable(() -> sut.createAccessToken(List.of(" ")));
 
         assertThat(thrown).isInstanceOf(IllegalArgumentException.class).hasMessageContaining("repositoryNames");
     }

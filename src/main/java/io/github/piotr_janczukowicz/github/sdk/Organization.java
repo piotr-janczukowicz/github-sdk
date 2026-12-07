@@ -1,67 +1,79 @@
 package io.github.piotr_janczukowicz.github.sdk;
 
+import static io.github.piotr_janczukowicz.github.sdk.internal.Resources.requirePresent;
 import static io.github.piotr_janczukowicz.util.ValidationUtils.requireNonNull;
 import static io.github.piotr_janczukowicz.util.ValidationUtils.requireNotBlank;
 
 import io.github.piotr_janczukowicz.github.api.actions.GitHubActionsCacheUsageByRepository;
 import io.github.piotr_janczukowicz.github.api.actions.GitHubActionsCacheUsageOrgEnterprise;
 import io.github.piotr_janczukowicz.github.api.actions.GitHubCreateOrgVariablePayload;
+import io.github.piotr_janczukowicz.github.api.actions.GitHubCreateOrgVariablePayloadBuilder;
 import io.github.piotr_janczukowicz.github.api.actions.GitHubOidcCustomPropertyInclusion;
 import io.github.piotr_janczukowicz.github.api.actions.GitHubOidcCustomPropertyInclusionInput;
 import io.github.piotr_janczukowicz.github.api.actions.GitHubOidcCustomSub;
-import io.github.piotr_janczukowicz.github.api.actions.GitHubUpdateOidcCustomSubTemplateForOrgPayload;
+import io.github.piotr_janczukowicz.github.api.actions.GitHubOrgVariableVisibility;
+import io.github.piotr_janczukowicz.github.api.actions.GitHubUpdateOidcCustomSubTemplateForOrgPayloadBuilder;
 import io.github.piotr_janczukowicz.github.api.activity.GitHubEvent;
 import io.github.piotr_janczukowicz.github.api.common.GitHubFullRepository;
 import io.github.piotr_janczukowicz.github.api.common.GitHubOrganizationActionsSecret;
-import io.github.piotr_janczukowicz.github.api.common.GitHubSimpleUser;
 import io.github.piotr_janczukowicz.github.api.common.GitHubTeam;
 import io.github.piotr_janczukowicz.github.api.organizations.GitHubCreateOrgWebhookPayload;
 import io.github.piotr_janczukowicz.github.api.organizations.GitHubCreateOrganizationInvitationPayload;
+import io.github.piotr_janczukowicz.github.api.organizations.GitHubCreateOrganizationInvitationPayloadBuilder;
 import io.github.piotr_janczukowicz.github.api.organizations.GitHubOrgMembership;
 import io.github.piotr_janczukowicz.github.api.organizations.GitHubOrganizationFull;
+import io.github.piotr_janczukowicz.github.api.organizations.GitHubOrganizationInvitationRole;
 import io.github.piotr_janczukowicz.github.api.organizations.GitHubOrganizationMembershipRole;
 import io.github.piotr_janczukowicz.github.api.organizations.GitHubSetOrganizationMembershipPayload;
 import io.github.piotr_janczukowicz.github.api.packages.GitHubPackageType;
-import io.github.piotr_janczukowicz.github.api.repositories.GitHubCreateInOrgPayload;
+import io.github.piotr_janczukowicz.github.api.repositories.GitHubCreateRepositoryInOrgPayload;
 import io.github.piotr_janczukowicz.github.api.securityadvisories.GitHubRepositoryAdvisory;
 import io.github.piotr_janczukowicz.github.api.teams.GitHubCreateTeamPayload;
-import io.github.piotr_janczukowicz.github.pagination.GitHubPageRequest;
+import io.github.piotr_janczukowicz.github.api.teams.GitHubCreateTeamPayloadBuilder;
 import io.github.piotr_janczukowicz.github.sdk.actions.SelfHostedRunners;
-import io.github.piotr_janczukowicz.github.sdk.internal.ClientValues;
-import io.github.piotr_janczukowicz.github.sdk.internal.Lookups;
-import io.github.piotr_janczukowicz.github.sdk.organizations.InvitationRole;
+import io.github.piotr_janczukowicz.github.sdk.internal.Handles;
+import io.github.piotr_janczukowicz.github.sdk.internal.Internals;
 import io.github.piotr_janczukowicz.github.sdk.organizations.OrganizationInvitation;
 import io.github.piotr_janczukowicz.github.sdk.organizations.OrganizationVariable;
 import io.github.piotr_janczukowicz.github.sdk.organizations.OrganizationWebhook;
-import io.github.piotr_janczukowicz.github.sdk.organizations.VariableVisibility;
 import io.github.piotr_janczukowicz.github.sdk.packages.RegistryPackage;
 import io.github.piotr_janczukowicz.github.sdk.packages.RegistryPackages;
 import io.github.piotr_janczukowicz.github.sdk.projects.Project;
 import io.github.piotr_janczukowicz.github.sdk.projects.Projects;
+import io.github.piotr_janczukowicz.util.IoUtils;
 import io.github.piotr_janczukowicz.util.ValidationUtils;
 import java.io.IOException;
+import java.time.Instant;
+import java.util.Collection;
 import java.util.List;
 import java.util.Optional;
 import java.util.stream.Stream;
 import org.jspecify.annotations.Nullable;
 
 /**
- * A GitHub organization, as GitHub returned it. The object is immutable, and {@link #response()} gives the complete
- * response for every field the accessors here do not cover.
+ * An organization, identified by its login. A handle from {@link GitHubSdk#organization(String)} holds no data from
+ * GitHub; {@link #find()} returns a loaded organization. It is the starting point for the operations that belong to an
+ * organization.
  */
 public final class Organization {
 
     private static final String PAYLOAD = "payload";
     private static final String LOGIN = "login";
     private static final String ROLE = "role";
-    private static final String VARIABLE_NAME = "variableName";
+    private static final String NAME = "name";
+
+    static {
+        Internals.registerOrganizationAccess(organization -> organization.sdk);
+    }
 
     private final GitHubSdk sdk;
-    private final GitHubOrganizationFull response;
+    private final String orgLogin;
+    private final @Nullable GitHubOrganizationFull response;
 
-    Organization(final GitHubSdk sdk, final GitHubOrganizationFull response) {
+    Organization(final GitHubSdk sdk, final String login, final @Nullable GitHubOrganizationFull response) {
         this.sdk = requireNonNull(sdk, "sdk");
-        this.response = requireNonNull(response, "response");
+        this.orgLogin = requireNotBlank(login, LOGIN);
+        this.response = response;
     }
 
     /**
@@ -70,23 +82,82 @@ public final class Organization {
      * @return the login
      */
     public String login() {
-        return response.login();
+        return orgLogin;
     }
 
     /**
-     * Returns the display name.
+     * Loads the organization ({@code GET /orgs/{org}}). This object is not changed. The result carries the login as
+     * GitHub spells it, which can differ from this handle in letter case.
+     *
+     * @return the loaded organization, or empty when GitHub answers HTTP 404
+     * @throws IOException if the transport fails
+     */
+    public Optional<Organization> find() throws IOException {
+        return sdk.github()
+                .organizations()
+                .organization()
+                .get(orgLogin)
+                .map(loaded -> new Organization(sdk, loaded.login(), loaded));
+    }
+
+    /**
+     * Loads the organization again ({@code GET /orgs/{org}}). This object is not changed.
+     *
+     * @return the loaded organization
+     * @throws IllegalStateException if the organization is gone
+     * @throws IOException if the transport fails
+     */
+    public Organization refresh() throws IOException {
+        return requirePresent(find(), "Organization " + orgLogin);
+    }
+
+    /**
+     * Returns the time the organization was created.
+     *
+     * @return the creation time
+     * @throws IllegalStateException if this is a handle that was not loaded with {@link #find()}
+     */
+    public Instant createdAt() {
+        return response().createdAt();
+    }
+
+    /**
+     * Returns the time the organization was last updated.
+     *
+     * @return the time of the last update
+     * @throws IllegalStateException if this is a handle that was not loaded with {@link #find()}
+     */
+    public Instant updatedAt() {
+        return response().updatedAt();
+    }
+
+    /**
+     * Returns the complete response of a loaded organization.
+     *
+     * @return the response record
+     * @throws IllegalStateException if this is a handle that was not loaded with {@link #find()}
+     */
+    public GitHubOrganizationFull response() {
+        if (response == null) {
+            throw new IllegalStateException("Organization " + orgLogin + " is not loaded; call find()");
+        }
+        return response;
+    }
+
+    /**
+     * Returns the display name of a loaded organization.
      *
      * @return the name, or empty when the organization has none
+     * @throws IllegalStateException if this is a handle that was not loaded with {@link #find()}
      */
     public Optional<String> name() {
-        return Optional.ofNullable(response.name());
+        return Optional.ofNullable(response().name());
     }
 
     /**
      * Lists the repositories of the organization that the credentials can see ({@code GET /orgs/{org}/repos}). The
-     * repositories are handles built from GitHub's list and hold no data; call {@link Repository#fetch()} to load one.
-     * Pages are fetched only as the stream is consumed; transport failures during iteration are
-     * {@link java.io.UncheckedIOException}.
+     * repositories are handles built from GitHub's list and hold no data; call {@link Repository#find()} to load one.
+     * The stream is lazy and can be used once.
      *
      * @return the repository handles
      * @throws IOException if the first page cannot be loaded
@@ -104,21 +175,21 @@ public final class Organization {
      * @throws NullPointerException if {@code payload} is {@code null}
      * @throws IOException if the transport fails
      */
-    public Repository createRepository(final GitHubCreateInOrgPayload payload) throws IOException {
+    public Repository createRepository(final GitHubCreateRepositoryInOrgPayload payload) throws IOException {
         final GitHubFullRepository created =
                 sdk.github().repositories().repository().createInOrg(login(), requireNonNull(payload, PAYLOAD));
         return new Repository(sdk, login(), created.name(), created);
     }
 
     /**
-     * Lists the members ({@code GET /orgs/{org}/members}) as GitHub returns them. Pages are fetched only as the stream
-     * is consumed; transport failures during iteration are {@link java.io.UncheckedIOException}.
+     * Lists the members ({@code GET /orgs/{org}/members}). The users are handles; call {@link User#find()} to load one.
+     * The stream is lazy and can be used once.
      *
      * @return the members
      * @throws IOException if the first page cannot be loaded
      */
-    public Stream<GitHubSimpleUser> members() throws IOException {
-        return sdk.github().organizations().members().listMembers(login()).stream();
+    public Stream<User> members() throws IOException {
+        return Handles.users(sdk, sdk.github().organizations().members().listMembers(login()).stream());
     }
 
     /**
@@ -142,7 +213,7 @@ public final class Organization {
      * Lists the teams ({@code GET /orgs/{org}/teams}). GitHub's list holds only a summary of each team, so every listed
      * team is loaded with one more request as the stream reaches it; a {@code limit} on the stream bounds the cost. A
      * transport failure during iteration is an {@link java.io.UncheckedIOException}, and a listed team that is gone
-     * before it is loaded is skipped.
+     * before it is loaded is skipped. The stream is lazy and can be used once.
      *
      * @return the teams
      * @throws IOException if the first page cannot be loaded
@@ -193,7 +264,7 @@ public final class Organization {
      * @throws IllegalArgumentException if {@code login} is blank
      * @throws IOException if the transport fails
      */
-    public GitHubOrgMembership changeMembership(final String login, final GitHubOrganizationMembershipRole role)
+    public GitHubOrgMembership updateMembership(final String login, final GitHubOrganizationMembershipRole role)
             throws IOException {
         return sdk.github()
                 .organizations()
@@ -218,19 +289,15 @@ public final class Organization {
 
     /**
      * Lists the outside collaborators ({@code GET /orgs/{org}/outside_collaborators}), people who can access some
-     * repositories of the organization without being members, as GitHub returns them. Pages are fetched only as the
-     * stream is consumed; transport failures during iteration are {@link java.io.UncheckedIOException}.
+     * repositories of the organization without being members. The users are handles; call {@link User#find()} to load
+     * one. The stream is lazy and can be used once.
      *
      * @return the outside collaborators
      * @throws IOException if the first page cannot be loaded
      */
-    public Stream<GitHubSimpleUser> outsideCollaborators() throws IOException {
-        return sdk
-                .github()
-                .organizations()
-                .outsideCollaborators()
-                .listOutsideCollaborators(login(), GitHubPageRequest.byPage())
-                .stream();
+    public Stream<User> outsideCollaborators() throws IOException {
+        return Handles.users(
+                sdk, sdk.github().organizations().outsideCollaborators().listOutsideCollaborators(login()).stream());
     }
 
     /**
@@ -243,12 +310,12 @@ public final class Organization {
      * @throws IllegalArgumentException if {@code email} is blank
      * @throws IOException if the transport fails
      */
-    public OrganizationInvitation inviteByEmail(final String email, final InvitationRole role) throws IOException {
-        return invite(new GitHubCreateOrganizationInvitationPayload(
-                null,
-                requireNotBlank(email, "email"),
-                ClientValues.invitationRoleToClient(requireNonNull(role, ROLE)),
-                null));
+    public OrganizationInvitation inviteByEmail(final String email, final GitHubOrganizationInvitationRole role)
+            throws IOException {
+        return invite(GitHubCreateOrganizationInvitationPayloadBuilder.builder()
+                .email(requireNotBlank(email, "email"))
+                .role(requireNonNull(role, ROLE))
+                .build());
     }
 
     /**
@@ -260,21 +327,23 @@ public final class Organization {
      * @throws NullPointerException if {@code role} is {@code null}
      * @throws IOException if the transport fails
      */
-    public OrganizationInvitation inviteUser(final long userId, final InvitationRole role) throws IOException {
-        return invite(new GitHubCreateOrganizationInvitationPayload(
-                userId, null, ClientValues.invitationRoleToClient(requireNonNull(role, ROLE)), null));
+    public OrganizationInvitation inviteUser(final long userId, final GitHubOrganizationInvitationRole role)
+            throws IOException {
+        return invite(GitHubCreateOrganizationInvitationPayloadBuilder.builder()
+                .inviteeId(userId)
+                .role(requireNonNull(role, ROLE))
+                .build());
     }
 
     /**
-     * Lists the pending invitations ({@code GET /orgs/{org}/invitations}). Pages are fetched only as the stream is
-     * consumed; transport failures during iteration are {@link java.io.UncheckedIOException}.
+     * Lists the pending invitations ({@code GET /orgs/{org}/invitations}). The stream is lazy and can be used once.
      *
      * @return the invitations
      * @throws IOException if the first page cannot be loaded
      */
     public Stream<OrganizationInvitation> invitations() throws IOException {
         return sdk.github().organizations().members().listPendingInvitations(login()).stream()
-                .map(listed -> new OrganizationInvitation(sdk, login(), listed));
+                .map(listed -> new OrganizationInvitation(this, listed));
     }
 
     /**
@@ -288,8 +357,9 @@ public final class Organization {
      * @throws IOException if the transport fails
      */
     public Team createTeam(final String name) throws IOException {
-        return createTeam(new GitHubCreateTeamPayload(
-                requireNotBlank(name, "name"), null, null, null, null, null, null, null, null));
+        return createTeam(GitHubCreateTeamPayloadBuilder.builder()
+                .name(requireNotBlank(name, NAME))
+                .build());
     }
 
     /**
@@ -305,15 +375,14 @@ public final class Organization {
     }
 
     /**
-     * Lists the webhooks of the organization ({@code GET /orgs/{org}/hooks}). Pages are fetched only as the stream is
-     * consumed; transport failures during iteration are {@link java.io.UncheckedIOException}.
+     * Lists the webhooks of the organization ({@code GET /orgs/{org}/hooks}). The stream is lazy and can be used once.
      *
      * @return the webhooks
      * @throws IOException if the first page cannot be loaded
      */
     public Stream<OrganizationWebhook> webhooks() throws IOException {
-        return sdk.github().organizations().webhooks().listWebhooks(login(), GitHubPageRequest.byPage()).stream()
-                .map(listed -> new OrganizationWebhook(sdk, login(), listed));
+        return sdk.github().organizations().webhooks().listWebhooks(login()).stream()
+                .map(listed -> new OrganizationWebhook(this, listed));
     }
 
     /**
@@ -328,7 +397,7 @@ public final class Organization {
                 .organizations()
                 .webhooks()
                 .getWebhook(login(), id)
-                .map(loaded -> new OrganizationWebhook(sdk, login(), loaded));
+                .map(loaded -> new OrganizationWebhook(this, loaded));
     }
 
     /**
@@ -341,92 +410,110 @@ public final class Organization {
      */
     public OrganizationWebhook createWebhook(final GitHubCreateOrgWebhookPayload payload) throws IOException {
         return new OrganizationWebhook(
-                sdk,
-                login(),
-                sdk.github().organizations().webhooks().createWebhook(login(), requireNonNull(payload, PAYLOAD)));
+                this, sdk.github().organizations().webhooks().createWebhook(login(), requireNonNull(payload, PAYLOAD)));
     }
 
     /**
-     * Lists the Actions variables of the organization ({@code GET /orgs/{org}/actions/variables}). Pages are fetched
-     * only as the stream is consumed; transport failures during iteration are {@link java.io.UncheckedIOException}.
+     * Lists the Actions variables of the organization ({@code GET /orgs/{org}/actions/variables}). The stream is lazy
+     * and can be used once.
      *
      * @return the variables
      * @throws IOException if the first page cannot be loaded
      */
     public Stream<OrganizationVariable> variables() throws IOException {
-        return sdk.github().actions().variables().listOrgVariables(login(), GitHubPageRequest.byPage()).stream()
-                .map(listed -> new OrganizationVariable(sdk, login(), listed));
+        return sdk.github().actions().variables().listOrgVariables(login()).stream()
+                .map(listed -> new OrganizationVariable(this, listed));
     }
 
     /**
      * Loads one Actions variable of the organization ({@code GET /orgs/{org}/actions/variables/{name}}).
      *
-     * @param variableName the variable name
+     * @param name the variable name
      * @return the variable, or empty when GitHub answers HTTP 404
-     * @throws NullPointerException if {@code variableName} is {@code null}
-     * @throws IllegalArgumentException if {@code variableName} is blank
+     * @throws NullPointerException if {@code name} is {@code null}
+     * @throws IllegalArgumentException if {@code name} is blank
      * @throws IOException if the transport fails
      */
-    public Optional<OrganizationVariable> variable(final String variableName) throws IOException {
+    public Optional<OrganizationVariable> variable(final String name) throws IOException {
         return sdk.github()
                 .actions()
                 .variables()
-                .getOrgVariable(login(), requireNotBlank(variableName, VARIABLE_NAME))
-                .map(loaded -> new OrganizationVariable(sdk, login(), loaded));
+                .getOrgVariable(login(), requireNotBlank(name, NAME))
+                .map(loaded -> new OrganizationVariable(this, loaded));
     }
 
     /**
-     * Creates an Actions variable of the organization ({@code POST /orgs/{org}/actions/variables}).
+     * Creates an Actions variable of the organization ({@code POST /orgs/{org}/actions/variables}) that all or the
+     * private repositories can read. For selected repositories use {@link #createVariable(String, String, Collection)}.
      *
-     * @param variableName the variable name
+     * @param name the variable name
      * @param value the value
-     * @param visibility which repositories can read the variable
+     * @param visibility {@code ALL} or {@code PRIVATE}
      * @return the variable as GitHub holds it afterwards
-     * @throws NullPointerException if {@code variableName}, {@code value} or {@code visibility} is {@code null}
-     * @throws IllegalArgumentException if {@code variableName} is blank
-     * @throws IOException if the transport fails
+     * @throws NullPointerException if {@code name}, {@code value} or {@code visibility} is {@code null}
+     * @throws IllegalArgumentException if {@code name} is blank or {@code visibility} is {@code SELECTED}
      * @throws IllegalStateException if GitHub does not have the variable it just created
+     * @throws IOException if the transport fails
      */
     public OrganizationVariable createVariable(
-            final String variableName, final String value, final VariableVisibility visibility) throws IOException {
-        final String validName = requireNotBlank(variableName, VARIABLE_NAME);
-        sdk.github()
-                .actions()
-                .variables()
-                .createOrgVariable(
-                        login(),
-                        new GitHubCreateOrgVariablePayload(
-                                validName,
-                                requireNonNull(value, "value"),
-                                ClientValues.variableVisibilityToClient(requireNonNull(visibility, "visibility")),
-                                null));
-        return variable(validName)
-                .orElseThrow(() -> new IllegalStateException("Organization variable " + validName + " is gone"));
+            final String name, final String value, final GitHubOrgVariableVisibility visibility) throws IOException {
+        final String validName = requireNotBlank(name, NAME);
+        if (requireNonNull(visibility, "visibility") == GitHubOrgVariableVisibility.SELECTED) {
+            throw new IllegalArgumentException(
+                    "Visibility SELECTED needs repository ids; use createVariable(name, value, repositoryIds)");
+        }
+        return create(GitHubCreateOrgVariablePayloadBuilder.builder()
+                .name(validName)
+                .value(requireNonNull(value, "value"))
+                .visibility(visibility)
+                .build());
+    }
+
+    /**
+     * Creates an Actions variable that only the given repositories can read ({@code POST
+     * /orgs/{org}/actions/variables}).
+     *
+     * @param name the variable name
+     * @param value the value
+     * @param repositoryIds the ids of the repositories that can read the variable
+     * @return the variable as GitHub holds it afterwards
+     * @throws NullPointerException if {@code name}, {@code value} or {@code repositoryIds} is {@code null}
+     * @throws IllegalArgumentException if {@code name} is blank
+     * @throws IllegalStateException if GitHub does not have the variable it just created
+     * @throws IOException if the transport fails
+     */
+    public OrganizationVariable createVariable(
+            final String name, final String value, final Collection<Long> repositoryIds) throws IOException {
+        final String validName = requireNotBlank(name, NAME);
+        return create(GitHubCreateOrgVariablePayloadBuilder.builder()
+                .name(validName)
+                .value(requireNonNull(value, "value"))
+                .visibility(GitHubOrgVariableVisibility.SELECTED)
+                .selectedRepositoryIds(List.copyOf(requireNonNull(repositoryIds, "repositoryIds")))
+                .build());
     }
 
     /**
      * Lists the Actions secrets of the organization ({@code GET /orgs/{org}/actions/secrets}) as GitHub returns them.
-     * GitHub never returns a secret value, only the name and the dates. Creating a secret needs the value encrypted
-     * with the organization public key, which this library does not do; use the client for that. Pages are fetched only
-     * as the stream is consumed; transport failures during iteration are {@link java.io.UncheckedIOException}.
+     * GitHub never returns a secret value, only the name and the dates. The stream is lazy and can be used once.
      *
      * @return the secrets
      * @throws IOException if the first page cannot be loaded
      */
     public Stream<GitHubOrganizationActionsSecret> secrets() throws IOException {
-        return sdk.github().actions().secrets().listOrgSecrets(login(), GitHubPageRequest.byPage()).stream();
+        return sdk.github().actions().secrets().listOrgSecrets(login()).stream();
     }
 
     /**
      * Deletes an Actions secret of the organization ({@code DELETE /orgs/{org}/actions/secrets/{secret_name}}).
      *
-     * @param secretName the secret name
-     * @throws NullPointerException if {@code secretName} is {@code null}
-     * @throws IllegalArgumentException if {@code secretName} is blank
+     * @param name the secret name
+     * @throws NullPointerException if {@code name} is {@code null}
+     * @throws IllegalArgumentException if {@code name} is blank
      * @throws IOException if the transport fails
      */
-    public void deleteSecret(final String secretName) throws IOException {
-        sdk.github().actions().secrets().deleteOrgSecret(login(), requireNotBlank(secretName, "secretName"));
+    public void deleteSecret(final String name) throws IOException {
+        sdk.github().actions().secrets().deleteOrgSecret(login(), requireNotBlank(name, NAME));
     }
 
     /**
@@ -451,7 +538,7 @@ public final class Organization {
      * @throws IOException if the first page cannot be loaded
      */
     public Stream<RegistryPackage> registryPackages(final GitHubPackageType type) throws IOException {
-        return RegistryPackages.forOrganization(sdk, login()).all(type);
+        return RegistryPackages.forOrganization(this).all(type);
     }
 
     /**
@@ -466,7 +553,7 @@ public final class Organization {
      */
     public Optional<RegistryPackage> registryPackage(final GitHubPackageType type, final String name)
             throws IOException {
-        return RegistryPackages.forOrganization(sdk, login()).find(type, name);
+        return RegistryPackages.forOrganization(this).find(type, name);
     }
 
     /**
@@ -508,7 +595,7 @@ public final class Organization {
      * @return the runners
      */
     public SelfHostedRunners selfHostedRunners() {
-        return SelfHostedRunners.forOrganization(sdk, login());
+        return SelfHostedRunners.forOrganization(this);
     }
 
     /**
@@ -518,7 +605,7 @@ public final class Organization {
      * @return the template
      * @throws IOException if the transport fails
      */
-    public GitHubOidcCustomSub oidcSubjectTemplate() throws IOException {
+    public GitHubOidcCustomSub oidcSubjectClaim() throws IOException {
         return sdk.github().actions().oidc().getOidcCustomSubTemplateForOrg(login());
     }
 
@@ -532,16 +619,18 @@ public final class Organization {
      * @throws IllegalArgumentException if a key is blank
      * @throws IOException if the transport fails
      */
-    public void updateOidcSubjectTemplate(
+    public void updateOidcSubjectClaim(
             final List<String> includeClaimKeys, final @Nullable Boolean isImmutableSubjectUsed) throws IOException {
         sdk.github()
                 .actions()
                 .oidc()
                 .updateOidcCustomSubTemplateForOrg(
                         login(),
-                        new GitHubUpdateOidcCustomSubTemplateForOrgPayload(
-                                ValidationUtils.requireNotBlankElements(includeClaimKeys, "includeClaimKeys"),
-                                isImmutableSubjectUsed));
+                        GitHubUpdateOidcCustomSubTemplateForOrgPayloadBuilder.builder()
+                                .includeClaimKeys(
+                                        ValidationUtils.requireNotBlankElements(includeClaimKeys, "includeClaimKeys"))
+                                .useImmutableSubject(isImmutableSubjectUsed)
+                                .build());
     }
 
     /**
@@ -559,35 +648,31 @@ public final class Organization {
      * Includes a repository custom property in the OpenID Connect token ({@code POST
      * /orgs/{org}/actions/oidc/customization/properties/repo}).
      *
-     * @param propertyName the name of the custom property
+     * @param name the name of the custom property
      * @return the inclusion as GitHub returns it
-     * @throws NullPointerException if {@code propertyName} is {@code null}
-     * @throws IllegalArgumentException if {@code propertyName} is blank
+     * @throws NullPointerException if {@code name} is {@code null}
+     * @throws IllegalArgumentException if {@code name} is blank
      * @throws IOException if the transport fails
      */
-    public GitHubOidcCustomPropertyInclusion includeOidcCustomProperty(final String propertyName) throws IOException {
+    public GitHubOidcCustomPropertyInclusion includeOidcCustomProperty(final String name) throws IOException {
         return sdk.github()
                 .actions()
                 .oidc()
                 .createOidcCustomPropertyInclusionForOrg(
-                        login(),
-                        new GitHubOidcCustomPropertyInclusionInput(requireNotBlank(propertyName, "propertyName")));
+                        login(), new GitHubOidcCustomPropertyInclusionInput(requireNotBlank(name, NAME)));
     }
 
     /**
      * Stops including a repository custom property in the OpenID Connect token ({@code DELETE
      * /orgs/{org}/actions/oidc/customization/properties/repo/{custom_property_name}}).
      *
-     * @param propertyName the name of the custom property
-     * @throws NullPointerException if {@code propertyName} is {@code null}
-     * @throws IllegalArgumentException if {@code propertyName} is blank
+     * @param name the name of the custom property
+     * @throws NullPointerException if {@code name} is {@code null}
+     * @throws IllegalArgumentException if {@code name} is blank
      * @throws IOException if the transport fails
      */
-    public void excludeOidcCustomProperty(final String propertyName) throws IOException {
-        sdk.github()
-                .actions()
-                .oidc()
-                .deleteOidcCustomPropertyInclusionForOrg(login(), requireNotBlank(propertyName, "propertyName"));
+    public void excludeOidcCustomProperty(final String name) throws IOException {
+        sdk.github().actions().oidc().deleteOidcCustomPropertyInclusionForOrg(login(), requireNotBlank(name, NAME));
     }
 
     /**
@@ -598,7 +683,7 @@ public final class Organization {
      * @throws IOException if the transport fails
      */
     public Stream<Project> projects() throws IOException {
-        return Projects.forOrganization(sdk, login()).all();
+        return Projects.forOrganization(this).all();
     }
 
     /**
@@ -609,16 +694,7 @@ public final class Organization {
      * @throws IOException if the transport fails
      */
     public Optional<Project> project(final long number) throws IOException {
-        return Projects.forOrganization(sdk, login()).find(number);
-    }
-
-    /**
-     * Returns the complete response this object was built from.
-     *
-     * @return the response record
-     */
-    public GitHubOrganizationFull response() {
-        return response;
+        return Projects.forOrganization(this).find(number);
     }
 
     GitHubSdk sdk() {
@@ -626,11 +702,16 @@ public final class Organization {
     }
 
     Optional<Team> loadTeam(final GitHubTeam listed) {
-        return Lookups.find(() -> team(listed.slug()));
+        return IoUtils.uncheckedIo(() -> team(listed.slug()));
+    }
+
+    private OrganizationVariable create(final GitHubCreateOrgVariablePayload payload) throws IOException {
+        sdk.github().actions().variables().createOrgVariable(login(), payload);
+        return requirePresent(variable(payload.name()), "Organization variable " + payload.name());
     }
 
     private OrganizationInvitation invite(final GitHubCreateOrganizationInvitationPayload payload) throws IOException {
         return new OrganizationInvitation(
-                sdk, login(), sdk.github().organizations().members().createInvitation(login(), payload));
+                this, sdk.github().organizations().members().createInvitation(login(), payload));
     }
 }

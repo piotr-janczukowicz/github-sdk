@@ -1,5 +1,6 @@
 package io.github.piotr_janczukowicz.github.sdk.notifications;
 
+import static io.github.piotr_janczukowicz.github.sdk.internal.Resources.requirePresent;
 import static io.github.piotr_janczukowicz.util.ValidationUtils.requireNonNull;
 
 import io.github.piotr_janczukowicz.github.api.GitHub;
@@ -9,7 +10,9 @@ import io.github.piotr_janczukowicz.github.api.activity.GitHubThreadSubscription
 import io.github.piotr_janczukowicz.github.sdk.GitHubSdk;
 import io.github.piotr_janczukowicz.github.sdk.Repository;
 import io.github.piotr_janczukowicz.github.sdk.internal.Internals;
+import io.github.piotr_janczukowicz.util.NumberUtils;
 import java.io.IOException;
+import java.time.Instant;
 import java.util.Optional;
 
 /**
@@ -85,7 +88,7 @@ public final class Notification {
 
     /**
      * Returns the repository the notification is about. The repository is a handle that is not loaded; call
-     * {@link Repository#fetch()} to load it.
+     * {@link Repository#find()} to load it.
      *
      * @return the repository handle
      */
@@ -98,11 +101,11 @@ public final class Notification {
      * Loads the notification again ({@code GET /notifications/threads/{thread_id}}). This object is not changed.
      *
      * @return the notification as GitHub holds it now
-     * @throws IOException if the transport fails
      * @throws IllegalStateException if the notification is gone
+     * @throws IOException if the transport fails
      */
     public Notification refresh() throws IOException {
-        return sdk.notification(id()).orElseThrow(() -> new IllegalStateException("Notification " + id() + " is gone"));
+        return requirePresent(sdk.notification(id()), "Notification " + id());
     }
 
     /**
@@ -168,6 +171,15 @@ public final class Notification {
     }
 
     /**
+     * Returns the time the notification was last updated.
+     *
+     * @return the time of the last update
+     */
+    public Instant updatedAt() {
+        return response.updatedAt();
+    }
+
+    /**
      * Returns the complete response this object was built from.
      *
      * @return the response record
@@ -183,7 +195,9 @@ public final class Notification {
     }
 
     private long threadId() {
-        return Long.parseLong(response.id());
+        return NumberUtils.parseLong(response.id())
+                .orElseThrow(() -> new IllegalStateException(
+                        "GitHub sent a notification thread id that is not a number: " + response.id()));
     }
 
     private GitHub github() {

@@ -17,6 +17,7 @@ import io.github.piotr_janczukowicz.github.api.common.GitHubFullRepository;
 import io.github.piotr_janczukowicz.github.api.common.GitHubMinimalRepository;
 import io.github.piotr_janczukowicz.github.api.common.GitHubSimpleUser;
 import io.github.piotr_janczukowicz.github.api.repositories.GitHubCreateForkPayload;
+import io.github.piotr_janczukowicz.github.api.repositories.GitHubCreateForkPayloadBuilder;
 import io.github.piotr_janczukowicz.github.api.repositories.GitHubListForksFilter;
 import io.github.piotr_janczukowicz.testsupport.UnitTest;
 import java.io.IOException;
@@ -62,23 +63,25 @@ class RepositoryActivityTest {
     @Test
     void stargazers_shouldStreamTheUsers_whenTheyExist() throws IOException {
         final GitHubSimpleUser user = mock(GitHubSimpleUser.class);
+        when(user.login()).thenReturn("hubot");
         when(github.activity().starring().listStargazersForRepo(OWNER, NAME).stream())
                 .thenReturn(Stream.of(user));
 
-        final List<GitHubSimpleUser> stargazers = sut.stargazers().toList();
+        final List<String> stargazers = sut.stargazers().map(User::login).toList();
 
-        assertThat(stargazers).containsExactly(user);
+        assertThat(stargazers).containsExactly("hubot");
     }
 
     @Test
     void watchers_shouldStreamTheUsers_whenTheyExist() throws IOException {
         final GitHubSimpleUser user = mock(GitHubSimpleUser.class);
+        when(user.login()).thenReturn("hubot");
         when(github.activity().watching().listWatchersForRepo(OWNER, NAME).stream())
                 .thenReturn(Stream.of(user));
 
-        final List<GitHubSimpleUser> watchers = sut.watchers().toList();
+        final List<String> watchers = sut.watchers().map(User::login).toList();
 
-        assertThat(watchers).containsExactly(user);
+        assertThat(watchers).containsExactly("hubot");
     }
 
     @Test
@@ -146,7 +149,7 @@ class RepositoryActivityTest {
     @Test
     void forks_shouldReturnTheRepositories_whenTheyExist() throws IOException {
         final GitHubMinimalRepository listed = listedFork();
-        when(github.repositories().forks().listForks(eq(OWNER), eq(NAME), any(), any()).stream())
+        when(github.repositories().forks().listForks(eq(OWNER), eq(NAME), any(GitHubListForksFilter.class)).stream())
                 .thenReturn(Stream.of(listed));
 
         final List<Repository> forks = sut.forks().toList();
@@ -163,7 +166,7 @@ class RepositoryActivityTest {
     void forks_shouldPassTheFilterOn_whenOneIsGiven() throws IOException {
         final GitHubListForksFilter filter = mock(GitHubListForksFilter.class);
         final GitHubMinimalRepository listed = listedFork();
-        when(github.repositories().forks().listForks(eq(OWNER), eq(NAME), eq(filter), any()).stream())
+        when(github.repositories().forks().listForks(eq(OWNER), eq(NAME), eq(filter)).stream())
                 .thenReturn(Stream.of(listed));
 
         final List<Repository> forks = sut.forks(filter).toList();
@@ -181,7 +184,7 @@ class RepositoryActivityTest {
     @Test
     void fork_shouldReturnTheFork_whenCalled() throws IOException {
         final GitHubFullRepository created = forked();
-        when(github.repositories().forks().createFork(OWNER, NAME, null)).thenReturn(created);
+        when(github.repositories().forks().createFork(OWNER, NAME)).thenReturn(created);
 
         final Repository fork = sut.fork();
 
@@ -194,7 +197,11 @@ class RepositoryActivityTest {
 
     @Test
     void fork_shouldSendThePayload_whenOneIsGiven() throws IOException {
-        final GitHubCreateForkPayload payload = new GitHubCreateForkPayload("my-org", "renamed", true);
+        final GitHubCreateForkPayload payload = GitHubCreateForkPayloadBuilder.builder()
+                .organization("my-org")
+                .name("renamed")
+                .defaultBranchOnly(true)
+                .build();
         final GitHubFullRepository created = forked();
         when(github.repositories().forks().createFork(OWNER, NAME, payload)).thenReturn(created);
 

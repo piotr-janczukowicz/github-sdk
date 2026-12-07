@@ -14,7 +14,7 @@ import io.github.piotr_janczukowicz.github.api.gists.GitHubGistCommentBuilder;
 import io.github.piotr_janczukowicz.github.api.gists.GitHubGistsCommentsApi;
 import io.github.piotr_janczukowicz.github.api.gists.GitHubUpdateCommentPayload;
 import io.github.piotr_janczukowicz.github.sdk.GitHubSdk;
-import io.github.piotr_janczukowicz.github.sdk.fixtures.GistFixtures;
+import io.github.piotr_janczukowicz.github.sdk.User;
 import io.github.piotr_janczukowicz.testsupport.UnitTest;
 import java.io.IOException;
 import java.util.Optional;
@@ -53,17 +53,17 @@ class GistCommentTest {
     }
 
     @Test
-    void author_shouldReturnTheLogin_whenCommentHasAuthor() {
-        final Optional<String> author = sut.author();
+    void author_shouldReturnTheUser_whenCommentHasAuthor() {
+        final Optional<User> author = sut.author();
 
-        assertThat(author).hasValue("octocat");
+        assertThat(author).hasValueSatisfying(user -> assertThat(user.login()).isEqualTo("octocat"));
     }
 
     @Test
     void author_shouldBeEmpty_whenGitHubReportsNone() {
         final GistComment anonymous = new GistComment(gist, GistFixtures.commentWithoutAuthor());
 
-        final Optional<String> author = anonymous.author();
+        final Optional<User> author = anonymous.author();
 
         assertThat(author).isEmpty();
     }
@@ -112,13 +112,13 @@ class GistCommentTest {
     }
 
     @Test
-    void edit_shouldSendTheBodyAndReturnTheComment_whenCalled() throws IOException {
+    void update_shouldSendTheBodyAndReturnTheComment_whenCalled() throws IOException {
         final GitHubGistComment edited =
                 GitHubGistCommentBuilder.builder(response).body("Edited").build();
         final GitHubGistsCommentsApi api = github.gists().comments();
         doReturn(edited).when(api).updateComment(ID, COMMENT_ID, new GitHubUpdateCommentPayload("Edited"));
 
-        final GistComment result = sut.edit("Edited");
+        final GistComment result = sut.update("Edited");
 
         assertSoftly(softly -> {
             softly.assertThat(result.body()).isEqualTo("Edited");
@@ -127,15 +127,15 @@ class GistCommentTest {
     }
 
     @Test
-    void edit_shouldThrowIllegalArgumentException_whenBodyIsBlank() {
-        final Throwable thrown = catchThrowable(() -> sut.edit(" "));
+    void update_shouldThrowIllegalArgumentException_whenBodyIsBlank() {
+        final Throwable thrown = catchThrowable(() -> sut.update(" "));
 
         assertThat(thrown).isInstanceOf(IllegalArgumentException.class).hasMessageContaining("body");
     }
 
     @Test
-    void edit_shouldThrowNullPointerException_whenBodyIsNull() {
-        final Throwable thrown = catchThrowable(() -> sut.edit(null));
+    void update_shouldThrowNullPointerException_whenBodyIsNull() {
+        final Throwable thrown = catchThrowable(() -> sut.update(null));
 
         assertThat(thrown).isInstanceOf(NullPointerException.class).hasMessageContaining("body");
     }

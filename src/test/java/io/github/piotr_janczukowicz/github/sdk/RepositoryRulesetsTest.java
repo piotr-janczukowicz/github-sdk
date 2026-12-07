@@ -17,7 +17,6 @@ import io.github.piotr_janczukowicz.github.api.common.GitHubRuleSuiteListItem;
 import io.github.piotr_janczukowicz.github.api.repositories.GitHubRepositoriesRuleSuitesApi;
 import io.github.piotr_janczukowicz.github.api.repositories.GitHubRepositoriesRulesApi;
 import io.github.piotr_janczukowicz.github.api.repositories.GitHubRepositoryRulesetPayloadTarget;
-import io.github.piotr_janczukowicz.github.sdk.fixtures.RulesetFixtures;
 import io.github.piotr_janczukowicz.github.sdk.rulesets.Ruleset;
 import io.github.piotr_janczukowicz.github.sdk.rulesets.RulesetDraft;
 import io.github.piotr_janczukowicz.testsupport.UnitTest;
@@ -33,15 +32,15 @@ class RepositoryRulesetsTest {
 
     private static final String OWNER = "octocat";
     private static final String NAME = "hello-world";
-    private static final long ID = RulesetFixtures.RULESET_ID;
+    private static final long ID = SdkFixtures.RULESET_ID;
 
     private final GitHub github = mock(GitHub.class, RETURNS_DEEP_STUBS);
     private final Repository sut = GitHubSdk.of(github).repository(OWNER, NAME);
 
     @Test
     void rulesets_shouldLoadEachListedRuleset_whenTheyExist() throws IOException {
-        final GitHubRepositoryRuleset listed = RulesetFixtures.ruleset();
-        final GitHubRepositoryRuleset loaded = RulesetFixtures.ruleset();
+        final GitHubRepositoryRuleset listed = SdkFixtures.ruleset();
+        final GitHubRepositoryRuleset loaded = SdkFixtures.ruleset();
         when(github.repositories().rules().getRepoRulesets(OWNER, NAME).stream())
                 .thenReturn(Stream.of(listed));
         final GitHubRepositoriesRulesApi api = github.repositories().rules();
@@ -59,7 +58,7 @@ class RepositoryRulesetsTest {
 
     @Test
     void rulesets_shouldSkipTheItem_whenAListedRulesetIsGone() throws IOException {
-        final GitHubRepositoryRuleset listed = RulesetFixtures.ruleset();
+        final GitHubRepositoryRuleset listed = SdkFixtures.ruleset();
         when(github.repositories().rules().getRepoRulesets(OWNER, NAME).stream())
                 .thenReturn(Stream.of(listed));
         final GitHubRepositoriesRulesApi api = github.repositories().rules();
@@ -73,7 +72,7 @@ class RepositoryRulesetsTest {
 
     @Test
     void rulesets_shouldThrowUncheckedIoException_whenLoadingAListedRulesetFails() throws IOException {
-        final GitHubRepositoryRuleset listed = RulesetFixtures.ruleset();
+        final GitHubRepositoryRuleset listed = SdkFixtures.ruleset();
         when(github.repositories().rules().getRepoRulesets(OWNER, NAME).stream())
                 .thenReturn(Stream.of(listed));
         final GitHubRepositoriesRulesApi api = github.repositories().rules();
@@ -87,7 +86,7 @@ class RepositoryRulesetsTest {
 
     @Test
     void ruleset_shouldReturnTheRuleset_whenItExists() throws IOException {
-        final GitHubRepositoryRuleset loaded = RulesetFixtures.ruleset();
+        final GitHubRepositoryRuleset loaded = SdkFixtures.ruleset();
         final GitHubRepositoriesRulesApi api = github.repositories().rules();
         doReturn(Optional.of(loaded)).when(api).getRepoRuleset(OWNER, NAME, ID);
 

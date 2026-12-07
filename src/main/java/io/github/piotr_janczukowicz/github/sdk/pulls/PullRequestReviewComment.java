@@ -1,20 +1,22 @@
 package io.github.piotr_janczukowicz.github.sdk.pulls;
 
+import static io.github.piotr_janczukowicz.github.sdk.internal.Resources.requirePresent;
 import static io.github.piotr_janczukowicz.util.ValidationUtils.requireNonNull;
 import static io.github.piotr_janczukowicz.util.ValidationUtils.requireNotBlank;
 
 import io.github.piotr_janczukowicz.github.api.GitHub;
 import io.github.piotr_janczukowicz.github.api.common.GitHubPullRequestReviewComment;
-import io.github.piotr_janczukowicz.github.api.common.GitHubSimpleUser;
 import io.github.piotr_janczukowicz.github.api.pullrequests.GitHubCreateReviewCommentReplyPayload;
 import io.github.piotr_janczukowicz.github.api.pullrequests.GitHubUpdateReviewCommentPayload;
-import io.github.piotr_janczukowicz.github.api.reactions.GitHubCreateForCommitCommentPayload;
-import io.github.piotr_janczukowicz.github.api.reactions.GitHubReaction;
+import io.github.piotr_janczukowicz.github.api.reactions.GitHubCreateReactionPayload;
 import io.github.piotr_janczukowicz.github.api.reactions.GitHubReactionContent;
 import io.github.piotr_janczukowicz.github.sdk.Repository;
+import io.github.piotr_janczukowicz.github.sdk.User;
+import io.github.piotr_janczukowicz.github.sdk.internal.Handles;
 import io.github.piotr_janczukowicz.github.sdk.internal.Internals;
 import io.github.piotr_janczukowicz.github.sdk.reactions.Reaction;
 import java.io.IOException;
+import java.time.Instant;
 import java.util.Optional;
 import java.util.OptionalInt;
 import java.util.stream.Stream;
@@ -90,10 +92,10 @@ public final class PullRequestReviewComment {
     /**
      * Returns the user who wrote the comment.
      *
-     * @return the author, or empty when GitHub does not return one
+     * @return a handle of the author, or empty when GitHub does not return one
      */
-    public Optional<GitHubSimpleUser> author() {
-        return Optional.ofNullable(response.user());
+    public Optional<User> author() {
+        return Handles.user(Internals.sdk(pullRequest.repository()), response.user());
     }
 
     /**
@@ -106,7 +108,7 @@ public final class PullRequestReviewComment {
      * @throws IllegalArgumentException if {@code body} is blank
      * @throws IOException if the transport fails
      */
-    public PullRequestReviewComment edit(final String body) throws IOException {
+    public PullRequestReviewComment update(final String body) throws IOException {
         final GitHubUpdateReviewCommentPayload payload =
                 new GitHubUpdateReviewCommentPayload(requireNotBlank(body, "body"));
         final Repository repository = pullRequest.repository();
@@ -157,17 +159,18 @@ public final class PullRequestReviewComment {
      * changed.
      *
      * @return the comment as GitHub holds it now
-     * @throws IOException if the transport fails
      * @throws IllegalStateException if the comment is gone
+     * @throws IOException if the transport fails
      */
     public PullRequestReviewComment refresh() throws IOException {
         final Repository repository = pullRequest.repository();
-        return Internals.github(repository)
-                .pullRequests()
-                .comments()
-                .getReviewComment(repository.owner(), repository.name(), id())
-                .map(reloaded -> new PullRequestReviewComment(pullRequest, reloaded))
-                .orElseThrow(() -> new IllegalStateException("Review comment " + id() + " is gone"));
+        return requirePresent(
+                Internals.github(repository)
+                        .pullRequests()
+                        .comments()
+                        .getReviewComment(repository.owner(), repository.name(), id())
+                        .map(reloaded -> new PullRequestReviewComment(pullRequest, reloaded)),
+                "Review comment " + id());
     }
 
     /**
@@ -180,18 +183,18 @@ public final class PullRequestReviewComment {
      * @throws IOException if the transport fails
      */
     public Reaction react(final GitHubReactionContent content) throws IOException {
-        final GitHubCreateForCommitCommentPayload payload =
-                new GitHubCreateForCommitCommentPayload(requireNonNull(content, "content"));
+        final GitHubCreateReactionPayload payload = new GitHubCreateReactionPayload(requireNonNull(content, "content"));
         final Repository repository = pullRequest.repository();
-        return reaction(Internals.github(repository)
-                .reactions()
-                .createForPullRequestReviewComment(repository.owner(), repository.name(), id(), payload));
+        return new Reaction(
+                this,
+                Internals.github(repository)
+                        .reactions()
+                        .createForPullRequestReviewComment(repository.owner(), repository.name(), id(), payload));
     }
 
     /**
-     * Lists the reactions to the comment ({@code GET /repos/{owner}/{repo}/pulls/comments/{comment_id}/reactions}).
-     * Pages are fetched only as the stream is consumed; transport failures during iteration are
-     * {@link java.io.UncheckedIOException}.
+     * Lists the reactions to the comment ({@code GET /repos/{owner}/{repo}/pulls/comments/{comment_id}/reactions}). The
+     * stream is lazy and can be used once.
      *
      * @return the reactions
      * @throws IOException if the first page cannot be loaded
@@ -202,7 +205,25 @@ public final class PullRequestReviewComment {
                 .reactions()
                 .listForPullRequestReviewComment(repository.owner(), repository.name(), id())
                 .stream()
-                .map(this::reaction);
+                .map(reaction -> new Reaction(this, reaction));
+    }
+
+    /**
+     * Returns the time the pull request review comment was created.
+     *
+     * @return the creation time
+     */
+    public Instant createdAt() {
+        return response.createdAt();
+    }
+
+    /**
+     * Returns the time the pull request review comment was last updated.
+     *
+     * @return the time of the last update
+     */
+    public Instant updatedAt() {
+        return response.updatedAt();
     }
 
     /**
@@ -212,14 +233,5 @@ public final class PullRequestReviewComment {
      */
     public GitHubPullRequestReviewComment response() {
         return response;
-    }
-
-    private Reaction reaction(final GitHubReaction listed) {
-        final Repository repository = pullRequest.repository();
-        return new Reaction(
-                listed,
-                reactionId -> Internals.github(repository)
-                        .reactions()
-                        .deleteForPullRequestComment(repository.owner(), repository.name(), id(), reactionId));
     }
 }

@@ -1,11 +1,13 @@
 package io.github.piotr_janczukowicz.github.sdk.packages;
 
+import static io.github.piotr_janczukowicz.github.sdk.internal.Resources.requirePresent;
 import static io.github.piotr_janczukowicz.util.ValidationUtils.requireNonNull;
 
 import io.github.piotr_janczukowicz.github.api.packages.GitHubPackage;
 import io.github.piotr_janczukowicz.github.api.packages.GitHubPackageType;
 import io.github.piotr_janczukowicz.github.api.packages.GitHubPackageVisibility;
 import java.io.IOException;
+import java.time.Instant;
 import java.util.Optional;
 import java.util.stream.Stream;
 
@@ -15,12 +17,31 @@ import java.util.stream.Stream;
  */
 public final class RegistryPackage {
 
+    private final RegistryPackages registryPackages;
     private final PackageGateway gateway;
     private final GitHubPackage response;
 
-    RegistryPackage(final PackageGateway gateway, final GitHubPackage response) {
-        this.gateway = requireNonNull(gateway, "gateway");
+    /**
+     * Wraps a response. Applications normally get this object from {@link RegistryPackages}; call the constructor only
+     * to wrap a response that was loaded some other way.
+     *
+     * @param registryPackages the packages handle the package belongs to
+     * @param response the response record the object is built from
+     * @throws NullPointerException if an argument is {@code null}
+     */
+    public RegistryPackage(final RegistryPackages registryPackages, final GitHubPackage response) {
+        this.registryPackages = requireNonNull(registryPackages, "registryPackages");
+        this.gateway = registryPackages.gateway();
         this.response = requireNonNull(response, "response");
+    }
+
+    /**
+     * Returns the packages handle this package was listed from.
+     *
+     * @return the packages handle
+     */
+    public RegistryPackages registryPackages() {
+        return registryPackages;
     }
 
     /**
@@ -63,13 +84,13 @@ public final class RegistryPackage {
      * Loads the package again. This object is not changed.
      *
      * @return the package as GitHub holds it now
-     * @throws IOException if the transport fails
      * @throws IllegalStateException if the package is gone
+     * @throws IOException if the transport fails
      */
     public RegistryPackage refresh() throws IOException {
-        return gateway.registryPackage(type(), name())
-                .map(loaded -> new RegistryPackage(gateway, loaded))
-                .orElseThrow(() -> new IllegalStateException("Package " + name() + " is gone"));
+        return requirePresent(
+                gateway.registryPackage(type(), name()).map(loaded -> new RegistryPackage(registryPackages, loaded)),
+                "Package " + name());
     }
 
     /**
@@ -113,6 +134,24 @@ public final class RegistryPackage {
      */
     public void restore() throws IOException {
         gateway.restorePackage(type(), name());
+    }
+
+    /**
+     * Returns the time the registry package was created.
+     *
+     * @return the creation time
+     */
+    public Instant createdAt() {
+        return response.createdAt();
+    }
+
+    /**
+     * Returns the time the registry package was last updated.
+     *
+     * @return the time of the last update
+     */
+    public Instant updatedAt() {
+        return response.updatedAt();
     }
 
     /**

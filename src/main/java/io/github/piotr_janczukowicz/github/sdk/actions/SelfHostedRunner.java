@@ -1,14 +1,16 @@
 package io.github.piotr_janczukowicz.github.sdk.actions;
 
+import static io.github.piotr_janczukowicz.github.sdk.internal.Resources.requirePresent;
+import static io.github.piotr_janczukowicz.util.ValidationUtils.requireNonEmpty;
 import static io.github.piotr_janczukowicz.util.ValidationUtils.requireNonNull;
 import static io.github.piotr_janczukowicz.util.ValidationUtils.requireNotBlank;
+import static io.github.piotr_janczukowicz.util.ValidationUtils.requireNotBlankElements;
 
 import io.github.piotr_janczukowicz.github.api.actions.GitHubRunner;
 import io.github.piotr_janczukowicz.github.api.actions.GitHubRunnerLabel;
 import io.github.piotr_janczukowicz.github.api.actions.GitHubRunnerLabels;
-import io.github.piotr_janczukowicz.github.sdk.internal.Arguments;
-import io.github.piotr_janczukowicz.util.ValidationUtils;
 import java.io.IOException;
+import java.util.Collection;
 import java.util.List;
 
 /**
@@ -16,13 +18,31 @@ import java.util.List;
  * complete response. The methods that change labels return what GitHub holds afterwards and do not change this object.
  */
 public final class SelfHostedRunner {
+    private static final String LABELS = "labels";
 
     private final SelfHostedRunners runners;
     private final GitHubRunner response;
 
-    SelfHostedRunner(final SelfHostedRunners runners, final GitHubRunner response) {
+    /**
+     * Wraps a response. Applications normally get this object from {@link SelfHostedRunners}; call the constructor only
+     * to wrap a response that was loaded some other way.
+     *
+     * @param runners the runners handle the runner belongs to
+     * @param response the response record the object is built from
+     * @throws NullPointerException if an argument is {@code null}
+     */
+    public SelfHostedRunner(final SelfHostedRunners runners, final GitHubRunner response) {
         this.runners = requireNonNull(runners, "runners");
         this.response = requireNonNull(response, "response");
+    }
+
+    /**
+     * Returns the self-hosted runners this runner was listed from.
+     *
+     * @return the runners handle
+     */
+    public SelfHostedRunners selfHostedRunners() {
+        return runners;
     }
 
     /**
@@ -83,11 +103,11 @@ public final class SelfHostedRunner {
      * Loads the runner again ({@code GET .../actions/runners/{runner_id}}). This object is not changed.
      *
      * @return the runner as GitHub holds it now
-     * @throws IOException if the transport fails
      * @throws IllegalStateException if the runner is gone
+     * @throws IOException if the transport fails
      */
     public SelfHostedRunner refresh() throws IOException {
-        return runners.find(id()).orElseThrow(() -> new IllegalStateException("Runner " + id() + " is gone"));
+        return requirePresent(runners.find(id()), "Runner " + id());
     }
 
     /**
@@ -99,8 +119,8 @@ public final class SelfHostedRunner {
      * @throws IllegalArgumentException if {@code labels} is empty or a label is blank
      * @throws IOException if the transport fails
      */
-    public GitHubRunnerLabels addLabels(final List<String> labels) throws IOException {
-        return runners.gateway().addLabels(id(), Arguments.requireNotBlankValues(labels, "labels"));
+    public GitHubRunnerLabels addLabels(final String... labels) throws IOException {
+        return runners.gateway().addLabels(id(), requireNonEmpty(requireNotBlankElements(labels, LABELS), LABELS));
     }
 
     /**
@@ -112,8 +132,8 @@ public final class SelfHostedRunner {
      * @throws IllegalArgumentException if a label is blank
      * @throws IOException if the transport fails
      */
-    public GitHubRunnerLabels replaceLabels(final List<String> labels) throws IOException {
-        return runners.gateway().replaceLabels(id(), ValidationUtils.requireNotBlankElements(labels, "labels"));
+    public GitHubRunnerLabels replaceLabels(final Collection<String> labels) throws IOException {
+        return runners.gateway().replaceLabels(id(), requireNotBlankElements(labels, LABELS));
     }
 
     /**

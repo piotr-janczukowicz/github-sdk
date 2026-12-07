@@ -16,8 +16,6 @@ import io.github.piotr_janczukowicz.github.api.activity.GitHubActivityNotificati
 import io.github.piotr_janczukowicz.github.api.activity.GitHubListNotificationsForAuthenticatedUserFilter;
 import io.github.piotr_janczukowicz.github.api.activity.GitHubListNotificationsForAuthenticatedUserFilterBuilder;
 import io.github.piotr_janczukowicz.github.api.activity.GitHubThread;
-import io.github.piotr_janczukowicz.github.pagination.GitHubPageRequest;
-import io.github.piotr_janczukowicz.github.sdk.fixtures.NotificationFixtures;
 import io.github.piotr_janczukowicz.github.sdk.notifications.Notification;
 import io.github.piotr_janczukowicz.testsupport.UnitTest;
 import java.io.IOException;
@@ -34,13 +32,12 @@ class GitHubSdkNotificationsTest {
 
     @Test
     void notifications_shouldStreamTheNotifications_whenTheyExist() throws IOException {
-        final GitHubThread listed = NotificationFixtures.thread();
+        final GitHubThread listed = SdkFixtures.thread();
         when(github
                         .activity()
                         .notifications()
                         .listNotificationsForAuthenticatedUser(
-                                any(GitHubListNotificationsForAuthenticatedUserFilter.class),
-                                any(GitHubPageRequest.class))
+                                any(GitHubListNotificationsForAuthenticatedUserFilter.class))
                         .stream())
                 .thenReturn(Stream.of(listed));
 
@@ -60,7 +57,7 @@ class GitHubSdkNotificationsTest {
 
     @Test
     void notification_shouldReturnTheNotification_whenGitHubHasIt() throws IOException {
-        final GitHubThread loaded = NotificationFixtures.thread();
+        final GitHubThread loaded = SdkFixtures.thread();
         final GitHubActivityNotificationsApi api = github.activity().notifications();
         doReturn(Optional.of(loaded)).when(api).getThread(5005L);
 
@@ -111,12 +108,8 @@ class GitHubSdkNotificationsTest {
                 GitHubListNotificationsForAuthenticatedUserFilterBuilder.builder()
                         .participating(true)
                         .build();
-        final GitHubThread listed = NotificationFixtures.thread();
-        when(github
-                        .activity()
-                        .notifications()
-                        .listNotificationsForAuthenticatedUser(eq(filter), any(GitHubPageRequest.class))
-                        .stream())
+        final GitHubThread listed = SdkFixtures.thread();
+        when(github.activity().notifications().listNotificationsForAuthenticatedUser(eq(filter)).stream())
                 .thenReturn(Stream.of(listed));
 
         final List<Notification> notifications = sut.notifications(filter).toList();
@@ -126,13 +119,12 @@ class GitHubSdkNotificationsTest {
 
     @Test
     void notifications_shouldSendTheEmptyFilter_whenCalledWithoutOne() throws IOException {
-        final GitHubThread listed = NotificationFixtures.thread();
+        final GitHubThread listed = SdkFixtures.thread();
         when(github
                         .activity()
                         .notifications()
                         .listNotificationsForAuthenticatedUser(
-                                eq(GitHubListNotificationsForAuthenticatedUserFilter.empty()),
-                                any(GitHubPageRequest.class))
+                                eq(GitHubListNotificationsForAuthenticatedUserFilter.empty()))
                         .stream())
                 .thenReturn(Stream.of(listed));
 

@@ -16,10 +16,9 @@ import io.github.piotr_janczukowicz.github.api.common.GitHubIssueBuilder;
 import io.github.piotr_janczukowicz.github.api.issues.GitHubIssueMilestoneReference;
 import io.github.piotr_janczukowicz.github.api.issues.GitHubUpdateIssueAssignee;
 import io.github.piotr_janczukowicz.github.api.issues.GitHubUpdateIssueLabel;
+import io.github.piotr_janczukowicz.github.api.issues.GitHubUpdateIssuePayload;
 import io.github.piotr_janczukowicz.github.api.issues.GitHubUpdateIssueTitle;
-import io.github.piotr_janczukowicz.github.api.issues.GitHubUpdatePayload;
 import io.github.piotr_janczukowicz.github.sdk.GitHubSdk;
-import io.github.piotr_janczukowicz.github.sdk.fixtures.IssuesFixtures;
 import io.github.piotr_janczukowicz.json.OptionalNull;
 import io.github.piotr_janczukowicz.testsupport.UnitTest;
 import java.io.IOException;
@@ -42,7 +41,8 @@ class IssueUpdateTest {
     @Test
     void send_shouldSendOnlyTheSetFields_whenTitleAndLabelsAreSet() throws IOException {
         when(github.issues().issue().get(OWNER, NAME, NUMBER)).thenReturn(Optional.of(response));
-        final ArgumentCaptor<GitHubUpdatePayload> payload = ArgumentCaptor.forClass(GitHubUpdatePayload.class);
+        final ArgumentCaptor<GitHubUpdateIssuePayload> payload =
+                ArgumentCaptor.forClass(GitHubUpdateIssuePayload.class);
 
         issue.update().title("New title").labels(List.of("bug")).send();
 
@@ -60,7 +60,8 @@ class IssueUpdateTest {
     @Test
     void send_shouldSendAssigneesAndMilestone_whenTheyAreSet() throws IOException {
         when(github.issues().issue().get(OWNER, NAME, NUMBER)).thenReturn(Optional.of(response));
-        final ArgumentCaptor<GitHubUpdatePayload> payload = ArgumentCaptor.forClass(GitHubUpdatePayload.class);
+        final ArgumentCaptor<GitHubUpdateIssuePayload> payload =
+                ArgumentCaptor.forClass(GitHubUpdateIssuePayload.class);
 
         issue.update().assignees(List.of("hubot")).milestone(7).body("Details").send();
 
@@ -76,7 +77,8 @@ class IssueUpdateTest {
     @Test
     void send_shouldSendNullBodyAndMilestone_whenTheyAreCleared() throws IOException {
         when(github.issues().issue().get(OWNER, NAME, NUMBER)).thenReturn(Optional.of(response));
-        final ArgumentCaptor<GitHubUpdatePayload> payload = ArgumentCaptor.forClass(GitHubUpdatePayload.class);
+        final ArgumentCaptor<GitHubUpdateIssuePayload> payload =
+                ArgumentCaptor.forClass(GitHubUpdateIssuePayload.class);
 
         issue.update().clearBody().clearMilestone().send();
 

@@ -1,5 +1,6 @@
 package io.github.piotr_janczukowicz.github.sdk.security;
 
+import static io.github.piotr_janczukowicz.github.sdk.internal.Resources.requirePresent;
 import static io.github.piotr_janczukowicz.util.ValidationUtils.requireNonNull;
 
 import io.github.piotr_janczukowicz.github.api.GitHub;
@@ -10,10 +11,11 @@ import io.github.piotr_janczukowicz.github.api.dependabot.GitHubDependabotAlertP
 import io.github.piotr_janczukowicz.github.api.dependabot.GitHubDependabotAlertSeverity;
 import io.github.piotr_janczukowicz.github.api.dependabot.GitHubDependabotAlertState;
 import io.github.piotr_janczukowicz.github.api.dependabot.GitHubDependabotAlertUpdateState;
-import io.github.piotr_janczukowicz.github.api.dependabot.GitHubUpdateAlertPayload;
+import io.github.piotr_janczukowicz.github.api.dependabot.GitHubUpdateAlertPayloadBuilder;
 import io.github.piotr_janczukowicz.github.sdk.Repository;
 import io.github.piotr_janczukowicz.github.sdk.internal.Internals;
 import java.io.IOException;
+import java.time.Instant;
 import java.util.Optional;
 import org.jspecify.annotations.Nullable;
 
@@ -83,7 +85,7 @@ public final class DependabotAlert {
      */
     public Optional<String> packageName() {
         return Optional.of(response.dependency())
-                .map(GitHubDependabotAlertDependency::dependencyPackage)
+                .map(GitHubDependabotAlertDependency::packageValue)
                 .map(GitHubDependabotAlertPackage::name);
     }
 
@@ -120,13 +122,11 @@ public final class DependabotAlert {
      * changed.
      *
      * @return the alert as GitHub holds it now
-     * @throws IOException if the transport fails
      * @throws IllegalStateException if the alert is gone
+     * @throws IOException if the transport fails
      */
     public DependabotAlert refresh() throws IOException {
-        return repository
-                .dependabotAlert(number())
-                .orElseThrow(() -> new IllegalStateException("Dependabot alert " + number() + " is gone"));
+        return requirePresent(repository.dependabotAlert(number()), "Dependabot alert " + number());
     }
 
     /**
@@ -171,6 +171,24 @@ public final class DependabotAlert {
     }
 
     /**
+     * Returns the time the dependabot alert was created.
+     *
+     * @return the creation time
+     */
+    public Instant createdAt() {
+        return response.createdAt();
+    }
+
+    /**
+     * Returns the time the dependabot alert was last updated.
+     *
+     * @return the time of the last update
+     */
+    public Instant updatedAt() {
+        return response.updatedAt();
+    }
+
+    /**
      * Returns the complete response this object was built from.
      *
      * @return the response record
@@ -192,7 +210,11 @@ public final class DependabotAlert {
                                 repository.owner(),
                                 repository.name(),
                                 number(),
-                                new GitHubUpdateAlertPayload(state, reason, comment, null, null)));
+                                GitHubUpdateAlertPayloadBuilder.builder()
+                                        .state(state)
+                                        .dismissedReason(reason)
+                                        .dismissedComment(comment)
+                                        .build()));
     }
 
     private GitHub github() {

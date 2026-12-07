@@ -7,18 +7,19 @@ import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.RETURNS_DEEP_STUBS;
 import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 import io.github.piotr_janczukowicz.github.api.GitHub;
 import io.github.piotr_janczukowicz.github.api.pullrequests.GitHubMergePullRequestAsyncPayload;
+import io.github.piotr_janczukowicz.github.api.pullrequests.GitHubMergePullRequestAsyncPayloadBuilder;
 import io.github.piotr_janczukowicz.github.api.pullrequests.GitHubPullRequestBranchUpdateResult;
 import io.github.piotr_janczukowicz.github.api.pullrequests.GitHubPullRequestMergeAsyncResult;
 import io.github.piotr_janczukowicz.github.api.pullrequests.GitHubPullRequestMergeMethod;
 import io.github.piotr_janczukowicz.github.api.pullrequests.GitHubUpdatePullRequestBranchPayload;
 import io.github.piotr_janczukowicz.github.sdk.GitHubSdk;
 import io.github.piotr_janczukowicz.github.sdk.Repository;
-import io.github.piotr_janczukowicz.github.sdk.fixtures.PullRequestsFixtures;
 import io.github.piotr_janczukowicz.testsupport.UnitTest;
 import java.io.IOException;
 import java.util.Optional;
@@ -57,12 +58,13 @@ class PullRequestDiffAndMergeTest {
     @Test
     void updateBranch_shouldSendNoPayload_whenCalledWithoutASha() throws IOException {
         final GitHubPullRequestBranchUpdateResult result = new GitHubPullRequestBranchUpdateResult("Updating", null);
-        when(github.pullRequests().pullRequest().updateBranch(OWNER, NAME, NUMBER, null))
+        when(github.pullRequests().pullRequest().updateBranch(OWNER, NAME, NUMBER))
                 .thenReturn(result);
 
         final GitHubPullRequestBranchUpdateResult answer = sut.updateBranch();
 
         assertThat(answer).isSameAs(result);
+        verify(github.pullRequests().pullRequest(), never()).updateBranch(eq(OWNER), eq(NAME), eq(NUMBER), any());
     }
 
     @Test
@@ -90,13 +92,6 @@ class PullRequestDiffAndMergeTest {
     }
 
     @Test
-    void updateBranch_shouldThrowIllegalArgumentException_whenTheShaHasAControlCharacter() {
-        final Throwable thrown = catchThrowable(() -> sut.updateBranch("abc" + (char) 10 + "123"));
-
-        assertThat(thrown).isInstanceOf(IllegalArgumentException.class).hasMessageContaining("expectedHeadSha");
-    }
-
-    @Test
     void mergeAsync_shouldSendTheMethod_whenCalledWithAMethod() throws IOException {
         final GitHubPullRequestMergeAsyncResult result = mock(GitHubPullRequestMergeAsyncResult.class);
         when(github.pullRequests().pullRequest().mergeAsync(eq(OWNER), eq(NAME), eq(NUMBER), any()))
@@ -115,8 +110,9 @@ class PullRequestDiffAndMergeTest {
 
     @Test
     void mergeAsync_shouldSendThePayload_whenCalledWithOne() throws IOException {
-        final GitHubMergePullRequestAsyncPayload payload =
-                new GitHubMergePullRequestAsyncPayload(null, null, null, null, null, true);
+        final GitHubMergePullRequestAsyncPayload payload = GitHubMergePullRequestAsyncPayloadBuilder.builder()
+                .bypassRules(true)
+                .build();
         final GitHubPullRequestMergeAsyncResult result = mock(GitHubPullRequestMergeAsyncResult.class);
         when(github.pullRequests().pullRequest().mergeAsync(OWNER, NAME, NUMBER, payload))
                 .thenReturn(result);

@@ -15,12 +15,11 @@ import io.github.piotr_janczukowicz.github.api.checks.GitHubCheckRun;
 import io.github.piotr_janczukowicz.github.api.checks.GitHubCheckSuite;
 import io.github.piotr_janczukowicz.github.api.checks.GitHubCheckSuitePreference;
 import io.github.piotr_janczukowicz.github.api.checks.GitHubCreateCheckRunPayload;
+import io.github.piotr_janczukowicz.github.api.checks.GitHubCreateCheckRunPayloadBuilder;
 import io.github.piotr_janczukowicz.github.api.checks.GitHubCreateSuitePayload;
-import io.github.piotr_janczukowicz.github.api.checks.GitHubSetSuitesPreferencesPayload;
+import io.github.piotr_janczukowicz.github.api.checks.GitHubSetCheckSuitePreferencesPayload;
 import io.github.piotr_janczukowicz.github.sdk.checks.CheckRun;
 import io.github.piotr_janczukowicz.github.sdk.checks.CheckSuite;
-import io.github.piotr_janczukowicz.github.sdk.fixtures.ChecksFixtures;
-import io.github.piotr_janczukowicz.github.sdk.fixtures.ExtrasFixtures;
 import io.github.piotr_janczukowicz.testsupport.UnitTest;
 import java.io.IOException;
 import java.util.Optional;
@@ -32,14 +31,14 @@ class RepositoryChecksTest {
 
     private static final String OWNER = "octocat";
     private static final String NAME = "hello-world";
-    private static final long ID = ChecksFixtures.CHECK_RUN_ID;
+    private static final long ID = SdkFixtures.CHECK_RUN_ID;
 
     private final GitHub github = mock(GitHub.class, RETURNS_DEEP_STUBS);
     private final Repository sut = GitHubSdk.of(github).repository(OWNER, NAME);
 
     @Test
     void checkRun_shouldReturnTheCheckRun_whenGitHubHasIt() throws IOException {
-        final GitHubCheckRun loaded = ChecksFixtures.checkRun();
+        final GitHubCheckRun loaded = SdkFixtures.checkRun();
         when(github.checks().runs().get(OWNER, NAME, ID)).thenReturn(Optional.of(loaded));
 
         final Optional<CheckRun> found = sut.checkRun(ID);
@@ -62,7 +61,7 @@ class RepositoryChecksTest {
 
     @Test
     void createCheckRun_shouldSendNameAndSha_whenCalledWithBoth() throws IOException {
-        final GitHubCheckRun created = ChecksFixtures.checkRun();
+        final GitHubCheckRun created = SdkFixtures.checkRun();
         when(github.checks().runs().create(eq(OWNER), eq(NAME), any())).thenReturn(created);
         final ArgumentCaptor<GitHubCreateCheckRunPayload> payload =
                 ArgumentCaptor.forClass(GitHubCreateCheckRunPayload.class);
@@ -79,9 +78,11 @@ class RepositoryChecksTest {
 
     @Test
     void createCheckRun_shouldSendThePayload_whenGivenAPayload() throws IOException {
-        final GitHubCreateCheckRunPayload payload =
-                new GitHubCreateCheckRunPayload("build", "abc123", null, null, null, null, null, null, null, null);
-        final GitHubCheckRun created = ChecksFixtures.checkRun();
+        final GitHubCreateCheckRunPayload payload = GitHubCreateCheckRunPayloadBuilder.builder()
+                .name("build")
+                .headSha("abc123")
+                .build();
+        final GitHubCheckRun created = SdkFixtures.checkRun();
         when(github.checks().runs().create(OWNER, NAME, payload)).thenReturn(created);
 
         final CheckRun run = sut.createCheckRun(payload);
@@ -112,7 +113,7 @@ class RepositoryChecksTest {
 
     @Test
     void createCheckSuite_shouldSendTheSha_whenCalled() throws IOException {
-        final GitHubCheckSuite created = ExtrasFixtures.checkSuite();
+        final GitHubCheckSuite created = SdkFixtures.checkSuite();
         when(github.checks().suites().createSuite(eq(OWNER), eq(NAME), any())).thenReturn(created);
         final ArgumentCaptor<GitHubCreateSuitePayload> payload =
                 ArgumentCaptor.forClass(GitHubCreateSuitePayload.class);
@@ -141,20 +142,20 @@ class RepositoryChecksTest {
     }
 
     @Test
-    void changeCheckSuitePreferences_shouldSendThePayload_whenCalled() throws IOException {
-        final GitHubSetSuitesPreferencesPayload payload = new GitHubSetSuitesPreferencesPayload(null);
+    void updateCheckSuitePreferences_shouldSendThePayload_whenCalled() throws IOException {
+        final GitHubSetCheckSuitePreferencesPayload payload = new GitHubSetCheckSuitePreferencesPayload(null);
         final GitHubCheckSuitePreference preference = mock(GitHubCheckSuitePreference.class);
         when(github.checks().suites().setSuitesPreferences(OWNER, NAME, payload))
                 .thenReturn(preference);
 
-        final GitHubCheckSuitePreference result = sut.changeCheckSuitePreferences(payload);
+        final GitHubCheckSuitePreference result = sut.updateCheckSuitePreferences(payload);
 
         assertThat(result).isSameAs(preference);
     }
 
     @Test
-    void changeCheckSuitePreferences_shouldThrowNullPointerException_whenPayloadIsNull() {
-        final Throwable thrown = catchThrowable(() -> sut.changeCheckSuitePreferences(null));
+    void updateCheckSuitePreferences_shouldThrowNullPointerException_whenPayloadIsNull() {
+        final Throwable thrown = catchThrowable(() -> sut.updateCheckSuitePreferences(null));
 
         assertThat(thrown).isInstanceOf(NullPointerException.class).hasMessageContaining("payload");
     }

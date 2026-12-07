@@ -1,18 +1,21 @@
 package io.github.piotr_janczukowicz.github.sdk.gists;
 
+import static io.github.piotr_janczukowicz.github.sdk.internal.Resources.requirePresent;
 import static io.github.piotr_janczukowicz.util.ValidationUtils.requireNonNull;
 import static io.github.piotr_janczukowicz.util.ValidationUtils.requireNotBlank;
 
 import io.github.piotr_janczukowicz.github.api.GitHub;
-import io.github.piotr_janczukowicz.github.api.common.GitHubSimpleUser;
 import io.github.piotr_janczukowicz.github.api.gists.GitHubCreateCommentPayload;
 import io.github.piotr_janczukowicz.github.api.gists.GitHubGistCommit;
 import io.github.piotr_janczukowicz.github.api.gists.GitHubGistSimple;
 import io.github.piotr_janczukowicz.github.api.gists.GitHubGistSimpleFile;
-import io.github.piotr_janczukowicz.github.pagination.GitHubPageRequest;
 import io.github.piotr_janczukowicz.github.sdk.GitHubSdk;
+import io.github.piotr_janczukowicz.github.sdk.User;
+import io.github.piotr_janczukowicz.github.sdk.internal.Handles;
 import io.github.piotr_janczukowicz.github.sdk.internal.Internals;
+import io.github.piotr_janczukowicz.util.MapUtils;
 import java.io.IOException;
+import java.time.Instant;
 import java.util.Map;
 import java.util.Optional;
 import java.util.stream.Stream;
@@ -35,12 +38,11 @@ public final class Gist {
      *
      * @param sdk the SDK that makes the calls
      * @param response the response record the object is built from
-     * @throws NullPointerException if an argument or the id of the response is {@code null}
+     * @throws NullPointerException if an argument is {@code null}
      */
     public Gist(final GitHubSdk sdk, final GitHubGistSimple response) {
         this.sdk = requireNonNull(sdk, "sdk");
         this.response = requireNonNull(response, "response");
-        requireNonNull(response.id(), "response.id");
     }
 
     /**
@@ -81,12 +83,12 @@ public final class Gist {
     }
 
     /**
-     * Returns the login of the owner.
+     * Returns the user who owns the gist.
      *
-     * @return the login, or empty when the gist has no owner, which is the case for an anonymous gist
+     * @return a handle of the owner, or empty when the gist has no owner, which is the case for an anonymous gist
      */
-    public Optional<String> owner() {
-        return Optional.ofNullable(response.owner()).map(GitHubSimpleUser::login);
+    public Optional<User> owner() {
+        return Handles.user(sdk, response.owner());
     }
 
     /**
@@ -96,7 +98,7 @@ public final class Gist {
      */
     public Map<String, @Nullable GitHubGistSimpleFile> files() {
         final Map<String, @Nullable GitHubGistSimpleFile> files = response.files();
-        return files == null ? Map.of() : files;
+        return MapUtils.orEmpty(files);
     }
 
     /**
@@ -127,11 +129,11 @@ public final class Gist {
      * Loads the gist again ({@code GET /gists/{gist_id}}). This object is not changed.
      *
      * @return the gist as GitHub holds it now
-     * @throws IOException if the transport fails
      * @throws IllegalStateException if the gist is gone
+     * @throws IOException if the transport fails
      */
     public Gist refresh() throws IOException {
-        return sdk.gist(id()).orElseThrow(() -> new IllegalStateException("Gist " + id() + " is gone"));
+        return requirePresent(sdk.gist(id()), "Gist " + id());
     }
 
     /**
@@ -176,35 +178,33 @@ public final class Gist {
      * let a user fork their own gist. The fork is loaded with one more request.
      *
      * @return the new gist
-     * @throws IOException if the transport fails
      * @throws IllegalStateException if GitHub does not have the fork it just created
+     * @throws IOException if the transport fails
      */
     public Gist fork() throws IOException {
         final String forkId = github().gists().gist().fork(id()).id();
-        return sdk.gist(forkId).orElseThrow(() -> new IllegalStateException("Gist " + forkId + " is gone"));
+        return requirePresent(sdk.gist(forkId), "Gist " + forkId);
     }
 
     /**
-     * Lists the forks of the gist ({@code GET /gists/{gist_id}/forks}). Pages are fetched only as the stream is
-     * consumed; transport failures during iteration are {@link java.io.UncheckedIOException}.
+     * Lists the forks of the gist ({@code GET /gists/{gist_id}/forks}). The stream is lazy and can be used once.
      *
      * @return the forks
      * @throws IOException if the first page cannot be loaded
      */
     public Stream<Gist> forks() throws IOException {
-        return github().gists().gist().listForks(id(), GitHubPageRequest.byPage()).stream()
-                .map(listed -> new Gist(sdk, listed));
+        return github().gists().gist().listForks(id()).stream().map(listed -> new Gist(sdk, listed));
     }
 
     /**
-     * Lists the revisions of the gist ({@code GET /gists/{gist_id}/commits}) as GitHub returns them. Pages are fetched
-     * only as the stream is consumed; transport failures during iteration are {@link java.io.UncheckedIOException}.
+     * Lists the revisions of the gist ({@code GET /gists/{gist_id}/commits}) as GitHub returns them. The stream is lazy
+     * and can be used once.
      *
      * @return the revisions, newest first
      * @throws IOException if the first page cannot be loaded
      */
     public Stream<GitHubGistCommit> commits() throws IOException {
-        return github().gists().gist().listCommits(id(), GitHubPageRequest.byPage()).stream();
+        return github().gists().gist().listCommits(id()).stream();
     }
 
     /**
@@ -224,15 +224,13 @@ public final class Gist {
     }
 
     /**
-     * Lists the comments ({@code GET /gists/{gist_id}/comments}). Pages are fetched only as the stream is consumed;
-     * transport failures during iteration are {@link java.io.UncheckedIOException}.
+     * Lists the comments ({@code GET /gists/{gist_id}/comments}). The stream is lazy and can be used once.
      *
      * @return the comments, oldest first
      * @throws IOException if the first page cannot be loaded
      */
     public Stream<GistComment> comments() throws IOException {
-        return github().gists().comments().listComments(id(), GitHubPageRequest.byPage()).stream()
-                .map(listed -> new GistComment(this, listed));
+        return github().gists().comments().listComments(id()).stream().map(listed -> new GistComment(this, listed));
     }
 
     /**
@@ -261,6 +259,24 @@ public final class Gist {
                 github().gists()
                         .comments()
                         .createComment(id(), new GitHubCreateCommentPayload(requireNotBlank(body, "body"))));
+    }
+
+    /**
+     * Returns the time the gist was created.
+     *
+     * @return the creation time, or empty when GitHub gives none
+     */
+    public Optional<Instant> createdAt() {
+        return Optional.ofNullable(response.createdAt());
+    }
+
+    /**
+     * Returns the time the gist was last updated.
+     *
+     * @return the time of the last update, or empty when GitHub gives none
+     */
+    public Optional<Instant> updatedAt() {
+        return Optional.ofNullable(response.updatedAt());
     }
 
     /**

@@ -2,7 +2,6 @@ package io.github.piotr_janczukowicz.github.sdk.security;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.catchThrowable;
-import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.RETURNS_DEEP_STUBS;
 import static org.mockito.Mockito.mock;
@@ -10,9 +9,9 @@ import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 import io.github.piotr_janczukowicz.github.api.GitHub;
+import io.github.piotr_janczukowicz.github.api.codescanning.GitHubCodeScanningAlertsApi;
 import io.github.piotr_janczukowicz.github.api.codescanning.GitHubCodeScanningAnalysis;
 import io.github.piotr_janczukowicz.github.api.codescanning.GitHubCodeScanningAnalysisDeletion;
-import io.github.piotr_janczukowicz.github.api.codescanning.GitHubCodeScanningCodeScanningApi;
 import io.github.piotr_janczukowicz.github.api.codescanning.GitHubCodeScanningCodeqlDatabase;
 import io.github.piotr_janczukowicz.github.api.codescanning.GitHubCodeScanningDefaultSetup;
 import io.github.piotr_janczukowicz.github.api.codescanning.GitHubCodeScanningDefaultSetupUpdate;
@@ -21,7 +20,6 @@ import io.github.piotr_janczukowicz.github.api.codescanning.GitHubCodeScanningSa
 import io.github.piotr_janczukowicz.github.api.codescanning.GitHubCodeScanningSarifsStatus;
 import io.github.piotr_janczukowicz.github.api.codescanning.GitHubListRecentAnalysesFilter;
 import io.github.piotr_janczukowicz.github.api.codescanning.GitHubUploadSarifPayload;
-import io.github.piotr_janczukowicz.github.pagination.GitHubPageRequest;
 import io.github.piotr_janczukowicz.github.sdk.GitHubSdk;
 import io.github.piotr_janczukowicz.github.sdk.Repository;
 import io.github.piotr_janczukowicz.testsupport.UnitTest;
@@ -42,7 +40,7 @@ class RepositoryCodeScanningTest {
 
     private final GitHub github = mock(GitHub.class, RETURNS_DEEP_STUBS);
     private final Repository repository = GitHubSdk.of(github).repository(OWNER, NAME);
-    private final GitHubCodeScanningCodeScanningApi api = github.codeScanning().codeScanning();
+    private final GitHubCodeScanningAlertsApi api = github.codeScanning().alerts();
     private final RepositoryCodeScanning sut = repository.codeScanning();
 
     @Test
@@ -59,8 +57,7 @@ class RepositoryCodeScanningTest {
     void analyses_shouldStreamTheMatches_whenAFilterIsGiven() throws IOException {
         final GitHubCodeScanningAnalysis analysis = mock(GitHubCodeScanningAnalysis.class);
         final GitHubListRecentAnalysesFilter filter = mock(GitHubListRecentAnalysesFilter.class);
-        when(api.listRecentAnalyses(eq(OWNER), eq(NAME), eq(filter), any(GitHubPageRequest.class)).stream())
-                .thenReturn(Stream.of(analysis));
+        when(api.listRecentAnalyses(eq(OWNER), eq(NAME), eq(filter)).stream()).thenReturn(Stream.of(analysis));
 
         final List<GitHubCodeScanningAnalysis> analyses = sut.analyses(filter).toList();
 
@@ -272,8 +269,8 @@ class RepositoryCodeScanningTest {
     }
 
     @Test
-    void constructor_shouldThrowNullPointerException_whenRepositoryIsNull() {
-        final Throwable thrown = catchThrowable(() -> new RepositoryCodeScanning(null));
+    void forRepository_shouldThrowNullPointerException_whenRepositoryIsNull() {
+        final Throwable thrown = catchThrowable(() -> RepositoryCodeScanning.forRepository(null));
 
         assertThat(thrown).isInstanceOf(NullPointerException.class).hasMessageContaining("repository");
     }

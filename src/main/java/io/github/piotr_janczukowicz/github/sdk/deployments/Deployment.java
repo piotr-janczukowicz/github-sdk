@@ -1,17 +1,20 @@
 package io.github.piotr_janczukowicz.github.sdk.deployments;
 
+import static io.github.piotr_janczukowicz.github.sdk.internal.Resources.requirePresent;
 import static io.github.piotr_janczukowicz.util.ValidationUtils.requireNonNull;
 
 import io.github.piotr_janczukowicz.github.api.GitHub;
 import io.github.piotr_janczukowicz.github.api.common.GitHubDeployment;
-import io.github.piotr_janczukowicz.github.api.common.GitHubSimpleUser;
 import io.github.piotr_janczukowicz.github.api.deployments.GitHubCreateDeploymentStatusPayload;
+import io.github.piotr_janczukowicz.github.api.deployments.GitHubCreateDeploymentStatusPayloadBuilder;
 import io.github.piotr_janczukowicz.github.api.deployments.GitHubDeploymentStatus;
 import io.github.piotr_janczukowicz.github.api.deployments.GitHubDeploymentStatusState;
-import io.github.piotr_janczukowicz.github.pagination.GitHubPageRequest;
 import io.github.piotr_janczukowicz.github.sdk.Repository;
+import io.github.piotr_janczukowicz.github.sdk.User;
+import io.github.piotr_janczukowicz.github.sdk.internal.Handles;
 import io.github.piotr_janczukowicz.github.sdk.internal.Internals;
 import java.io.IOException;
+import java.time.Instant;
 import java.util.Optional;
 import java.util.stream.Stream;
 
@@ -93,12 +96,12 @@ public final class Deployment {
     }
 
     /**
-     * Returns the login of the user or app that created the deployment.
+     * Returns the user or app that created the deployment.
      *
-     * @return the login, or empty when GitHub reports no creator
+     * @return a handle of the creator, or empty when GitHub reports none
      */
-    public Optional<String> creator() {
-        return Optional.ofNullable(response.creator()).map(GitHubSimpleUser::login);
+    public Optional<User> creator() {
+        return Handles.user(Internals.sdk(repository), response.creator());
     }
 
     /**
@@ -112,8 +115,7 @@ public final class Deployment {
 
     /**
      * Lists the statuses of the deployment ({@code GET /repos/{owner}/{repo}/deployments/{deployment_id}/statuses}) as
-     * GitHub returns them. Pages are fetched only as the stream is consumed; transport failures during iteration are
-     * {@link java.io.UncheckedIOException}.
+     * GitHub returns them. The stream is lazy and can be used once.
      *
      * @return the statuses, newest first
      * @throws IOException if the first page cannot be loaded
@@ -122,7 +124,7 @@ public final class Deployment {
         return github()
                 .deployments()
                 .statuses()
-                .listDeploymentStatuses(repository.owner(), repository.name(), id(), GitHubPageRequest.byPage())
+                .listDeploymentStatuses(repository.owner(), repository.name(), id())
                 .stream();
     }
 
@@ -147,8 +149,9 @@ public final class Deployment {
      * @throws IOException if the transport fails
      */
     public GitHubDeploymentStatus createStatus(final GitHubDeploymentStatusState state) throws IOException {
-        return createStatus(new GitHubCreateDeploymentStatusPayload(
-                requireNonNull(state, "state"), null, null, null, null, null, null));
+        return createStatus(GitHubCreateDeploymentStatusPayloadBuilder.builder()
+                .state(requireNonNull(state, "state"))
+                .build());
     }
 
     /**
@@ -164,14 +167,10 @@ public final class Deployment {
      */
     public GitHubDeploymentStatus createStatus(final GitHubDeploymentStatusState state, final String description)
             throws IOException {
-        return createStatus(new GitHubCreateDeploymentStatusPayload(
-                requireNonNull(state, "state"),
-                null,
-                null,
-                requireNonNull(description, "description"),
-                null,
-                null,
-                null));
+        return createStatus(GitHubCreateDeploymentStatusPayloadBuilder.builder()
+                .state(requireNonNull(state, "state"))
+                .description(requireNonNull(description, "description"))
+                .build());
     }
 
     /**
@@ -195,13 +194,11 @@ public final class Deployment {
      * changed.
      *
      * @return the deployment as GitHub holds it now
-     * @throws IOException if the transport fails
      * @throws IllegalStateException if the deployment is gone
+     * @throws IOException if the transport fails
      */
     public Deployment refresh() throws IOException {
-        return repository
-                .deployment(id())
-                .orElseThrow(() -> new IllegalStateException("Deployment " + id() + " is gone"));
+        return requirePresent(repository.deployment(id()), "Deployment " + id());
     }
 
     /**
@@ -213,6 +210,24 @@ public final class Deployment {
      */
     public void delete() throws IOException {
         github().deployments().deployment().deleteDeployment(repository.owner(), repository.name(), id());
+    }
+
+    /**
+     * Returns the time the deployment was created.
+     *
+     * @return the creation time
+     */
+    public Instant createdAt() {
+        return response.createdAt();
+    }
+
+    /**
+     * Returns the time the deployment was last updated.
+     *
+     * @return the time of the last update
+     */
+    public Instant updatedAt() {
+        return response.updatedAt();
     }
 
     /**

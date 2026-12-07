@@ -18,18 +18,16 @@ import io.github.piotr_janczukowicz.github.api.actions.GitHubActionsVariablesApi
 import io.github.piotr_janczukowicz.github.api.actions.GitHubActionsWorkflowRunsApi;
 import io.github.piotr_janczukowicz.github.api.actions.GitHubActionsWorkflowsApi;
 import io.github.piotr_janczukowicz.github.api.actions.GitHubArtifact;
-import io.github.piotr_janczukowicz.github.api.actions.GitHubCreateRepoVariablePayload;
+import io.github.piotr_janczukowicz.github.api.actions.GitHubCreateRepoVariablePayloadBuilder;
 import io.github.piotr_janczukowicz.github.api.actions.GitHubListWorkflowRunsForRepoFilter;
 import io.github.piotr_janczukowicz.github.api.actions.GitHubWorkflow;
 import io.github.piotr_janczukowicz.github.api.actions.GitHubWorkflowRun;
 import io.github.piotr_janczukowicz.github.api.common.GitHubActionsSecret;
 import io.github.piotr_janczukowicz.github.api.common.GitHubActionsVariable;
-import io.github.piotr_janczukowicz.github.pagination.GitHubPageRequest;
 import io.github.piotr_janczukowicz.github.sdk.actions.Artifact;
 import io.github.piotr_janczukowicz.github.sdk.actions.Variable;
 import io.github.piotr_janczukowicz.github.sdk.actions.Workflow;
 import io.github.piotr_janczukowicz.github.sdk.actions.WorkflowRun;
-import io.github.piotr_janczukowicz.github.sdk.fixtures.ActionsFixtures;
 import io.github.piotr_janczukowicz.testsupport.UnitTest;
 import java.io.IOException;
 import java.util.List;
@@ -49,8 +47,8 @@ class RepositoryActionsTest {
 
     @Test
     void workflows_shouldStreamTheWorkflows_whenTheyExist() throws IOException {
-        final GitHubWorkflow listed = ActionsFixtures.workflow();
-        when(github.actions().workflows().listRepoWorkflows(eq(OWNER), eq(NAME), any()).stream())
+        final GitHubWorkflow listed = SdkFixtures.workflow();
+        when(github.actions().workflows().listRepoWorkflows(eq(OWNER), eq(NAME)).stream())
                 .thenReturn(Stream.of(listed));
 
         final List<Workflow> workflows = sut.workflows().toList();
@@ -65,7 +63,7 @@ class RepositoryActionsTest {
 
     @Test
     void workflow_shouldReturnTheWorkflow_whenGitHubHasIt() throws IOException {
-        final GitHubWorkflow loaded = ActionsFixtures.workflow();
+        final GitHubWorkflow loaded = SdkFixtures.workflow();
         final GitHubActionsWorkflowsApi workflows = github.actions().workflows();
         doReturn(Optional.of(loaded)).when(workflows).getWorkflow(OWNER, NAME, "build.yml");
 
@@ -96,8 +94,12 @@ class RepositoryActionsTest {
 
     @Test
     void workflowRuns_shouldStreamTheRuns_whenTheyExist() throws IOException {
-        final GitHubWorkflowRun listed = ActionsFixtures.workflowRun();
-        when(github.actions().workflowRuns().listWorkflowRunsForRepo(eq(OWNER), eq(NAME), any(), any()).stream())
+        final GitHubWorkflowRun listed = SdkFixtures.workflowRun();
+        when(github
+                        .actions()
+                        .workflowRuns()
+                        .listWorkflowRunsForRepo(eq(OWNER), eq(NAME), any(GitHubListWorkflowRunsForRepoFilter.class))
+                        .stream())
                 .thenReturn(Stream.of(listed));
 
         final List<WorkflowRun> runs = sut.workflowRuns().toList();
@@ -113,8 +115,8 @@ class RepositoryActionsTest {
     @Test
     void workflowRuns_shouldPassTheFilterOn_whenOneIsGiven() throws IOException {
         final GitHubListWorkflowRunsForRepoFilter filter = mock(GitHubListWorkflowRunsForRepoFilter.class);
-        final GitHubWorkflowRun listed = ActionsFixtures.workflowRun();
-        when(github.actions().workflowRuns().listWorkflowRunsForRepo(eq(OWNER), eq(NAME), eq(filter), any()).stream())
+        final GitHubWorkflowRun listed = SdkFixtures.workflowRun();
+        when(github.actions().workflowRuns().listWorkflowRunsForRepo(eq(OWNER), eq(NAME), eq(filter)).stream())
                 .thenReturn(Stream.of(listed));
 
         final List<WorkflowRun> runs = sut.workflowRuns(filter).toList();
@@ -131,11 +133,11 @@ class RepositoryActionsTest {
 
     @Test
     void workflowRun_shouldReturnTheRun_whenGitHubHasIt() throws IOException {
-        final GitHubWorkflowRun loaded = ActionsFixtures.workflowRun();
+        final GitHubWorkflowRun loaded = SdkFixtures.workflowRun();
         final GitHubActionsWorkflowRunsApi runs = github.actions().workflowRuns();
-        doReturn(Optional.of(loaded)).when(runs).getWorkflowRun(OWNER, NAME, ActionsFixtures.RUN_ID);
+        doReturn(Optional.of(loaded)).when(runs).getWorkflowRun(OWNER, NAME, SdkFixtures.RUN_ID);
 
-        final Optional<WorkflowRun> found = sut.workflowRun(ActionsFixtures.RUN_ID);
+        final Optional<WorkflowRun> found = sut.workflowRun(SdkFixtures.RUN_ID);
 
         assertSoftly(softly -> {
             softly.assertThat(found).isPresent();
@@ -155,19 +157,15 @@ class RepositoryActionsTest {
 
     @Test
     void artifacts_shouldStreamTheArtifacts_whenTheyExist() throws IOException {
-        when(github
-                        .actions()
-                        .artifacts()
-                        .listArtifactsForRepo(eq(OWNER), eq(NAME), any(GitHubPageRequest.class))
-                        .stream())
-                .thenReturn(Stream.of(ActionsFixtures.artifact()));
+        when(github.actions().artifacts().listArtifactsForRepo(eq(OWNER), eq(NAME)).stream())
+                .thenReturn(Stream.of(SdkFixtures.artifact()));
 
         final List<Artifact> artifacts = sut.artifacts().toList();
 
         assertThat(artifacts)
                 .singleElement()
                 .satisfies(artifact -> assertSoftly(softly -> {
-                    softly.assertThat(artifact.id()).isEqualTo(ActionsFixtures.ARTIFACT_ID);
+                    softly.assertThat(artifact.id()).isEqualTo(SdkFixtures.ARTIFACT_ID);
                     softly.assertThat(artifact.repository()).isSameAs(sut);
                 }));
     }
@@ -175,10 +173,10 @@ class RepositoryActionsTest {
     @Test
     void artifact_shouldReturnTheArtifact_whenGitHubHasIt() throws IOException {
         final GitHubActionsArtifactsApi artifacts = github.actions().artifacts();
-        final GitHubArtifact loaded = ActionsFixtures.artifact();
-        doReturn(Optional.of(loaded)).when(artifacts).getArtifact(OWNER, NAME, ActionsFixtures.ARTIFACT_ID);
+        final GitHubArtifact loaded = SdkFixtures.artifact();
+        doReturn(Optional.of(loaded)).when(artifacts).getArtifact(OWNER, NAME, SdkFixtures.ARTIFACT_ID);
 
-        final Optional<Artifact> found = sut.artifact(ActionsFixtures.ARTIFACT_ID);
+        final Optional<Artifact> found = sut.artifact(SdkFixtures.ARTIFACT_ID);
 
         assertSoftly(softly -> {
             softly.assertThat(found).isPresent();
@@ -199,8 +197,8 @@ class RepositoryActionsTest {
 
     @Test
     void variables_shouldStreamTheVariables_whenTheyExist() throws IOException {
-        when(github.actions().variables().listRepoVariables(eq(OWNER), eq(NAME), any()).stream())
-                .thenReturn(Stream.of(ActionsFixtures.variable()));
+        when(github.actions().variables().listRepoVariables(eq(OWNER), eq(NAME)).stream())
+                .thenReturn(Stream.of(SdkFixtures.actionsVariable()));
 
         final List<Variable> variables = sut.variables().toList();
 
@@ -215,7 +213,7 @@ class RepositoryActionsTest {
     @Test
     void variable_shouldReturnTheVariable_whenGitHubHasIt() throws IOException {
         final GitHubActionsVariablesApi variables = github.actions().variables();
-        final GitHubActionsVariable loaded = ActionsFixtures.variable();
+        final GitHubActionsVariable loaded = SdkFixtures.actionsVariable();
         doReturn(Optional.of(loaded)).when(variables).getRepoVariable(OWNER, NAME, VARIABLE);
 
         final Optional<Variable> found = sut.variable(VARIABLE);
@@ -254,7 +252,7 @@ class RepositoryActionsTest {
     @Test
     void createVariable_shouldCreateAndReturnTheVariable_whenCalled() throws IOException {
         final GitHubActionsVariablesApi variables = github.actions().variables();
-        final GitHubActionsVariable created = ActionsFixtures.variable();
+        final GitHubActionsVariable created = SdkFixtures.actionsVariable();
         doReturn(Optional.of(created)).when(variables).getRepoVariable(OWNER, NAME, VARIABLE);
 
         final Variable result = sut.createVariable(VARIABLE, "staging");
@@ -263,7 +261,14 @@ class RepositoryActionsTest {
             softly.assertThat(result.response()).isSameAs(created);
             softly.assertThat(result.repository()).isSameAs(sut);
         });
-        verify(variables).createRepoVariable(OWNER, NAME, new GitHubCreateRepoVariablePayload(VARIABLE, "staging"));
+        verify(variables)
+                .createRepoVariable(
+                        OWNER,
+                        NAME,
+                        GitHubCreateRepoVariablePayloadBuilder.builder()
+                                .name(VARIABLE)
+                                .value("staging")
+                                .build());
     }
 
     @Test
@@ -293,7 +298,7 @@ class RepositoryActionsTest {
     @Test
     void secrets_shouldStreamTheSecrets_whenTheyExist() throws IOException {
         final GitHubActionsSecret secret = mock(GitHubActionsSecret.class);
-        when(github.actions().secrets().listRepoSecrets(eq(OWNER), eq(NAME), any()).stream())
+        when(github.actions().secrets().listRepoSecrets(eq(OWNER), eq(NAME)).stream())
                 .thenReturn(Stream.of(secret));
 
         final List<GitHubActionsSecret> secrets = sut.secrets().toList();

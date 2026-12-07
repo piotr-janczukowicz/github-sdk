@@ -1,9 +1,11 @@
 package io.github.piotr_janczukowicz.github.sdk.packages;
 
+import static io.github.piotr_janczukowicz.github.sdk.internal.Resources.requirePresent;
 import static io.github.piotr_janczukowicz.util.ValidationUtils.requireNonNull;
 
 import io.github.piotr_janczukowicz.github.api.packages.GitHubPackageVersion;
 import java.io.IOException;
+import java.time.Instant;
 
 /**
  * A version of a {@link RegistryPackage}. The object is immutable, and {@link #response()} gives the complete response,
@@ -14,7 +16,15 @@ public final class RegistryPackageVersion {
     private final RegistryPackage registryPackage;
     private final GitHubPackageVersion response;
 
-    RegistryPackageVersion(final RegistryPackage registryPackage, final GitHubPackageVersion response) {
+    /**
+     * Wraps a response. Applications normally get this object from {@link RegistryPackage}; call the constructor only
+     * to wrap a response that was loaded some other way.
+     *
+     * @param registryPackage the package the version belongs to
+     * @param response the response record the object is built from
+     * @throws NullPointerException if an argument is {@code null}
+     */
+    public RegistryPackageVersion(final RegistryPackage registryPackage, final GitHubPackageVersion response) {
         this.registryPackage = requireNonNull(registryPackage, "registryPackage");
         this.response = requireNonNull(response, "response");
     }
@@ -50,13 +60,11 @@ public final class RegistryPackageVersion {
      * Loads the version again. This object is not changed.
      *
      * @return the version as GitHub holds it now
-     * @throws IOException if the transport fails
      * @throws IllegalStateException if the version is gone
+     * @throws IOException if the transport fails
      */
     public RegistryPackageVersion refresh() throws IOException {
-        return registryPackage
-                .version(id())
-                .orElseThrow(() -> new IllegalStateException("Package version " + id() + " is gone"));
+        return requirePresent(registryPackage.version(id()), "Package version " + id());
     }
 
     /**
@@ -77,6 +85,24 @@ public final class RegistryPackageVersion {
      */
     public void restore() throws IOException {
         registryPackage.gateway().restoreVersion(registryPackage.type(), registryPackage.name(), id());
+    }
+
+    /**
+     * Returns the time the registry package version was created.
+     *
+     * @return the creation time
+     */
+    public Instant createdAt() {
+        return response.createdAt();
+    }
+
+    /**
+     * Returns the time the registry package version was last updated.
+     *
+     * @return the time of the last update
+     */
+    public Instant updatedAt() {
+        return response.updatedAt();
     }
 
     /**

@@ -1,5 +1,6 @@
 package io.github.piotr_janczukowicz.github.sdk.content;
 
+import static io.github.piotr_janczukowicz.github.sdk.internal.Resources.requirePresent;
 import static io.github.piotr_janczukowicz.util.ValidationUtils.requireNonNull;
 
 import io.github.piotr_janczukowicz.github.api.GitHub;
@@ -7,6 +8,8 @@ import io.github.piotr_janczukowicz.github.api.repositories.GitHubAutolink;
 import io.github.piotr_janczukowicz.github.sdk.Repository;
 import io.github.piotr_janczukowicz.github.sdk.internal.Internals;
 import java.io.IOException;
+import java.time.Instant;
+import java.util.Optional;
 
 /**
  * An autolink reference of a {@link Repository}, which turns text such as {@code TICKET-123} into a link to another
@@ -79,11 +82,11 @@ public final class Autolink {
      * Loads the autolink again ({@code GET /repos/{owner}/{repo}/autolinks/{autolink_id}}). This object is not changed.
      *
      * @return the autolink as GitHub holds it now
-     * @throws IOException if the transport fails
      * @throws IllegalStateException if the autolink is gone
+     * @throws IOException if the transport fails
      */
     public Autolink refresh() throws IOException {
-        return repository.autolink(id()).orElseThrow(() -> new IllegalStateException("Autolink " + id() + " is gone"));
+        return requirePresent(repository.autolink(id()), "Autolink " + id());
     }
 
     /**
@@ -94,6 +97,15 @@ public final class Autolink {
     public void delete() throws IOException {
         final GitHub github = Internals.github(repository);
         github.repositories().autolinks().deleteAutolink(repository.owner(), repository.name(), id());
+    }
+
+    /**
+     * Returns the time the autolink was last updated.
+     *
+     * @return the time of the last update, or empty when GitHub gives none
+     */
+    public Optional<Instant> updatedAt() {
+        return Optional.ofNullable(response.updatedAt());
     }
 
     /**

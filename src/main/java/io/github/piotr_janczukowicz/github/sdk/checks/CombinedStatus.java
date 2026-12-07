@@ -3,6 +3,7 @@ package io.github.piotr_janczukowicz.github.sdk.checks;
 import static io.github.piotr_janczukowicz.util.ValidationUtils.requireNonNull;
 
 import io.github.piotr_janczukowicz.github.api.commits.GitHubCombinedCommitStatus;
+import io.github.piotr_janczukowicz.github.api.commits.GitHubCombinedCommitStatusState;
 import io.github.piotr_janczukowicz.github.api.commits.GitHubSimpleCommitStatus;
 import io.github.piotr_janczukowicz.github.sdk.content.Commit;
 import java.util.List;
@@ -12,10 +13,6 @@ import java.util.List;
  * {@link #response()} gives the complete response for every field the accessors here do not cover.
  */
 public final class CombinedStatus {
-
-    private static final String SUCCESS = "success";
-    private static final String FAILURE = "failure";
-    private static final String PENDING = "pending";
 
     private final Commit commit;
     private final GitHubCombinedCommitStatus response;
@@ -43,12 +40,12 @@ public final class CombinedStatus {
     }
 
     /**
-     * Returns the combined state exactly as GitHub reports it: {@code failure}, {@code pending} or {@code success}.
-     * GitHub's specification types the field as text, so the SDK does not turn it into an enum.
+     * Returns the combined state as the client decoded it. The client maps a state it does not know to its own
+     * {@code UNRECOGNIZED} constant.
      *
      * @return the state
      */
-    public String state() {
+    public GitHubCombinedCommitStatusState state() {
         return response.state();
     }
 
@@ -57,8 +54,8 @@ public final class CombinedStatus {
      *
      * @return {@code true} when the combined state is {@code success}
      */
-    public boolean isSuccess() {
-        return SUCCESS.equals(response.state());
+    public boolean isSuccessful() {
+        return response.state() == GitHubCombinedCommitStatusState.SUCCESS;
     }
 
     /**
@@ -66,8 +63,8 @@ public final class CombinedStatus {
      *
      * @return {@code true} when the combined state is {@code failure}
      */
-    public boolean isFailure() {
-        return FAILURE.equals(response.state());
+    public boolean isFailed() {
+        return response.state() == GitHubCombinedCommitStatusState.FAILURE;
     }
 
     /**
@@ -76,7 +73,7 @@ public final class CombinedStatus {
      * @return {@code true} when the combined state is {@code pending}
      */
     public boolean isPending() {
-        return PENDING.equals(response.state());
+        return response.state() == GitHubCombinedCommitStatusState.PENDING;
     }
 
     /**

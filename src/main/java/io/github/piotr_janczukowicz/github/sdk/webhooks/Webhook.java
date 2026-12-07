@@ -1,5 +1,6 @@
 package io.github.piotr_janczukowicz.github.sdk.webhooks;
 
+import static io.github.piotr_janczukowicz.github.sdk.internal.Resources.requirePresent;
 import static io.github.piotr_janczukowicz.util.ValidationUtils.requireNonNull;
 
 import io.github.piotr_janczukowicz.github.api.repositories.GitHubHook;
@@ -7,6 +8,7 @@ import io.github.piotr_janczukowicz.github.api.repositories.GitHubUpdateWebhookP
 import io.github.piotr_janczukowicz.github.sdk.Repository;
 import io.github.piotr_janczukowicz.github.sdk.internal.Internals;
 import java.io.IOException;
+import java.time.Instant;
 import java.util.List;
 import java.util.Optional;
 
@@ -91,11 +93,11 @@ public final class Webhook {
      * Loads the webhook again ({@code GET /repos/{owner}/{repo}/hooks/{hook_id}}). This object is not changed.
      *
      * @return the webhook as GitHub holds it now
-     * @throws IOException if the transport fails
      * @throws IllegalStateException if the webhook is gone
+     * @throws IOException if the transport fails
      */
     public Webhook refresh() throws IOException {
-        return repository.webhook(id()).orElseThrow(() -> new IllegalStateException("Webhook " + id() + " is gone"));
+        return requirePresent(repository.webhook(id()), "Webhook " + id());
     }
 
     /**
@@ -108,6 +110,24 @@ public final class Webhook {
                 .repositories()
                 .webhooks()
                 .deleteWebhook(repository.owner(), repository.name(), id());
+    }
+
+    /**
+     * Returns the time the webhook was created.
+     *
+     * @return the creation time
+     */
+    public Instant createdAt() {
+        return response.createdAt();
+    }
+
+    /**
+     * Returns the time the webhook was last updated.
+     *
+     * @return the time of the last update
+     */
+    public Instant updatedAt() {
+        return response.updatedAt();
     }
 
     /**

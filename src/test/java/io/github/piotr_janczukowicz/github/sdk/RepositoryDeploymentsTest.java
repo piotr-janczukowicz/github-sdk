@@ -26,10 +26,8 @@ import io.github.piotr_janczukowicz.github.api.pages.GitHubCreatePagesSitePayloa
 import io.github.piotr_janczukowicz.github.api.pages.GitHubPagesApi;
 import io.github.piotr_janczukowicz.github.api.pages.GitHubPagesSite;
 import io.github.piotr_janczukowicz.github.api.pages.GitHubPagesSourcePath;
-import io.github.piotr_janczukowicz.github.pagination.GitHubPageRequest;
 import io.github.piotr_janczukowicz.github.sdk.deployments.Deployment;
 import io.github.piotr_janczukowicz.github.sdk.deployments.Environment;
-import io.github.piotr_janczukowicz.github.sdk.fixtures.DeploymentFixtures;
 import io.github.piotr_janczukowicz.github.sdk.pages.PagesSite;
 import io.github.piotr_janczukowicz.testsupport.UnitTest;
 import java.io.IOException;
@@ -50,15 +48,11 @@ class RepositoryDeploymentsTest {
 
     @Test
     void deployments_shouldStreamTheDeployments_whenTheyExist() throws IOException {
-        final GitHubDeployment listed = DeploymentFixtures.deployment();
+        final GitHubDeployment listed = SdkFixtures.deployment();
         when(github
                         .deployments()
                         .deployment()
-                        .listDeployments(
-                                eq(OWNER),
-                                eq(NAME),
-                                any(GitHubListDeploymentsFilter.class),
-                                any(GitHubPageRequest.class))
+                        .listDeployments(eq(OWNER), eq(NAME), any(GitHubListDeploymentsFilter.class))
                         .stream())
                 .thenReturn(Stream.of(listed));
 
@@ -82,7 +76,7 @@ class RepositoryDeploymentsTest {
     @Test
     void deployment_shouldReturnTheDeployment_whenGitHubHasIt() throws IOException {
         final GitHubDeploymentApi api = github.deployments().deployment();
-        final GitHubDeployment loaded = DeploymentFixtures.deployment();
+        final GitHubDeployment loaded = SdkFixtures.deployment();
         doReturn(Optional.of(loaded)).when(api).getDeployment(OWNER, NAME, 7007L);
 
         final Optional<Deployment> found = sut.deployment(7007L);
@@ -105,8 +99,8 @@ class RepositoryDeploymentsTest {
     }
 
     @Test
-    void deploy_shouldSwitchAutoMergeOff_whenOnlyRefAndEnvironmentAreGiven() throws IOException {
-        final GitHubDeployment created = DeploymentFixtures.deployment();
+    void createDeployment_shouldSwitchAutoMergeOff_whenOnlyRefAndEnvironmentAreGiven() throws IOException {
+        final GitHubDeployment created = SdkFixtures.deployment();
         final GitHubDeploymentApi api = github.deployments().deployment();
         doReturn(new GitHubCreateDeploymentResult.Created(created))
                 .when(api)
@@ -114,7 +108,7 @@ class RepositoryDeploymentsTest {
         final ArgumentCaptor<GitHubCreateDeploymentPayload> payload =
                 ArgumentCaptor.forClass(GitHubCreateDeploymentPayload.class);
 
-        final Deployment deployment = sut.deploy("main", "staging");
+        final Deployment deployment = sut.createDeployment("main", "staging");
 
         verify(api).createDeployment(eq(OWNER), eq(NAME), payload.capture());
         assertSoftly(softly -> {
@@ -128,47 +122,43 @@ class RepositoryDeploymentsTest {
     }
 
     @Test
-    void deploy_shouldThrowIllegalStateException_whenGitHubMergesInsteadOfDeploying() throws IOException {
+    void createDeployment_shouldThrowIllegalStateException_whenGitHubMergesInsteadOfDeploying() throws IOException {
         final GitHubDeploymentApi api = github.deployments().deployment();
         doReturn(new GitHubCreateDeploymentResult.Accepted(new GitHubDeploymentMergedBranch("Auto-merged main")))
                 .when(api)
                 .createDeployment(eq(OWNER), eq(NAME), any(GitHubCreateDeploymentPayload.class));
         final GitHubCreateDeploymentPayload payload = mock(GitHubCreateDeploymentPayload.class);
 
-        final Throwable thrown = catchThrowable(() -> sut.deploy(payload));
+        final Throwable thrown = catchThrowable(() -> sut.createDeployment(payload));
 
         assertThat(thrown).isInstanceOf(IllegalStateException.class).hasMessage("Auto-merged main");
     }
 
     @Test
-    void deploy_shouldThrowIllegalArgumentException_whenRefIsBlank() {
-        final Throwable thrown = catchThrowable(() -> sut.deploy(" ", "staging"));
+    void createDeployment_shouldThrowIllegalArgumentException_whenRefIsBlank() {
+        final Throwable thrown = catchThrowable(() -> sut.createDeployment(" ", "staging"));
 
         assertThat(thrown).isInstanceOf(IllegalArgumentException.class).hasMessageContaining("ref");
     }
 
     @Test
-    void deploy_shouldThrowIllegalArgumentException_whenEnvironmentIsBlank() {
-        final Throwable thrown = catchThrowable(() -> sut.deploy("main", " "));
+    void createDeployment_shouldThrowIllegalArgumentException_whenEnvironmentIsBlank() {
+        final Throwable thrown = catchThrowable(() -> sut.createDeployment("main", " "));
 
         assertThat(thrown).isInstanceOf(IllegalArgumentException.class).hasMessageContaining("environment");
     }
 
     @Test
-    void deploy_shouldThrowNullPointerException_whenPayloadIsNull() {
-        final Throwable thrown = catchThrowable(() -> sut.deploy(null));
+    void createDeployment_shouldThrowNullPointerException_whenPayloadIsNull() {
+        final Throwable thrown = catchThrowable(() -> sut.createDeployment(null));
 
         assertThat(thrown).isInstanceOf(NullPointerException.class).hasMessageContaining("payload");
     }
 
     @Test
     void environments_shouldStreamTheEnvironments_whenTheyExist() throws IOException {
-        final GitHubEnvironment listed = DeploymentFixtures.environment();
-        when(github
-                        .deployments()
-                        .environments()
-                        .getAllEnvironments(eq(OWNER), eq(NAME), any(GitHubPageRequest.class))
-                        .stream())
+        final GitHubEnvironment listed = SdkFixtures.environment();
+        when(github.deployments().environments().getAllEnvironments(eq(OWNER), eq(NAME)).stream())
                 .thenReturn(Stream.of(listed));
 
         final List<Environment> environments = sut.environments().toList();
@@ -184,7 +174,7 @@ class RepositoryDeploymentsTest {
     @Test
     void environment_shouldReturnTheEnvironment_whenGitHubHasIt() throws IOException {
         final GitHubDeploymentsEnvironmentsApi api = github.deployments().environments();
-        final GitHubEnvironment loaded = DeploymentFixtures.environment();
+        final GitHubEnvironment loaded = SdkFixtures.environment();
         doReturn(Optional.of(loaded)).when(api).getEnvironment(OWNER, NAME, "staging");
 
         final Optional<Environment> found = sut.environment("staging");
@@ -215,7 +205,7 @@ class RepositoryDeploymentsTest {
 
     @Test
     void saveEnvironment_shouldSendAnEmptyPayload_whenOnlyTheNameIsGiven() throws IOException {
-        final GitHubEnvironment saved = DeploymentFixtures.environment();
+        final GitHubEnvironment saved = SdkFixtures.environment();
         final GitHubDeploymentsEnvironmentsApi api = github.deployments().environments();
         doReturn(Optional.empty()).when(api).getEnvironment(OWNER, NAME, "staging");
         doReturn(saved)
@@ -237,7 +227,7 @@ class RepositoryDeploymentsTest {
 
     @Test
     void saveEnvironment_shouldReturnTheExisting_whenTheEnvironmentExists() throws IOException {
-        final GitHubEnvironment existing = DeploymentFixtures.environment();
+        final GitHubEnvironment existing = SdkFixtures.environment();
         final GitHubDeploymentsEnvironmentsApi api = github.deployments().environments();
         doReturn(Optional.of(existing)).when(api).getEnvironment(OWNER, NAME, "staging");
 
@@ -251,7 +241,7 @@ class RepositoryDeploymentsTest {
     void saveEnvironment_shouldSendThePayload_whenOneIsGiven() throws IOException {
         final GitHubCreateOrUpdateEnvironmentPayload payload = mock(GitHubCreateOrUpdateEnvironmentPayload.class);
         final GitHubDeploymentsEnvironmentsApi api = github.deployments().environments();
-        doReturn(DeploymentFixtures.environment()).when(api).createOrUpdateEnvironment(OWNER, NAME, "staging", payload);
+        doReturn(SdkFixtures.environment()).when(api).createOrUpdateEnvironment(OWNER, NAME, "staging", payload);
 
         final Environment environment = sut.saveEnvironment("staging", payload);
 
@@ -267,7 +257,7 @@ class RepositoryDeploymentsTest {
 
     @Test
     void pages_shouldReturnTheSite_whenTheRepositoryHasOne() throws IOException {
-        final GitHubPagesSite site = DeploymentFixtures.pagesSite();
+        final GitHubPagesSite site = SdkFixtures.pagesSite();
         final GitHubPagesApi api = github.pages();
         doReturn(Optional.of(site)).when(api).getPages(OWNER, NAME);
 
@@ -291,7 +281,7 @@ class RepositoryDeploymentsTest {
 
     @Test
     void enablePages_shouldBuildFromTheRootOfTheBranch_whenOnlyTheBranchIsGiven() throws IOException {
-        final GitHubPagesSite site = DeploymentFixtures.pagesSite();
+        final GitHubPagesSite site = SdkFixtures.pagesSite();
         final GitHubPagesApi api = github.pages();
         doReturn(site).when(api).createPagesSite(eq(OWNER), eq(NAME), any(GitHubCreatePagesSitePayload.class));
         final ArgumentCaptor<GitHubCreatePagesSitePayload> payload =

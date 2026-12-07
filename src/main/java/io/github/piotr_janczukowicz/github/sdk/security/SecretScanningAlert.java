@@ -1,5 +1,6 @@
 package io.github.piotr_janczukowicz.github.sdk.security;
 
+import static io.github.piotr_janczukowicz.github.sdk.internal.Resources.requirePresent;
 import static io.github.piotr_janczukowicz.util.ValidationUtils.requireNonNull;
 
 import io.github.piotr_janczukowicz.github.api.GitHub;
@@ -7,12 +8,12 @@ import io.github.piotr_janczukowicz.github.api.secretscanning.GitHubSecretScanni
 import io.github.piotr_janczukowicz.github.api.secretscanning.GitHubSecretScanningAlertState;
 import io.github.piotr_janczukowicz.github.api.secretscanning.GitHubSecretScanningAlertWithMetadata;
 import io.github.piotr_janczukowicz.github.api.secretscanning.GitHubSecretScanningLocation;
-import io.github.piotr_janczukowicz.github.api.secretscanning.GitHubUpdateSecretScanningAlertPayload;
-import io.github.piotr_janczukowicz.github.pagination.GitHubPageRequest;
+import io.github.piotr_janczukowicz.github.api.secretscanning.GitHubUpdateSecretScanningAlertPayloadBuilder;
 import io.github.piotr_janczukowicz.github.sdk.Repository;
 import io.github.piotr_janczukowicz.github.sdk.internal.Internals;
 import io.github.piotr_janczukowicz.json.OptionalNull;
 import java.io.IOException;
+import java.time.Instant;
 import java.util.Optional;
 import java.util.stream.Stream;
 import org.jspecify.annotations.Nullable;
@@ -121,19 +122,17 @@ public final class SecretScanningAlert {
      * not changed.
      *
      * @return the alert as GitHub holds it now
-     * @throws IOException if the transport fails
      * @throws IllegalStateException if the alert is gone
+     * @throws IOException if the transport fails
      */
     public SecretScanningAlert refresh() throws IOException {
-        return repository
-                .secretScanningAlert(number())
-                .orElseThrow(() -> new IllegalStateException("Secret scanning alert " + number() + " is gone"));
+        return requirePresent(repository.secretScanningAlert(number()), "Secret scanning alert " + number());
     }
 
     /**
      * Lists the places the secret was found ({@code GET
-     * /repos/{owner}/{repo}/secret-scanning/alerts/{alert_number}/locations}) as GitHub returns them. Pages are fetched
-     * only as the stream is consumed; transport failures during iteration are {@link java.io.UncheckedIOException}.
+     * /repos/{owner}/{repo}/secret-scanning/alerts/{alert_number}/locations}) as GitHub returns them. The stream is
+     * lazy and can be used once.
      *
      * @return the locations
      * @throws IOException if the first page cannot be loaded
@@ -142,7 +141,7 @@ public final class SecretScanningAlert {
         return github()
                 .secretScanning()
                 .alerts()
-                .listLocationsForAlert(repository.owner(), repository.name(), number(), GitHubPageRequest.byPage())
+                .listLocationsForAlert(repository.owner(), repository.name(), number())
                 .stream();
     }
 
@@ -188,6 +187,24 @@ public final class SecretScanningAlert {
     }
 
     /**
+     * Returns the time the secret scanning alert was created.
+     *
+     * @return the creation time, or empty when GitHub gives none
+     */
+    public Optional<Instant> createdAt() {
+        return Optional.ofNullable(response.createdAt());
+    }
+
+    /**
+     * Returns the time the secret scanning alert was last updated.
+     *
+     * @return the time of the last update, or empty when GitHub gives none
+     */
+    public Optional<Instant> updatedAt() {
+        return Optional.ofNullable(response.updatedAt());
+    }
+
+    /**
      * Returns the complete response this object was built from, including the detected secret. The record prints the
      * secret in its {@code toString()}, so do not log it or put it in a message; the accessors of this class never
      * expose the secret.
@@ -214,8 +231,11 @@ public final class SecretScanningAlert {
                                 repository.owner(),
                                 repository.name(),
                                 number(),
-                                new GitHubUpdateSecretScanningAlertPayload(
-                                        state, sentResolution, sentComment, null, null)));
+                                GitHubUpdateSecretScanningAlertPayloadBuilder.builder()
+                                        .state(state)
+                                        .resolution(sentResolution)
+                                        .resolutionComment(sentComment)
+                                        .build()));
     }
 
     private GitHub github() {

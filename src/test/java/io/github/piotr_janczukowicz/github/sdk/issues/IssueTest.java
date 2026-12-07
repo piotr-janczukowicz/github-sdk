@@ -15,6 +15,7 @@ import io.github.piotr_janczukowicz.github.api.common.GitHubIssue;
 import io.github.piotr_janczukowicz.github.api.common.GitHubIssueBuilder;
 import io.github.piotr_janczukowicz.github.api.common.GitHubIssueComment;
 import io.github.piotr_janczukowicz.github.api.common.GitHubIssueLabel;
+import io.github.piotr_janczukowicz.github.api.common.GitHubIssueState;
 import io.github.piotr_janczukowicz.github.api.common.GitHubMilestone;
 import io.github.piotr_janczukowicz.github.api.common.GitHubSimpleUser;
 import io.github.piotr_janczukowicz.github.api.issues.GitHubAddAssigneesAssignee;
@@ -22,15 +23,13 @@ import io.github.piotr_janczukowicz.github.api.issues.GitHubAddAssigneesPayload;
 import io.github.piotr_janczukowicz.github.api.issues.GitHubAddLabelsLabel;
 import io.github.piotr_janczukowicz.github.api.issues.GitHubAddLabelsPayload;
 import io.github.piotr_janczukowicz.github.api.issues.GitHubCreateCommentPayload;
-import io.github.piotr_janczukowicz.github.api.issues.GitHubIssueUpdateState;
 import io.github.piotr_janczukowicz.github.api.issues.GitHubRemoveAssigneesPayload;
 import io.github.piotr_janczukowicz.github.api.issues.GitHubSetLabelsLabel;
 import io.github.piotr_janczukowicz.github.api.issues.GitHubSetLabelsPayload;
-import io.github.piotr_janczukowicz.github.api.issues.GitHubUpdatePayload;
+import io.github.piotr_janczukowicz.github.api.issues.GitHubUpdateIssuePayload;
 import io.github.piotr_janczukowicz.github.sdk.GitHubSdk;
 import io.github.piotr_janczukowicz.github.sdk.Repository;
-import io.github.piotr_janczukowicz.github.sdk.fixtures.IssuesFixtures;
-import io.github.piotr_janczukowicz.github.sdk.fixtures.RepositoryContentFixtures;
+import io.github.piotr_janczukowicz.github.sdk.User;
 import io.github.piotr_janczukowicz.testsupport.UnitTest;
 import java.io.IOException;
 import java.util.List;
@@ -57,14 +56,14 @@ class IssueTest {
             softly.assertThat(sut.repository()).isSameAs(repository);
             softly.assertThat(sut.number()).isEqualTo(NUMBER);
             softly.assertThat(sut.title()).isEqualTo("Found a bug");
-            softly.assertThat(sut.state()).isEqualTo(IssueState.OPEN);
+            softly.assertThat(sut.state()).isEqualTo(GitHubIssueState.OPEN);
             softly.assertThat(sut.response()).isSameAs(response);
         });
     }
 
     @Test
     void author_shouldBeEmpty_whenTheResponseHasNoUser() {
-        final Optional<GitHubSimpleUser> author = sut.author();
+        final Optional<User> author = sut.author();
 
         assertThat(author).isEmpty();
     }
@@ -72,43 +71,48 @@ class IssueTest {
     @Test
     void author_shouldReturnTheUser_whenTheResponseHasOne() {
         final GitHubSimpleUser user = mock(GitHubSimpleUser.class);
+        when(user.login()).thenReturn("hubot");
         final Issue withAuthor = new Issue(
                 repository, GitHubIssueBuilder.builder(response).user(user).build());
 
-        final Optional<GitHubSimpleUser> author = withAuthor.author();
+        final Optional<User> author = withAuthor.author();
 
-        assertThat(author).containsSame(user);
+        assertThat(author.map(User::login)).contains("hubot");
     }
 
     @Test
     void close_shouldSendClosedAndReturnTheReloadedIssue_whenUpdateSucceeds() throws IOException {
-        final GitHubIssue reloaded =
-                GitHubIssueBuilder.builder(response).state("closed").build();
+        final GitHubIssue reloaded = GitHubIssueBuilder.builder(response)
+                .state(GitHubIssueState.CLOSED)
+                .build();
         when(github.issues().issue().get(OWNER, NAME, NUMBER)).thenReturn(Optional.of(reloaded));
-        final ArgumentCaptor<GitHubUpdatePayload> payload = ArgumentCaptor.forClass(GitHubUpdatePayload.class);
+        final ArgumentCaptor<GitHubUpdateIssuePayload> payload =
+                ArgumentCaptor.forClass(GitHubUpdateIssuePayload.class);
 
         final Issue closed = sut.close();
 
         verify(github.issues().issue()).update(eq(OWNER), eq(NAME), eq(NUMBER), payload.capture());
         assertSoftly(softly -> {
-            softly.assertThat(payload.getValue().state()).isEqualTo(GitHubIssueUpdateState.CLOSED);
+            softly.assertThat(payload.getValue().state()).isEqualTo(GitHubIssueState.CLOSED);
             softly.assertThat(closed.response()).isSameAs(reloaded);
-            softly.assertThat(sut.state()).isEqualTo(IssueState.OPEN);
+            softly.assertThat(sut.state()).isEqualTo(GitHubIssueState.OPEN);
         });
     }
 
     @Test
     void reopen_shouldSendOpenAndReturnTheReloadedIssue_whenUpdateSucceeds() throws IOException {
-        final GitHubIssue reloaded =
-                GitHubIssueBuilder.builder(response).state("open").build();
+        final GitHubIssue reloaded = GitHubIssueBuilder.builder(response)
+                .state(GitHubIssueState.OPEN)
+                .build();
         when(github.issues().issue().get(OWNER, NAME, NUMBER)).thenReturn(Optional.of(reloaded));
-        final ArgumentCaptor<GitHubUpdatePayload> payload = ArgumentCaptor.forClass(GitHubUpdatePayload.class);
+        final ArgumentCaptor<GitHubUpdateIssuePayload> payload =
+                ArgumentCaptor.forClass(GitHubUpdateIssuePayload.class);
 
         final Issue reopened = sut.reopen();
 
         verify(github.issues().issue()).update(eq(OWNER), eq(NAME), eq(NUMBER), payload.capture());
         assertSoftly(softly -> {
-            softly.assertThat(payload.getValue().state()).isEqualTo(GitHubIssueUpdateState.OPEN);
+            softly.assertThat(payload.getValue().state()).isEqualTo(GitHubIssueState.OPEN);
             softly.assertThat(reopened.response()).isSameAs(reloaded);
         });
     }
@@ -147,21 +151,37 @@ class IssueTest {
 
     @Test
     void labels_shouldBeEmpty_whenTheResponseHasNone() {
-        final List<GitHubIssueLabel> labels = sut.labels();
+        final List<Label> labels = sut.labels();
 
         assertThat(labels).isEmpty();
     }
 
     @Test
-    void labels_shouldReturnTheLabelsOfTheResponse_whenTheyArePresent() {
-        final GitHubIssueLabel label = mock(GitHubIssueLabel.class);
+    void labels_shouldReturnLabelHandles_whenTheyArePresent() {
         final Issue labelled = new Issue(
                 repository,
-                GitHubIssueBuilder.builder(response).labels(List.of(label)).build());
+                GitHubIssueBuilder.builder(response)
+                        .labels(List.of(GitHubIssueLabel.ofText("bug")))
+                        .build());
 
-        final List<GitHubIssueLabel> labels = labelled.labels();
+        final List<Label> labels = labelled.labels();
 
-        assertThat(labels).containsExactly(label);
+        assertSoftly(softly -> {
+            softly.assertThat(labels).extracting(Label::name).containsExactly("bug");
+            softly.assertThat(labels).extracting(Label::repository).containsExactly(repository);
+        });
+    }
+
+    @Test
+    void labels_shouldLeaveOutLabelsWithoutName_whenGitHubListsOne() {
+        final GitHubIssueLabel unnamed = mock(GitHubIssueLabel.class);
+        final Issue labelled = new Issue(
+                repository,
+                GitHubIssueBuilder.builder(response).labels(List.of(unnamed)).build());
+
+        final List<Label> labels = labelled.labels();
+
+        assertThat(labels).isEmpty();
     }
 
     @Test
@@ -173,7 +193,7 @@ class IssueTest {
 
     @Test
     void milestone_shouldWrapTheMilestoneOfTheResponse_whenTheResponseHasOne() {
-        final GitHubMilestone milestoneResponse = RepositoryContentFixtures.milestone();
+        final GitHubMilestone milestoneResponse = IssuesFixtures.milestone();
         final Issue planned = new Issue(
                 repository,
                 GitHubIssueBuilder.builder(response)
@@ -191,21 +211,22 @@ class IssueTest {
 
     @Test
     void assignees_shouldBeEmpty_whenTheResponseHasNone() {
-        final List<GitHubSimpleUser> assignees = sut.assignees();
+        final List<User> assignees = sut.assignees();
 
         assertThat(assignees).isEmpty();
     }
 
     @Test
-    void assignees_shouldReturnTheUsersOfTheResponse_whenTheyArePresent() {
+    void assignees_shouldReturnUserHandles_whenTheyArePresent() {
         final GitHubSimpleUser user = mock(GitHubSimpleUser.class);
+        when(user.login()).thenReturn("hubot");
         final Issue assigned = new Issue(
                 repository,
                 GitHubIssueBuilder.builder(response).assignees(List.of(user)).build());
 
-        final List<GitHubSimpleUser> assignees = assigned.assignees();
+        final List<User> assignees = assigned.assignees();
 
-        assertThat(assignees).containsExactly(user);
+        assertThat(assignees).extracting(User::login).containsExactly("hubot");
     }
 
     @Test
@@ -233,13 +254,13 @@ class IssueTest {
     }
 
     @Test
-    void setLabels_shouldSendTheNamesAndReturnTheReloadedIssue_whenCalled() throws IOException {
+    void replaceLabels_shouldSendTheNamesAndReturnTheReloadedIssue_whenCalled() throws IOException {
         final GitHubIssue reloaded =
                 GitHubIssueBuilder.builder(response).comments(1).build();
         when(github.issues().issue().get(OWNER, NAME, NUMBER)).thenReturn(Optional.of(reloaded));
         final ArgumentCaptor<GitHubSetLabelsPayload> payload = ArgumentCaptor.forClass(GitHubSetLabelsPayload.class);
 
-        final Issue labelled = sut.setLabels(List.of("bug"));
+        final Issue labelled = sut.replaceLabels(List.of("bug"));
 
         verify(github.issues().labels()).setLabels(eq(OWNER), eq(NAME), eq(NUMBER), payload.capture());
         assertSoftly(softly -> {
@@ -402,8 +423,8 @@ class IssueTest {
     }
 
     @Test
-    void setLabels_shouldThrowIllegalArgumentException_whenALabelIsBlank() {
-        final Throwable thrown = catchThrowable(() -> sut.setLabels(List.of("bug", " ")));
+    void replaceLabels_shouldThrowIllegalArgumentException_whenALabelIsBlank() {
+        final Throwable thrown = catchThrowable(() -> sut.replaceLabels(List.of("bug", " ")));
 
         assertThat(thrown).isInstanceOf(IllegalArgumentException.class).hasMessageContaining("names");
     }

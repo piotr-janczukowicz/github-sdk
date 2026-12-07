@@ -35,16 +35,16 @@ class RepositoryStatisticsTest {
         final GitHubContributorActivity contributor = mock(GitHubContributorActivity.class);
         doReturn(List.of(contributor)).when(api).getContributorsStats(OWNER, NAME);
 
-        final List<GitHubContributorActivity> contributors = sut.contributors();
+        final Optional<List<GitHubContributorActivity>> contributors = sut.contributors();
 
-        assertThat(contributors).containsExactly(contributor);
+        assertThat(contributors).hasValue(List.of(contributor));
     }
 
     @Test
     void contributors_shouldBeEmpty_whenGitHubIsStillComputing() throws IOException {
         doReturn(List.of()).when(api).getContributorsStats(OWNER, NAME);
 
-        final List<GitHubContributorActivity> contributors = sut.contributors();
+        final Optional<List<GitHubContributorActivity>> contributors = sut.contributors();
 
         assertThat(contributors).isEmpty();
     }
@@ -54,9 +54,9 @@ class RepositoryStatisticsTest {
         final GitHubCommitActivity week = mock(GitHubCommitActivity.class);
         doReturn(List.of(week)).when(api).getCommitActivityStats(OWNER, NAME);
 
-        final List<GitHubCommitActivity> weeks = sut.commitActivity();
+        final Optional<List<GitHubCommitActivity>> weeks = sut.commitActivity();
 
-        assertThat(weeks).containsExactly(week);
+        assertThat(weeks).hasValue(List.of(week));
     }
 
     @Test
@@ -108,8 +108,8 @@ class RepositoryStatisticsTest {
     }
 
     @Test
-    void constructor_shouldThrowNullPointerException_whenRepositoryIsNull() {
-        final Throwable thrown = catchThrowable(() -> new RepositoryStatistics(null));
+    void forRepository_shouldThrowNullPointerException_whenRepositoryIsNull() {
+        final Throwable thrown = catchThrowable(() -> RepositoryStatistics.forRepository(null));
 
         assertThat(thrown).isInstanceOf(NullPointerException.class).hasMessageContaining("repository");
     }

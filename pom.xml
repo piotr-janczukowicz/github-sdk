@@ -5,7 +5,7 @@
   <parent>
     <groupId>io.github.piotr-janczukowicz</groupId>
     <artifactId>common-parent</artifactId>
-    <version>18</version>
+    <version>19</version>
     <relativePath/>
   </parent>
 
@@ -18,8 +18,8 @@
   <url>https://github.com/piotr-janczukowicz/github-sdk</url>
 
   <properties>
-    <github-rest-client.version>2026.3.10.7</github-rest-client.version>
-    <common-core.version>9</common-core.version>
+    <github-rest-client.version>2026.3.10.8</github-rest-client.version>
+    <common-core.version>10</common-core.version>
   </properties>
 
   <dependencies>
@@ -33,7 +33,23 @@
       <groupId>io.github.piotr-janczukowicz</groupId>
       <artifactId>common-core</artifactId>
       <version>${common-core.version}</version>
+      <scope>compile</scope>
+    </dependency>
+    <dependency>
+      <groupId>io.github.piotr-janczukowicz</groupId>
+      <artifactId>common-core</artifactId>
+      <version>${common-core.version}</version>
       <type>test-jar</type>
+      <scope>test</scope>
+    </dependency>
+    <dependency>
+      <groupId>com.tngtech.archunit</groupId>
+      <artifactId>archunit-junit6</artifactId>
+      <scope>test</scope>
+    </dependency>
+    <dependency>
+      <groupId>org.wiremock</groupId>
+      <artifactId>wiremock</artifactId>
       <scope>test</scope>
     </dependency>
   </dependencies>
@@ -61,27 +77,4 @@
       </plugin>
     </plugins>
   </build>
-
-  <profiles>
-    <profile>
-      <id>smoke</id>
-      <properties>
-        <jacoco.skip>true</jacoco.skip>
-      </properties>
-      <build>
-        <plugins>
-          <plugin>
-            <groupId>org.apache.maven.plugins</groupId>
-            <artifactId>maven-failsafe-plugin</artifactId>
-            <configuration>
-              <groups combine.self="override">smoke</groups>
-              <includes combine.children="override">
-                <include>**/smoke/*SmokeIT.java</include>
-              </includes>
-            </configuration>
-          </plugin>
-        </plugins>
-      </build>
-    </profile>
-  </profiles>
 </project>

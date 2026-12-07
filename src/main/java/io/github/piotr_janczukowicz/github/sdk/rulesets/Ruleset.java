@@ -1,19 +1,23 @@
 package io.github.piotr_janczukowicz.github.sdk.rulesets;
 
+import static io.github.piotr_janczukowicz.github.sdk.internal.Resources.requirePresent;
 import static io.github.piotr_janczukowicz.util.ValidationUtils.requireNonNull;
 
 import io.github.piotr_janczukowicz.github.api.GitHub;
 import io.github.piotr_janczukowicz.github.api.common.GitHubRepositoryRule;
 import io.github.piotr_janczukowicz.github.api.common.GitHubRepositoryRuleEnforcement;
 import io.github.piotr_janczukowicz.github.api.common.GitHubRepositoryRuleset;
+import io.github.piotr_janczukowicz.github.api.common.GitHubRepositoryRulesetAnyOfConditions;
 import io.github.piotr_janczukowicz.github.api.common.GitHubRepositoryRulesetBypassActor;
 import io.github.piotr_janczukowicz.github.api.common.GitHubRepositoryRulesetTarget;
 import io.github.piotr_janczukowicz.github.api.common.GitHubRulesetVersion;
 import io.github.piotr_janczukowicz.github.sdk.Repository;
 import io.github.piotr_janczukowicz.github.sdk.internal.Internals;
 import java.io.IOException;
+import java.time.Instant;
 import java.util.List;
 import java.util.Objects;
+import java.util.Optional;
 import java.util.stream.Stream;
 
 /**
@@ -111,11 +115,11 @@ public final class Ruleset {
      * Loads the ruleset again ({@code GET /repos/{owner}/{repo}/rulesets/{ruleset_id}}). This object is not changed.
      *
      * @return the ruleset as GitHub holds it now
-     * @throws IOException if the transport fails
      * @throws IllegalStateException if the ruleset is gone
+     * @throws IOException if the transport fails
      */
     public Ruleset refresh() throws IOException {
-        return repository.ruleset(id()).orElseThrow(() -> new IllegalStateException("Ruleset " + id() + " is gone"));
+        return requirePresent(repository.ruleset(id()), "Ruleset " + id());
     }
 
     /**
@@ -123,7 +127,7 @@ public final class Ruleset {
      *
      * @return a new update for this ruleset
      */
-    public RulesetUpdate edit() {
+    public RulesetUpdate update() {
         return new RulesetUpdate(this);
     }
 
@@ -149,6 +153,33 @@ public final class Ruleset {
      */
     public void delete() throws IOException {
         github().repositories().rules().deleteRepoRuleset(repository.owner(), repository.name(), id());
+    }
+
+    /**
+     * Returns the branch, tag and repository conditions under which the ruleset applies.
+     *
+     * @return the conditions, or empty when the ruleset has none
+     */
+    public Optional<GitHubRepositoryRulesetAnyOfConditions> conditions() {
+        return Optional.ofNullable(response.conditions());
+    }
+
+    /**
+     * Returns the time the ruleset was created.
+     *
+     * @return the creation time, or empty when GitHub gives none
+     */
+    public Optional<Instant> createdAt() {
+        return Optional.ofNullable(response.createdAt());
+    }
+
+    /**
+     * Returns the time the ruleset was last updated.
+     *
+     * @return the time of the last update, or empty when GitHub gives none
+     */
+    public Optional<Instant> updatedAt() {
+        return Optional.ofNullable(response.updatedAt());
     }
 
     /**

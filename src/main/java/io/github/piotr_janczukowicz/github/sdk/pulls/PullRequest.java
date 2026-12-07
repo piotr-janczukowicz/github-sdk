@@ -1,34 +1,42 @@
 package io.github.piotr_janczukowicz.github.sdk.pulls;
 
+import static io.github.piotr_janczukowicz.github.sdk.internal.Resources.requirePresent;
 import static io.github.piotr_janczukowicz.util.ValidationUtils.requireAtLeast;
+import static io.github.piotr_janczukowicz.util.ValidationUtils.requireNonEmpty;
 import static io.github.piotr_janczukowicz.util.ValidationUtils.requireNonNull;
 import static io.github.piotr_janczukowicz.util.ValidationUtils.requireNotBlank;
+import static io.github.piotr_janczukowicz.util.ValidationUtils.requireNotBlankElements;
 
 import io.github.piotr_janczukowicz.github.api.GitHub;
-import io.github.piotr_janczukowicz.github.api.common.GitHubCommit;
 import io.github.piotr_janczukowicz.github.api.common.GitHubDiffEntry;
 import io.github.piotr_janczukowicz.github.api.common.GitHubPullRequestUpdateState;
-import io.github.piotr_janczukowicz.github.api.common.GitHubSimpleUser;
 import io.github.piotr_janczukowicz.github.api.pullrequests.GitHubCreateReviewCommentPayload;
+import io.github.piotr_janczukowicz.github.api.pullrequests.GitHubCreateReviewCommentPayloadBuilder;
 import io.github.piotr_janczukowicz.github.api.pullrequests.GitHubCreateReviewPayload;
+import io.github.piotr_janczukowicz.github.api.pullrequests.GitHubCreateReviewPayloadBuilder;
 import io.github.piotr_janczukowicz.github.api.pullrequests.GitHubMergePullRequestAsyncPayload;
+import io.github.piotr_janczukowicz.github.api.pullrequests.GitHubMergePullRequestAsyncPayloadBuilder;
 import io.github.piotr_janczukowicz.github.api.pullrequests.GitHubMergePullRequestPayload;
+import io.github.piotr_janczukowicz.github.api.pullrequests.GitHubMergePullRequestPayloadBuilder;
 import io.github.piotr_janczukowicz.github.api.pullrequests.GitHubPullRequest;
 import io.github.piotr_janczukowicz.github.api.pullrequests.GitHubPullRequestBranchUpdateResult;
 import io.github.piotr_janczukowicz.github.api.pullrequests.GitHubPullRequestMergeAsyncResult;
 import io.github.piotr_janczukowicz.github.api.pullrequests.GitHubPullRequestMergeMethod;
 import io.github.piotr_janczukowicz.github.api.pullrequests.GitHubPullRequestReviewEvent;
 import io.github.piotr_janczukowicz.github.api.pullrequests.GitHubPullRequestReviewRequest;
-import io.github.piotr_janczukowicz.github.api.pullrequests.GitHubRemoveReviewersPayload;
-import io.github.piotr_janczukowicz.github.api.pullrequests.GitHubRequestReviewersPayload;
+import io.github.piotr_janczukowicz.github.api.pullrequests.GitHubRemoveReviewersPayloadBuilder;
+import io.github.piotr_janczukowicz.github.api.pullrequests.GitHubRequestReviewersPayloadBuilder;
 import io.github.piotr_janczukowicz.github.api.pullrequests.GitHubUpdatePullRequestBranchPayload;
 import io.github.piotr_janczukowicz.github.api.pullrequests.GitHubUpdatePullRequestPayload;
+import io.github.piotr_janczukowicz.github.api.pullrequests.GitHubUpdatePullRequestPayloadBuilder;
 import io.github.piotr_janczukowicz.github.sdk.Repository;
-import io.github.piotr_janczukowicz.github.sdk.internal.Arguments;
+import io.github.piotr_janczukowicz.github.sdk.User;
+import io.github.piotr_janczukowicz.github.sdk.content.Commit;
 import io.github.piotr_janczukowicz.github.sdk.internal.Internals;
 import io.github.piotr_janczukowicz.github.sdk.issues.Issue;
-import io.github.piotr_janczukowicz.util.ValidationUtils;
 import java.io.IOException;
+import java.time.Instant;
+import java.util.List;
 import java.util.Optional;
 import java.util.stream.Stream;
 import org.jspecify.annotations.Nullable;
@@ -87,21 +95,22 @@ public final class PullRequest {
     }
 
     /**
-     * Returns the pull request state. A merged pull request is closed.
+     * Returns the pull request state as the client decoded it. A merged pull request is closed; {@link #isMerged()}
+     * tells the two apart. The client maps a state it does not know to its own {@code UNRECOGNIZED} constant.
      *
      * @return the state
      */
-    public PullRequestState state() {
-        return PullRequestState.from(response.state());
+    public GitHubPullRequestUpdateState state() {
+        return response.state();
     }
 
     /**
      * Returns the user who opened the pull request.
      *
-     * @return the author
+     * @return a handle of the author
      */
-    public GitHubSimpleUser author() {
-        return response.user();
+    public User author() {
+        return Internals.userHandle(Internals.sdk(repository), response.user().login());
     }
 
     /**
@@ -126,18 +135,16 @@ public final class PullRequest {
      * Loads the pull request again ({@code GET /repos/{owner}/{repo}/pulls/{pull_number}}). This object is not changed.
      *
      * @return the pull request as GitHub holds it now
-     * @throws IOException if the transport fails
      * @throws IllegalStateException if the pull request is gone
+     * @throws IOException if the transport fails
      */
     public PullRequest refresh() throws IOException {
-        return repository
-                .pullRequest(number())
-                .orElseThrow(() -> new IllegalStateException("Pull request " + number() + " is gone"));
+        return requirePresent(repository.pullRequest(number()), "Pull request " + number());
     }
 
     /**
-     * Lists the changed files ({@code GET /repos/{owner}/{repo}/pulls/{pull_number}/files}). Pages are fetched only as
-     * the stream is consumed; transport failures during iteration are {@link java.io.UncheckedIOException}.
+     * Lists the changed files ({@code GET /repos/{owner}/{repo}/pulls/{pull_number}/files}). The stream is lazy and can
+     * be used once.
      *
      * @return the changed files
      * @throws IOException if the first page cannot be loaded
@@ -151,18 +158,20 @@ public final class PullRequest {
     }
 
     /**
-     * Lists the commits ({@code GET /repos/{owner}/{repo}/pulls/{pull_number}/commits}). Pages are fetched only as the
-     * stream is consumed; transport failures during iteration are {@link java.io.UncheckedIOException}.
+     * Lists the commits ({@code GET /repos/{owner}/{repo}/pulls/{pull_number}/commits}). GitHub's list leaves out the
+     * changed files and the statistics, so the {@link Commit#response()} of a listed commit holds neither. The stream
+     * is lazy and can be used once.
      *
      * @return the commits, oldest first
      * @throws IOException if the first page cannot be loaded
      */
-    public Stream<GitHubCommit> commits() throws IOException {
+    public Stream<Commit> commits() throws IOException {
         return github()
                 .pullRequests()
                 .pullRequest()
                 .listCommits(repository.owner(), repository.name(), number())
-                .stream();
+                .stream()
+                .map(listed -> new Commit(repository, listed));
     }
 
     /**
@@ -181,7 +190,9 @@ public final class PullRequest {
      * @throws IOException if the transport fails
      */
     public PullRequest close() throws IOException {
-        return apply(new GitHubUpdatePullRequestPayload(null, null, GitHubPullRequestUpdateState.CLOSED, null, null));
+        return apply(GitHubUpdatePullRequestPayloadBuilder.builder()
+                .state(GitHubPullRequestUpdateState.CLOSED)
+                .build());
     }
 
     /**
@@ -191,7 +202,9 @@ public final class PullRequest {
      * @throws IOException if the transport fails
      */
     public PullRequest reopen() throws IOException {
-        return apply(new GitHubUpdatePullRequestPayload(null, null, GitHubPullRequestUpdateState.OPEN, null, null));
+        return apply(GitHubUpdatePullRequestPayloadBuilder.builder()
+                .state(GitHubPullRequestUpdateState.OPEN)
+                .build());
     }
 
     /**
@@ -201,11 +214,13 @@ public final class PullRequest {
      * @param method how to merge
      * @return the pull request as GitHub holds it after the merge
      * @throws NullPointerException if {@code method} is {@code null}
-     * @throws IOException if the transport fails
      * @throws IllegalStateException if the pull request is gone after the merge
+     * @throws IOException if the transport fails
      */
     public PullRequest merge(final GitHubPullRequestMergeMethod method) throws IOException {
-        return sendMerge(new GitHubMergePullRequestPayload(null, null, null, requireNonNull(method, METHOD_PARAMETER)));
+        return sendMerge(GitHubMergePullRequestPayloadBuilder.builder()
+                .mergeMethod(requireNonNull(method, METHOD_PARAMETER))
+                .build());
     }
 
     /**
@@ -216,17 +231,19 @@ public final class PullRequest {
      * @param commitMessage the extra detail for the merge commit
      * @return the pull request as GitHub holds it after the merge
      * @throws NullPointerException if {@code method} or {@code commitMessage} is {@code null}
-     * @throws IOException if the transport fails
      * @throws IllegalStateException if the pull request is gone after the merge
+     * @throws IOException if the transport fails
      */
     public PullRequest merge(final GitHubPullRequestMergeMethod method, final String commitMessage) throws IOException {
-        return sendMerge(new GitHubMergePullRequestPayload(
-                null, requireNonNull(commitMessage, "commitMessage"), null, requireNonNull(method, METHOD_PARAMETER)));
+        return sendMerge(GitHubMergePullRequestPayloadBuilder.builder()
+                .commitMessage(requireNonNull(commitMessage, "commitMessage"))
+                .mergeMethod(requireNonNull(method, METHOD_PARAMETER))
+                .build());
     }
 
     /**
-     * Lists the reviews ({@code GET /repos/{owner}/{repo}/pulls/{pull_number}/reviews}). Pages are fetched only as the
-     * stream is consumed; transport failures during iteration are {@link java.io.UncheckedIOException}.
+     * Lists the reviews ({@code GET /repos/{owner}/{repo}/pulls/{pull_number}/reviews}). The stream is lazy and can be
+     * used once.
      *
      * @return the reviews, oldest first
      * @throws IOException if the first page cannot be loaded
@@ -255,14 +272,14 @@ public final class PullRequest {
      * /repos/{owner}/{repo}/pulls/{pull_number}/reviews}). This object is not changed.
      *
      * @param event what the review says; GitHub requires text for every event but
-     *     {@link GitHubPullRequestReviewEvent#APPROVE}, so use {@link #review(GitHubPullRequestReviewEvent, String)}
-     *     for the others
+     *     {@link GitHubPullRequestReviewEvent#APPROVE}, so use {@link #createReview(GitHubPullRequestReviewEvent,
+     *     String)} for the others
      * @return the submitted review
      * @throws NullPointerException if {@code event} is {@code null}
      * @throws IOException if the transport fails
      */
-    public PullRequestReview review(final GitHubPullRequestReviewEvent event) throws IOException {
-        return review(event, null);
+    public PullRequestReview createReview(final GitHubPullRequestReviewEvent event) throws IOException {
+        return createReview(event, null);
     }
 
     /**
@@ -275,9 +292,12 @@ public final class PullRequest {
      * @throws NullPointerException if {@code event} is {@code null}
      * @throws IOException if the transport fails
      */
-    public PullRequestReview review(final GitHubPullRequestReviewEvent event, final @Nullable String body)
+    public PullRequestReview createReview(final GitHubPullRequestReviewEvent event, final @Nullable String body)
             throws IOException {
-        return createReview(new GitHubCreateReviewPayload(null, body, requireNonNull(event, "event"), null));
+        return postReview(GitHubCreateReviewPayloadBuilder.builder()
+                .body(body)
+                .event(requireNonNull(event, "event"))
+                .build());
     }
 
     /**
@@ -289,14 +309,13 @@ public final class PullRequest {
      * @return the pending review
      * @throws IOException if the transport fails
      */
-    public PullRequestReview draftReview(final @Nullable String body) throws IOException {
-        return createReview(new GitHubCreateReviewPayload(null, body, null, null));
+    public PullRequestReview createPendingReview(final @Nullable String body) throws IOException {
+        return postReview(GitHubCreateReviewPayloadBuilder.builder().body(body).build());
     }
 
     /**
      * Lists the inline comments on the diff, from every review ({@code GET
-     * /repos/{owner}/{repo}/pulls/{pull_number}/comments}). Pages are fetched only as the stream is consumed; transport
-     * failures during iteration are {@link java.io.UncheckedIOException}.
+     * /repos/{owner}/{repo}/pulls/{pull_number}/comments}). The stream is lazy and can be used once.
      *
      * @return the comments, oldest first
      * @throws IOException if the first page cannot be loaded
@@ -327,17 +346,12 @@ public final class PullRequest {
     public PullRequestReviewComment commentOnLine(
             final String commitId, final String path, final int line, final String body) throws IOException {
         requireAtLeast(line, MINIMUM_LINE, "line");
-        final GitHubCreateReviewCommentPayload payload = new GitHubCreateReviewCommentPayload(
-                requireNotBlank(body, "body"),
-                requireNotBlank(commitId, "commitId"),
-                requireNotBlank(path, "path"),
-                null,
-                null,
-                line,
-                null,
-                null,
-                null,
-                null);
+        final GitHubCreateReviewCommentPayload payload = GitHubCreateReviewCommentPayloadBuilder.builder()
+                .body(requireNotBlank(body, "body"))
+                .commitId(requireNotBlank(commitId, "commitId"))
+                .path(requireNotBlank(path, "path"))
+                .line(line)
+                .build();
         return new PullRequestReviewComment(
                 this,
                 github().pullRequests()
@@ -364,8 +378,8 @@ public final class PullRequest {
      *
      * @param logins the user logins
      * @return the pull request as GitHub holds it after the request
-     * @throws IllegalArgumentException if no login is given or a login is blank
      * @throws NullPointerException if a login is {@code null}
+     * @throws IllegalArgumentException if no login is given or a login is blank
      * @throws IllegalStateException if the pull request is gone after the request
      * @throws IOException if the transport fails
      */
@@ -376,7 +390,9 @@ public final class PullRequest {
                         repository.owner(),
                         repository.name(),
                         number(),
-                        new GitHubRequestReviewersPayload(Arguments.requireNotBlankValues(logins, "logins"), null));
+                        GitHubRequestReviewersPayloadBuilder.builder()
+                                .reviewers(requireLogins(logins))
+                                .build());
         return refresh();
     }
 
@@ -386,8 +402,8 @@ public final class PullRequest {
      *
      * @param logins the user logins
      * @return the pull request as GitHub holds it after the change
-     * @throws IllegalArgumentException if no login is given or a login is blank
      * @throws NullPointerException if a login is {@code null}
+     * @throws IllegalArgumentException if no login is given or a login is blank
      * @throws IllegalStateException if the pull request is gone after the change
      * @throws IOException if the transport fails
      */
@@ -398,7 +414,9 @@ public final class PullRequest {
                         repository.owner(),
                         repository.name(),
                         number(),
-                        new GitHubRemoveReviewersPayload(Arguments.requireNotBlankValues(logins, "logins"), null));
+                        GitHubRemoveReviewersPayloadBuilder.builder()
+                                .reviewers(requireLogins(logins))
+                                .build());
         return refresh();
     }
 
@@ -407,13 +425,11 @@ public final class PullRequest {
      * are the issue's comments: use {@link Issue#comment(String)} and {@link Issue#comments()} on the result.
      *
      * @return the issue with the same number
-     * @throws IOException if the transport fails
      * @throws IllegalStateException if the issue is gone
+     * @throws IOException if the transport fails
      */
     public Issue issue() throws IOException {
-        return repository
-                .issue(number())
-                .orElseThrow(() -> new IllegalStateException("Issue " + number() + " of the pull request is gone"));
+        return requirePresent(repository.issue(number()), "Issue " + number() + " of the pull request");
     }
 
     /**
@@ -448,7 +464,7 @@ public final class PullRequest {
      * @throws IOException if the transport fails
      */
     public GitHubPullRequestBranchUpdateResult updateBranch() throws IOException {
-        return sendUpdateBranch(null);
+        return github().pullRequests().pullRequest().updateBranch(repository.owner(), repository.name(), number());
     }
 
     /**
@@ -459,12 +475,15 @@ public final class PullRequest {
      * @param expectedHeadSha the commit the head is expected to be at
      * @return GitHub's answer, a message and a URL
      * @throws NullPointerException if {@code expectedHeadSha} is {@code null}
-     * @throws IllegalArgumentException if {@code expectedHeadSha} is blank, has a control character or a {@code .} or
-     *     {@code ..} segment
+     * @throws IllegalArgumentException if {@code expectedHeadSha} is blank
      * @throws IOException if the transport fails
      */
     public GitHubPullRequestBranchUpdateResult updateBranch(final String expectedHeadSha) throws IOException {
-        return sendUpdateBranch(ValidationUtils.requireSafePath(expectedHeadSha, "expectedHeadSha"));
+        final GitHubUpdatePullRequestBranchPayload payload =
+                new GitHubUpdatePullRequestBranchPayload(requireNotBlank(expectedHeadSha, "expectedHeadSha"));
+        return github().pullRequests()
+                .pullRequest()
+                .updateBranch(repository.owner(), repository.name(), number(), payload);
     }
 
     /**
@@ -480,8 +499,9 @@ public final class PullRequest {
      * @throws IOException if the transport fails
      */
     public GitHubPullRequestMergeAsyncResult mergeAsync(final GitHubPullRequestMergeMethod method) throws IOException {
-        return mergeAsync(new GitHubMergePullRequestAsyncPayload(
-                null, null, null, requireNonNull(method, METHOD_PARAMETER), null, null));
+        return mergeAsync(GitHubMergePullRequestAsyncPayloadBuilder.builder()
+                .mergeMethod(requireNonNull(method, METHOD_PARAMETER))
+                .build());
     }
 
     /**
@@ -521,6 +541,51 @@ public final class PullRequest {
     }
 
     /**
+     * Returns the Markdown text of the pull request description.
+     *
+     * @return the text, or empty when the pull request has none
+     */
+    public Optional<String> body() {
+        return Optional.ofNullable(response.body());
+    }
+
+    /**
+     * Returns the name of the branch the pull request merges into.
+     *
+     * @return the base branch name
+     */
+    public String base() {
+        return response.base().ref();
+    }
+
+    /**
+     * Tells whether maintainers may push to the head branch.
+     *
+     * @return {@code true} when maintainers may push to the head branch
+     */
+    public boolean maintainerCanModify() {
+        return response.maintainerCanModify();
+    }
+
+    /**
+     * Returns the time the pull request was created.
+     *
+     * @return the creation time
+     */
+    public Instant createdAt() {
+        return response.createdAt();
+    }
+
+    /**
+     * Returns the time the pull request was last updated.
+     *
+     * @return the time of the last update
+     */
+    public Instant updatedAt() {
+        return response.updatedAt();
+    }
+
+    /**
      * Returns the complete response this object was built from.
      *
      * @return the response record
@@ -535,23 +600,12 @@ public final class PullRequest {
                 github().pullRequests().pullRequest().update(repository.owner(), repository.name(), number(), payload));
     }
 
-    private PullRequestReview createReview(final GitHubCreateReviewPayload payload) throws IOException {
+    private PullRequestReview postReview(final GitHubCreateReviewPayload payload) throws IOException {
         return new PullRequestReview(
                 this,
                 github().pullRequests()
                         .reviews()
                         .createReview(repository.owner(), repository.name(), number(), payload));
-    }
-
-    private GitHubPullRequestBranchUpdateResult sendUpdateBranch(final @Nullable String expectedHeadSha)
-            throws IOException {
-        return github().pullRequests()
-                .pullRequest()
-                .updateBranch(
-                        repository.owner(),
-                        repository.name(),
-                        number(),
-                        expectedHeadSha == null ? null : new GitHubUpdatePullRequestBranchPayload(expectedHeadSha));
     }
 
     private PullRequest sendMerge(final GitHubMergePullRequestPayload payload) throws IOException {
@@ -561,5 +615,9 @@ public final class PullRequest {
 
     private GitHub github() {
         return Internals.github(repository);
+    }
+
+    private static List<String> requireLogins(final String... logins) {
+        return requireNonEmpty(requireNotBlankElements(logins, "logins"), "logins");
     }
 }

@@ -3,11 +3,11 @@ package io.github.piotr_janczukowicz.github.sdk;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.catchThrowable;
 import static org.assertj.core.api.SoftAssertions.assertSoftly;
-import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.RETURNS_DEEP_STUBS;
 import static org.mockito.Mockito.doReturn;
 import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
 
 import io.github.piotr_janczukowicz.github.api.GitHub;
@@ -22,9 +22,8 @@ import io.github.piotr_janczukowicz.github.api.organizations.GitHubOrganizationF
 import io.github.piotr_janczukowicz.github.api.users.GitHubAuthenticatedUser;
 import io.github.piotr_janczukowicz.github.api.users.GitHubUser;
 import io.github.piotr_janczukowicz.github.api.users.GitHubUserView;
-import io.github.piotr_janczukowicz.github.pagination.GitHubPageRequest;
-import io.github.piotr_janczukowicz.github.sdk.fixtures.GistFixtures;
 import io.github.piotr_janczukowicz.github.sdk.gists.Gist;
+import io.github.piotr_janczukowicz.github.sdk.internal.Internals;
 import io.github.piotr_janczukowicz.testsupport.UnitTest;
 import java.io.IOException;
 import java.io.UncheckedIOException;
@@ -188,6 +187,7 @@ class UserTest {
     @Test
     void organizations_shouldLoadEachListedOrganization_whenTheUserBelongsToSome() throws IOException {
         final GitHubOrganizationFull organizationResponse = mock(GitHubOrganizationFull.class);
+        when(organizationResponse.login()).thenReturn("octo-org");
         when(github.organizations().organization().get("octo-org")).thenReturn(Optional.of(organizationResponse));
         final User sut = userWithOrganizations(listedOrganization("octo-org"));
 
@@ -223,17 +223,155 @@ class UserTest {
         final GitHubUser response = mock(GitHubUser.class);
         when(response.login()).thenReturn("octocat");
         final User sut = new User(sdk, response);
-        final GitHubBaseGist listed = GistFixtures.baseGist();
-        final GitHubGistSimple loaded = GistFixtures.gist();
-        when(github.gists().gist().listForUser(eq("octocat"), any(GitHubPageRequest.class)).stream())
-                .thenReturn(Stream.of(listed));
+        final GitHubBaseGist listed = SdkFixtures.baseGist();
+        final GitHubGistSimple loaded = SdkFixtures.gist();
+        when(github.gists().gist().listForUser(eq("octocat")).stream()).thenReturn(Stream.of(listed));
         final GitHubGistApi api = github.gists().gist();
-        doReturn(Optional.of(loaded)).when(api).get(GistFixtures.ID);
+        doReturn(Optional.of(loaded)).when(api).get(SdkFixtures.ID);
 
         final List<Gist> gists = sut.gists().toList();
 
         assertThat(gists)
                 .singleElement()
                 .satisfies(gist -> assertThat(gist.response()).isSameAs(loaded));
+    }
+
+    @Test
+    void refresh_shouldReturnReloadedUser_whenGitHubHasIt() throws IOException {
+        final GitHubUser response = mock(GitHubUser.class);
+        when(response.login()).thenReturn("octocat");
+        final GitHubUser reloaded = mock(GitHubUser.class);
+        when(github.users().user().getByUsername("octocat")).thenReturn(Optional.of(reloaded));
+        final User sut = new User(sdk, response);
+
+        final User refreshed = sut.refresh();
+
+        assertThat(refreshed.response()).isSameAs(reloaded);
+    }
+
+    @Test
+    void refresh_shouldThrowIllegalStateException_whenUserIsGone() throws IOException {
+        final GitHubUser response = mock(GitHubUser.class);
+        when(response.login()).thenReturn("octocat");
+        when(github.users().user().getByUsername("octocat")).thenReturn(Optional.empty());
+        final User sut = new User(sdk, response);
+
+        final Throwable thrown = catchThrowable(sut::refresh);
+
+        assertThat(thrown).isInstanceOf(IllegalStateException.class).hasMessageContaining("User octocat is gone");
+    }
+
+    @Test
+    void login_shouldReturnLogin_whenUserIsAHandle() {
+        final User sut = Internals.userHandle(sdk, "octocat");
+
+        final String login = sut.login();
+
+        assertThat(login).isEqualTo("octocat");
+    }
+
+    @Test
+    void accessors_shouldThrowIllegalStateException_whenUserIsAHandle() {
+        final User sut = Internals.userHandle(sdk, "octocat");
+
+        final List<Throwable> thrown = List.of(
+                catchThrowable(sut::name),
+                catchThrowable(sut::email),
+                catchThrowable(sut::blog),
+                catchThrowable(sut::company),
+                catchThrowable(sut::location),
+                catchThrowable(sut::bio),
+                catchThrowable(sut::isHireable),
+                catchThrowable(sut::createdAt),
+                catchThrowable(sut::updatedAt),
+                catchThrowable(sut::response));
+
+        assertThat(thrown)
+                .isNotEmpty()
+                .allSatisfy(each -> assertThat(each)
+                        .isInstanceOf(IllegalStateException.class)
+                        .hasMessage("User octocat is not loaded; call find()"));
+    }
+
+    @Test
+    void repositories_shouldListByLogin_whenUserIsAHandle() throws IOException {
+        final GitHubSimpleUser owner = mock(GitHubSimpleUser.class);
+        when(owner.login()).thenReturn("octocat");
+        final GitHubMinimalRepository listed = mock(GitHubMinimalRepository.class);
+        when(listed.owner()).thenReturn(owner);
+        when(listed.name()).thenReturn("hello-world");
+        when(github.repositories().repository().listForUser("octocat").stream()).thenReturn(Stream.of(listed));
+        final User sut = Internals.userHandle(sdk, "octocat");
+
+        final List<Repository> repositories = sut.repositories().toList();
+
+        assertThat(repositories).extracting(Repository::name).containsExactly("hello-world");
+    }
+
+    @Test
+    void find_shouldReturnLoadedUser_whenGitHubAnswers() throws IOException {
+        final GitHubUser loaded = mock(GitHubUser.class);
+        when(loaded.login()).thenReturn("octocat");
+        when(loaded.email()).thenReturn("octocat@example.com");
+        when(github.users().user().getByUsername("octocat")).thenReturn(Optional.of(loaded));
+        final User sut = Internals.userHandle(sdk, "octocat");
+
+        final Optional<User> found = sut.find();
+
+        assertThat(found)
+                .hasValueSatisfying(user -> assertSoftly(softly -> {
+                    softly.assertThat(user.response()).isSameAs(loaded);
+                    softly.assertThat(user.email()).contains("octocat@example.com");
+                }));
+    }
+
+    @Test
+    void find_shouldReturnEmpty_whenGitHubAnswers404() throws IOException {
+        when(github.users().user().getByUsername("octocat")).thenReturn(Optional.empty());
+        final User sut = Internals.userHandle(sdk, "octocat");
+
+        final Optional<User> found = sut.find();
+
+        assertThat(found).isEmpty();
+    }
+
+    @Test
+    void refresh_shouldLoad_whenUserIsAHandle() throws IOException {
+        final GitHubUser loaded = mock(GitHubUser.class);
+        when(loaded.login()).thenReturn("octocat");
+        when(github.users().user().getByUsername("octocat")).thenReturn(Optional.of(loaded));
+        final User sut = Internals.userHandle(sdk, "octocat");
+
+        final User refreshed = sut.refresh();
+
+        assertThat(refreshed.response()).isSameAs(loaded);
+    }
+
+    @Test
+    void refresh_shouldThrowIllegalStateException_whenHandleUserIsGone() throws IOException {
+        when(github.users().user().getByUsername("octocat")).thenReturn(Optional.empty());
+        final User sut = Internals.userHandle(sdk, "octocat");
+
+        final Throwable thrown = catchThrowable(sut::refresh);
+
+        assertThat(thrown).isInstanceOf(IllegalStateException.class).hasMessageContaining("User octocat is gone");
+    }
+
+    @Test
+    void userHandle_shouldMakeNoRequest_whenBuilt() {
+        final GitHub client = mock(GitHub.class);
+        final GitHubSdk isolated = GitHubSdk.of(client);
+
+        final User handle = Internals.userHandle(isolated, "octocat");
+
+        assertThat(handle.login()).isEqualTo("octocat");
+        verifyNoInteractions(client);
+    }
+
+    @Test
+    void userHandle_shouldThrowIllegalArgumentException_whenLoginIsBlank() {
+        final Throwable thrown = catchThrowable(() -> Internals.userHandle(sdk, " "));
+
+        assertThat(thrown).isInstanceOf(IllegalArgumentException.class);
     }
 }

@@ -15,15 +15,14 @@ import io.github.piotr_janczukowicz.github.api.GitHub;
 import io.github.piotr_janczukowicz.github.api.common.GitHubDeployment;
 import io.github.piotr_janczukowicz.github.api.common.GitHubDeploymentBuilder;
 import io.github.piotr_janczukowicz.github.api.deployments.GitHubCreateDeploymentStatusPayload;
+import io.github.piotr_janczukowicz.github.api.deployments.GitHubCreateDeploymentStatusPayloadBuilder;
 import io.github.piotr_janczukowicz.github.api.deployments.GitHubDeploymentApi;
 import io.github.piotr_janczukowicz.github.api.deployments.GitHubDeploymentStatus;
 import io.github.piotr_janczukowicz.github.api.deployments.GitHubDeploymentStatusBuilder;
 import io.github.piotr_janczukowicz.github.api.deployments.GitHubDeploymentStatusState;
 import io.github.piotr_janczukowicz.github.api.deployments.GitHubDeploymentsStatusesApi;
-import io.github.piotr_janczukowicz.github.pagination.GitHubPageRequest;
 import io.github.piotr_janczukowicz.github.sdk.GitHubSdk;
 import io.github.piotr_janczukowicz.github.sdk.Repository;
-import io.github.piotr_janczukowicz.github.sdk.fixtures.DeploymentFixtures;
 import io.github.piotr_janczukowicz.testsupport.UnitTest;
 import java.io.IOException;
 import java.util.List;
@@ -53,7 +52,8 @@ class DeploymentTest {
             softly.assertThat(sut.sha()).isEqualTo(DeploymentFixtures.SHA);
             softly.assertThat(sut.environment()).isEqualTo("staging");
             softly.assertThat(sut.description()).hasValue("Release");
-            softly.assertThat(sut.creator()).hasValue("octocat");
+            softly.assertThat(sut.creator())
+                    .hasValueSatisfying(user -> assertThat(user.login()).isEqualTo("octocat"));
             softly.assertThat(sut.isProduction()).isTrue();
             softly.assertThat(sut.response()).isSameAs(response);
         });
@@ -73,11 +73,7 @@ class DeploymentTest {
     @Test
     void statuses_shouldStreamTheStatuses_whenTheyExist() throws IOException {
         final GitHubDeploymentStatus listed = DeploymentFixtures.status();
-        when(github
-                        .deployments()
-                        .statuses()
-                        .listDeploymentStatuses(eq(OWNER), eq(NAME), eq(ID), any(GitHubPageRequest.class))
-                        .stream())
+        when(github.deployments().statuses().listDeploymentStatuses(eq(OWNER), eq(NAME), eq(ID)).stream())
                 .thenReturn(Stream.of(listed));
 
         final List<GitHubDeploymentStatus> statuses = sut.statuses().toList();
@@ -91,11 +87,7 @@ class DeploymentTest {
         final GitHubDeploymentStatus older = GitHubDeploymentStatusBuilder.builder(newest)
                 .state(GitHubDeploymentStatusState.IN_PROGRESS)
                 .build();
-        when(github
-                        .deployments()
-                        .statuses()
-                        .listDeploymentStatuses(eq(OWNER), eq(NAME), eq(ID), any(GitHubPageRequest.class))
-                        .stream())
+        when(github.deployments().statuses().listDeploymentStatuses(eq(OWNER), eq(NAME), eq(ID)).stream())
                 .thenReturn(Stream.of(newest, older));
 
         final Optional<GitHubDeploymentStatus> latest = sut.latestStatus();
@@ -105,11 +97,7 @@ class DeploymentTest {
 
     @Test
     void latestStatus_shouldBeEmpty_whenTheDeploymentHasNoStatus() throws IOException {
-        when(github
-                        .deployments()
-                        .statuses()
-                        .listDeploymentStatuses(eq(OWNER), eq(NAME), eq(ID), any(GitHubPageRequest.class))
-                        .stream())
+        when(github.deployments().statuses().listDeploymentStatuses(eq(OWNER), eq(NAME), eq(ID)).stream())
                 .thenReturn(Stream.empty());
 
         final Optional<GitHubDeploymentStatus> latest = sut.latestStatus();
@@ -157,8 +145,10 @@ class DeploymentTest {
 
     @Test
     void createStatus_shouldSendThePayloadAsGiven_whenCalledWithAPayload() throws IOException {
-        final GitHubCreateDeploymentStatusPayload given = new GitHubCreateDeploymentStatusPayload(
-                GitHubDeploymentStatusState.SUCCESS, null, null, "Done", null, null, null);
+        final GitHubCreateDeploymentStatusPayload given = GitHubCreateDeploymentStatusPayloadBuilder.builder()
+                .state(GitHubDeploymentStatusState.SUCCESS)
+                .description("Done")
+                .build();
         final GitHubDeploymentStatus created = DeploymentFixtures.status();
         final GitHubDeploymentsStatusesApi api = github.deployments().statuses();
         doReturn(created).when(api).createDeploymentStatus(OWNER, NAME, ID, given);

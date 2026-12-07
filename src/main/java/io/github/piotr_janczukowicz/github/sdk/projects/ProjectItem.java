@@ -1,14 +1,17 @@
 package io.github.piotr_janczukowicz.github.sdk.projects;
 
+import static io.github.piotr_janczukowicz.github.sdk.internal.Resources.requirePresent;
 import static io.github.piotr_janczukowicz.util.ValidationUtils.requireNonNull;
 
 import io.github.piotr_janczukowicz.github.api.projects.GitHubProjectItem;
 import io.github.piotr_janczukowicz.github.api.projects.GitHubProjectItemContentType;
-import io.github.piotr_janczukowicz.github.api.projects.GitHubUpdateProjectItemFieldPayload;
+import io.github.piotr_janczukowicz.github.api.projects.GitHubUpdateProjectItemFieldPayloadBuilder;
 import io.github.piotr_janczukowicz.github.api.projects.GitHubUpdateProjectItemFieldValue;
 import io.github.piotr_janczukowicz.github.api.projects.GitHubUpdateProjectItemPayload;
 import io.github.piotr_janczukowicz.json.OptionalNull;
+import io.github.piotr_janczukowicz.util.MapUtils;
 import java.io.IOException;
+import java.time.Instant;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -22,7 +25,15 @@ public final class ProjectItem {
     private final Project project;
     private final GitHubProjectItem response;
 
-    ProjectItem(final Project project, final GitHubProjectItem response) {
+    /**
+     * Wraps a response. Applications normally get this object from {@link Project}; call the constructor only to wrap a
+     * response that was loaded some other way.
+     *
+     * @param project the project the object belongs to
+     * @param response the response record the object is built from
+     * @throws NullPointerException if an argument is {@code null}
+     */
+    public ProjectItem(final Project project, final GitHubProjectItem response) {
         this.project = requireNonNull(project, "project");
         this.response = requireNonNull(response, "response");
     }
@@ -66,11 +77,10 @@ public final class ProjectItem {
     /**
      * Returns the content of the item as GitHub sent it, for example the title and number of an issue.
      *
-     * @return the content properties, empty when the response has none
+     * @return the content properties, unmodifiable at every depth; empty when the response has none
      */
     public Map<String, Object> content() {
-        final Map<String, Object> value = response.content();
-        return value == null ? Map.of() : value;
+        return MapUtils.orEmpty(response.content());
     }
 
     /**
@@ -85,7 +95,7 @@ public final class ProjectItem {
      * @throws NullPointerException if {@code value} is {@code null}
      * @throws IOException if the transport fails
      */
-    public ProjectItem setField(final long fieldId, final String value) throws IOException {
+    public ProjectItem updateField(final long fieldId, final String value) throws IOException {
         return update(fieldId, OptionalNull.of(GitHubUpdateProjectItemFieldValue.of(requireNonNull(value, "value"))));
     }
 
@@ -105,11 +115,11 @@ public final class ProjectItem {
      * Loads the item again. This object is not changed.
      *
      * @return the item as GitHub holds it now
-     * @throws IOException if the transport fails
      * @throws IllegalStateException if the item is gone
+     * @throws IOException if the transport fails
      */
     public ProjectItem refresh() throws IOException {
-        return project.item(id()).orElseThrow(() -> new IllegalStateException("Item " + id() + " is gone"));
+        return requirePresent(project.item(id()), "Item " + id());
     }
 
     /**
@@ -120,6 +130,24 @@ public final class ProjectItem {
      */
     public void delete() throws IOException {
         project.gateway().deleteItem(project.number(), id());
+    }
+
+    /**
+     * Returns the time the project item was created.
+     *
+     * @return the creation time
+     */
+    public Instant createdAt() {
+        return response.createdAt();
+    }
+
+    /**
+     * Returns the time the project item was last updated.
+     *
+     * @return the time of the last update
+     */
+    public Instant updatedAt() {
+        return response.updatedAt();
     }
 
     /**
@@ -134,7 +162,10 @@ public final class ProjectItem {
     private ProjectItem update(final long fieldId, final OptionalNull<GitHubUpdateProjectItemFieldValue> value)
             throws IOException {
         final GitHubUpdateProjectItemPayload payload =
-                new GitHubUpdateProjectItemPayload(List.of(new GitHubUpdateProjectItemFieldPayload(fieldId, value)));
+                new GitHubUpdateProjectItemPayload(List.of(GitHubUpdateProjectItemFieldPayloadBuilder.builder()
+                        .id(fieldId)
+                        .value(value)
+                        .build()));
         return new ProjectItem(project, project.gateway().updateItem(project.number(), id(), payload));
     }
 }

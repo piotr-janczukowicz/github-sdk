@@ -10,12 +10,11 @@ import static org.mockito.Mockito.verify;
 
 import io.github.piotr_janczukowicz.github.api.GitHub;
 import io.github.piotr_janczukowicz.github.api.actions.GitHubActionsVariablesApi;
-import io.github.piotr_janczukowicz.github.api.actions.GitHubUpdateRepoVariablePayload;
+import io.github.piotr_janczukowicz.github.api.actions.GitHubUpdateRepoVariablePayloadBuilder;
 import io.github.piotr_janczukowicz.github.api.common.GitHubActionsVariable;
 import io.github.piotr_janczukowicz.github.api.common.GitHubActionsVariableBuilder;
 import io.github.piotr_janczukowicz.github.sdk.GitHubSdk;
 import io.github.piotr_janczukowicz.github.sdk.Repository;
-import io.github.piotr_janczukowicz.github.sdk.fixtures.ActionsFixtures;
 import io.github.piotr_janczukowicz.testsupport.UnitTest;
 import java.io.IOException;
 import java.util.Optional;
@@ -92,7 +91,14 @@ class VariableTest {
 
         assertThat(result.value()).isEqualTo("production");
         verify(variables)
-                .updateRepoVariable(OWNER, NAME, VARIABLE, new GitHubUpdateRepoVariablePayload(VARIABLE, "production"));
+                .updateRepoVariable(
+                        OWNER,
+                        NAME,
+                        VARIABLE,
+                        GitHubUpdateRepoVariablePayloadBuilder.builder()
+                                .name(VARIABLE)
+                                .value("production")
+                                .build());
     }
 
     @Test

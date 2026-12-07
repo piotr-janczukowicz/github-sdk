@@ -3,7 +3,7 @@ package io.github.piotr_janczukowicz.github.sdk.content;
 import static io.github.piotr_janczukowicz.util.ValidationUtils.requireNonNull;
 import static io.github.piotr_janczukowicz.util.ValidationUtils.requireNotBlank;
 
-import io.github.piotr_janczukowicz.github.api.releases.GitHubUpdateReleasePayload;
+import io.github.piotr_janczukowicz.github.api.releases.GitHubUpdateReleasePayloadBuilder;
 import io.github.piotr_janczukowicz.github.sdk.internal.UpdateState;
 import java.io.IOException;
 import org.jspecify.annotations.Nullable;
@@ -23,13 +23,12 @@ public final class ReleaseUpdate {
     private final UpdateState state = new UpdateState();
 
     /**
-     * Starts a change of one object. Applications normally get it from the {@code update()} method of that object.
-     * Nothing is sent until {@code send()}.
+     * Starts a change of one object. Nothing is sent until {@code send()}.
      *
      * @param release the release
      * @throws NullPointerException if {@code release} is {@code null}
      */
-    public ReleaseUpdate(final Release release) {
+    ReleaseUpdate(final Release release) {
         this.release = requireNonNull(release, "release");
     }
 
@@ -73,22 +72,22 @@ public final class ReleaseUpdate {
     /**
      * Sets whether the release is a draft.
      *
-     * @param draft the new value
+     * @param isDraft the new value
      * @return this update
      */
-    public ReleaseUpdate draft(final boolean draft) {
-        this.draft = draft;
+    public ReleaseUpdate draft(final boolean isDraft) {
+        this.draft = isDraft;
         return changed();
     }
 
     /**
      * Sets whether the release is a pre-release.
      *
-     * @param prerelease the new value
+     * @param isPrerelease the new value
      * @return this update
      */
-    public ReleaseUpdate prerelease(final boolean prerelease) {
-        this.prerelease = prerelease;
+    public ReleaseUpdate prerelease(final boolean isPrerelease) {
+        this.prerelease = isPrerelease;
         return changed();
     }
 
@@ -101,7 +100,13 @@ public final class ReleaseUpdate {
      */
     public Release send() throws IOException {
         state.requireChange();
-        return release.apply(new GitHubUpdateReleasePayload(tagName, null, name, body, draft, prerelease, null, null));
+        return release.apply(GitHubUpdateReleasePayloadBuilder.builder()
+                .tagName(tagName)
+                .name(name)
+                .body(body)
+                .draft(draft)
+                .prerelease(prerelease)
+                .build());
     }
 
     private ReleaseUpdate changed() {

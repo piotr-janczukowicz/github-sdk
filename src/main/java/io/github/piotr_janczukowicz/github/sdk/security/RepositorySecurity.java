@@ -2,7 +2,7 @@ package io.github.piotr_janczukowicz.github.sdk.security;
 
 import static io.github.piotr_janczukowicz.util.ValidationUtils.requireNonNull;
 
-import io.github.piotr_janczukowicz.github.api.repositories.GitHubAutomatedSecurityFixesStatus;
+import io.github.piotr_janczukowicz.github.api.repositories.GitHubImmutableReleasesStatus;
 import io.github.piotr_janczukowicz.github.api.repositories.GitHubRepositoryApi;
 import io.github.piotr_janczukowicz.github.sdk.Repository;
 import io.github.piotr_janczukowicz.github.sdk.internal.Internals;
@@ -16,21 +16,26 @@ public final class RepositorySecurity {
 
     private final Repository repository;
 
+    private RepositorySecurity(final Repository repository) {
+        this.repository = requireNonNull(repository, "repository");
+    }
+
     /**
-     * Creates the handle. Applications normally get it from the object it belongs to. Nothing is requested until a
-     * method is called.
+     * Returns the handle. Nothing is requested until a method is called.
      *
      * @param repository the repository the object belongs to
-     * @throws NullPointerException if an argument is {@code null}
+     * @return the handle
+     * @throws NullPointerException if {@code repository} is {@code null}
      */
-    public RepositorySecurity(final Repository repository) {
-        this.repository = requireNonNull(repository, "repository");
+    public static RepositorySecurity forRepository(final Repository repository) {
+        return new RepositorySecurity(repository);
     }
 
     /**
      * Tells whether Dependabot alerts are on ({@code GET /repos/{owner}/{repo}/vulnerability-alerts}).
      *
-     * @return {@code true} when vulnerability alerts are enabled
+     * @return {@code true} when vulnerability alerts are enabled; {@code false} when they are off, and also when the
+     *     repository does not exist or the caller cannot see it
      * @throws IOException if the transport fails
      */
     public boolean isVulnerabilityAlertsEnabled() throws IOException {
@@ -60,13 +65,14 @@ public final class RepositorySecurity {
      * They are on but paused when GitHub reports {@code enabled} with {@code paused}; this method counts only an active
      * setting.
      *
-     * @return {@code true} when automated security fixes are enabled and not paused
+     * @return {@code true} when automated security fixes are enabled and not paused; {@code false} when they are off or
+     *     paused, and also when the repository does not exist or the caller cannot see it
      * @throws IOException if the transport fails
      */
     public boolean isAutomatedSecurityFixesEnabled() throws IOException {
-        final GitHubAutomatedSecurityFixesStatus status =
-                api().checkAutomatedSecurityFixes(repository.owner(), repository.name());
-        return status.enabled() && !status.paused();
+        return api().checkAutomatedSecurityFixes(repository.owner(), repository.name())
+                .map(status -> status.enabled() && !status.paused())
+                .orElse(false);
     }
 
     /**
@@ -121,12 +127,14 @@ public final class RepositorySecurity {
      * Tells whether releases are immutable ({@code GET /repos/{owner}/{repo}/immutable-releases}), which means a
      * published release and its assets can no longer be changed.
      *
-     * @return {@code true} when immutable releases are enabled
+     * @return {@code true} when immutable releases are enabled; {@code false} when they are off, and also when the
+     *     repository does not exist or the caller cannot see it
      * @throws IOException if the transport fails
      */
     public boolean isImmutableReleasesEnabled() throws IOException {
         return api().checkImmutableReleases(repository.owner(), repository.name())
-                .enabled();
+                .map(GitHubImmutableReleasesStatus::enabled)
+                .orElse(false);
     }
 
     /**

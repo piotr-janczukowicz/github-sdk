@@ -3,7 +3,7 @@ package io.github.piotr_janczukowicz.github.sdk.content;
 import static io.github.piotr_janczukowicz.util.ValidationUtils.requireNonNull;
 import static io.github.piotr_janczukowicz.util.ValidationUtils.requireNotBlank;
 
-import io.github.piotr_janczukowicz.github.api.releases.GitHubUpdateReleaseAssetPayload;
+import io.github.piotr_janczukowicz.github.api.releases.GitHubUpdateReleaseAssetPayloadBuilder;
 import io.github.piotr_janczukowicz.github.sdk.internal.UpdateState;
 import java.io.IOException;
 import org.jspecify.annotations.Nullable;
@@ -20,13 +20,12 @@ public final class ReleaseAssetUpdate {
     private final UpdateState state = new UpdateState();
 
     /**
-     * Starts a change of one object. Applications normally get it from the {@code update()} method of that object.
-     * Nothing is sent until {@code send()}.
+     * Starts a change of one object. Nothing is sent until {@code send()}.
      *
      * @param asset the asset
      * @throws NullPointerException if {@code asset} is {@code null}
      */
-    public ReleaseAssetUpdate(final ReleaseAsset asset) {
+    ReleaseAssetUpdate(final ReleaseAsset asset) {
         this.asset = requireNonNull(asset, "asset");
     }
 
@@ -65,7 +64,10 @@ public final class ReleaseAssetUpdate {
      */
     public ReleaseAsset send() throws IOException {
         state.requireChange();
-        return asset.apply(new GitHubUpdateReleaseAssetPayload(name, label, null));
+        return asset.apply(GitHubUpdateReleaseAssetPayloadBuilder.builder()
+                .name(name)
+                .label(label)
+                .build());
     }
 
     private ReleaseAssetUpdate changed() {

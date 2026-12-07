@@ -6,13 +6,13 @@ import static io.github.piotr_janczukowicz.util.ValidationUtils.requireNotBlank;
 import io.github.piotr_janczukowicz.github.api.issues.GitHubIssueMilestoneReference;
 import io.github.piotr_janczukowicz.github.api.issues.GitHubUpdateIssueAssignee;
 import io.github.piotr_janczukowicz.github.api.issues.GitHubUpdateIssueLabel;
+import io.github.piotr_janczukowicz.github.api.issues.GitHubUpdateIssuePayloadBuilder;
 import io.github.piotr_janczukowicz.github.api.issues.GitHubUpdateIssueTitle;
-import io.github.piotr_janczukowicz.github.api.issues.GitHubUpdatePayloadBuilder;
 import io.github.piotr_janczukowicz.github.sdk.internal.UpdateState;
 import io.github.piotr_janczukowicz.json.OptionalNull;
 import io.github.piotr_janczukowicz.util.ValidationUtils;
 import java.io.IOException;
-import java.util.List;
+import java.util.Collection;
 
 /**
  * Collects changes to an {@link Issue} and sends them in one request. Only the fields that were set are sent, and
@@ -21,17 +21,16 @@ import java.util.List;
 public final class IssueUpdate {
 
     private final Issue issue;
-    private final GitHubUpdatePayloadBuilder payload = GitHubUpdatePayloadBuilder.builder();
+    private final GitHubUpdateIssuePayloadBuilder payload = GitHubUpdateIssuePayloadBuilder.builder();
     private final UpdateState state = new UpdateState();
 
     /**
-     * Starts a change of one object. Applications normally get it from the {@code update()} method of that object.
-     * Nothing is sent until {@code send()}.
+     * Starts a change of one object. Nothing is sent until {@code send()}.
      *
      * @param issue the issue the object belongs to
      * @throws NullPointerException if an argument is {@code null}
      */
-    public IssueUpdate(final Issue issue) {
+    IssueUpdate(final Issue issue) {
         this.issue = requireNonNull(issue, "issue");
     }
 
@@ -99,7 +98,7 @@ public final class IssueUpdate {
      * @throws NullPointerException if {@code names} or a name is {@code null}
      * @throws IllegalArgumentException if a name is blank
      */
-    public IssueUpdate labels(final List<String> names) {
+    public IssueUpdate labels(final Collection<String> names) {
         payload.labels(ValidationUtils.requireNotBlankElements(names, "names").stream()
                 .map(GitHubUpdateIssueLabel::of)
                 .toList());
@@ -114,7 +113,7 @@ public final class IssueUpdate {
      * @throws NullPointerException if {@code logins} or a login is {@code null}
      * @throws IllegalArgumentException if a login is blank
      */
-    public IssueUpdate assignees(final List<String> logins) {
+    public IssueUpdate assignees(final Collection<String> logins) {
         payload.assignees(ValidationUtils.requireNotBlankElements(logins, "logins").stream()
                 .map(GitHubUpdateIssueAssignee::of)
                 .toList());

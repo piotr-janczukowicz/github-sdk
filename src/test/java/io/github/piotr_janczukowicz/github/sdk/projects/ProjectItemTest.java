@@ -5,15 +5,17 @@ import static org.assertj.core.api.Assertions.catchThrowable;
 import static org.assertj.core.api.SoftAssertions.assertSoftly;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.eq;
+import static org.mockito.Mockito.RETURNS_DEEP_STUBS;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
+import io.github.piotr_janczukowicz.github.api.GitHub;
 import io.github.piotr_janczukowicz.github.api.projects.GitHubProjectItem;
 import io.github.piotr_janczukowicz.github.api.projects.GitHubProjectItemContentType;
 import io.github.piotr_janczukowicz.github.api.projects.GitHubUpdateProjectItemFieldValue;
 import io.github.piotr_janczukowicz.github.api.projects.GitHubUpdateProjectItemPayload;
-import io.github.piotr_janczukowicz.github.sdk.fixtures.ProjectFixtures;
+import io.github.piotr_janczukowicz.github.sdk.GitHubSdk;
 import io.github.piotr_janczukowicz.json.OptionalNull;
 import io.github.piotr_janczukowicz.testsupport.UnitTest;
 import java.io.IOException;
@@ -25,12 +27,14 @@ import org.mockito.ArgumentCaptor;
 @UnitTest
 class ProjectItemTest {
 
+    private static final String LOGIN = "octocat";
     private static final long NUMBER = ProjectFixtures.NUMBER;
     private static final long ID = ProjectFixtures.ITEM_ID;
     private static final long FIELD = ProjectFixtures.FIELD_ID;
 
-    private final ProjectGateway gateway = mock(ProjectGateway.class);
-    private final Project project = new Project(gateway, ProjectFixtures.project());
+    private final GitHub github = mock(GitHub.class, RETURNS_DEEP_STUBS);
+    private final Projects projects = Projects.forUser(GitHubSdk.of(github), LOGIN);
+    private final Project project = new Project(projects, ProjectFixtures.project());
     private final GitHubProjectItem response = ProjectFixtures.item();
     private final ProjectItem sut = new ProjectItem(project, response);
 
@@ -72,15 +76,16 @@ class ProjectItemTest {
     }
 
     @Test
-    void setField_shouldSendTheValueAndReturnTheItem() throws IOException {
+    void updateField_shouldSendTheValueAndReturnTheItem_whenCalled() throws IOException {
         final GitHubProjectItem updated = ProjectFixtures.item();
-        when(gateway.updateItem(eq(NUMBER), eq(ID), any())).thenReturn(updated);
+        when(github.projects().items().updateItemForUser(eq(LOGIN), eq(NUMBER), eq(ID), any()))
+                .thenReturn(updated);
         final ArgumentCaptor<GitHubUpdateProjectItemPayload> payload =
                 ArgumentCaptor.forClass(GitHubUpdateProjectItemPayload.class);
 
-        final ProjectItem result = sut.setField(FIELD, "Done");
+        final ProjectItem result = sut.updateField(FIELD, "Done");
 
-        verify(gateway).updateItem(eq(NUMBER), eq(ID), payload.capture());
+        verify(github.projects().items()).updateItemForUser(eq(LOGIN), eq(NUMBER), eq(ID), payload.capture());
         assertSoftly(softly -> {
             softly.assertThat(result.response()).isSameAs(updated);
             softly.assertThat(payload.getValue().fields())
@@ -94,23 +99,24 @@ class ProjectItemTest {
     }
 
     @Test
-    void clearField_shouldSendANullValue() throws IOException {
+    void clearField_shouldSendANullValue_whenCalled() throws IOException {
         final GitHubProjectItem updated = ProjectFixtures.item();
-        when(gateway.updateItem(eq(NUMBER), eq(ID), any())).thenReturn(updated);
+        when(github.projects().items().updateItemForUser(eq(LOGIN), eq(NUMBER), eq(ID), any()))
+                .thenReturn(updated);
         final ArgumentCaptor<GitHubUpdateProjectItemPayload> payload =
                 ArgumentCaptor.forClass(GitHubUpdateProjectItemPayload.class);
 
         sut.clearField(FIELD);
 
-        verify(gateway).updateItem(eq(NUMBER), eq(ID), payload.capture());
+        verify(github.projects().items()).updateItemForUser(eq(LOGIN), eq(NUMBER), eq(ID), payload.capture());
         assertThat(payload.getValue().fields())
                 .singleElement()
                 .satisfies(field -> assertThat(field.value()).isEqualTo(OptionalNull.ofNull()));
     }
 
     @Test
-    void setField_shouldThrowNullPointerException_whenValueIsNull() {
-        final Throwable thrown = catchThrowable(() -> sut.setField(FIELD, null));
+    void updateField_shouldThrowNullPointerException_whenValueIsNull() {
+        final Throwable thrown = catchThrowable(() -> sut.updateField(FIELD, null));
 
         assertThat(thrown).isInstanceOf(NullPointerException.class).hasMessageContaining("value");
     }
@@ -118,7 +124,7 @@ class ProjectItemTest {
     @Test
     void refresh_shouldReturnTheReloadedItem_whenItExists() throws IOException {
         final GitHubProjectItem reloaded = ProjectFixtures.item();
-        when(gateway.item(NUMBER, ID)).thenReturn(Optional.of(reloaded));
+        when(github.projects().items().getUserItem(LOGIN, NUMBER, ID)).thenReturn(Optional.of(reloaded));
 
         final ProjectItem result = sut.refresh();
 
@@ -127,7 +133,7 @@ class ProjectItemTest {
 
     @Test
     void refresh_shouldThrowIllegalStateException_whenTheItemIsGone() throws IOException {
-        when(gateway.item(NUMBER, ID)).thenReturn(Optional.empty());
+        when(github.projects().items().getUserItem(LOGIN, NUMBER, ID)).thenReturn(Optional.empty());
 
         final Throwable thrown = catchThrowable(sut::refresh);
 
@@ -135,9 +141,9 @@ class ProjectItemTest {
     }
 
     @Test
-    void delete_shouldRemoveTheItem() throws IOException {
+    void delete_shouldRemoveTheItem_whenCalled() throws IOException {
         sut.delete();
 
-        verify(gateway).deleteItem(NUMBER, ID);
+        verify(github.projects().items()).deleteItemForUser(LOGIN, NUMBER, ID);
     }
 }

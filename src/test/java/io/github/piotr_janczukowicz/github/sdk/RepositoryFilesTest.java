@@ -20,7 +20,6 @@ import io.github.piotr_janczukowicz.github.api.repositories.GitHubCreateOrUpdate
 import io.github.piotr_janczukowicz.github.api.repositories.GitHubDeleteFilePayload;
 import io.github.piotr_janczukowicz.github.api.repositories.GitHubGetContentFilter;
 import io.github.piotr_janczukowicz.github.sdk.content.RepositoryFile;
-import io.github.piotr_janczukowicz.github.sdk.fixtures.RepositoryContentFixtures;
 import io.github.piotr_janczukowicz.testsupport.UnitTest;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
@@ -38,7 +37,7 @@ class RepositoryFilesTest {
 
     private final GitHub github = mock(GitHub.class, RETURNS_DEEP_STUBS);
     private final Repository sut = GitHubSdk.of(github).repository(OWNER, NAME);
-    private final GitHubContentFile response = RepositoryContentFixtures.contentFile("base64", "SGVsbG8=");
+    private final GitHubContentFile response = SdkFixtures.contentFile("base64", "SGVsbG8=");
 
     @Test
     void file_shouldReturnTheFile_whenGitHubHasIt() throws IOException {
@@ -160,7 +159,7 @@ class RepositoryFilesTest {
         final ArgumentCaptor<GitHubCreateOrUpdateFileContentsPayload> payload =
                 ArgumentCaptor.forClass(GitHubCreateOrUpdateFileContentsPayload.class);
 
-        final RepositoryFile written = sut.writeFile(PATH, "Add the file", "Hello".getBytes(StandardCharsets.UTF_8));
+        final RepositoryFile written = sut.writeFile(PATH, "Hello".getBytes(StandardCharsets.UTF_8), "Add the file");
 
         verify(github.repositories().contents())
                 .createOrUpdateFileContents(eq(OWNER), eq(NAME), eq(PATH), payload.capture());
@@ -183,7 +182,7 @@ class RepositoryFilesTest {
                 ArgumentCaptor.forClass(GitHubCreateOrUpdateFileContentsPayload.class);
         final ArgumentCaptor<GitHubGetContentFilter> filter = ArgumentCaptor.forClass(GitHubGetContentFilter.class);
 
-        sut.writeFile(PATH, "Change the file", "Hello".getBytes(StandardCharsets.UTF_8), "feature");
+        sut.writeFile(PATH, "Hello".getBytes(StandardCharsets.UTF_8), "Change the file", "feature");
 
         verify(github.repositories().contents())
                 .createOrUpdateFileContents(eq(OWNER), eq(NAME), eq(PATH), payload.capture());
@@ -204,14 +203,14 @@ class RepositoryFilesTest {
                 .thenReturn(Optional.empty());
         final byte[] content = "Hello".getBytes(StandardCharsets.UTF_8);
 
-        final Throwable thrown = catchThrowable(() -> sut.writeFile(PATH, "Add the file", content));
+        final Throwable thrown = catchThrowable(() -> sut.writeFile(PATH, content, "Add the file"));
 
         assertThat(thrown).isInstanceOf(IllegalStateException.class).hasMessageContaining(PATH);
     }
 
     @Test
     void writeFile_shouldThrowNullPointerException_whenContentIsNull() {
-        final Throwable thrown = catchThrowable(() -> sut.writeFile(PATH, "Add the file", null));
+        final Throwable thrown = catchThrowable(() -> sut.writeFile(PATH, null, "Add the file"));
 
         assertThat(thrown).isInstanceOf(NullPointerException.class).hasMessageContaining("content");
     }
@@ -220,7 +219,7 @@ class RepositoryFilesTest {
     void writeFile_shouldThrowIllegalArgumentException_whenMessageIsBlank() {
         final byte[] content = "Hello".getBytes(StandardCharsets.UTF_8);
 
-        final Throwable thrown = catchThrowable(() -> sut.writeFile(PATH, " ", content));
+        final Throwable thrown = catchThrowable(() -> sut.writeFile(PATH, content, " "));
 
         assertThat(thrown).isInstanceOf(IllegalArgumentException.class).hasMessageContaining("message");
     }
@@ -229,7 +228,7 @@ class RepositoryFilesTest {
     void writeFile_shouldThrowIllegalArgumentException_whenBranchIsBlank() {
         final byte[] content = "Hello".getBytes(StandardCharsets.UTF_8);
 
-        final Throwable thrown = catchThrowable(() -> sut.writeFile(PATH, "Add the file", content, " "));
+        final Throwable thrown = catchThrowable(() -> sut.writeFile(PATH, content, "Add the file", " "));
 
         assertThat(thrown).isInstanceOf(IllegalArgumentException.class).hasMessageContaining("branch");
     }

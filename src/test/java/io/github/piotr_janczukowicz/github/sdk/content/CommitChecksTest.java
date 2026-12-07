@@ -13,8 +13,9 @@ import static org.mockito.Mockito.when;
 
 import io.github.piotr_janczukowicz.github.api.GitHub;
 import io.github.piotr_janczukowicz.github.api.checks.GitHubCheckRun;
-import io.github.piotr_janczukowicz.github.api.checks.GitHubListForRefFilter;
+import io.github.piotr_janczukowicz.github.api.checks.GitHubListCheckRunsForRefFilter;
 import io.github.piotr_janczukowicz.github.api.commits.GitHubCombinedCommitStatus;
+import io.github.piotr_janczukowicz.github.api.commits.GitHubCombinedCommitStatusState;
 import io.github.piotr_janczukowicz.github.api.commits.GitHubCommitStatus;
 import io.github.piotr_janczukowicz.github.api.commits.GitHubCommitStatusState;
 import io.github.piotr_janczukowicz.github.api.commits.GitHubCommitsStatusesApi;
@@ -24,8 +25,6 @@ import io.github.piotr_janczukowicz.github.sdk.Repository;
 import io.github.piotr_janczukowicz.github.sdk.checks.CheckRun;
 import io.github.piotr_janczukowicz.github.sdk.checks.CombinedStatus;
 import io.github.piotr_janczukowicz.github.sdk.checks.CommitStatus;
-import io.github.piotr_janczukowicz.github.sdk.fixtures.ChecksFixtures;
-import io.github.piotr_janczukowicz.github.sdk.fixtures.RepositoryContentFixtures;
 import io.github.piotr_janczukowicz.json.OptionalNull;
 import io.github.piotr_janczukowicz.testsupport.UnitTest;
 import java.io.IOException;
@@ -40,7 +39,7 @@ class CommitChecksTest {
 
     private static final String OWNER = "octocat";
     private static final String NAME = "hello-world";
-    private static final String SHA = ChecksFixtures.SHA;
+    private static final String SHA = RepositoryContentFixtures.SHA;
 
     private final GitHub github = mock(GitHub.class, RETURNS_DEEP_STUBS);
     private final Repository repository = GitHubSdk.of(github).repository(OWNER, NAME);
@@ -48,7 +47,7 @@ class CommitChecksTest {
 
     @Test
     void checkRuns_shouldStreamTheCheckRuns_whenTheyExist() throws IOException {
-        final GitHubCheckRun listed = ChecksFixtures.checkRun();
+        final GitHubCheckRun listed = RepositoryContentFixtures.checkRun();
         when(github.checks().runs().listForRef(OWNER, NAME, SHA).stream()).thenReturn(Stream.of(listed));
 
         final List<CheckRun> checkRuns = sut.checkRuns().toList();
@@ -63,14 +62,19 @@ class CommitChecksTest {
 
     @Test
     void checkRuns_shouldFilterByName_whenANameIsGiven() throws IOException {
-        final GitHubCheckRun listed = ChecksFixtures.checkRun();
-        when(github.checks().runs().listForRef(eq(OWNER), eq(NAME), eq(SHA), any(), any()).stream())
+        final GitHubCheckRun listed = RepositoryContentFixtures.checkRun();
+        when(github
+                        .checks()
+                        .runs()
+                        .listForRef(eq(OWNER), eq(NAME), eq(SHA), any(GitHubListCheckRunsForRefFilter.class))
+                        .stream())
                 .thenReturn(Stream.of(listed));
-        final ArgumentCaptor<GitHubListForRefFilter> filter = ArgumentCaptor.forClass(GitHubListForRefFilter.class);
+        final ArgumentCaptor<GitHubListCheckRunsForRefFilter> filter =
+                ArgumentCaptor.forClass(GitHubListCheckRunsForRefFilter.class);
 
         final List<CheckRun> checkRuns = sut.checkRuns("build").toList();
 
-        verify(github.checks().runs()).listForRef(eq(OWNER), eq(NAME), eq(SHA), filter.capture(), any());
+        verify(github.checks().runs()).listForRef(eq(OWNER), eq(NAME), eq(SHA), filter.capture());
         assertSoftly(softly -> {
             softly.assertThat(filter.getValue().checkName()).isEqualTo("build");
             softly.assertThat(checkRuns).hasSize(1);
@@ -93,7 +97,7 @@ class CommitChecksTest {
 
     @Test
     void statuses_shouldStreamTheStatuses_whenTheyExist() throws IOException {
-        final GitHubCommitStatus listed = ChecksFixtures.commitStatus();
+        final GitHubCommitStatus listed = RepositoryContentFixtures.commitStatus();
         when(github.commits().statuses().listCommitStatusesForRef(OWNER, NAME, SHA).stream())
                 .thenReturn(Stream.of(listed));
 
@@ -109,7 +113,8 @@ class CommitChecksTest {
 
     @Test
     void combinedStatus_shouldReturnTheStatus_whenTheCommitExists() throws IOException {
-        final GitHubCombinedCommitStatus loaded = ChecksFixtures.combinedStatus("success");
+        final GitHubCombinedCommitStatus loaded =
+                RepositoryContentFixtures.combinedStatus(GitHubCombinedCommitStatusState.SUCCESS);
         final GitHubCommitsStatusesApi statuses = github.commits().statuses();
         doReturn(Optional.of(loaded)).when(statuses).getCombinedStatusForRef(OWNER, NAME, SHA);
 
@@ -134,7 +139,7 @@ class CommitChecksTest {
 
     @Test
     void createStatus_shouldSendTheStateAndContext_whenOnlyThoseAreGiven() throws IOException {
-        final GitHubCommitStatus created = ChecksFixtures.commitStatus();
+        final GitHubCommitStatus created = RepositoryContentFixtures.commitStatus();
         when(github.commits().statuses().createCommitStatus(eq(OWNER), eq(NAME), eq(SHA), any()))
                 .thenReturn(created);
         final ArgumentCaptor<GitHubCreateCommitStatusPayload> payload =
@@ -156,7 +161,7 @@ class CommitChecksTest {
     @Test
     void createStatus_shouldSendDescriptionAndLink_whenTheyAreGiven() throws IOException {
         when(github.commits().statuses().createCommitStatus(eq(OWNER), eq(NAME), eq(SHA), any()))
-                .thenReturn(ChecksFixtures.commitStatus());
+                .thenReturn(RepositoryContentFixtures.commitStatus());
         final ArgumentCaptor<GitHubCreateCommitStatusPayload> payload =
                 ArgumentCaptor.forClass(GitHubCreateCommitStatusPayload.class);
 

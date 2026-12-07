@@ -1,14 +1,16 @@
 package io.github.piotr_janczukowicz.github.sdk.checks;
 
+import static io.github.piotr_janczukowicz.github.sdk.internal.Resources.requirePresent;
 import static io.github.piotr_janczukowicz.util.ValidationUtils.requireNonNull;
 
 import io.github.piotr_janczukowicz.github.api.GitHub;
 import io.github.piotr_janczukowicz.github.api.checks.GitHubCheckSuite;
-import io.github.piotr_janczukowicz.github.api.checks.GitHubCheckSuiteConclusion;
-import io.github.piotr_janczukowicz.github.api.checks.GitHubCheckSuiteStatus;
+import io.github.piotr_janczukowicz.github.api.common.GitHubCheckSuiteConclusion;
+import io.github.piotr_janczukowicz.github.api.common.GitHubCheckSuiteStatus;
 import io.github.piotr_janczukowicz.github.sdk.Repository;
 import io.github.piotr_janczukowicz.github.sdk.internal.Internals;
 import java.io.IOException;
+import java.time.Instant;
 import java.util.Optional;
 
 /**
@@ -103,13 +105,11 @@ public final class CheckSuite {
      * changed.
      *
      * @return the suite as GitHub holds it now
-     * @throws IOException if the transport fails
      * @throws IllegalStateException if the suite is gone
+     * @throws IOException if the transport fails
      */
     public CheckSuite refresh() throws IOException {
-        return repository
-                .checkSuite(id())
-                .orElseThrow(() -> new IllegalStateException("Check suite " + id() + " is gone"));
+        return requirePresent(repository.checkSuite(id()), "Check suite " + id());
     }
 
     /**
@@ -121,6 +121,24 @@ public final class CheckSuite {
     public void rerequest() throws IOException {
         final GitHub github = Internals.github(repository);
         github.checks().suites().rerequestSuite(repository.owner(), repository.name(), id());
+    }
+
+    /**
+     * Returns the time the check suite was created.
+     *
+     * @return the creation time, or empty when GitHub gives none
+     */
+    public Optional<Instant> createdAt() {
+        return Optional.ofNullable(response.createdAt());
+    }
+
+    /**
+     * Returns the time the check suite was last updated.
+     *
+     * @return the time of the last update, or empty when GitHub gives none
+     */
+    public Optional<Instant> updatedAt() {
+        return Optional.ofNullable(response.updatedAt());
     }
 
     /**

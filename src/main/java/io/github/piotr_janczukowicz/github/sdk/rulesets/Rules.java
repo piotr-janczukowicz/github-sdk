@@ -23,6 +23,7 @@ import io.github.piotr_janczukowicz.github.api.common.GitHubRepositoryRuleRequir
 import io.github.piotr_janczukowicz.github.api.common.GitHubRepositoryRuleUpdate;
 import io.github.piotr_janczukowicz.github.api.common.GitHubRepositoryRuleUpdateType;
 import io.github.piotr_janczukowicz.util.ValidationUtils;
+import java.util.Collection;
 import java.util.List;
 
 /**
@@ -147,7 +148,7 @@ public final class Rules {
      * @throws NullPointerException if {@code contexts} or a context is {@code null}
      * @throws IllegalArgumentException if a context is blank
      */
-    public static GitHubRepositoryRule requireStatusChecks(final boolean isStrict, final List<String> contexts) {
+    public static GitHubRepositoryRule requireStatusChecks(final boolean isStrict, final Collection<String> contexts) {
         final List<GitHubRepositoryRuleParamsStatusCheckConfiguration> checks =
                 ValidationUtils.requireNotBlankElements(contexts, "contexts").stream()
                         .map(context -> new GitHubRepositoryRuleParamsStatusCheckConfiguration(context, null))

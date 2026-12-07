@@ -1,17 +1,19 @@
 package io.github.piotr_janczukowicz.github.sdk.actions;
 
+import static io.github.piotr_janczukowicz.github.sdk.internal.Resources.requirePresent;
 import static io.github.piotr_janczukowicz.util.ValidationUtils.requireNonNull;
 import static io.github.piotr_janczukowicz.util.ValidationUtils.requireNotBlank;
 
 import io.github.piotr_janczukowicz.github.api.GitHub;
 import io.github.piotr_janczukowicz.github.api.actions.GitHubCreateWorkflowDispatchPayload;
+import io.github.piotr_janczukowicz.github.api.actions.GitHubCreateWorkflowDispatchPayloadBuilder;
 import io.github.piotr_janczukowicz.github.api.actions.GitHubListWorkflowRunsFilter;
 import io.github.piotr_janczukowicz.github.api.actions.GitHubWorkflow;
 import io.github.piotr_janczukowicz.github.api.actions.GitHubWorkflowState;
-import io.github.piotr_janczukowicz.github.pagination.GitHubPageRequest;
 import io.github.piotr_janczukowicz.github.sdk.Repository;
 import io.github.piotr_janczukowicz.github.sdk.internal.Internals;
 import java.io.IOException;
+import java.time.Instant;
 import java.util.Map;
 import java.util.stream.Stream;
 
@@ -99,15 +101,16 @@ public final class Workflow {
      * changed.
      *
      * @return the workflow as GitHub holds it now
-     * @throws IOException if the transport fails
      * @throws IllegalStateException if the workflow is gone
+     * @throws IOException if the transport fails
      */
     public Workflow refresh() throws IOException {
-        return github().actions()
-                .workflows()
-                .getWorkflow(repository.owner(), repository.name(), key())
-                .map(reloaded -> new Workflow(repository, reloaded))
-                .orElseThrow(() -> new IllegalStateException("Workflow " + id() + " is gone"));
+        return requirePresent(
+                github().actions()
+                        .workflows()
+                        .getWorkflow(repository.owner(), repository.name(), key())
+                        .map(reloaded -> new Workflow(repository, reloaded)),
+                "Workflow " + id());
     }
 
     /**
@@ -115,8 +118,8 @@ public final class Workflow {
      * not changed.
      *
      * @return the workflow as GitHub holds it afterwards
-     * @throws IOException if the transport fails
      * @throws IllegalStateException if the workflow is gone
+     * @throws IOException if the transport fails
      */
     public Workflow enable() throws IOException {
         github().actions().workflows().enableWorkflow(repository.owner(), repository.name(), key());
@@ -128,8 +131,8 @@ public final class Workflow {
      * not changed.
      *
      * @return the workflow as GitHub holds it afterwards
-     * @throws IOException if the transport fails
      * @throws IllegalStateException if the workflow is gone
+     * @throws IOException if the transport fails
      */
     public Workflow disable() throws IOException {
         github().actions().workflows().disableWorkflow(repository.owner(), repository.name(), key());
@@ -143,8 +146,8 @@ public final class Workflow {
      * @return the run that was started
      * @throws NullPointerException if {@code ref} is {@code null}
      * @throws IllegalArgumentException if {@code ref} is blank
-     * @throws IOException if the transport fails
      * @throws IllegalStateException if GitHub does not have the run it reported
+     * @throws IOException if the transport fails
      */
     public WorkflowRun dispatch(final String ref) throws IOException {
         return dispatch(ref, Map.of());
@@ -159,22 +162,25 @@ public final class Workflow {
      * @return the run that was started
      * @throws NullPointerException if {@code ref} or {@code inputs} is {@code null}, or an input value is {@code null}
      * @throws IllegalArgumentException if {@code ref} is blank
-     * @throws IOException if the transport fails
      * @throws IllegalStateException if GitHub does not have the run it reported
+     * @throws IOException if the transport fails
      */
     public WorkflowRun dispatch(final String ref, final Map<String, Object> inputs) throws IOException {
         requireNonNull(inputs, "inputs").forEach((key, value) -> requireNonNull(value, "inputs[" + key + "]"));
-        final GitHubCreateWorkflowDispatchPayload payload =
-                new GitHubCreateWorkflowDispatchPayload(requireNotBlank(ref, REF), Map.copyOf(inputs));
+        final GitHubCreateWorkflowDispatchPayload payload = GitHubCreateWorkflowDispatchPayloadBuilder.builder()
+                .ref(requireNotBlank(ref, REF))
+                .inputs(Map.copyOf(inputs))
+                .build();
         final long runId = github().actions()
                 .workflows()
                 .createWorkflowDispatch(repository.owner(), repository.name(), key(), payload)
                 .workflowRunId();
-        return github().actions()
-                .workflowRuns()
-                .getWorkflowRun(repository.owner(), repository.name(), runId)
-                .map(started -> new WorkflowRun(repository, started))
-                .orElseThrow(() -> new IllegalStateException("Workflow run " + runId + " is gone"));
+        return requirePresent(
+                github().actions()
+                        .workflowRuns()
+                        .getWorkflowRun(repository.owner(), repository.name(), runId)
+                        .map(started -> new WorkflowRun(repository, started)),
+                "Workflow run " + runId);
     }
 
     /**
@@ -188,9 +194,8 @@ public final class Workflow {
     }
 
     /**
-     * Lists the runs of the workflow ({@code GET /repos/{owner}/{repo}/actions/workflows/{workflow_id}/runs}). Pages
-     * are fetched only as the stream is consumed; transport failures during iteration are
-     * {@link java.io.UncheckedIOException}.
+     * Lists the runs of the workflow ({@code GET /repos/{owner}/{repo}/actions/workflows/{workflow_id}/runs}). The
+     * stream is lazy and can be used once.
      *
      * @param filter the filter for actor, branch, event, status, creation date and commit
      * @return the runs, newest first
@@ -201,14 +206,27 @@ public final class Workflow {
         return github()
                 .actions()
                 .workflowRuns()
-                .listWorkflowRuns(
-                        repository.owner(),
-                        repository.name(),
-                        key(),
-                        requireNonNull(filter, "filter"),
-                        GitHubPageRequest.byPage())
+                .listWorkflowRuns(repository.owner(), repository.name(), key(), requireNonNull(filter, "filter"))
                 .stream()
                 .map(listed -> new WorkflowRun(repository, listed));
+    }
+
+    /**
+     * Returns the time the workflow was created.
+     *
+     * @return the creation time
+     */
+    public Instant createdAt() {
+        return response.createdAt();
+    }
+
+    /**
+     * Returns the time the workflow was last updated.
+     *
+     * @return the time of the last update
+     */
+    public Instant updatedAt() {
+        return response.updatedAt();
     }
 
     /**
