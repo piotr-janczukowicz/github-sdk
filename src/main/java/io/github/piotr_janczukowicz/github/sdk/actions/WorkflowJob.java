@@ -16,15 +16,24 @@ import java.net.URI;
 import java.time.Instant;
 import java.util.List;
 import java.util.Optional;
+import org.jspecify.annotations.Nullable;
 
 /**
- * A job of a {@link WorkflowRun}, as GitHub returned it. The object is immutable, and {@link #response()} gives the
- * complete response for every field the accessors here do not cover.
+ * A job of a {@link WorkflowRun}. The object is immutable and is either loaded or a handle; it keeps the data of the
+ * moment it was built. A loaded job holds GitHub's response, and {@link #response()} gives it complete for every field
+ * the accessors here do not cover. A handle holds only the repository and the id: {@link #repository()}, {@link #id()},
+ * {@link #find()}, {@link #refresh()} and the actions work on it, and the other accessors and {@link #response()} throw
+ * {@link IllegalStateException} until {@link #find()} loads the job.
  */
 public final class WorkflowJob {
 
+    static {
+        Internals.registerJobFactory((repository, id) -> new WorkflowJob(repository, id, null));
+    }
+
     private final Repository repository;
-    private final GitHubJob response;
+    private final long id;
+    private final @Nullable GitHubJob response;
 
     /**
      * Wraps a response. Applications normally get this object from the object that owns it; call the constructor only
@@ -35,8 +44,13 @@ public final class WorkflowJob {
      * @throws NullPointerException if an argument is {@code null}
      */
     public WorkflowJob(final Repository repository, final GitHubJob response) {
+        this(repository, requireNonNull(response, "response").id(), response);
+    }
+
+    private WorkflowJob(final Repository repository, final long id, final @Nullable GitHubJob response) {
         this.repository = requireNonNull(repository, "repository");
-        this.response = requireNonNull(response, "response");
+        this.id = id;
+        this.response = response;
     }
 
     /**
@@ -54,25 +68,27 @@ public final class WorkflowJob {
      * @return the id
      */
     public long id() {
-        return response.id();
+        return id;
     }
 
     /**
      * Returns the id of the run the job belongs to.
      *
      * @return the run id
+     * @throws IllegalStateException if this is a handle that was not loaded with {@link #find()}
      */
     public long runId() {
-        return response.runId();
+        return loaded().runId();
     }
 
     /**
      * Returns the name of the job.
      *
      * @return the name
+     * @throws IllegalStateException if this is a handle that was not loaded with {@link #find()}
      */
     public String name() {
-        return response.name();
+        return loaded().name();
     }
 
     /**
@@ -80,9 +96,10 @@ public final class WorkflowJob {
      * {@code UNRECOGNIZED} constant.
      *
      * @return the status
+     * @throws IllegalStateException if this is a handle that was not loaded with {@link #find()}
      */
     public GitHubJobStatus status() {
-        return response.status();
+        return loaded().status();
     }
 
     /**
@@ -90,53 +107,66 @@ public final class WorkflowJob {
      * own {@code UNRECOGNIZED} constant.
      *
      * @return the conclusion, or empty while the job has not completed
+     * @throws IllegalStateException if this is a handle that was not loaded with {@link #find()}
      */
     public Optional<GitHubJobConclusion> conclusion() {
-        return Optional.ofNullable(response.conclusion());
+        return Optional.ofNullable(loaded().conclusion());
     }
 
     /**
      * Tells whether the job has finished.
      *
      * @return {@code true} when the status is {@code COMPLETED}
+     * @throws IllegalStateException if this is a handle that was not loaded with {@link #find()}
      */
     public boolean isCompleted() {
-        return response.status() == GitHubJobStatus.COMPLETED;
+        return loaded().status() == GitHubJobStatus.COMPLETED;
     }
 
     /**
      * Tells whether the job finished and passed.
      *
      * @return {@code true} when the conclusion is {@code SUCCESS}
+     * @throws IllegalStateException if this is a handle that was not loaded with {@link #find()}
      */
     public boolean isSuccessful() {
-        return response.conclusion() == GitHubJobConclusion.SUCCESS;
+        return loaded().conclusion() == GitHubJobConclusion.SUCCESS;
     }
 
     /**
      * Returns the steps of the job.
      *
      * @return the steps, empty when GitHub reports none
+     * @throws IllegalStateException if this is a handle that was not loaded with {@link #find()}
      */
     public List<GitHubJobStep> steps() {
-        final List<GitHubJobStep> steps = response.steps();
+        final List<GitHubJobStep> steps = loaded().steps();
         return ListUtils.orEmpty(steps);
     }
 
     /**
-     * Loads the job again ({@code GET /repos/{owner}/{repo}/actions/jobs/{job_id}}). This object is not changed.
+     * Loads the job ({@code GET /repos/{owner}/{repo}/actions/jobs/{job_id}}). This object is not changed.
+     *
+     * @return the loaded job, or empty when GitHub answers HTTP 404
+     * @throws IOException if the transport fails
+     */
+    public Optional<WorkflowJob> find() throws IOException {
+        return github().actions()
+                .workflowJobs()
+                .getJobForWorkflowRun(repository.owner(), repository.name(), id)
+                .map(found -> new WorkflowJob(repository, found));
+    }
+
+    /**
+     * Loads the job again ({@code GET /repos/{owner}/{repo}/actions/jobs/{job_id}}), or for the first time when this is
+     * a handle. This object is not changed.
      *
      * @return the job as GitHub holds it now
      * @throws IllegalStateException if the job is gone
      * @throws IOException if the transport fails
      */
     public WorkflowJob refresh() throws IOException {
-        return requirePresent(
-                github().actions()
-                        .workflowJobs()
-                        .getJobForWorkflowRun(repository.owner(), repository.name(), id())
-                        .map(reloaded -> new WorkflowJob(repository, reloaded)),
-                "Workflow job " + id());
+        return requirePresent(find(), "Workflow job " + id);
     }
 
     /**
@@ -170,21 +200,30 @@ public final class WorkflowJob {
      * Returns the time the workflow job was created.
      *
      * @return the creation time
+     * @throws IllegalStateException if this is a handle that was not loaded with {@link #find()}
      */
     public Instant createdAt() {
-        return response.createdAt();
+        return loaded().createdAt();
     }
 
     /**
      * Returns the complete response this object was built from.
      *
      * @return the response record
+     * @throws IllegalStateException if this is a handle that was not loaded with {@link #find()}
      */
     public GitHubJob response() {
-        return response;
+        return loaded();
     }
 
     private GitHub github() {
         return Internals.github(repository);
+    }
+
+    private GitHubJob loaded() {
+        if (response == null) {
+            throw new IllegalStateException("Workflow job " + id + " is not loaded; call find()");
+        }
+        return response;
     }
 }

@@ -28,13 +28,22 @@ import java.util.stream.Stream;
 import org.jspecify.annotations.Nullable;
 
 /**
- * A commit of a {@link Repository}, as GitHub returned it. The object is immutable, and {@link #response()} gives the
- * complete response for every field the accessors here do not cover.
+ * A commit of a {@link Repository}. The object is immutable and is either loaded or a handle; a commit never changes,
+ * so it has no {@code refresh()}. A loaded commit holds GitHub's response, and {@link #response()} gives it complete
+ * for every field the accessors here do not cover. A handle holds only the repository and the SHA:
+ * {@link #repository()}, {@link #sha()}, {@link #find()}, the listings and the actions work on it, and
+ * {@link #message()}, {@link #author()} and {@link #response()} throw {@link IllegalStateException} until
+ * {@link #find()} loads the commit.
  */
 public final class Commit {
 
+    static {
+        Internals.registerCommitFactory((repository, sha) -> new Commit(repository, requireNotBlank(sha, "sha"), null));
+    }
+
     private final Repository repository;
-    private final GitHubCommit response;
+    private final String sha;
+    private final @Nullable GitHubCommit response;
 
     /**
      * Wraps a response. Applications normally get this object from the object that owns it; call the constructor only
@@ -45,8 +54,13 @@ public final class Commit {
      * @throws NullPointerException if an argument is {@code null}
      */
     public Commit(final Repository repository, final GitHubCommit response) {
+        this(repository, requireNonNull(response, "response").sha(), response);
+    }
+
+    private Commit(final Repository repository, final String sha, final @Nullable GitHubCommit response) {
         this.repository = requireNonNull(repository, "repository");
-        this.response = requireNonNull(response, "response");
+        this.sha = sha;
+        this.response = response;
     }
 
     /**
@@ -64,25 +78,37 @@ public final class Commit {
      * @return the SHA
      */
     public String sha() {
-        return response.sha();
+        return sha;
+    }
+
+    /**
+     * Loads the commit ({@code GET /repos/{owner}/{repo}/commits/{ref}}). This object is not changed.
+     *
+     * @return the loaded commit, or empty when GitHub answers HTTP 404
+     * @throws IOException if the transport fails
+     */
+    public Optional<Commit> find() throws IOException {
+        return repository.commit(sha);
     }
 
     /**
      * Returns the commit message.
      *
      * @return the message
+     * @throws IllegalStateException if this is a handle that was not loaded with {@link #find()}
      */
     public String message() {
-        return response.commit().message();
+        return loaded().commit().message();
     }
 
     /**
      * Returns the GitHub user who wrote the commit.
      *
      * @return a handle of the author, or empty when the commit is not linked to a GitHub user
+     * @throws IllegalStateException if this is a handle that was not loaded with {@link #find()}
      */
     public Optional<User> author() {
-        return Handles.user(Internals.sdk(repository), response.author());
+        return Handles.user(Internals.sdk(repository), loaded().author());
     }
 
     /**
@@ -256,9 +282,10 @@ public final class Commit {
      * Returns the complete response this object was built from.
      *
      * @return the response record
+     * @throws IllegalStateException if this is a handle that was not loaded with {@link #find()}
      */
     public GitHubCommit response() {
-        return response;
+        return loaded();
     }
 
     private CommitComment createComment(final GitHubCreateCommitCommentPayload payload) throws IOException {
@@ -271,5 +298,12 @@ public final class Commit {
 
     private GitHub github() {
         return Internals.github(repository);
+    }
+
+    private GitHubCommit loaded() {
+        if (response == null) {
+            throw new IllegalStateException("Commit " + sha + " is not loaded; call find()");
+        }
+        return response;
     }
 }
