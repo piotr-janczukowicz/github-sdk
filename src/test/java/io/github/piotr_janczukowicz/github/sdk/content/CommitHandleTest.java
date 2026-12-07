@@ -78,8 +78,9 @@ class CommitHandleTest {
 
         final List<CheckRun> checkRuns = handle.checkRuns().toList();
 
-        assertThat(checkRuns).singleElement().satisfies(checkRun -> assertThat(checkRun.response())
-                .isSameAs(listed));
+        assertThat(checkRuns)
+                .singleElement()
+                .satisfies(checkRun -> assertThat(checkRun.response()).isSameAs(listed));
     }
 
     @Test
