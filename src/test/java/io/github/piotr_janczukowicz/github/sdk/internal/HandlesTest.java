@@ -52,9 +52,9 @@ class HandlesTest {
 
     @Test
     void user_shouldBeEmpty_whenSummaryIsNull() {
-        final Optional<User> handle = Handles.user(sdk, null);
+        final Optional<User> user = Handles.user(sdk, null);
 
-        assertThat(handle).isEmpty();
+        assertThat(user).isEmpty();
     }
 
     @Test
@@ -77,9 +77,9 @@ class HandlesTest {
 
     @Test
     void users_shouldBeEmpty_whenListIsNull() {
-        final List<User> handles = Handles.users(sdk, (List<GitHubSimpleUser>) null);
+        final List<User> users = Handles.users(sdk, (List<GitHubSimpleUser>) null);
 
-        assertThat(handles).isEmpty();
+        assertThat(users).isEmpty();
     }
 
     @Test
