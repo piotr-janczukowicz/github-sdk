@@ -18,7 +18,7 @@
   <url>https://github.com/piotr-janczukowicz/github-sdk</url>
 
   <properties>
-    <github-rest-client.version>2026.3.10.8</github-rest-client.version>
+    <github-rest-client.version>2026.3.10.9-SNAPSHOT</github-rest-client.version>
     <common-core.version>11</common-core.version>
   </properties>
 

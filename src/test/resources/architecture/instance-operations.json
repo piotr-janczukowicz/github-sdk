@@ -1,7 +1,7 @@
 {
   "spec": {
     "file": "openapi/cloud/openapi.json",
-    "sha256": "e5aa7e242d683a210df1b8991f7435251606f086da185de232360eed163f31ef"
+    "sha256": "6e119a4a00dd4f381176f44631f39f54016a63a811345ee3e995086cc415211e"
   },
   "records": {
     "io.github.piotr_janczukowicz.github.api.actions.GitHubActionsArtifactAndLogRetention": {
@@ -9048,6 +9048,18 @@
           "summary": "Bulk delete repository custom patterns"
         },
         {
+          "id": "secret-scanning/bulk-dry-run-repo-custom-patterns",
+          "method": "POST",
+          "path": "/repos/{owner}/{repo}/secret-scanning/custom-patterns/dry-runs",
+          "summary": "Bulk dry run repository custom patterns"
+        },
+        {
+          "id": "secret-scanning/cancel-bulk-dry-run-repo-custom-patterns",
+          "method": "DELETE",
+          "path": "/repos/{owner}/{repo}/secret-scanning/custom-patterns/dry-runs/{dry_run_id}",
+          "summary": "Cancel bulk dry run for repository custom patterns"
+        },
+        {
           "id": "secret-scanning/create-push-protection-bypass",
           "method": "POST",
           "path": "/repos/{owner}/{repo}/secret-scanning/push-protection-bypasses",
@@ -9058,6 +9070,12 @@
           "method": "GET",
           "path": "/repos/{owner}/{repo}/secret-scanning/alerts/{alert_number}",
           "summary": "Get a secret scanning alert"
+        },
+        {
+          "id": "secret-scanning/get-bulk-dry-run-repo-custom-patterns",
+          "method": "GET",
+          "path": "/repos/{owner}/{repo}/secret-scanning/custom-patterns/dry-runs/{dry_run_id}",
+          "summary": "Get bulk dry run status for repository custom patterns"
         },
         {
           "id": "secret-scanning/get-scan-history",
@@ -18225,6 +18243,24 @@
           "summary": "Bulk delete organization custom patterns"
         },
         {
+          "id": "secret-scanning/bulk-dry-run-org-custom-patterns",
+          "method": "POST",
+          "path": "/orgs/{org}/secret-scanning/custom-patterns/dry-runs",
+          "summary": "Bulk dry run organization custom patterns"
+        },
+        {
+          "id": "secret-scanning/cancel-bulk-dry-run-org-custom-patterns",
+          "method": "DELETE",
+          "path": "/orgs/{org}/secret-scanning/custom-patterns/dry-runs/{dry_run_id}",
+          "summary": "Cancel bulk dry run for organization custom patterns"
+        },
+        {
+          "id": "secret-scanning/get-bulk-dry-run-org-custom-patterns",
+          "method": "GET",
+          "path": "/orgs/{org}/secret-scanning/custom-patterns/dry-runs/{dry_run_id}",
+          "summary": "Get bulk dry run status for organization custom patterns"
+        },
+        {
           "id": "secret-scanning/list-alerts-for-org",
           "method": "GET",
           "path": "/orgs/{org}/secret-scanning/alerts",
@@ -20764,6 +20800,54 @@
       "schema": "operations/secret-scanning/bulk-delete-org-custom-patterns/requestBody",
       "operations": []
     },
+    "io.github.piotr_janczukowicz.github.api.secretscanning.GitHubBulkDryRunEnterpriseCustomPatternsPayload": {
+      "schema": "operations/secret-scanning/bulk-dry-run-enterprise-custom-patterns/requestBody",
+      "operations": []
+    },
+    "io.github.piotr_janczukowicz.github.api.secretscanning.GitHubBulkDryRunEnterpriseCustomPatternsResponse": {
+      "schema": "operations/secret-scanning/bulk-dry-run-enterprise-custom-patterns/202",
+      "operations": []
+    },
+    "io.github.piotr_janczukowicz.github.api.secretscanning.GitHubBulkDryRunOrgCustomPatternsPayload": {
+      "schema": "operations/secret-scanning/bulk-dry-run-org-custom-patterns/requestBody",
+      "operations": []
+    },
+    "io.github.piotr_janczukowicz.github.api.secretscanning.GitHubBulkDryRunOrgCustomPatternsResponse": {
+      "schema": "operations/secret-scanning/bulk-dry-run-org-custom-patterns/202",
+      "operations": []
+    },
+    "io.github.piotr_janczukowicz.github.api.secretscanning.GitHubBulkDryRunRepoCustomPatternsPayload": {
+      "schema": "operations/secret-scanning/bulk-dry-run-repo-custom-patterns/requestBody",
+      "operations": []
+    },
+    "io.github.piotr_janczukowicz.github.api.secretscanning.GitHubBulkDryRunRepoCustomPatternsResponse": {
+      "schema": "operations/secret-scanning/bulk-dry-run-repo-custom-patterns/202",
+      "operations": []
+    },
+    "io.github.piotr_janczukowicz.github.api.secretscanning.GitHubCancelBulkDryRunEnterpriseCustomPatternsResponse": {
+      "schema": "operations/secret-scanning/cancel-bulk-dry-run-enterprise-custom-patterns/202",
+      "operations": []
+    },
+    "io.github.piotr_janczukowicz.github.api.secretscanning.GitHubCancelBulkDryRunEnterpriseCustomPatternsResponseStatus": {
+      "schema": "operations/secret-scanning/cancel-bulk-dry-run-enterprise-custom-patterns/202/properties/status",
+      "operations": []
+    },
+    "io.github.piotr_janczukowicz.github.api.secretscanning.GitHubCancelBulkDryRunOrgCustomPatternsResponse": {
+      "schema": "operations/secret-scanning/cancel-bulk-dry-run-org-custom-patterns/202",
+      "operations": []
+    },
+    "io.github.piotr_janczukowicz.github.api.secretscanning.GitHubCancelBulkDryRunOrgCustomPatternsResponseStatus": {
+      "schema": "operations/secret-scanning/cancel-bulk-dry-run-org-custom-patterns/202/properties/status",
+      "operations": []
+    },
+    "io.github.piotr_janczukowicz.github.api.secretscanning.GitHubCancelBulkDryRunRepoCustomPatternsResponse": {
+      "schema": "operations/secret-scanning/cancel-bulk-dry-run-repo-custom-patterns/202",
+      "operations": []
+    },
+    "io.github.piotr_janczukowicz.github.api.secretscanning.GitHubCancelBulkDryRunRepoCustomPatternsResponseStatus": {
+      "schema": "operations/secret-scanning/cancel-bulk-dry-run-repo-custom-patterns/202/properties/status",
+      "operations": []
+    },
     "io.github.piotr_janczukowicz.github.api.secretscanning.GitHubCreatePushProtectionBypassPayload": {
       "schema": "operations/secret-scanning/create-push-protection-bypass/requestBody",
       "operations": []
@@ -20782,6 +20866,10 @@
     },
     "io.github.piotr_janczukowicz.github.api.secretscanning.GitHubListEnterpriseBypassRequestsFilter": {
       "schema": "operations/secret-scanning/list-enterprise-bypass-requests/parameters",
+      "operations": []
+    },
+    "io.github.piotr_janczukowicz.github.api.secretscanning.GitHubListEnterpriseCustomPatternsDryRunStatus": {
+      "schema": "operations/secret-scanning/list-enterprise-custom-patterns/parameters/dry_run_status/schema",
       "operations": []
     },
     "io.github.piotr_janczukowicz.github.api.secretscanning.GitHubListEnterpriseCustomPatternsFilter": {
@@ -20838,6 +20926,10 @@
     },
     "io.github.piotr_janczukowicz.github.api.secretscanning.GitHubListSecretScanningAlertsFilter": {
       "schema": "operations/secret-scanning/list-alerts-for-org/parameters",
+      "operations": []
+    },
+    "io.github.piotr_janczukowicz.github.api.secretscanning.GitHubListSecretScanningCustomPatternsDryRunStatus": {
+      "schema": "operations/secret-scanning/list-org-custom-patterns/parameters/dry_run_status/schema",
       "operations": []
     },
     "io.github.piotr_janczukowicz.github.api.secretscanning.GitHubListSecretScanningCustomPatternsFilter": {
@@ -21035,6 +21127,47 @@
       "schema": "components/schemas/secret-scanning-scan-history/properties/custom_pattern_backfill_scans/items",
       "operations": []
     },
+    "io.github.piotr_janczukowicz.github.api.secretscanning.GitHubSecretScanningCustomPatternBulkDryRunStatus": {
+      "schema": "components/schemas/secret-scanning-custom-pattern-bulk-dry-run-status",
+      "operations": [
+        {
+          "id": "secret-scanning/cancel-bulk-dry-run-org-custom-patterns",
+          "method": "DELETE",
+          "path": "/orgs/{org}/secret-scanning/custom-patterns/dry-runs/{dry_run_id}",
+          "summary": "Cancel bulk dry run for organization custom patterns"
+        },
+        {
+          "id": "secret-scanning/cancel-bulk-dry-run-repo-custom-patterns",
+          "method": "DELETE",
+          "path": "/repos/{owner}/{repo}/secret-scanning/custom-patterns/dry-runs/{dry_run_id}",
+          "summary": "Cancel bulk dry run for repository custom patterns"
+        },
+        {
+          "id": "secret-scanning/get-bulk-dry-run-org-custom-patterns",
+          "method": "GET",
+          "path": "/orgs/{org}/secret-scanning/custom-patterns/dry-runs/{dry_run_id}",
+          "summary": "Get bulk dry run status for organization custom patterns"
+        },
+        {
+          "id": "secret-scanning/get-bulk-dry-run-repo-custom-patterns",
+          "method": "GET",
+          "path": "/repos/{owner}/{repo}/secret-scanning/custom-patterns/dry-runs/{dry_run_id}",
+          "summary": "Get bulk dry run status for repository custom patterns"
+        }
+      ]
+    },
+    "io.github.piotr_janczukowicz.github.api.secretscanning.GitHubSecretScanningCustomPatternBulkDryRunStatusStatus": {
+      "schema": "components/schemas/secret-scanning-custom-pattern-bulk-dry-run-status/properties/status",
+      "operations": []
+    },
+    "io.github.piotr_janczukowicz.github.api.secretscanning.GitHubSecretScanningCustomPatternDryRunResult": {
+      "schema": "components/schemas/secret-scanning-custom-pattern-dry-run-result",
+      "operations": []
+    },
+    "io.github.piotr_janczukowicz.github.api.secretscanning.GitHubSecretScanningCustomPatternDryRunResultStatus": {
+      "schema": "components/schemas/secret-scanning-custom-pattern-dry-run-result/properties/status",
+      "operations": []
+    },
     "io.github.piotr_janczukowicz.github.api.secretscanning.GitHubSecretScanningCustomPatternPostDeleteAction": {
       "schema": "operations/secret-scanning/bulk-delete-org-custom-patterns/requestBody/properties/post_delete_action",
       "operations": []
@@ -21067,6 +21200,10 @@
       "schema": "components/schemas/secret-scanning-custom-pattern-to-delete",
       "operations": []
     },
+    "io.github.piotr_janczukowicz.github.api.secretscanning.GitHubSecretScanningCustomPatternToDryRun": {
+      "schema": "components/schemas/secret-scanning-custom-pattern-to-dry-run",
+      "operations": []
+    },
     "io.github.piotr_janczukowicz.github.api.secretscanning.GitHubSecretScanningCustomPatternValidationError": {
       "schema": "components/schemas/secret-scanning-custom-pattern-validation-error",
       "operations": []
@@ -21077,6 +21214,14 @@
     },
     "io.github.piotr_janczukowicz.github.api.secretscanning.GitHubSecretScanningCustomPatternWithDryRun": {
       "schema": "components/schemas/secret-scanning-custom-pattern-with-dry-run",
+      "operations": []
+    },
+    "io.github.piotr_janczukowicz.github.api.secretscanning.GitHubSecretScanningCustomPatternWithDryRunDryRun": {
+      "schema": "components/schemas/secret-scanning-custom-pattern-with-dry-run/properties/dry_run",
+      "operations": []
+    },
+    "io.github.piotr_janczukowicz.github.api.secretscanning.GitHubSecretScanningCustomPatternWithDryRunDryRunStatus": {
+      "schema": "components/schemas/secret-scanning-custom-pattern-with-dry-run/properties/dry_run/properties/status",
       "operations": []
     },
     "io.github.piotr_janczukowicz.github.api.secretscanning.GitHubSecretScanningCustomPatternWithDryRunState": {
