@@ -9,6 +9,7 @@ import io.github.piotr_janczukowicz.github.api.GitHub;
 import io.github.piotr_janczukowicz.github.api.common.GitHubRepositoryRuleEnforcement;
 import io.github.piotr_janczukowicz.github.api.repositories.GitHubRepositoryRulesetPayloadTarget;
 import io.github.piotr_janczukowicz.github.sdk.GitHubSdk;
+import io.github.piotr_janczukowicz.github.sdk.Organization;
 import io.github.piotr_janczukowicz.github.sdk.Repository;
 import io.github.piotr_janczukowicz.github.sdk.gists.GistDraft;
 import io.github.piotr_janczukowicz.github.sdk.git.CommitDraft;
@@ -139,6 +140,56 @@ class InternalsTest {
         Internals.registerCommitDraftFactory((owner, branch, message) -> null);
 
         assertThat(Internals.newCommitDraft(repository, "main", "Message")).isNotNull();
+    }
+
+    @Test
+    void registerUserFactory_shouldKeepTheFirstFactory_whenAnotherOneIsRegisteredLater() {
+        final GitHubSdk sdk = GitHubSdk.of(mock(GitHub.class));
+        Internals.userHandle(sdk, "octocat");
+
+        Internals.registerUserFactory((owner, login) -> null);
+
+        assertThat(Internals.userHandle(sdk, "octocat")).isNotNull();
+    }
+
+    @Test
+    void registerTeamFactory_shouldKeepTheFirstFactory_whenAnotherOneIsRegisteredLater() {
+        final Organization organization = GitHubSdk.of(mock(GitHub.class)).organization("octo-org");
+        Internals.teamHandle(organization, "core");
+
+        Internals.registerTeamFactory((owner, slug) -> null);
+
+        assertThat(Internals.teamHandle(organization, "core")).isNotNull();
+    }
+
+    @Test
+    void registerLabelFactory_shouldKeepTheFirstFactory_whenAnotherOneIsRegisteredLater() {
+        final Repository repository = GitHubSdk.of(mock(GitHub.class)).repository("octocat", "hello-world");
+        Internals.labelHandle(repository, "bug");
+
+        Internals.registerLabelFactory((owner, name) -> null);
+
+        assertThat(Internals.labelHandle(repository, "bug")).isNotNull();
+    }
+
+    @Test
+    void registerCommitFactory_shouldKeepTheFirstFactory_whenAnotherOneIsRegisteredLater() {
+        final Repository repository = GitHubSdk.of(mock(GitHub.class)).repository("octocat", "hello-world");
+        Internals.commitHandle(repository, "abc123");
+
+        Internals.registerCommitFactory((owner, sha) -> null);
+
+        assertThat(Internals.commitHandle(repository, "abc123")).isNotNull();
+    }
+
+    @Test
+    void registerJobFactory_shouldKeepTheFirstFactory_whenAnotherOneIsRegisteredLater() {
+        final Repository repository = GitHubSdk.of(mock(GitHub.class)).repository("octocat", "hello-world");
+        Internals.jobHandle(repository, 4L);
+
+        Internals.registerJobFactory((owner, id) -> null);
+
+        assertThat(Internals.jobHandle(repository, 4L)).isNotNull();
     }
 
     @Test

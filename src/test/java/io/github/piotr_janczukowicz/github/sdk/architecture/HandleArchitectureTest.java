@@ -580,6 +580,8 @@ class HandleArchitectureTest {
                 Arguments.of(Internals.userHandle(sdk, "octocat"), Set.of("login")),
                 Arguments.of(Internals.teamHandle(organization, "core"), Set.of("slug")),
                 Arguments.of(Internals.labelHandle(repository, "bug"), Set.of("name")),
+                Arguments.of(Internals.commitHandle(repository, "abc123"), Set.of("sha")),
+                Arguments.of(Internals.jobHandle(repository, 4L), Set.of("id")),
                 Arguments.of(repository, Set.of("owner", "name")),
                 Arguments.of(organization, Set.of("login")));
     }

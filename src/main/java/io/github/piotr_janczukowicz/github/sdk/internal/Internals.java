@@ -10,6 +10,8 @@ import io.github.piotr_janczukowicz.github.sdk.Organization;
 import io.github.piotr_janczukowicz.github.sdk.Repository;
 import io.github.piotr_janczukowicz.github.sdk.Team;
 import io.github.piotr_janczukowicz.github.sdk.User;
+import io.github.piotr_janczukowicz.github.sdk.actions.WorkflowJob;
+import io.github.piotr_janczukowicz.github.sdk.content.Commit;
 import io.github.piotr_janczukowicz.github.sdk.gists.GistDraft;
 import io.github.piotr_janczukowicz.github.sdk.git.CommitDraft;
 import io.github.piotr_janczukowicz.github.sdk.issues.Label;
@@ -25,13 +27,13 @@ import org.jspecify.annotations.Nullable;
  * repository or an organization, and lets the SDK roots create the drafts, without exposing any of it in the public
  * API. This package is not exported by the module, so applications cannot name it. {@link GitHubSdk},
  * {@link Repository} and {@link Organization} each register their access when their class is initialized, which always
- * happens before an instance exists. The draft classes, {@link User}, {@link Team} and {@link Label} register their
- * factories the same way, and the method that uses a factory initializes its class first, because no instance exists
- * yet when the factory is needed. Only the first registration of each access or factory counts, so code that registers
- * later cannot redirect the objects. A handle to another repository of the same SDK is made through
- * {@code sdk(repository).repository(owner, name)}. The package is hidden only when the module runs on the module path;
- * on the classpath the accessors are public, so the encapsulation is a convention and not a security boundary, and code
- * in the same JVM is trusted.
+ * happens before an instance exists. The draft classes, {@link User}, {@link Team}, {@link Label}, {@link Commit} and
+ * {@link WorkflowJob} register their factories the same way, and the method that uses a factory initializes its class
+ * first, because no instance exists yet when the factory is needed. Only the first registration of each access or
+ * factory counts, so code that registers later cannot redirect the objects. A handle to another repository of the same
+ * SDK is made through {@code sdk(repository).repository(owner, name)}. The package is hidden only when the module runs
+ * on the module path; on the classpath the accessors are public, so the encapsulation is a convention and not a
+ * security boundary, and code in the same JVM is trusted.
  */
 public final class Internals {
 
@@ -49,6 +51,9 @@ public final class Internals {
             new AtomicReference<>();
     private static final AtomicReference<@Nullable BiFunction<Repository, String, Label>> LABELS =
             new AtomicReference<>();
+    private static final AtomicReference<@Nullable BiFunction<Repository, String, Commit>> COMMITS =
+            new AtomicReference<>();
+    private static final AtomicReference<@Nullable JobFactory> JOBS = new AtomicReference<>();
 
     private Internals() {
         throw new UnsupportedOperationException("Utility class");
@@ -246,6 +251,55 @@ public final class Internals {
     }
 
     /**
+     * Registers how to create a commit handle. Called by {@link Commit} when it is initialized. Only the first
+     * registration counts.
+     *
+     * @param factory the function that returns a handle of the commit with a SHA in a repository
+     */
+    public static void registerCommitFactory(final BiFunction<Repository, String, Commit> factory) {
+        COMMITS.compareAndSet(null, factory);
+    }
+
+    /**
+     * Creates a handle of a commit: it holds the repository and the SHA only, and loads nothing until one of its
+     * methods asks GitHub. No request is made.
+     *
+     * @param repository the repository the commit belongs to
+     * @param sha the SHA of the commit
+     * @return the handle
+     * @throws NullPointerException if an argument is {@code null}
+     * @throws IllegalArgumentException if {@code sha} is blank
+     */
+    public static Commit commitHandle(final Repository repository, final String sha) {
+        initialize(Commit.class);
+        return requireNonNull(COMMITS.get(), "commitFactory").apply(repository, sha);
+    }
+
+    /**
+     * Registers how to create a workflow job handle. Called by {@link WorkflowJob} when it is initialized. Only the
+     * first registration counts.
+     *
+     * @param factory the factory of workflow job handles
+     */
+    public static void registerJobFactory(final JobFactory factory) {
+        JOBS.compareAndSet(null, factory);
+    }
+
+    /**
+     * Creates a handle of a workflow job: it holds the repository and the id only, and loads nothing until one of its
+     * methods asks GitHub. No request is made.
+     *
+     * @param repository the repository the job belongs to
+     * @param id the id of the job
+     * @return the handle
+     * @throws NullPointerException if {@code repository} is {@code null}
+     */
+    public static WorkflowJob jobHandle(final Repository repository, final long id) {
+        initialize(WorkflowJob.class);
+        return requireNonNull(JOBS.get(), "jobFactory").create(repository, id);
+    }
+
+    /**
      * Creates a gist draft bound to an SDK. No request is made.
      *
      * @param sdk the SDK that makes the calls
@@ -314,6 +368,20 @@ public final class Internals {
          * @return the draft
          */
         CommitDraft create(Repository repository, String branch, String message);
+    }
+
+    /** Creates a handle of a {@link WorkflowJob}. */
+    @FunctionalInterface
+    public interface JobFactory {
+
+        /**
+         * Creates a workflow job handle.
+         *
+         * @param repository the repository the job belongs to
+         * @param id the id of the job
+         * @return the handle
+         */
+        WorkflowJob create(Repository repository, long id);
     }
 
     /** Creates a {@link RulesetDraft}. */
