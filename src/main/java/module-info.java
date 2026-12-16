@@ -1,6 +1,6 @@
 module io.github.piotr_janczukowicz.githubsdk {
     requires transitive io.github.piotr_janczukowicz.githubrestclient;
-    requires common.core;
+    requires common.http;
     requires org.jspecify;
 
     exports io.github.piotr_janczukowicz.github.sdk;
