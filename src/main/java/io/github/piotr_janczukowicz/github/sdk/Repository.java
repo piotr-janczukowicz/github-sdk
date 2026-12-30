@@ -1614,7 +1614,7 @@ public final class Repository {
     }
 
     /**
-     * Lists the topics ({@code GET /repos/{owner}/{repo}/topics}).
+     * Lists the topics, from every page ({@code GET /repos/{owner}/{repo}/topics}).
      *
      * @return the topic names
      * @throws IOException if the transport fails
@@ -1624,7 +1624,7 @@ public final class Repository {
                 .repositories()
                 .repository()
                 .getAllTopics(owner, name)
-                .names();
+                .all();
     }
 
     /**

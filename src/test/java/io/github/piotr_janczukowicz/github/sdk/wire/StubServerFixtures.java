@@ -24,9 +24,8 @@ public final class StubServerFixtures {
 
     public static GitHubClient client(final StubHttpServer server) {
         final GitHubClientConfiguration configuration = GitHubClientConfiguration.builder()
-                .baseUri(server.baseUri())
+                .settings(settings -> settings.baseUri(server.baseUri()).allowInsecureHttp(true))
                 .uploadsUri(server.baseUri())
-                .allowInsecureHttp(true)
                 .build();
         return GitHubClients.create(
                 AuthenticationProviders.bearer("token-for-a-test"), "github-sdk-test/1.0", configuration);

@@ -5,6 +5,7 @@ import static io.github.piotr_janczukowicz.util.ValidationUtils.requireNonNull;
 
 import io.github.piotr_janczukowicz.github.api.GitHub;
 import io.github.piotr_janczukowicz.github.api.secretscanning.GitHubSecretScanningAlertResolution;
+import io.github.piotr_janczukowicz.github.api.secretscanning.GitHubSecretScanningAlertResolutionResponse;
 import io.github.piotr_janczukowicz.github.api.secretscanning.GitHubSecretScanningAlertState;
 import io.github.piotr_janczukowicz.github.api.secretscanning.GitHubSecretScanningAlertWithMetadata;
 import io.github.piotr_janczukowicz.github.api.secretscanning.GitHubSecretScanningLocation;
@@ -86,7 +87,7 @@ public final class SecretScanningAlert {
      *
      * @return the resolution, or empty while the alert is open
      */
-    public Optional<GitHubSecretScanningAlertResolution> resolution() {
+    public Optional<GitHubSecretScanningAlertResolutionResponse> resolution() {
         return Optional.ofNullable(response.resolution());
     }
 

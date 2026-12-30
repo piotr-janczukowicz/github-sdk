@@ -13,6 +13,7 @@ import static org.mockito.Mockito.when;
 
 import io.github.piotr_janczukowicz.github.api.GitHub;
 import io.github.piotr_janczukowicz.github.api.secretscanning.GitHubSecretScanningAlertResolution;
+import io.github.piotr_janczukowicz.github.api.secretscanning.GitHubSecretScanningAlertResolutionResponse;
 import io.github.piotr_janczukowicz.github.api.secretscanning.GitHubSecretScanningAlertState;
 import io.github.piotr_janczukowicz.github.api.secretscanning.GitHubSecretScanningAlertWithMetadata;
 import io.github.piotr_janczukowicz.github.api.secretscanning.GitHubSecretScanningAlertsApi;
@@ -62,11 +63,13 @@ class SecretScanningAlertTest {
         final SecretScanningAlert resolved = new SecretScanningAlert(
                 repository,
                 SecurityFixtures.secretAlertWith(
-                        GitHubSecretScanningAlertState.RESOLVED, GitHubSecretScanningAlertResolution.REVOKED, null));
+                        GitHubSecretScanningAlertState.RESOLVED,
+                        GitHubSecretScanningAlertResolutionResponse.REVOKED,
+                        null));
 
         assertSoftly(softly -> {
             softly.assertThat(resolved.isOpen()).isFalse();
-            softly.assertThat(resolved.resolution()).hasValue(GitHubSecretScanningAlertResolution.REVOKED);
+            softly.assertThat(resolved.resolution()).hasValue(GitHubSecretScanningAlertResolutionResponse.REVOKED);
             softly.assertThat(resolved.isPubliclyLeaked()).isFalse();
         });
     }
@@ -74,7 +77,7 @@ class SecretScanningAlertTest {
     @Test
     void refresh_shouldReturnTheReloadedAlert_whenItExists() throws IOException {
         final GitHubSecretScanningAlertWithMetadata reloaded = SecurityFixtures.secretAlertWith(
-                GitHubSecretScanningAlertState.RESOLVED, GitHubSecretScanningAlertResolution.WONT_FIX, true);
+                GitHubSecretScanningAlertState.RESOLVED, GitHubSecretScanningAlertResolutionResponse.WONT_FIX, true);
         final GitHubSecretScanningAlertsApi api = github.secretScanning().alerts();
         doReturn(Optional.of(reloaded)).when(api).getAlert(OWNER, NAME, NUMBER);
 
@@ -107,7 +110,7 @@ class SecretScanningAlertTest {
     @Test
     void resolve_shouldSendTheResolutionWithoutComment_whenOnlyTheResolutionIsGiven() throws IOException {
         final GitHubSecretScanningAlertWithMetadata resolved = SecurityFixtures.secretAlertWith(
-                GitHubSecretScanningAlertState.RESOLVED, GitHubSecretScanningAlertResolution.REVOKED, true);
+                GitHubSecretScanningAlertState.RESOLVED, GitHubSecretScanningAlertResolutionResponse.REVOKED, true);
         final GitHubSecretScanningAlertsApi api = github.secretScanning().alerts();
         doReturn(resolved)
                 .when(api)

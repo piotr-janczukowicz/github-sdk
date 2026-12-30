@@ -62,25 +62,25 @@ These come back as the client's records; GitHub lets you act on each, and `githu
 <!-- unmodelled:start -->
 | Returned by | Record | What GitHub allows |
 |---|---|---|
-| `Repository.secrets()` | `GitHubActionsSecret` | Create or update an environment secret; Create or update a repository secret; Delete an environment secret; Delete a repository secret; Get an environment secret; Get a repository secret |
-| `RepositoryCodeQuality.findings()`, `finding(number)` | `GitHubCodeQualityFinding` | Get a code quality finding |
-| `RepositoryCodeScanning.analyses()`, `analysis(id)` | `GitHubCodeScanningAnalysis` | Delete a code scanning analysis from a repository; Get a code scanning analysis for a repository |
-| `RepositoryCodeScanning.databases()`, `database(language)` | `GitHubCodeScanningCodeqlDatabase` | Delete a CodeQL database; Get a CodeQL database for a repository |
+| `Repository.secrets()` | `GitHubActionsSecret` | read, set and delete the secrets of a repository and of an environment |
+| `RepositoryCodeQuality.findings()`, `finding(number)` | `GitHubCodeQualityFinding` | read one finding |
+| `RepositoryCodeScanning.analyses()`, `analysis(id)` | `GitHubCodeScanningAnalysis` | read and delete an analysis |
+| `RepositoryCodeScanning.databases()`, `database(language)` | `GitHubCodeScanningCodeqlDatabase` | read and delete a database |
 | `Search.code(query)` | `GitHubCodeSearchResultItem` | summary of `RepositoryFile`; the SDK returns the record |
 | `Search.commits(query)` | `GitHubCommitSearchResultItem` | summary of `Commit`; the SDK returns the record |
-| `Deployment.statuses()`, `latestStatus()`, `createStatus(...)` | `GitHubDeploymentStatus` | Get a deployment status |
+| `Deployment.statuses()`, `latestStatus()`, `createStatus(...)` | `GitHubDeploymentStatus` | read one status |
 | `Gist.commits()` | `GitHubGistCommit` | summary of `Gist`; the SDK returns the record |
-| `GitHubSdk.globalAdvisories()`, `globalAdvisory(ghsaId)` | `GitHubGlobalAdvisory` | Get a global security advisory |
-| `App.webhookDelivery(id)` | `GitHubHookDelivery` | Get a delivery for an app webhook; Redeliver a delivery for an app webhook; Get a webhook delivery for an organization webhook; Redeliver a delivery for an organization webhook; Get a delivery for a repository webhook; Redeliver a delivery for a repository webhook |
-| `App.webhookDeliveries()`, `OrganizationWebhook.deliveries()` | `GitHubHookDeliveryItem` | Get a delivery for an app webhook; Redeliver a delivery for an app webhook; Get a webhook delivery for an organization webhook; Redeliver a delivery for an organization webhook; Get a delivery for a repository webhook; Redeliver a delivery for a repository webhook |
-| `Issue.events()` | `GitHubIssueEventForIssue` | Get an issue event |
-| `GitHubSdk.licenses()` | `GitHubLicenseSimple` | Get a license |
-| `Organization.secrets()` | `GitHubOrganizationActionsSecret` | Add selected repository to an organization secret; Create or update an organization secret; Delete an organization secret; Get an organization secret; List selected repositories for an organization secret; Remove selected repository from an organization secret; Set selected repositories for an organization secret |
-| `PagesSite.builds()`, `latestBuild()` | `GitHubPageBuild` | Get GitHub Pages build |
-| `Advisory.comments()`, `comment(body)` | `GitHubRepositoryAdvisoryComment` | Get a repository advisory comment; Update a repository advisory comment |
+| `GitHubSdk.globalAdvisories()`, `globalAdvisory(ghsaId)` | `GitHubGlobalAdvisory` | read one advisory |
+| `App.webhookDelivery(id)` | `GitHubHookDelivery` | read a delivery or send it again, for the webhooks of an app, an organization and a repository |
+| `App.webhookDeliveries()`, `OrganizationWebhook.deliveries()` | `GitHubHookDeliveryItem` | read a delivery or send it again, for the webhooks of an app, an organization and a repository |
+| `Issue.events()` | `GitHubIssueEventForIssue` | read one event |
+| `GitHubSdk.licenses()` | `GitHubLicenseSimple` | read the full license |
+| `Organization.secrets()` | `GitHubOrganizationActionsSecret` | read, set and delete a secret, and choose the repositories that can use it |
+| `PagesSite.builds()`, `latestBuild()` | `GitHubPageBuild` | read one build |
+| `Advisory.comments()`, `comment(body)` | `GitHubRepositoryAdvisoryComment` | read and edit a comment |
 | `Repository.tags()` | `GitHubRepositoryTag` | summary of `Ref`; the SDK returns the record |
-| `Repository.ruleSuites()` | `GitHubRuleSuiteListItem` | Get an organization rule suite; Get a repository rule suite |
-| `Ruleset.history()` | `GitHubRulesetVersion` | Get organization ruleset version; Get repository ruleset version |
+| `Repository.ruleSuites()` | `GitHubRuleSuiteListItem` | read one rule suite, of a repository or an organization |
+| `Ruleset.history()` | `GitHubRulesetVersion` | read one version, of a repository or an organization ruleset |
 <!-- unmodelled:end -->
 
 ## What is not covered

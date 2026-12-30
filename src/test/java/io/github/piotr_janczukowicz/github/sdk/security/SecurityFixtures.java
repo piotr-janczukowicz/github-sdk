@@ -12,7 +12,7 @@ import io.github.piotr_janczukowicz.github.api.dependabot.GitHubDependabotAlertP
 import io.github.piotr_janczukowicz.github.api.dependabot.GitHubDependabotAlertSecurityAdvisory;
 import io.github.piotr_janczukowicz.github.api.dependabot.GitHubDependabotAlertSeverity;
 import io.github.piotr_janczukowicz.github.api.dependabot.GitHubDependabotAlertState;
-import io.github.piotr_janczukowicz.github.api.secretscanning.GitHubSecretScanningAlertResolution;
+import io.github.piotr_janczukowicz.github.api.secretscanning.GitHubSecretScanningAlertResolutionResponse;
 import io.github.piotr_janczukowicz.github.api.secretscanning.GitHubSecretScanningAlertState;
 import io.github.piotr_janczukowicz.github.api.secretscanning.GitHubSecretScanningAlertWithMetadata;
 
@@ -66,7 +66,7 @@ final class SecurityFixtures {
 
     static GitHubSecretScanningAlertWithMetadata secretAlertWith(
             final GitHubSecretScanningAlertState state,
-            final GitHubSecretScanningAlertResolution resolution,
+            final GitHubSecretScanningAlertResolutionResponse resolution,
             final Boolean isLeaked) {
         final GitHubSecretScanningAlertWithMetadata alert = mock(GitHubSecretScanningAlertWithMetadata.class);
         lenient().when(alert.number()).thenReturn(SECRET_NUMBER);
