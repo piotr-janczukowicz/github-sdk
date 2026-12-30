@@ -1,7 +1,7 @@
 {
   "spec": {
     "file": "openapi/cloud/openapi.json",
-    "sha256": "6e119a4a00dd4f381176f44631f39f54016a63a811345ee3e995086cc415211e"
+    "sha256": "304cf86599149562bd2891543bd98198d019cd7a258eefdf56cc4a4ea095922b"
   },
   "records": {
     "io.github.piotr_janczukowicz.github.api.actions.GitHubActionsArtifactAndLogRetention": {
@@ -1801,6 +1801,10 @@
       "schema": "operations/agent-automations/create-repo-automation/requestBody/properties/triggers/properties/automation_completed",
       "operations": []
     },
+    "io.github.piotr_janczukowicz.github.api.agentautomations.GitHubAutomationConfiguration": {
+      "schema": "operations/agent-automations/get-repo-automation-configuration/200",
+      "operations": []
+    },
     "io.github.piotr_janczukowicz.github.api.agentautomations.GitHubAutomationDiscussionCommentCommentType": {
       "schema": "operations/agent-automations/create-repo-automation/201/properties/triggers/properties/discussion_comment/properties/comment_types/items",
       "operations": []
@@ -2856,6 +2860,10 @@
       "schema": "operations/apps/create-from-manifest/201",
       "operations": []
     },
+    "io.github.piotr_janczukowicz.github.api.apps.GitHubCreateInstallationAccessTokenFilter": {
+      "schema": "operations/apps/create-installation-access-token/parameters",
+      "operations": []
+    },
     "io.github.piotr_janczukowicz.github.api.apps.GitHubCreateInstallationAccessTokenPayload": {
       "schema": "operations/apps/create-installation-access-token/requestBody",
       "operations": []
@@ -2866,6 +2874,22 @@
     },
     "io.github.piotr_janczukowicz.github.api.apps.GitHubDeleteTokenPayload": {
       "schema": "operations/apps/delete-token/requestBody",
+      "operations": []
+    },
+    "io.github.piotr_janczukowicz.github.api.apps.GitHubGetAuthenticatedFilter": {
+      "schema": "operations/apps/get-authenticated/parameters",
+      "operations": []
+    },
+    "io.github.piotr_janczukowicz.github.api.apps.GitHubGetOrgInstallationFilter": {
+      "schema": "operations/apps/get-org-installation/parameters",
+      "operations": []
+    },
+    "io.github.piotr_janczukowicz.github.api.apps.GitHubGetRepoInstallationFilter": {
+      "schema": "operations/apps/get-repo-installation/parameters",
+      "operations": []
+    },
+    "io.github.piotr_janczukowicz.github.api.apps.GitHubGetUserInstallationFilter": {
+      "schema": "operations/apps/get-user-installation/parameters",
       "operations": []
     },
     "io.github.piotr_janczukowicz.github.api.apps.GitHubInstallationToken": {
@@ -3163,6 +3187,10 @@
     },
     "io.github.piotr_janczukowicz.github.api.billing.GitHubBudgetBudgetType": {
       "schema": "components/schemas/budget/properties/budget_type",
+      "operations": []
+    },
+    "io.github.piotr_janczukowicz.github.api.billing.GitHubBudgetThresholdsValue": {
+      "schema": "components/schemas/budget/properties/budget_thresholds/additionalProperties",
       "operations": []
     },
     "io.github.piotr_janczukowicz.github.api.billing.GitHubCreateBudget": {
@@ -4245,8 +4273,16 @@
       "schema": "components/schemas/code-scanning-ai-scan-enablement",
       "operations": []
     },
+    "io.github.piotr_janczukowicz.github.api.codescanning.GitHubCodeScanningAiScanEnablementScheduledRepositoryScan": {
+      "schema": "components/schemas/code-scanning-ai-scan-enablement/properties/scheduled_repository_scan",
+      "operations": []
+    },
     "io.github.piotr_janczukowicz.github.api.codescanning.GitHubCodeScanningAiScanEnablementUpdate": {
       "schema": "components/schemas/code-scanning-ai-scan-enablement-update",
+      "operations": []
+    },
+    "io.github.piotr_janczukowicz.github.api.codescanning.GitHubCodeScanningAiScanEnablementUpdateScheduledRepositoryScan": {
+      "schema": "components/schemas/code-scanning-ai-scan-enablement-update/properties/scheduled_repository_scan",
       "operations": []
     },
     "io.github.piotr_janczukowicz.github.api.codescanning.GitHubCodeScanningAiScanOrgEnablementUpdate": {
@@ -4605,6 +4641,10 @@
     },
     "io.github.piotr_janczukowicz.github.api.codescanning.GitHubCodeScanningVariantAnalysisStatus": {
       "schema": "components/schemas/code-scanning-variant-analysis-status",
+      "operations": []
+    },
+    "io.github.piotr_janczukowicz.github.api.codescanning.GitHubCreateAgenticAutofixPayload": {
+      "schema": "operations/code-scanning/create-agentic-autofix/requestBody",
       "operations": []
     },
     "io.github.piotr_janczukowicz.github.api.codescanning.GitHubCreateVariantAnalysisPayload": {
@@ -6792,6 +6832,12 @@
           "summary": "Commit an autofix for a code scanning alert"
         },
         {
+          "id": "code-scanning/create-agentic-autofix",
+          "method": "POST",
+          "path": "/repos/{owner}/{repo}/code-scanning/agentic-autofixes",
+          "summary": "Send code scanning alerts to agentic autofix"
+        },
+        {
           "id": "code-scanning/create-autofix",
           "method": "POST",
           "path": "/repos/{owner}/{repo}/code-scanning/alerts/{alert_number}/autofix",
@@ -7050,6 +7096,12 @@
           "summary": "Get repository Dependabot runner settings"
         },
         {
+          "id": "dependabot/get-update-job",
+          "method": "GET",
+          "path": "/repos/{owner}/{repo}/dependabot/updates/{update_job_id}",
+          "summary": "Get a Dependabot version update job"
+        },
+        {
           "id": "dependabot/list-alerts-for-repo",
           "method": "GET",
           "path": "/repos/{owner}/{repo}/dependabot/alerts",
@@ -7066,6 +7118,18 @@
           "method": "PUT",
           "path": "/repos/{owner}/{repo}/dependabot/runner-settings",
           "summary": "Set repository Dependabot runner settings"
+        },
+        {
+          "id": "dependabot/trigger-multi-ecosystem-group-update",
+          "method": "POST",
+          "path": "/repos/{owner}/{repo}/dependabot/updates/multi-ecosystem-groups/{group_name}",
+          "summary": "Trigger Dependabot version updates for a multi-ecosystem group"
+        },
+        {
+          "id": "dependabot/trigger-version-update",
+          "method": "POST",
+          "path": "/repos/{owner}/{repo}/dependabot/updates",
+          "summary": "Trigger a Dependabot version update"
         },
         {
           "id": "dependabot/update-alert",
@@ -7650,6 +7714,12 @@
           "summary": "Create a pull request"
         },
         {
+          "id": "pulls/create-or-update-pull-request-artifact",
+          "method": "PUT",
+          "path": "/repos/{owner}/{repo}/pulls/{pull_number}/artifacts/{identifier}",
+          "summary": "Create or update a pull request artifact"
+        },
+        {
           "id": "pulls/create-reply-for-review-comment",
           "method": "POST",
           "path": "/repos/{owner}/{repo}/pulls/{pull_number}/comments/{comment_id}/replies",
@@ -7674,6 +7744,12 @@
           "summary": "Delete a pending review for a pull request"
         },
         {
+          "id": "pulls/delete-pull-request-artifact",
+          "method": "DELETE",
+          "path": "/repos/{owner}/{repo}/pulls/{pull_number}/artifacts/{identifier}",
+          "summary": "Delete a pull request artifact"
+        },
+        {
           "id": "pulls/delete-review-comment",
           "method": "DELETE",
           "path": "/repos/{owner}/{repo}/pulls/comments/{comment_id}",
@@ -7696,6 +7772,12 @@
           "method": "GET",
           "path": "/repos/{owner}/{repo}/pulls/{pull_number}/merge-async/{uuid}",
           "summary": "Get the result of an asynchronous merge"
+        },
+        {
+          "id": "pulls/get-pull-request-artifact",
+          "method": "GET",
+          "path": "/repos/{owner}/{repo}/pulls/{pull_number}/artifacts/{identifier}",
+          "summary": "Get a pull request artifact"
         },
         {
           "id": "pulls/get-review",
@@ -7732,6 +7814,12 @@
           "method": "GET",
           "path": "/repos/{owner}/{repo}/pulls/{pull_number}/files",
           "summary": "List pull requests files"
+        },
+        {
+          "id": "pulls/list-pull-request-artifacts",
+          "method": "GET",
+          "path": "/repos/{owner}/{repo}/pulls/{pull_number}/artifacts",
+          "summary": "List pull request artifacts"
         },
         {
           "id": "pulls/list-requested-reviewers",
@@ -7810,6 +7898,12 @@
           "method": "PUT",
           "path": "/repos/{owner}/{repo}/pulls/{pull_number}/update-branch",
           "summary": "Update a pull request branch"
+        },
+        {
+          "id": "pulls/update-pull-request-artifact",
+          "method": "PATCH",
+          "path": "/repos/{owner}/{repo}/pulls/{pull_number}/artifacts/{identifier}",
+          "summary": "Update a pull request artifact"
         },
         {
           "id": "pulls/update-review",
@@ -10092,6 +10186,14 @@
       "schema": "components/schemas/public-monitoring-secret-author",
       "operations": []
     },
+    "io.github.piotr_janczukowicz.github.api.common.GitHubPullRequestArtifactVersion": {
+      "schema": "components/schemas/pull-request-artifact-version",
+      "operations": []
+    },
+    "io.github.piotr_janczukowicz.github.api.common.GitHubPullRequestArtifactVersionActor": {
+      "schema": "components/schemas/pull-request-artifact-version/properties/actor",
+      "operations": []
+    },
     "io.github.piotr_janczukowicz.github.api.common.GitHubPullRequestBranchRef": {
       "schema": "components/schemas/pull-request-simple/properties/head",
       "operations": []
@@ -11128,6 +11230,14 @@
       "schema": "operations/copilot/add-organizations-to-enterprise-coding-agent-policy/requestBody",
       "operations": []
     },
+    "io.github.piotr_janczukowicz.github.api.copilot.GitHubAddOrganizationsToEnterpriseCopilotInTheCloudPolicyCustomProperty": {
+      "schema": "operations/copilot/add-organizations-to-enterprise-copilot-in-the-cloud-policy/requestBody/properties/custom_properties/items",
+      "operations": []
+    },
+    "io.github.piotr_janczukowicz.github.api.copilot.GitHubAddOrganizationsToEnterpriseCopilotInTheCloudPolicyPayload": {
+      "schema": "operations/copilot/add-organizations-to-enterprise-copilot-in-the-cloud-policy/requestBody",
+      "operations": []
+    },
     "io.github.piotr_janczukowicz.github.api.copilot.GitHubCancelCopilotSeatAssignmentForEnterpriseTeamsAcceptedResponse": {
       "schema": "operations/copilot/cancel-copilot-seats-for-enterprise-teams/202",
       "operations": []
@@ -11436,6 +11546,14 @@
       "schema": "operations/copilot/remove-organizations-from-enterprise-coding-agent-policy/requestBody",
       "operations": []
     },
+    "io.github.piotr_janczukowicz.github.api.copilot.GitHubRemoveOrganizationsFromEnterpriseCopilotInTheCloudPolicyCustomProperty": {
+      "schema": "operations/copilot/remove-organizations-from-enterprise-copilot-in-the-cloud-policy/requestBody/properties/custom_properties/items",
+      "operations": []
+    },
+    "io.github.piotr_janczukowicz.github.api.copilot.GitHubRemoveOrganizationsFromEnterpriseCopilotInTheCloudPolicyPayload": {
+      "schema": "operations/copilot/remove-organizations-from-enterprise-copilot-in-the-cloud-policy/requestBody",
+      "operations": []
+    },
     "io.github.piotr_janczukowicz.github.api.copilot.GitHubRepositoryCopilotCodeReviewSettings": {
       "schema": "components/schemas/repository-copilot-code-review-settings",
       "operations": []
@@ -11518,6 +11636,14 @@
     },
     "io.github.piotr_janczukowicz.github.api.copilot.GitHubSetEnterpriseCodingAgentPolicyPayload": {
       "schema": "operations/copilot/set-enterprise-coding-agent-policy/requestBody",
+      "operations": []
+    },
+    "io.github.piotr_janczukowicz.github.api.copilot.GitHubSetEnterpriseCopilotInTheCloudPolicyPayload": {
+      "schema": "operations/copilot/set-enterprise-copilot-in-the-cloud-policy/requestBody",
+      "operations": []
+    },
+    "io.github.piotr_janczukowicz.github.api.copilot.GitHubSetEnterpriseCopilotInTheCloudPolicyState": {
+      "schema": "operations/copilot/set-enterprise-copilot-in-the-cloud-policy/requestBody/properties/policy_state",
       "operations": []
     },
     "io.github.piotr_janczukowicz.github.api.copilot.GitHubSetOrganizationCodeReviewPolicyPayload": {
@@ -12095,6 +12221,10 @@
       "schema": "components/schemas/dependabot-alert-dismissal-request/properties/status",
       "operations": []
     },
+    "io.github.piotr_janczukowicz.github.api.dependabot.GitHubDependabotMultiEcosystemGroupUpdate": {
+      "schema": "components/schemas/dependabot-multi-ecosystem-group-update",
+      "operations": []
+    },
     "io.github.piotr_janczukowicz.github.api.dependabot.GitHubDependabotPublicKey": {
       "schema": "components/schemas/dependabot-public-key",
       "operations": []
@@ -12148,6 +12278,29 @@
     },
     "io.github.piotr_janczukowicz.github.api.dependabot.GitHubDependabotSelectedRepositoriesPage": {
       "schema": "operations/dependabot/list-selected-repos-for-org-secret/200",
+      "operations": []
+    },
+    "io.github.piotr_janczukowicz.github.api.dependabot.GitHubDependabotUpdateJob": {
+      "schema": "components/schemas/dependabot-update-job",
+      "operations": [
+        {
+          "id": "dependabot/get-update-job",
+          "method": "GET",
+          "path": "/repos/{owner}/{repo}/dependabot/updates/{update_job_id}",
+          "summary": "Get a Dependabot version update job"
+        }
+      ]
+    },
+    "io.github.piotr_janczukowicz.github.api.dependabot.GitHubDependabotUpdateJobError": {
+      "schema": "components/schemas/dependabot-update-job/properties/errors/items",
+      "operations": []
+    },
+    "io.github.piotr_janczukowicz.github.api.dependabot.GitHubDependabotUpdateJobStatus": {
+      "schema": "components/schemas/dependabot-update-job/properties/status",
+      "operations": []
+    },
+    "io.github.piotr_janczukowicz.github.api.dependabot.GitHubDependabotUpdateJobTrigger": {
+      "schema": "components/schemas/dependabot-update-job/properties/trigger",
       "operations": []
     },
     "io.github.piotr_janczukowicz.github.api.dependabot.GitHubDismissalRequestStatus": {
@@ -12251,6 +12404,10 @@
     },
     "io.github.piotr_janczukowicz.github.api.dependabot.GitHubSetSelectedReposForOrgSecretPayload": {
       "schema": "operations/dependabot/set-selected-repos-for-org-secret/requestBody",
+      "operations": []
+    },
+    "io.github.piotr_janczukowicz.github.api.dependabot.GitHubTriggerVersionUpdatePayload": {
+      "schema": "operations/dependabot/trigger-version-update/requestBody",
       "operations": []
     },
     "io.github.piotr_janczukowicz.github.api.dependabot.GitHubUpdateAlertPayload": {
@@ -19403,6 +19560,14 @@
       "schema": "components/schemas/copilot-code-review-request/properties/state",
       "operations": []
     },
+    "io.github.piotr_janczukowicz.github.api.pullrequests.GitHubCreateOrUpdatePullRequestArtifactPayload": {
+      "schema": "operations/pulls/create-or-update-pull-request-artifact/requestBody",
+      "operations": []
+    },
+    "io.github.piotr_janczukowicz.github.api.pullrequests.GitHubCreateOrUpdatePullRequestArtifactType": {
+      "schema": "operations/pulls/create-or-update-pull-request-artifact/requestBody/properties/type",
+      "operations": []
+    },
     "io.github.piotr_janczukowicz.github.api.pullrequests.GitHubCreatePullRequestPayload": {
       "schema": "operations/pulls/create/requestBody",
       "operations": []
@@ -19445,6 +19610,39 @@
     },
     "io.github.piotr_janczukowicz.github.api.pullrequests.GitHubGetAgentMergeEnrollmentResponseUser": {
       "schema": "operations/agent-merge/get-agent-merge-enrollment/200/properties/user",
+      "operations": []
+    },
+    "io.github.piotr_janczukowicz.github.api.pullrequests.GitHubGetPullRequestArtifactResponse": {
+      "schema": "operations/pulls/get-pull-request-artifact/200",
+      "operations": [
+        {
+          "id": "pulls/create-or-update-pull-request-artifact",
+          "method": "PUT",
+          "path": "/repos/{owner}/{repo}/pulls/{pull_number}/artifacts/{identifier}",
+          "summary": "Create or update a pull request artifact"
+        },
+        {
+          "id": "pulls/delete-pull-request-artifact",
+          "method": "DELETE",
+          "path": "/repos/{owner}/{repo}/pulls/{pull_number}/artifacts/{identifier}",
+          "summary": "Delete a pull request artifact"
+        },
+        {
+          "id": "pulls/get-pull-request-artifact",
+          "method": "GET",
+          "path": "/repos/{owner}/{repo}/pulls/{pull_number}/artifacts/{identifier}",
+          "summary": "Get a pull request artifact"
+        },
+        {
+          "id": "pulls/update-pull-request-artifact",
+          "method": "PATCH",
+          "path": "/repos/{owner}/{repo}/pulls/{pull_number}/artifacts/{identifier}",
+          "summary": "Update a pull request artifact"
+        }
+      ]
+    },
+    "io.github.piotr_janczukowicz.github.api.pullrequests.GitHubListPullRequestArtifactsFilter": {
+      "schema": "operations/pulls/list-pull-request-artifacts/parameters",
       "operations": []
     },
     "io.github.piotr_janczukowicz.github.api.pullrequests.GitHubListPullRequestStacksFilter": {
@@ -19507,6 +19705,12 @@
           "summary": "Check if a pull request has been merged"
         },
         {
+          "id": "pulls/create-or-update-pull-request-artifact",
+          "method": "PUT",
+          "path": "/repos/{owner}/{repo}/pulls/{pull_number}/artifacts/{identifier}",
+          "summary": "Create or update a pull request artifact"
+        },
+        {
           "id": "pulls/create-reply-for-review-comment",
           "method": "POST",
           "path": "/repos/{owner}/{repo}/pulls/{pull_number}/comments/{comment_id}/replies",
@@ -19531,6 +19735,12 @@
           "summary": "Delete a pending review for a pull request"
         },
         {
+          "id": "pulls/delete-pull-request-artifact",
+          "method": "DELETE",
+          "path": "/repos/{owner}/{repo}/pulls/{pull_number}/artifacts/{identifier}",
+          "summary": "Delete a pull request artifact"
+        },
+        {
           "id": "pulls/dismiss-review",
           "method": "PUT",
           "path": "/repos/{owner}/{repo}/pulls/{pull_number}/reviews/{review_id}/dismissals",
@@ -19547,6 +19757,12 @@
           "method": "GET",
           "path": "/repos/{owner}/{repo}/pulls/{pull_number}/merge-async/{uuid}",
           "summary": "Get the result of an asynchronous merge"
+        },
+        {
+          "id": "pulls/get-pull-request-artifact",
+          "method": "GET",
+          "path": "/repos/{owner}/{repo}/pulls/{pull_number}/artifacts/{identifier}",
+          "summary": "Get a pull request artifact"
         },
         {
           "id": "pulls/get-review",
@@ -19571,6 +19787,12 @@
           "method": "GET",
           "path": "/repos/{owner}/{repo}/pulls/{pull_number}/files",
           "summary": "List pull requests files"
+        },
+        {
+          "id": "pulls/list-pull-request-artifacts",
+          "method": "GET",
+          "path": "/repos/{owner}/{repo}/pulls/{pull_number}/artifacts",
+          "summary": "List pull request artifacts"
         },
         {
           "id": "pulls/list-requested-reviewers",
@@ -19645,12 +19867,30 @@
           "summary": "Update a pull request branch"
         },
         {
+          "id": "pulls/update-pull-request-artifact",
+          "method": "PATCH",
+          "path": "/repos/{owner}/{repo}/pulls/{pull_number}/artifacts/{identifier}",
+          "summary": "Update a pull request artifact"
+        },
+        {
           "id": "pulls/update-review",
           "method": "PUT",
           "path": "/repos/{owner}/{repo}/pulls/{pull_number}/reviews/{review_id}",
           "summary": "Update a review for a pull request"
         }
       ]
+    },
+    "io.github.piotr_janczukowicz.github.api.pullrequests.GitHubPullRequestArtifact": {
+      "schema": "components/schemas/pull-request-artifact",
+      "operations": []
+    },
+    "io.github.piotr_janczukowicz.github.api.pullrequests.GitHubPullRequestArtifactCreator": {
+      "schema": "components/schemas/pull-request-artifact/properties/creator",
+      "operations": []
+    },
+    "io.github.piotr_janczukowicz.github.api.pullrequests.GitHubPullRequestArtifactUpdatedByActor": {
+      "schema": "components/schemas/pull-request-artifact/properties/updated_by_actor",
+      "operations": []
     },
     "io.github.piotr_janczukowicz.github.api.pullrequests.GitHubPullRequestBranchUpdateResult": {
       "schema": "operations/pulls/update-branch/202",
@@ -19873,6 +20113,10 @@
     },
     "io.github.piotr_janczukowicz.github.api.pullrequests.GitHubSubmitReviewPayload": {
       "schema": "operations/pulls/submit-review/requestBody",
+      "operations": []
+    },
+    "io.github.piotr_janczukowicz.github.api.pullrequests.GitHubUpdatePullRequestArtifactPayload": {
+      "schema": "operations/pulls/update-pull-request-artifact/requestBody",
       "operations": []
     },
     "io.github.piotr_janczukowicz.github.api.pullrequests.GitHubUpdatePullRequestBranchPayload": {
@@ -20868,6 +21112,10 @@
       "schema": "operations/secret-scanning/list-enterprise-bypass-requests/parameters",
       "operations": []
     },
+    "io.github.piotr_janczukowicz.github.api.secretscanning.GitHubListEnterpriseBypassRequestsTimePeriod": {
+      "schema": "operations/secret-scanning/list-enterprise-bypass-requests/parameters/time_period/schema",
+      "operations": []
+    },
     "io.github.piotr_janczukowicz.github.api.secretscanning.GitHubListEnterpriseCustomPatternsDryRunStatus": {
       "schema": "operations/secret-scanning/list-enterprise-custom-patterns/parameters/dry_run_status/schema",
       "operations": []
@@ -20884,6 +21132,10 @@
       "schema": "operations/secret-scanning/list-enterprise-dismissal-requests/parameters",
       "operations": []
     },
+    "io.github.piotr_janczukowicz.github.api.secretscanning.GitHubListEnterpriseDismissalRequestsTimePeriod": {
+      "schema": "operations/secret-scanning/list-enterprise-dismissal-requests/parameters/time_period/schema",
+      "operations": []
+    },
     "io.github.piotr_janczukowicz.github.api.secretscanning.GitHubListOrgBypassRequestStatus": {
       "schema": "operations/secret-scanning/list-org-bypass-requests/parameters/request_status/schema",
       "operations": []
@@ -20892,12 +21144,20 @@
       "schema": "operations/secret-scanning/list-org-bypass-requests/parameters",
       "operations": []
     },
+    "io.github.piotr_janczukowicz.github.api.secretscanning.GitHubListOrgBypassRequestsTimePeriod": {
+      "schema": "operations/secret-scanning/list-org-bypass-requests/parameters/time_period/schema",
+      "operations": []
+    },
     "io.github.piotr_janczukowicz.github.api.secretscanning.GitHubListOrgDismissalRequestStatus": {
       "schema": "operations/secret-scanning/list-org-dismissal-requests/parameters/request_status/schema",
       "operations": []
     },
     "io.github.piotr_janczukowicz.github.api.secretscanning.GitHubListOrgDismissalRequestsFilter": {
       "schema": "operations/secret-scanning/list-org-dismissal-requests/parameters",
+      "operations": []
+    },
+    "io.github.piotr_janczukowicz.github.api.secretscanning.GitHubListOrgDismissalRequestsTimePeriod": {
+      "schema": "operations/secret-scanning/list-org-dismissal-requests/parameters/time_period/schema",
       "operations": []
     },
     "io.github.piotr_janczukowicz.github.api.secretscanning.GitHubListPublicMonitoringAlertsForEnterpriseAttribution": {
@@ -20916,12 +21176,20 @@
       "schema": "operations/secret-scanning/list-repo-bypass-requests/parameters",
       "operations": []
     },
+    "io.github.piotr_janczukowicz.github.api.secretscanning.GitHubListRepoBypassRequestsTimePeriod": {
+      "schema": "operations/secret-scanning/list-repo-bypass-requests/parameters/time_period/schema",
+      "operations": []
+    },
     "io.github.piotr_janczukowicz.github.api.secretscanning.GitHubListRepoDismissalRequestStatus": {
       "schema": "operations/secret-scanning/list-repo-dismissal-requests/parameters/request_status/schema",
       "operations": []
     },
     "io.github.piotr_janczukowicz.github.api.secretscanning.GitHubListRepoDismissalRequestsFilter": {
       "schema": "operations/secret-scanning/list-repo-dismissal-requests/parameters",
+      "operations": []
+    },
+    "io.github.piotr_janczukowicz.github.api.secretscanning.GitHubListRepoDismissalRequestsTimePeriod": {
+      "schema": "operations/secret-scanning/list-repo-dismissal-requests/parameters/time_period/schema",
       "operations": []
     },
     "io.github.piotr_janczukowicz.github.api.secretscanning.GitHubListSecretScanningAlertsFilter": {
@@ -21052,6 +21320,10 @@
       "schema": "components/schemas/secret-scanning-alert-resolution",
       "operations": []
     },
+    "io.github.piotr_janczukowicz.github.api.secretscanning.GitHubSecretScanningAlertResolutionResponse": {
+      "schema": "components/schemas/secret-scanning-alert-resolution-response",
+      "operations": []
+    },
     "io.github.piotr_janczukowicz.github.api.secretscanning.GitHubSecretScanningAlertSort": {
       "schema": "components/parameters/secret-scanning-alert-sort/schema",
       "operations": []
@@ -21095,12 +21367,12 @@
       "schema": "components/schemas/secret-scanning-bypass-request",
       "operations": []
     },
-    "io.github.piotr_janczukowicz.github.api.secretscanning.GitHubSecretScanningBypassRequestBypassReason": {
-      "schema": "components/schemas/secret-scanning-bypass-request/properties/data/items/properties/bypass_reason",
-      "operations": []
-    },
     "io.github.piotr_janczukowicz.github.api.secretscanning.GitHubSecretScanningBypassRequestData": {
       "schema": "components/schemas/secret-scanning-bypass-request/properties/data/items",
+      "operations": []
+    },
+    "io.github.piotr_janczukowicz.github.api.secretscanning.GitHubSecretScanningBypassRequestDataLocation": {
+      "schema": "components/schemas/secret-scanning-bypass-request/properties/data/items/properties/locations/items",
       "operations": []
     },
     "io.github.piotr_janczukowicz.github.api.secretscanning.GitHubSecretScanningBypassRequestOrganization": {

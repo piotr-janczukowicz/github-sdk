@@ -19,18 +19,19 @@ class ConfiguredClientTest {
     @Test
     void of_shouldWorkOnAConfiguredClient_whenRetryCacheAndPagingAreSet() {
         final GitHubClientConfiguration configuration = GitHubClientConfiguration.builder()
-                .retry(RetryConfiguration.builder()
-                        .maxRateLimitAttempts(5)
-                        .maxBackoff(Duration.ofSeconds(30))
-                        .totalDeadline(Duration.ofMinutes(5))
-                        .build())
-                .conditionalCache(
-                        ConditionalCacheConfiguration.builder().maxEntries(500).build())
+                .settings(settings -> settings.retry(RetryConfiguration.builder()
+                                .maxRateLimitAttempts(5)
+                                .maxBackoff(Duration.ofSeconds(30))
+                                .totalDeadline(Duration.ofMinutes(5))
+                                .build())
+                        .conditionalCache(ConditionalCacheConfiguration.builder()
+                                .maxEntries(500)
+                                .build())
+                        .pagination(PaginationConfiguration.builder()
+                                .perPage(100)
+                                .maxPages(5)
+                                .build()))
                 .rateLimitListener(snapshot -> {})
-                .pagination(PaginationConfiguration.builder()
-                        .perPage(100)
-                        .maxPages(5)
-                        .build())
                 .build();
 
         try (GitHubClient client =

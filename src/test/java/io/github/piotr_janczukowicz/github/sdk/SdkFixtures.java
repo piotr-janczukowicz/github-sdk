@@ -128,7 +128,7 @@ import io.github.piotr_janczukowicz.github.api.repositories.GitHubContentLinks;
 import io.github.piotr_janczukowicz.github.api.repositories.GitHubHook;
 import io.github.piotr_janczukowicz.github.api.repositories.GitHubHookBuilder;
 import io.github.piotr_janczukowicz.github.api.repositories.GitHubHookResponse;
-import io.github.piotr_janczukowicz.github.api.secretscanning.GitHubSecretScanningAlertResolution;
+import io.github.piotr_janczukowicz.github.api.secretscanning.GitHubSecretScanningAlertResolutionResponse;
 import io.github.piotr_janczukowicz.github.api.secretscanning.GitHubSecretScanningAlertState;
 import io.github.piotr_janczukowicz.github.api.secretscanning.GitHubSecretScanningAlertWithMetadata;
 import io.github.piotr_janczukowicz.github.api.securityadvisories.GitHubRepositoryAdvisory;
@@ -964,7 +964,7 @@ final class SdkFixtures {
 
     static GitHubSecretScanningAlertWithMetadata secretAlertWith(
             final GitHubSecretScanningAlertState state,
-            final GitHubSecretScanningAlertResolution resolution,
+            final GitHubSecretScanningAlertResolutionResponse resolution,
             final Boolean isLeaked) {
         final GitHubSecretScanningAlertWithMetadata alert = mock(GitHubSecretScanningAlertWithMetadata.class);
         lenient().when(alert.number()).thenReturn(SECRET_NUMBER);

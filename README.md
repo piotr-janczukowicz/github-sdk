@@ -138,8 +138,9 @@ configuration, and a call made through an object behaves exactly like the same c
 
 ```java
 GitHubClientConfiguration configuration = GitHubClientConfiguration.builder()
-        .retry(RetryConfiguration.builder().maxRateLimitAttempts(5).build())
-        .pagination(PaginationConfiguration.builder().perPage(100).maxPages(5).build())
+        .settings(settings -> settings
+                .retry(RetryConfiguration.builder().maxRateLimitAttempts(5).build())
+                .pagination(PaginationConfiguration.builder().perPage(100).maxPages(5).build()))
         .build();
 
 try (GitHubClient client = GitHubClients.create(

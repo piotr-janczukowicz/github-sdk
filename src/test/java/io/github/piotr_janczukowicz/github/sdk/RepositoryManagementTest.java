@@ -132,7 +132,7 @@ class RepositoryManagementTest {
     @Test
     void topics_shouldReturnTheTopicNames_whenCalled() throws IOException {
         final GitHubRepositoryApi api = github.repositories().repository();
-        doReturn(new GitHubRepositoryTopics(List.of("java", "sdk"))).when(api).getAllTopics(OWNER, NAME);
+        when(api.getAllTopics(OWNER, NAME).all()).thenReturn(List.of("java", "sdk"));
 
         final List<String> topics = sut.topics();
 

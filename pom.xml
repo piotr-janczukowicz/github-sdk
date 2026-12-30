@@ -5,7 +5,7 @@
   <parent>
     <groupId>io.github.piotr-janczukowicz</groupId>
     <artifactId>common-parent</artifactId>
-    <version>20</version>
+    <version>21</version>
     <relativePath/>
   </parent>
 
@@ -19,7 +19,7 @@
 
   <properties>
     <github-rest-client.version>2026.3.10.10-SNAPSHOT</github-rest-client.version>
-    <common-modules.version>12-SNAPSHOT</common-modules.version>
+    <common-modules.version>12</common-modules.version>
   </properties>
 
   <dependencies>
